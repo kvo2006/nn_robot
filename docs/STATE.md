@@ -3,7 +3,7 @@
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
 - **Дата:** 2026-11-28
-- **Фаза:** 0 — bootstrap / доступ к данным / окружение
+- **Фаза:** 1 — data ingest (адаптеры готовы, прошли VER-20261128-002 6 PASS; legacy ingest/universe/quality — следующий шаг)
 - **Модель:** **нет**. Ни одна нейросеть не обучена, данных/меток/бэктеста пока нет.
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
@@ -33,10 +33,12 @@
 - [x] Локальный `.venv` создан; CUDA-PyTorch 2.14, пакеты установлены; `requirements.lock.txt` сгенерирован.
 - [x] Cоздан `.env` (gitignored), account_id записан; CA-bundle Минцифры собран; REST проверен с `verify=True`.
 - [x] Токен проверен: read-only, `ACCOUNT_ACCESS_LEVEL_READ_ONLY`; полный доступ отсутствует.
+- [x] **Цикл 1 завершён: data-адаптеры** (`src/nn_robot/data/`: transport, moex_iss, tinkoff_rest), `configs/data_sources.yaml`, `check_env.py` блок data_modules; тесты (115 passed); спецификация `docs/architecture/data-ingest.md`; verification [VER-20261128-002](verification/VER-20261128-002-data-adapters.md) — **6 PASS** (A1-F..A6-F), заморожено `0a9d2b6`, merged в main.
+- [x] Smoke (read-only токен + CA): ISS listing 536, specs SiZ6 28 ключей, buysellfee 3.81 ₽, candles SiZ6 tz-UTC, daily 230; T-Invest futures 608, accounts, margin — все PASS.
 - [ ] **Безопасность:** read-only токен случайно попал в вывод сессии — отозвать/перевыпустить.
 - [ ] Full-access trade-токен (текущий read-only), пополнение до 250 000 ₽, маржинальная торговля, sandbox.
 - [ ] Проверка стоп-заявок на боевом контуре 1 контрактом.
-- [ ] Первый ingest и data quality report.
+- [ ] **Первый ingest истории (2019–2026, чанкование окон) + universe-снимок + data quality report** (cycle 2, шаг B плана).
 
 ## 3. Проверенные факты
 
@@ -67,12 +69,17 @@
 
 ### Текущие блокеры research (Phase 1–4)
 
-1. **Данные:** нет ingest истории, манифестов и data quality report.
+1. **Данные:** адаптеры готовы (VER-20261128-002 6 PASS), но НЕТ ingest истории (2019–2026), universe-снимка и data quality report.
 2. **Метки/бэктест:** не реализованы triple-barrier, cost model и event-driven backtest.
 3. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
-4. **Качество ISS:** проверить `first_1min_candle_date`, пропуски, аукционы, выходные, вечные фьючерсы.
+4. **Качество ISS:** проверить `first_1min_candle_date`, пропуски, аукционы, выходные, вечные фьючерсы (в data quality).
 5. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию.
 6. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
+
+### Открытые LOW data-адаптеров (трекер cycle 2, не блокируют)
+
+- `ssl.SSLError` ретраится как Transient (лучше Permanent); bucket capacity==rate → burst до 2×; битый zip остаётся на диске при DataError; absolute data_root допустим конфигом (не активирован); candles не фильтруются [start,end] на клиенте.
+- Требование cycle 2: при загрузке истории **чанковать окна** (PageLimitError — не resume, а признак перебора окна).
 
 ### Live-предпосылки (отложены до G7+G8, сейчас НЕ нужны)
 
@@ -83,15 +90,15 @@
 
 ## 5. Следующие 10 действий
 
-1. Написать `src/nn_robot/data/tinkoff_rest.py` (REST, CA bundle, rate limiter) + smoke test.
-2. Написать `src/nn_robot/data/moex_iss.py` (HTTPS/CA, pagination, retry, manifest).
-3. Собрать universe-снимок и отчёт по ликвидности/ГО/комиссиям (250 тыс. — только параметр sizing).
-4. Реализовать triple-barrier labeling + unit-тесты на отсутствие утечек.
-5. Реализовать cost/slippage model и golden-тест на Si.
-6. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT).
-7. Собрать data quality report и подписать G1/G2.
+1. ✅ ~~Написать `src/nn_robot/data/tinkoff_rest.py` + smoke~~ — готово (VER-20261128-002 6 PASS).
+2. ✅ ~~Написать `src/nn_robot/data/moex_iss.py` + smoke~~ — готово.
+3. Реализовать цикл 2 (шаг B): ingest истории 2019–2026 (ISS candles/daily/history, чанкование окон) с манифестами + скрипт `scripts/ingest.py`; test >= 100 сделок учтём на бэктесте.
+4. Собрать universe-снимок и отчёт по ликвидности/ГО/комиссиям (250 тыс. — только параметр sizing) + data quality report; подписать G1/G2.
+5. Реализовать triple-barrier labeling + unit-тесты на отсутствие утечек.
+6. Реализовать cost/slippage model и golden-тест на Si.
+7. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT).
 8. Обучить baseline на GPU, purged CV; только потом TCN/Transformer.
-9. Запустить 3 волны проверки по 2 субагента для первого материального артефакта.
+9. (VER-20261128-001 bootstrap всё ещё не закрыт; VER-20261128-002 закрыт 6 PASS.)
 10. Live-предпосылки (токен/деньги/маржа) — только после G7.
 
 ## 6. Принятые решения

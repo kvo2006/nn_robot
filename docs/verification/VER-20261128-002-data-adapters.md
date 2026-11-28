@@ -2,10 +2,10 @@
 
 - **Артефакт:** `src/nn_robot/data/` (transport.py, moex_iss.py, tinkoff_rest.py), `configs/data_sources.yaml`, расширение `scripts/check_env.py`, тесты `test_transport.py`, `test_moex_iss.py`, `test_tinkoff_rest.py`, `test_data_adversarial.py`
 - **Спецификация:** [docs/architecture/data-ingest.md](../architecture/data-ingest.md)
-- **Git SHA:** `48ffd99` (ветка `wip/data-adapters`, pushed to origin)
+- **Git SHA:** `6d4c21a` (ветка `wip/data-adapters`; `48ffd99` → `5dd9aa9` (A2) → `6d4c21a` (A3/A4), pushed)
 - **Автор (не проверяет):** субагент T-1 (имплементация и фикс); adversarial — T-2
 - **Оркестратор:** opencode
-- **Статус:** `VERIFICATION IN PROGRESS` — A1–A6 запущены параллельно, артефакт заморожен на 48ffd99
+- **Статус:** `VERIFICATION IN PROGRESS` — артефакт заморожен на `6d4c21a`; A1-RE/A2-RE PASS, A3/A4 — фиксы внесены, повтор всех 3 волн
 - **Критерии приёмки:** §10 спецификации: pytest exit 0 >= 15 тестов; check_env --strict exit 0; импорты клиентов OK; grep-запреты пусты (`CERT_NONE`, `verify=False`, `C:\`, `_create_unverified_context`); smoke ISS + T-Invest с read-only токеном и CA bundle; манифест с обязательными полями; docs-as-code в одном коммите
 
 ## Scope
@@ -20,7 +20,7 @@
 
 | Проверка | Результат | Где |
 |---|---|---|
-| pytest (full suite) | **73 passed**, exit 0 | `logs/console/20261128_164744_-m.log` |
+| pytest (full suite) | **83 passed**, exit 0 (после фикса A3/A4) | `logs/console/20261128_181747_-m.log` |
 | check_env --strict | exit 0, `data_modules` OK, GPU RTX 5060 Ti bf16 | `logs/env/20261128T134747Z/` |
 | Smoke ISS listing | 536 строк, одностраничный fetch, без ранвея | `logs/console/20261128_164855_.tmp_smoke_data.py.log` |
 | Smoke ISS specs/buy/sell | `get_security_specs(SiZ6)` — 28 ключей; `BUYSELLFEE=3.81` (совпадает с STATE) | там же |
@@ -28,7 +28,7 @@
 | Smoke ISS daily | SiZ6 2026: 230 строк | там же |
 | Smoke T-Invest | futures 608 строк, accounts, margin — PASS (read-only токен + CA) | там же |
 | Manifest | все поля §8: source/dataset/url/params/ingest_ts_utc/rows/min_ts/max_ts/sha256/schema_version/git_sha; повторная запись → FileExistsError | `.tmp/smoke_manifest/manifest.json` |
-| Grep безопасность | src/: 0 совпадений `CERT_NONE`/`verify=False`/`_create_unverified_context`/`C:\`; configs/: слово `CERT_NONE` только в 2 комментариях-запретах (`base.yaml:50`, `execution.yaml:13`), директивы `verify: true`/`allow_insecure: false` | консоль + A1 |
+| Grep безопасность | src/: 0 совпадений `CERT_NONE`/`verify=False`/`_create_unverified_context`/`C:\`; configs/: слово `CERT_NONE` только в 3 комментариях-запретах (`base.yaml:50`, `execution.yaml:13`, `configs/certs/README.md:15`), директивы `verify: true`/`allow_insecure: false` | консоль + A1/A1-RE |
 | Git | `wip/data-adapters` @ `48ffd99`, 14 файлов, 2693 insertions, без секретов в diff | `git show --stat` |
 
 ## История провалов (фиксируется, не скрывается)
@@ -40,19 +40,34 @@
 - `get_candles` 0 строк в smoke #1 — НЕ баг кода (строки: probe использовал `92F7`=AI92 с пустым окном); probe `SiZ6` подтвердил корректность пагинации.
 - Регресс-тесты добавлены до фикса (TDD: сначала воспроизводят баг): listing single-request (игнорирует start), empty/missing block fail-fast, specs из блока securities, manifest FRSTTRADE-range.
 
+**Фикс A2 (2026-11-28, commit `5dd9aa9`) — 4 бага из независимого ревью:**
+1. **[HIGH] timezone:** `moex_iss.py` candles `begin` — naive-строки ISS (Europe/Moscow) трактовались как UTC (сдвиг +3ч в манифест). Исправлено `tz_localize("Europe/Moscow").tz_convert("UTC")`; проверено live: 06:59 MSK → 03:59Z, вечерняя сессия 23:50 MSK → 20:50Z.
+2. **[MED] ISS rate limit:** `rate_limit_per_second: 50` применялся как 50/мин (замер 49.6/мин). Исправлено per_seconds=1.0 (50/с).
+3. **[MED] тип 4xx:** голый `HTTPError` → обёртка: 429/5xx `TransientError`, прочие 4xx `PermanentError` (§3.6).
+4. **[MED, sec] http-guard T-Invest:** добавлен fail-fast на `http://` base_url (Bearer по открытому каналу запрещён; `allow_http` нет).
+- Все 4 воспроизведены регресс-тестами до фикса (5 FAIL на старом коде → PASS после); 73 → 79 passed. Повторно запускаются все 3 волны (изменение логики).
+
+**Фикс A3/A4 (2026-11-28, Волна 2 findings, сходятся в `get_history_year` + tz-конфиг):**
+- **A3 (FAIL):** `get_history_year` (tinkoff_rest.py:229,232) `write_bytes`/`extractall` выполняются ДО guard `write_manifest` (:234) → повторный запуск тихо перезаписывает zip (sha `fb452c4e`→`b2aeff0a`), FileExistsError поднимается после мутации, манифест-`sha256` рассинхронизируется. Исправление: guard `forbid_overwrite` — до любой записи/распаковки.
+- **A4 (FAIL D1):** `get_history_year` (tinkoff_rest.py:219) для 4xx/5xx отдаёт голый `urllib.error.HTTPError` вместо `PermanentError`/`TransientError` (нарушение §3.6, data-ingest.md:40); ретрай работает верно. Исправление: маппинг по образцу `_request`.
+- **LOW (A2-RE):** tz `tz_localize("Europe/Moscow")` захардкожен (moex_iss.py:315), не из конфига `timezone_session`.
+- После фикса — повтор всех 3 волн (изменение логики).
+
 ## Волна 1 — воспроизведение и корректность
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A1 | Независимо воспроизвести: pytest, check_env, ISS-проб (public, без токена) с нуля | **PASS** | 73 passed; 536/28/2005/3.81/230; manifest+FileExistsError; no-token fail-fast. `logs/verification/VER-20261128-002/A1.md` |
-| A2 | Ревью кода против спецификации data-ingest.md и ADR-0001/0007 | **FAIL** | 4 бага: HIGH tz (begin MSK→UTC, moex_iss.py:296); MED ISS rate 50/н vs 50/с (:72); MED 4xx→PermanentError (:96-101); MED sec guard http:// в T-Invest (tinkoff_rest.py:124). `logs/verification/VER-20261128-002/A2.md` |
+| A1 / A1-RE | Независимо воспроизвести: pytest, check_env, ISS-проб (public, без токена) с нуля | **PASS / PASS** | Оригинал (48ffd99): 73 passed; 536/28/2005/3.81/230; manifest+FileExistsError; no-token fail-fast. Повтор (5dd9aa9): все 4 фикса подтверждены (tz −3ч, лимитер 20.5мс, 4xx-маппинг, http-guard), 79 passed. `logs/verification/VER-20261128-002/A1.md`, `A1-RE.md` |
+| A2 / A2-RE | Ревью кода против спецификации data-ingest.md и ADR-0001/0007 | **FAIL / PASS** | A2: 4 бага (HIGH tz, MED rate 50/н vs 50/с, MED 4xx→PermanentError, MED sec http-guard) → исправлены. A2-RE: пункты 1–12 PASS, баги закрыты, регрессий нет. `logs/verification/VER-20261128-002/A2.md`, `A2-RE.md` |
 
 ## Волна 2 — данные и безопасность
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A3 | Point-in-time, UTC, манифесты, идемпотентность, нет absolute paths, dedup/порядок | PENDING | — |
-| A4 | Лимиты API (300/100/50, ISS 50/с), retry/backoff, RateLimiter, математика пагинации | PENDING | — |
+| A3 | Point-in-time, UTC, манифесты, идемпотентность, нет absolute paths, dedup/порядок | **FAIL → фикс внесён (6d4c21a), повтор** | `get_history_year` писал/распаковывал zip ДО guard манифеста (tinkoff_rest.py:229,232) → повторная запись мутировала zip, sha рассинхронизировался. Guard перенесён в начало метода. `logs/verification/VER-20261128-002/A3.md` |
+| A4 | Лимиты API (300/100/50, ISS 50/с), retry/backoff, RateLimiter, математика пагинации | **FAIL (D1) → фикс внесён (6d4c21a), повтор** | `get_history_year` для 4xx отдавал голый `HTTPError` вместо `PermanentError` (§3.6); исправлен маппинг по образцу `_request`. Остальное A4 — PASS (лимитеры 20.2мс/200.9мс ≤2%, retry, пагинация, sha256). `logs/verification/VER-20261128-002/A4.md` |
+
+Фиксы A3/A4: commit `6d4c21a` (83 passed; tz-конфиг `timezone_session`/`timezone_storage` вместо хардкода — LOW от A2-RE). Повторный прогон Волн 1–3 — на `6d4c21a`.
 
 ## Волна 3 — адверсариальная и операционная
 

@@ -208,3 +208,83 @@ def test_readonly_client_exposes_no_order_methods(client) -> None:
     for name in ("post_order", "post_stop_order", "cancel_order", "get_trades",
                  "get_portfolio"):
         assert not hasattr(client, name), f"execution method leaked: {name}"
+
+
+def _make_history_zip(timestamp: str, price: int) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(
+            "data.csv",
+            "UTC,open,close,high,low,volume\n"
+            f"{timestamp},1,{price},1,1,5\n",
+        )
+    return buffer.getvalue()
+
+
+def test_history_year_idempotent_second_call_refuses_before_mutation(
+    monkeypatch, tmp_path: Path
+) -> None:
+    """Bug A regression (A3): a second ingest into the same dir must refuse
+    BEFORE any write - zip bytes/sha256, mtime and extracted files stay intact
+    (the repeated call may not even reach the network)."""
+    first = _make_history_zip("2026-01-05T07:00:00Z", 1)
+    second = _make_history_zip("2026-02-05T07:00:00Z", 9)  # different bytes
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+    calls: list = []
+
+    def fake_open(req, timeout):
+        calls.append(req)
+        return FakeResp(first if len(calls) == 1 else second)
+
+    monkeypatch.setattr(c, "_http_open", fake_open)
+
+    out_dir = c.get_history_year("ABC123", 2026)
+    zip_path = out_dir / "ABC123_2026.zip"
+    data_path = out_dir / "data.csv"
+    sha_before = tr.sha256_file(zip_path)
+    mtime_before = zip_path.stat().st_mtime_ns
+    content_before = data_path.read_text(encoding="utf-8")
+    assert "2026-01-05" in content_before
+
+    with pytest.raises(FileExistsError):
+        c.get_history_year("ABC123", 2026)
+
+    assert len(calls) == 1, "refused second call must not hit the network"
+    assert tr.sha256_file(zip_path) == sha_before, "zip was rewritten"
+    assert zip_path.stat().st_mtime_ns == mtime_before, "zip mtime changed"
+    assert data_path.read_text(encoding="utf-8") == content_before, "files rewritten"
+
+
+def test_history_year_400_is_permanent_error(monkeypatch, tmp_path: Path) -> None:
+    """Bug B regression (A4): a 400 surfaces as PermanentError (spec §3.6), not
+    a bare HTTPError, and is NOT retried."""
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+    calls: list = []
+
+    def fake_open(req, timeout):
+        calls.append(req)
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, None)
+
+    monkeypatch.setattr(c, "_http_open", fake_open)
+    with pytest.raises(tr.PermanentError):
+        c.get_history_year("ABC123", 2026)
+    assert len(calls) == 1
+
+
+def test_history_year_429_retries_then_transient(monkeypatch, tmp_path: Path) -> None:
+    """Bug B regression (A4): a 429 becomes TransientError, is retried, and after
+    exhausting attempts surfaces as TransientError (attempts=2 -> 2 calls)."""
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+    monkeypatch.setattr(
+        c, "_retry", {"attempts": 2, "base_delay_s": 0.001, "max_delay_s": 0.01}
+    )
+    calls: list = []
+
+    def fake_open(req, timeout):
+        calls.append(req)
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+
+    monkeypatch.setattr(c, "_http_open", fake_open)
+    with pytest.raises(tr.TransientError):
+        c.get_history_year("ABC123", 2026)
+    assert len(calls) == 2

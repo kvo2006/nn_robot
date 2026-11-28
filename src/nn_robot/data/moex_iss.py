@@ -43,6 +43,22 @@ _DEFAULTS: dict[str, Any] = {
 
 SCHEMA_VERSION = "1.0"
 
+# Defaults mirror data_sources.yaml §7 (timezone_session / timezone_storage).
+_DEFAULT_TIMEZONE_SESSION = "Europe/Moscow"
+_DEFAULT_TIMEZONE_STORAGE = "UTC"
+
+
+def _config_tz(config: dict[str, Any] | None, key: str, default: str) -> str:
+    """Read a timezone key from ``config`` (a full ``data_sources`` mapping or
+    the ``moex_iss`` section itself) or fall back to ``default``."""
+    if not isinstance(config, dict):
+        return default
+    src = config.get("data_sources") if isinstance(config.get("data_sources"), dict) else config
+    if not isinstance(src, dict):
+        return default
+    value = src.get(key)
+    return value if isinstance(value, str) and value else default
+
 
 class MoexIssClient:
     """Read-only client for MOEX ISS futures data.
@@ -75,6 +91,14 @@ class MoexIssClient:
         )
         self._ssl = make_ssl_context()
         self._timeout = DEFAULT_TIMEOUT_S
+        # Timezone pair (spec §7): ISS candle `begin` is naive session wall time;
+        # it is localized to the session tz and stored in the storage tz (UTC).
+        self._timezone_session = _config_tz(
+            config, "timezone_session", _DEFAULT_TIMEZONE_SESSION
+        )
+        self._timezone_storage = _config_tz(
+            config, "timezone_storage", _DEFAULT_TIMEZONE_STORAGE
+        )
         scheme = urllib.parse.urlparse(self._base_url).scheme
         if scheme == "http":
             if not self._allow_http:
@@ -307,13 +331,14 @@ class MoexIssClient:
 
         def transform(df: pd.DataFrame) -> pd.DataFrame:
             if not df.empty:
-                # ISS `begin` is naive MSK wall time (Europe/Moscow, fixed +3,
-                # no DST): localize, then convert so storage is UTC tz-aware
+                # ISS `begin` is naive wall time in the session timezone
+                # (default Europe/Moscow, fixed +3, no DST): localize, then
+                # convert to the storage timezone (UTC) so storage is tz-aware
                 # (spec §3.5) and joins with T-Invest line up to the minute.
                 df["begin"] = (
                     pd.to_datetime(df["begin"])
-                    .dt.tz_localize("Europe/Moscow")
-                    .dt.tz_convert("UTC")
+                    .dt.tz_localize(self._timezone_session)
+                    .dt.tz_convert(self._timezone_storage)
                 )
                 df = (df.drop_duplicates(subset=["begin"])
                         .sort_values("begin")

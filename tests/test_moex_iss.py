@@ -266,6 +266,27 @@ def test_candle_begin_msk_shifted_to_utc(monkeypatch, tmp_path: Path) -> None:
     assert doc["max_ts_utc"] == "2026-11-24T06:55:00+00:00"
 
 
+def test_candle_tz_session_from_config(monkeypatch) -> None:
+    """Bug C regression (A2-RE): timezone_session/timezone_storage come from
+    config (data_sources §7), not a hardcoded zone; defaults are
+    Europe/Moscow + UTC (previous behaviour preserved)."""
+    client = MoexIssClient(config={"timezone_session": "Asia/Tokyo",
+                                   "timezone_storage": "UTC"})
+    rows = [["2026-11-24 09:55:00", 85450.0, 85570.0, 85400.0, 85500.0, 10, 850000.0]]
+
+    def fake_get_json(url: str) -> dict:
+        return {"candles": {"columns": CANDLE_COLUMNS, "data": rows}}
+
+    monkeypatch.setattr(client, "_get_json", fake_get_json)
+    df = client.get_candles("SiH7", date(2026, 11, 24), date(2026, 11, 24))
+    # Asia/Tokyo = UTC+9 (no DST): 09:55 wall time -> 00:55 UTC
+    assert df["begin"].iloc[0] == pd.Timestamp("2026-11-24T00:55:00Z")
+    # defaults keep the follow-up-2 behaviour (Europe/Moscow -> UTC)
+    default = _client()
+    assert default._timezone_session == "Europe/Moscow"
+    assert default._timezone_storage == "UTC"
+
+
 def test_moex_limiter_is_per_second() -> None:
     """Bug 2 regression: ``rate_limit_per_second: 50`` must build a 50 requests
     PER SECOND limiter (per_seconds=1.0), not 50 per minute (60.0)."""

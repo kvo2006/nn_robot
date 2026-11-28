@@ -205,10 +205,21 @@ class TinkoffRestClient:
         GET {history_base_url}?figi=..&year=.. returns a ZIP; it is stored as
         ``<figi>_<year>.zip``, extracted into data/raw/tinkoff/history/
         <figi>/<year>/, and a manifest is written. Returns the extraction dir.
+
+        Idempotent (spec §8): if ``manifest.json`` already exists the call
+        refuses with FileExistsError BEFORE any download/write/extract, so the
+        zip and the extracted tree are never silently overwritten.
         """
         params = {"figi": str(figi), "year": int(year)}
         url = f"{self._history_base_url}?{urllib.parse.urlencode(params)}"
         out_dir = self._history_root / str(figi) / str(year)
+        # guard FIRST: no mutation of any existing artefacts on a repeat ingest
+        manifest_target = out_dir / "manifest.json"
+        if manifest_target.exists():
+            raise FileExistsError(
+                f"manifest already exists: {manifest_target} (idempotent ingest; "
+                "refusing to overwrite)"
+            )
         out_dir.mkdir(parents=True, exist_ok=True)
         zip_path = out_dir / f"{figi}_{year}.zip"
         req = urllib.request.Request(url, method="GET")
@@ -216,7 +227,16 @@ class TinkoffRestClient:
 
         def run() -> bytes:
             self._limiters["candles"].acquire()
-            resp = self._http_open(req, self._timeout)
+            try:
+                resp = self._http_open(req, self._timeout)
+            except urllib.error.HTTPError as exc:
+                # spec §3.6: 429/5xx -> TransientError (retried by retry_call),
+                # other HTTP errors -> PermanentError (no retry). Never a bare
+                # HTTPError; no token/credentials in the message.
+                code = exc.code
+                if code in (429, 500, 502, 503, 504):
+                    raise TransientError(f"tinkoff history GET HTTP {code}") from exc
+                raise PermanentError(f"tinkoff history GET HTTP {code}") from exc
             try:
                 logger.info("tinkoff history GET %s -> %s", "history-data",
                             getattr(resp, "status", 200))

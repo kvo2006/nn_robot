@@ -25,7 +25,8 @@
 4. Все длительные расчёты — **только на GPU** (RTX 5060 Ti 16 ГБ, CUDA). CPU — только I/O, валидация данных и короткие тесты.
 5. Test-период **не более 15%** и используется **ровно один раз**. После успешного test артефакт готов к немедленному запуску без дообучения.
 
-Полные правила: [docs/RULES.md](docs/RULES.md) и [.clinerules](.clinerules).
+Полные правила: [docs/RULES.md](docs/RULES.md).
+opencode автоматически читает [AGENTS.md](AGENTS.md) и [opencode.jsonc](opencode.jsonc).
 
 ## Быстрый старт (Phase 0)
 
@@ -48,7 +49,8 @@
 
 ```text
 nn_robot/
-  .clinerules              # операционные правила для агентов (всегда в контексте)
+  AGENTS.md                # операционные правила для opencode
+  opencode.jsonc           # instructions: STATE + RULES
   configs/                 # YAML-конфиги: данные, сплит, риск, издержки, исполнение
   data/                    # raw / interim / processed / reference (крупное — gitignored)
   artifacts/               # модели, бэктесты, отчёты (крупное — gitignored)
@@ -65,6 +67,8 @@ nn_robot/
 
 - [План проекта](docs/PROJECT_PLAN.md)
 - [Правила проекта](docs/RULES.md)
+- [AGENTS.md для opencode](AGENTS.md)
+- [opencode.jsonc](opencode.jsonc)
 - [Текущее состояние](docs/STATE.md)
 - [Индекс документации](docs/README.md)
 - [ADR-0003: сплит 70/15/15 и немедленный запуск](docs/decisions/ADR-0003-split-and-deploy.md)

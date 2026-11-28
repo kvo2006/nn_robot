@@ -2,14 +2,14 @@
 
 - **Артефакт:** документация + каркас Phase 0
 - **Git SHA:** нет коммита (worktree untracked)
-- **Автор (не проверяет):** Cline (оркестратор)
+- **Автор (не проверяет):** opencode (оркестратор)
 - **Статус:** `PENDING` — 6 независимых субагентов ещё не запускались
 - **Ревизия:** после аудита и настройки окружения 2026-11-28 (Wilson gate 0.60, expectancy 0.75R, fit train+val, 18:55, sandbox/2019, REST+CA, read-only token)
 - **Критерии:** соответствие требованиям пользователя; split 70/15/15; val/test <= 15%; 3×2; хранение внутри проекта; GPU-only; немедленный запуск после test
 
 ## Scope
 
-- `docs/PROJECT_PLAN.md`, `docs/RULES.md`, `.clinerules`, `AGENTS.md`, `README.md`, `docs/STATE.md`
+- `docs/PROJECT_PLAN.md`, `docs/RULES.md`, `AGENTS.md`, `opencode.jsonc`, `README.md`, `docs/STATE.md`
 - `configs/*.yaml`
 - `scripts/run.ps1`, `scripts/bootstrap.ps1`, `scripts/check_env.py`
 - `tests/test_validation_split.py`

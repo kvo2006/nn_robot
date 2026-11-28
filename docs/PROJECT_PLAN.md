@@ -868,6 +868,7 @@ execution adapter -> mock broker -> paper/shadow -> runbooks -> live
 - Ежедневный journal; еженедельная сводка; ежемесячный обзор рисков.
 - Язык документации — русский; идентификаторы кода/комментарии — английский.
 - Ссылки только относительные; абсолютные пути и `%TEMP%` запрещены.
+- **opencode** читает `AGENTS.md` + `opencode.jsonc` (`instructions`: `docs/STATE.md`, `docs/RULES.md`). Другие агенты используют `AGENTS.md` и `docs/RULES.md`.
 
 ### 12.5. Definition of Done задачи
 

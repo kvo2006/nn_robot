@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import http.client
 import urllib.error
 import zipfile
 from datetime import datetime, timezone
@@ -164,6 +165,11 @@ def test_history_year_downloads_extracts_and_manifests(client, monkeypatch,
     assert manifest["sha256"] == tr.sha256_file(zip_path)
     assert manifest["rows"] == 1
     assert manifest["git_sha"]
+    # LOW A3-RE2: min/max must come from the extracted csv, not be null
+    assert manifest["min_ts_utc"] is not None
+    assert manifest["max_ts_utc"] is not None
+    assert manifest["min_ts_utc"].startswith("2026-01-05")
+    assert manifest["min_ts_utc"] <= manifest["max_ts_utc"]
 
 
 def test_margin_attributes_uses_account(client, monkeypatch) -> None:
@@ -287,4 +293,158 @@ def test_history_year_429_retries_then_transient(monkeypatch, tmp_path: Path) ->
     monkeypatch.setattr(c, "_http_open", fake_open)
     with pytest.raises(tr.TransientError):
         c.get_history_year("ABC123", 2026)
+    assert len(calls) == 2
+
+
+class _GarbageResp(FakeResp):
+    """2xx-looking response whose body is not JSON."""
+
+    def __init__(self) -> None:
+        super().__init__(b"{ definitely not json")
+
+
+# ---------------------------------------------------------------------------
+# D1 [MAJOR]: transport failures wrap into TransientError (spec §3.6), never a
+# bare URLError/TimeoutError/ConnectionResetError/IncompleteRead; malformed
+# JSON from a 2xx response is transient (retried).
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("exc", [
+    urllib.error.URLError("dns failure"),
+    TimeoutError("read timeout"),
+    ConnectionResetError("connection reset"),
+    http.client.IncompleteRead(b"partial body"),
+])
+def test_request_wraps_transport_errors_as_transient(client, monkeypatch, exc) -> None:
+    def boom(req, timeout):
+        raise exc
+
+    monkeypatch.setattr(client, "_http_open", boom)
+    with pytest.raises(tr.TransientError):
+        client._request("POST", "UsersService/GetAccounts", body={})
+
+
+def test_request_wraps_json_decode_error_as_transient(client, monkeypatch) -> None:
+    monkeypatch.setattr(client, "_http_open", lambda req, timeout: _GarbageResp())
+    with pytest.raises(tr.TransientError):
+        client._request("POST", "UsersService/GetAccounts", body={})
+
+
+def test_incomplete_read_retried_then_transient(client, monkeypatch) -> None:
+    monkeypatch.setattr(
+        client, "_retry", {"attempts": 3, "base_delay_s": 0.001, "max_delay_s": 0.01}
+    )
+    calls = {"n": 0}
+
+    def boom(req, timeout):
+        calls["n"] += 1
+        raise http.client.IncompleteRead(b"partial")
+
+    monkeypatch.setattr(client, "_http_open", boom)
+    with pytest.raises(tr.TransientError):
+        client.get_accounts()
+    assert calls["n"] == 3
+
+
+def test_json_decode_retried_then_transient(client, monkeypatch) -> None:
+    monkeypatch.setattr(
+        client, "_retry", {"attempts": 3, "base_delay_s": 0.001, "max_delay_s": 0.01}
+    )
+    calls = {"n": 0}
+
+    def boom(req, timeout):
+        calls["n"] += 1
+        return _GarbageResp()
+
+    monkeypatch.setattr(client, "_http_open", boom)
+    with pytest.raises(tr.TransientError):
+        client.get_accounts()
+    assert calls["n"] == 3
+
+
+@pytest.mark.parametrize("exc", [
+    urllib.error.URLError("dns failure"),
+    TimeoutError("timeout"),
+    ConnectionResetError("reset"),
+    http.client.IncompleteRead(b"partial"),
+])
+def test_history_year_wraps_transport_errors_as_transient(
+    monkeypatch, tmp_path: Path, exc
+) -> None:
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+
+    def boom(req, timeout):
+        raise exc
+
+    monkeypatch.setattr(c, "_http_open", boom)
+    with pytest.raises(tr.TransientError):
+        c.get_history_year("ABC123", 2026)
+
+
+# ---------------------------------------------------------------------------
+# LOW A2-RE2: naive datetimes are a fail-fast TypeError, not a silent +3 shift.
+# ---------------------------------------------------------------------------
+def test_candles_naive_datetime_rejected(client, monkeypatch) -> None:
+    monkeypatch.setattr(client, "_http_open", lambda req, timeout: FakeResp(b'{"candles":[]}'))
+    with pytest.raises(TypeError, match="timezone-aware"):
+        client.get_candles(
+            "FIGI1", "CANDLE_INTERVAL_1_MIN",
+            datetime(2026, 1, 1, 10, 0), datetime(2026, 1, 1, 11, 0),
+        )
+    # tz-aware arguments still work
+    df = client.get_candles(
+        "FIGI1", "CANDLE_INTERVAL_1_MIN",
+        datetime(2026, 1, 1, 10, 0, tzinfo=timezone.utc),
+        datetime(2026, 1, 1, 11, 0, tzinfo=timezone.utc),
+    )
+    assert isinstance(df, pd.DataFrame)
+
+
+# ---------------------------------------------------------------------------
+# D5 [LOW]: a broken/empty archive is a DataError, never a silent empty smell;
+# a valid-but-empty archive is handled explicitly with a rows=0 manifest.
+# ---------------------------------------------------------------------------
+def test_history_year_broken_zip_raises_data_error(monkeypatch, tmp_path: Path) -> None:
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+    monkeypatch.setattr(c, "_http_open",
+                        lambda req, timeout: FakeResp(b"not a zip archive at all"))
+    with pytest.raises(tr.DataError):
+        c.get_history_year("ABC123", 2026)
+
+
+def test_history_year_empty_valid_zip_manifest_rows_zero(monkeypatch,
+                                                        tmp_path: Path) -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w"):
+        pass  # a valid archive with zero members -> explicit empty handling
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+    monkeypatch.setattr(c, "_http_open",
+                        lambda req, timeout: FakeResp(buffer.getvalue()))
+    out_dir = c.get_history_year("ABC123", 2026)
+    manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["rows"] == 0
+
+
+# ---------------------------------------------------------------------------
+# LOW A3-RE2 / A6: history_year min/max from the data csv, and
+# manifest.forbid_overwrite from config.
+# ---------------------------------------------------------------------------
+def test_history_year_forbid_overwrite_false_allows_second(monkeypatch,
+                                                           tmp_path: Path) -> None:
+    """A6: forbid_overwrite=false -> a second ingest overwrites (no error);
+    the default stays 'refuse' (covered by the idempotency test above)."""
+    c = TinkoffRestClient(token=TOKEN, config={
+        "data_root": str(tmp_path),
+        "manifest": {"forbid_overwrite": False},
+    })
+    first = _make_history_zip("2026-01-05T07:00:00Z", 1)
+    second = _make_history_zip("2026-02-05T07:00:00Z", 9)
+    calls: list = []
+
+    def fake_open(req, timeout):
+        calls.append(req)
+        return FakeResp(first if len(calls) == 1 else second)
+
+    monkeypatch.setattr(c, "_http_open", fake_open)
+    c.get_history_year("ABC123", 2026)
+    c.get_history_year("ABC123", 2026)  # must NOT raise
     assert len(calls) == 2

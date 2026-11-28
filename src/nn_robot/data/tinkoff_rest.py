@@ -25,12 +25,17 @@ from nn_robot.data.transport import (
     DEFAULT_TIMEOUT_S,
     DEFAULT_TINKOFF_LIMITS,
     PROJECT_ROOT,
+    TRANSIENT_READ_ERRORS,
+    DataError,
     PermanentError,
     RateLimiter,
     RateLimits,
     TransientError,
     make_ssl_context,
+    manifest_config,
     merged_section,
+    read_binary_body,
+    read_json_body,
     repo_git_sha,
     retry_call,
     sha256_file,
@@ -87,6 +92,11 @@ class TinkoffRestClient:
                 f"{' or '.join(TOKEN_ENV_NAMES)}"
             )
         self._account_id = account_id or os.environ.get(ACCOUNT_ENV_NAME)
+        # A6: ``manifest.forbid_overwrite`` from config (default True): keeps
+        # repeat ingest refusal symmetric with MoexIssClient.
+        self._forbid_overwrite = bool(
+            manifest_config(config).get("forbid_overwrite", True)
+        )
         rl = cfg.get("rate_limits") or {}
         self._rate_limits = RateLimits(
             candles_per_minute=int(rl.get("candles_per_minute", DEFAULT_TINKOFF_LIMITS.candles_per_minute)),
@@ -150,13 +160,16 @@ class TinkoffRestClient:
                 if code in (429, 500, 502, 503, 504):
                     raise TransientError(f"tinkoff REST {method} {path} HTTP {code}") from exc
                 raise PermanentError(f"tinkoff REST {method} {path} HTTP {code}") from exc
+            except TRANSIENT_READ_ERRORS as exc:
+                raise TransientError(
+                    f"tinkoff REST {method} {path}: transport failure (retryable)"
+                ) from exc
             try:
                 status = getattr(resp, "status", 200)
                 logger.info("tinkoff REST %s %s -> %s", method, path, status)
-                raw = resp.read()
                 if binary:
-                    return raw
-                return json.loads(raw.decode("utf-8"))
+                    return read_binary_body(resp, context=f"tinkoff REST {method} {path}")
+                return read_json_body(resp, context=f"tinkoff REST {method} {path}")
             finally:
                 if hasattr(resp, "close"):
                     resp.close()
@@ -183,6 +196,11 @@ class TinkoffRestClient:
 
     def get_candles(self, figi: str, interval: str, from_utc: datetime,
                     to_utc: datetime) -> pd.DataFrame:
+        # LOW A2-RE2: naive datetimes would be interpreted as local (+3) by
+        # astimezone; fail fast instead of silently shifting the window.
+        for name, value in (("from_utc", from_utc), ("to_utc", to_utc)):
+            if not isinstance(value, datetime) or value.tzinfo is None:
+                raise TypeError("from_utc/to_utc must be timezone-aware UTC")
         resp = self._request(
             "POST", "MarketDataService/GetCandles",
             body={
@@ -205,17 +223,21 @@ class TinkoffRestClient:
         GET {history_base_url}?figi=..&year=.. returns a ZIP; it is stored as
         ``<figi>_<year>.zip``, extracted into data/raw/tinkoff/history/
         <figi>/<year>/, and a manifest is written. Returns the extraction dir.
+        The manifest min/max timestamps come from the extracted csv (A3-RE2);
+        a broken/not-a-zip payload raises :class:`DataError` (D5), while a
+        valid-but-empty archive is handled explicitly (rows=0 manifest).
 
-        Idempotent (spec §8): if ``manifest.json`` already exists the call
-        refuses with FileExistsError BEFORE any download/write/extract, so the
-        zip and the extracted tree are never silently overwritten.
+        Idempotent (spec §8): when ``manifest.forbid_overwrite`` is true (the
+        default) and ``manifest.json`` already exists the call refuses with
+        FileExistsError BEFORE any download/write/extract, so the zip and the
+        extracted tree are never silently overwritten.
         """
         params = {"figi": str(figi), "year": int(year)}
         url = f"{self._history_base_url}?{urllib.parse.urlencode(params)}"
         out_dir = self._history_root / str(figi) / str(year)
         # guard FIRST: no mutation of any existing artefacts on a repeat ingest
         manifest_target = out_dir / "manifest.json"
-        if manifest_target.exists():
+        if self._forbid_overwrite and manifest_target.exists():
             raise FileExistsError(
                 f"manifest already exists: {manifest_target} (idempotent ingest; "
                 "refusing to overwrite)"
@@ -237,33 +259,68 @@ class TinkoffRestClient:
                 if code in (429, 500, 502, 503, 504):
                     raise TransientError(f"tinkoff history GET HTTP {code}") from exc
                 raise PermanentError(f"tinkoff history GET HTTP {code}") from exc
+            except TRANSIENT_READ_ERRORS as exc:
+                raise TransientError(
+                    "tinkoff history GET: transport failure (retryable)"
+                ) from exc
             try:
                 logger.info("tinkoff history GET %s -> %s", "history-data",
                             getattr(resp, "status", 200))
-                return resp.read()
+                return read_binary_body(resp, context="tinkoff history GET")
             finally:
                 if hasattr(resp, "close"):
                     resp.close()
 
         data = retry_call(run, **self._retry)
         zip_path.write_bytes(data)
+        if not zipfile.is_zipfile(zip_path):
+            raise DataError(
+                f"tinkoff history {figi}/{year}: downloaded payload is not a "
+                "valid ZIP archive (broken/truncated download)"
+            )
         digest = sha256_file(zip_path)
-        with zipfile.ZipFile(zip_path, "r") as archive:
-            archive.extractall(out_dir)
-            n_entries = len(archive.infolist())
+        try:
+            with zipfile.ZipFile(zip_path, "r") as archive:
+                infos = archive.infolist()
+                names = archive.namelist()
+                archive.extractall(out_dir)
+        except zipfile.BadZipFile as exc:
+            raise DataError(
+                f"tinkoff history {figi}/{year}: ZIP archive is corrupt"
+            ) from exc
+        # LOW A3-RE2: seed min/max from the data csv (first column) instead of
+        # storing nulls. Parse failures keep null with a warning, never crash.
+        min_ts = max_ts = None
+        csv_names = [n for n in names if n.lower().endswith(".csv")]
+        if csv_names:
+            try:
+                frame = pd.read_csv(out_dir / csv_names[0], usecols=[0])
+                if len(frame.columns) and len(frame):
+                    parsed = pd.to_datetime(
+                        frame[frame.columns[0]], errors="coerce", utc=True
+                    ).dropna()
+                    if len(parsed):
+                        min_ts = parsed.min()
+                        max_ts = parsed.max()
+            except Exception:  # noqa: BLE001 - parsing is best-effort
+                logger.warning(
+                    "tinkoff history %s/%s: could not parse csv timestamps; "
+                    "manifest min/max left null", figi, year,
+                )
         write_manifest(
             out_dir,
             source="tinkoff",
             dataset="history_year",
             url=url,
             params=params,
-            rows=n_entries,
-            min_ts=None,
-            max_ts=None,
+            rows=len(infos),
+            min_ts=min_ts,
+            max_ts=max_ts,
             sha256=digest,
             schema_version=SCHEMA_VERSION,
             git_sha=repo_git_sha(),
             archive=zip_path.name,
+            overwrite=not self._forbid_overwrite,
         )
         return out_dir
 

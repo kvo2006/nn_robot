@@ -2,10 +2,10 @@
 
 - **Артефакт:** `src/nn_robot/data/` (transport.py, moex_iss.py, tinkoff_rest.py), `configs/data_sources.yaml`, расширение `scripts/check_env.py`, тесты `test_transport.py`, `test_moex_iss.py`, `test_tinkoff_rest.py`, `test_data_adversarial.py`
 - **Спецификация:** [docs/architecture/data-ingest.md](../architecture/data-ingest.md)
-- **Git SHA:** `6d4c21a` (ветка `wip/data-adapters`; `48ffd99` → `5dd9aa9` (A2) → `6d4c21a` (A3/A4), pushed)
+- **Git SHA:** `48f38e1` (ветка `wip/data-adapters`; `48ffd99` → `5dd9aa9` (A2) → `48f38e1` (A3/A4), pushed)
 - **Автор (не проверяет):** субагент T-1 (имплементация и фикс); adversarial — T-2
 - **Оркестратор:** opencode
-- **Статус:** `VERIFICATION IN PROGRESS` — артефакт заморожен на `6d4c21a`; A1-RE/A2-RE PASS, A3/A4 — фиксы внесены, повтор всех 3 волн
+- **Статус:** `VERIFICATION IN PROGRESS` — артефакт заморожен на `48f38e1`; A1-RE/A2-RE PASS, фиксы A3/A4 внесены, повтор всех 3 волн
 - **Критерии приёмки:** §10 спецификации: pytest exit 0 >= 15 тестов; check_env --strict exit 0; импорты клиентов OK; grep-запреты пусты (`CERT_NONE`, `verify=False`, `C:\`, `_create_unverified_context`); smoke ISS + T-Invest с read-only токеном и CA bundle; манифест с обязательными полями; docs-as-code в одном коммите
 
 ## Scope
@@ -64,17 +64,17 @@
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A3 | Point-in-time, UTC, манифесты, идемпотентность, нет absolute paths, dedup/порядок | **FAIL → фикс внесён (6d4c21a), повтор** | `get_history_year` писал/распаковывал zip ДО guard манифеста (tinkoff_rest.py:229,232) → повторная запись мутировала zip, sha рассинхронизировался. Guard перенесён в начало метода. `logs/verification/VER-20261128-002/A3.md` |
-| A4 | Лимиты API (300/100/50, ISS 50/с), retry/backoff, RateLimiter, математика пагинации | **FAIL (D1) → фикс внесён (6d4c21a), повтор** | `get_history_year` для 4xx отдавал голый `HTTPError` вместо `PermanentError` (§3.6); исправлен маппинг по образцу `_request`. Остальное A4 — PASS (лимитеры 20.2мс/200.9мс ≤2%, retry, пагинация, sha256). `logs/verification/VER-20261128-002/A4.md` |
+| A3 / A3-RE2 | Point-in-time, UTC, манифесты, идемпотентность, нет absolute paths, dedup/порядок | **FAIL → PASS (RE2)** | A3: `get_history_year` писал/распаковывал zip ДО guard манифеста (tinkoff_rest.py:229,232) → повторная запись мутировала zip, sha рассинхронизировался. Фикс в 48f38e1 (guard первым, до мутации). A3-RE2: PASS — фикс подтверждён live (2-й вызов отказал без мутации и без новых network), остальное PASS. LOW: асимметрия guard (candles/listing/daily — сеть до FileExistsError), history_year min/max_ts null. `A3.md`, `A3-RE2.md` |
+| A4 / A4-RE2 | Лимиты API (300/100/50, ISS 50/с), retry/backoff, RateLimiter, математика пагинации | **FAIL (D1) → FAIL (D2, RE2)** | D1: `get_history_year` 4xx голым `HTTPError` (§3.6) — фикс в 48f38e1. A4-RE2: D1 исправлен (24 комбинации код×путь), лимитеры 20.42мс/200.62мс (dev ≤2.1%), backoff [0.5..8.0], пагинация, sha256 — PASS. **Новый D2 (материал):** сетевые отказы (URLError/Timeout) после исчерпания ретраев выходят голым `URLError`, не `TransientError`/`DataError`, в 3 путях (`_get_json` moex_iss.py:131-134, `_request` и `get_history_year` tinkoff_rest.py) — противоречит docstring transport.py:41-46. Ремонт ~3 строк, передано в консолидированный фикс. `A4.md`, `A4-RE2.md` |
 
-Фиксы A3/A4: commit `6d4c21a` (83 passed; tz-конфиг `timezone_session`/`timezone_storage` вместо хардкода — LOW от A2-RE). Повторный прогон Волн 1–3 — на `6d4c21a`.
+Фиксы A3/A4: commit `48f38e1` (83 passed; tz-конфиг `timezone_session`/`timezone_storage` вместо хардкода — LOW от A2-RE). Повторный прогон Волн 1–3 — на `48f38e1`.
 
 ## Волна 3 — адверсариальная и операционная
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A5 | Red team: TLS/CA, redaction токена, pagination runaway, пустые ответы, перезапись манифеста, HTTP-fallback | PENDING | — |
-| A6 | Приёмка: config/check_env/docs/gitignore, отсутствие ордерных методов, воспроизводимость, готовность к ingest | PENDING | — |
+| A5 | Red team: TLS/CA, redaction токена, pagination runaway, пустые ответы, перезапись манифеста, HTTP-fallback | **FAIL (D1 major)** | D1 (major): сетевые отказы в read-фазе (`URLError`/`Timeout`/`ConnectionReset`) выходят голым `URLError`, `IncompleteRead`/bad-JSON не ретраятся → halt/reconcile по DataError не сработает. D2: missing `candles` block → тихий пустой DF+манифест. D3: max_pages cap → тихая обрезка DF. D4: `allow_http_fallback` мёртв. D5: тихий пустой/битый zip. D6: перекачка до cap. TLS/redaction/таблица пагинации/лимиты — PASS. `logs/verification/VER-20261128-002/A5.md` |
+| A6 | Приёмка: config/check_env/docs/gitignore, отсутствие ордерных методов, воспроизводимость, готовность к ingest | **PASS (условно)** | config/check_env/docs-as-code/gitignore/нет ордеров/воспроизводимость (83 passed)/безопасность/готовность к ingest — PASS. Merge в main только после закрытия D1–D6 и 6 PASS. LOW: figi AAA (удалён оркестратором), `manifest.forbid_overwrite` не читается кодом, history_year min/max null. `logs/verification/VER-20261128-002/A6.md` |
 
 ## Итог
 

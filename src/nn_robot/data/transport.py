@@ -9,6 +9,7 @@ secrets at import time.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import logging
 import random
@@ -44,6 +45,14 @@ class TransientError(DataError):
 
 class PermanentError(DataError):
     """Non-retryable: HTTP 4xx (except 429), configuration problems, auth."""
+
+
+class PageLimitError(DataError):
+    """ISS pagination hit the ``max_pages`` cap while data was still flowing.
+
+    Raised instead of returning a silently truncated dataset (the worst
+    failure mode for training). The caller must narrow the requested range.
+    """
 
 
 def load_ca_bundle() -> Path:
@@ -294,6 +303,57 @@ def merged_section(cfg: dict[str, Any] | None, key: str, defaults: dict[str, Any
     return out
 
 
+def manifest_config(config: dict[str, Any] | None) -> dict[str, Any]:
+    """Return the ``manifest`` section of a ``data_sources`` config (or {}).
+
+    Accepts either the full ``{data_sources: {manifest: {...}, ...}}`` mapping
+    or ``manifest`` at the top level (data-ingest §7).
+    """
+    if not isinstance(config, dict):
+        return {}
+    src = config.get("data_sources") if isinstance(config.get("data_sources"), dict) else config
+    if isinstance(src, dict) and isinstance(src.get("manifest"), dict):
+        return dict(src["manifest"])
+    return {}
+
+
+# Errors that signal a transient failure while opening/reading an HTTP
+# response for a successful request: connection problems, timeouts, partial
+# reads. ``OSError`` covers URLError, TimeoutError (== socket.timeout),
+# ConnectionError and ConnectionResetError; ``IncompleteRead`` is a
+# http.client.HTTPException and must be listed explicitly.
+TRANSIENT_READ_ERRORS: tuple[type[Any], ...] = (OSError, http.client.IncompleteRead)
+
+
+def read_json_body(resp: Any, *, context: str) -> Any:
+    """Read an HTTP body and decode it as JSON (spec §3.6).
+
+    Transport failures while reading (timeout, reset, partial read) and a
+    malformed JSON body returned by a *successful* HTTP response surface as
+    :class:`TransientError` (retried by ``retry_call``) - never a bare
+    urllib/http.client/ValueError the caller cannot classify. HTTP status
+    handling stays in the caller (429/5xx -> TransientError, 4xx ->
+    PermanentError).
+    """
+    try:
+        raw = resp.read()
+    except TRANSIENT_READ_ERRORS as exc:
+        raise TransientError(f"{context}: failed to read response body (retryable)") from exc
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise TransientError(f"{context}: malformed JSON in response body (retryable)") from exc
+
+
+def read_binary_body(resp: Any, *, context: str) -> bytes:
+    """Read an HTTP body as raw bytes, wrapping transport errors as
+    :class:`TransientError` (spec §3.6)."""
+    try:
+        return resp.read()
+    except TRANSIENT_READ_ERRORS as exc:
+        raise TransientError(f"{context}: failed to read response body (retryable)") from exc
+
+
 __all__ = [
     "PROJECT_ROOT",
     "CA_BUNDLE_REL",
@@ -301,6 +361,7 @@ __all__ = [
     "DataError",
     "TransientError",
     "PermanentError",
+    "PageLimitError",
     "load_ca_bundle",
     "make_ssl_context",
     "repo_git_sha",
@@ -311,4 +372,8 @@ __all__ = [
     "RateLimits",
     "DEFAULT_TINKOFF_LIMITS",
     "merged_section",
+    "manifest_config",
+    "read_json_body",
+    "read_binary_body",
+    "TRANSIENT_READ_ERRORS",
 ]

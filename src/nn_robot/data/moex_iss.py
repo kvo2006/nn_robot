@@ -8,7 +8,6 @@ Optional HTTP fallback exists only for public ISS reads and only when
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
 import urllib.parse
 import urllib.request
@@ -20,11 +19,15 @@ import pandas as pd
 
 from nn_robot.data.transport import (
     DEFAULT_TIMEOUT_S,
+    TRANSIENT_READ_ERRORS,
+    PageLimitError,
     PermanentError,
     RateLimiter,
     TransientError,
     make_ssl_context,
+    manifest_config,
     merged_section,
+    read_json_body,
     repo_git_sha,
     retry_call,
     write_manifest as write_manifest_file,
@@ -64,8 +67,11 @@ class MoexIssClient:
     """Read-only client for MOEX ISS futures data.
 
     ``config`` may be a full ``data_sources`` mapping or the ``moex_iss``
-    section (keys override built-in defaults). ``allow_http`` permits the
-    HTTP scheme only for public ISS reads.
+    section (keys override built-in defaults). The HTTP scheme is permitted
+    only for public ISS reads and only when ``allow_http=True`` or the config
+    key ``moex_iss.allow_http_fallback`` is true (D4); HTTPS remains the
+    default. ``manifest.forbid_overwrite`` from config controls repeat-ingest
+    refusal (A6).
     """
 
     def __init__(
@@ -79,7 +85,18 @@ class MoexIssClient:
         self._base_url = str(cfg["base_url"]).rstrip("/") + "/"
         self._page_limit = int(cfg["page_limit"])
         self._max_pages = int(cfg["max_pages"])
-        self._allow_http = bool(allow_http)
+        # D4: the config key ``allow_http_fallback`` (data_sources §7) is the
+        # default; the constructor-level ``allow_http`` flag overrides it
+        # (True wins). Both default to False: HTTPS-only unless explicitly
+        # permitted for public ISS reads.
+        self._allow_http = bool(allow_http) or bool(
+            cfg.get("allow_http_fallback", _DEFAULTS["allow_http_fallback"])
+        )
+        # A6: ``manifest.forbid_overwrite`` from config (default True -> the
+        # pre-network manifest guard and write_manifest both refuse repeats).
+        self._forbid_overwrite = bool(
+            manifest_config(config).get("forbid_overwrite", True)
+        )
         retry = dict(cfg.get("retry") or {})
         self._retry = {
             "attempts": int(retry.get("attempts", _DEFAULTS["retry"]["attempts"])),
@@ -120,10 +137,12 @@ class MoexIssClient:
     def _get_json(self, url: str) -> dict[str, Any]:
         """Perform one HTTPS GET and parse the JSON payload.
 
-        HTTP 429/5xx and network errors surface as :class:`TransientError`
-        (retried by ``retry_call``); all other HTTP errors surface as
-        :class:`PermanentError` (spec §3.6) - never a bare HTTPError the
-        caller cannot classify.
+        HTTP 429/5xx and network/read/decode failures (URLError, timeout,
+        ConnectionResetError, IncompleteRead, malformed JSON from a 2xx body)
+        surface as :class:`TransientError` (retried by ``retry_call``); all
+        other HTTP errors surface as :class:`PermanentError` (spec §3.6) -
+        never a bare HTTPError / socket / http.client error the caller cannot
+        classify.
         """
         req = urllib.request.Request(url, headers={"User-Agent": "nn_robot-iss/0.1"})
         try:
@@ -132,8 +151,12 @@ class MoexIssClient:
             if exc.code in (429, 500, 502, 503, 504):
                 raise TransientError(f"MOEX ISS GET {url} HTTP {exc.code}") from exc
             raise PermanentError(f"MOEX ISS GET {url} HTTP {exc.code}") from exc
+        except TRANSIENT_READ_ERRORS as exc:
+            raise TransientError(
+                f"MOEX ISS GET {url}: transport failure (retryable)"
+            ) from exc
         try:
-            return json.loads(resp.read().decode("utf-8"))
+            return read_json_body(resp, context=f"MOEX ISS GET {url}")
         finally:
             if hasattr(resp, "close"):
                 resp.close()
@@ -148,6 +171,16 @@ class MoexIssClient:
         return retry_call(run, **self._retry)
 
     # -- pagination ---------------------------------------------------------
+
+    def _refuse_existing_manifest(self, write_manifest: Path | None) -> None:
+        """Guard FIRST: refuse a repeat ingest before any network call when a
+        manifest already exists and ``forbid_overwrite`` is set (A3-RE2/Spec
+        §8). Mirrors ``get_history_year``'s guard so candles/listing/daily are
+        symmetric - no wasted requests on a duplicate ingest."""
+        if write_manifest is not None and self._forbid_overwrite:
+            target = Path(write_manifest) / "manifest.json"
+            if target.exists():
+                raise FileExistsError(f"manifest already exists: {target}")
 
     def _fetch_pages(
         self,
@@ -165,10 +198,13 @@ class MoexIssClient:
     ) -> pd.DataFrame:
         """Fetch ``block`` pages with ISS ``start`` pagination into one frame.
 
-        Stops on a short/empty page. ``max_pages`` is a hard cap on the number
-        of requests per call (runaway guard): the loop never issues more than
-        ``max_pages`` page requests, and a warning is logged if the cap stops an
-        otherwise-continuing dataset (never silently loops forever).
+        Stops on a short/empty page. A *missing* ``<block>`` key in the payload
+        is a hard :class:`PermanentError` (D2, fail-fast like listing/specs);
+        a present-but-empty block (``data == []``) is a legitimate empty
+        window -> empty frame with a rows=0 manifest. ``max_pages`` is a hard
+        cap on the number of requests per call: if the dataset is still full at
+        the cap, :class:`PageLimitError` is raised (D3) instead of silently
+        returning a truncated frame.
         """
         limit = self._page_limit
         max_pages = self._max_pages
@@ -186,7 +222,12 @@ class MoexIssClient:
             }
             last_url = self._build_url(path, params)
             payload = self._get_resource(path, params)
-            block_data = (payload or {}).get(block) or {}
+            payload = payload or {}
+            if block not in payload or payload.get(block) is None:
+                raise PermanentError(
+                    f"ISS {dataset}: missing '{block}' block in payload (fail-fast)"
+                )
+            block_data = payload[block] if isinstance(payload[block], dict) else {}
             cols = block_data.get("columns") or list(columns)
             rows = block_data.get("data") or []
             frames.append(pd.DataFrame(rows, columns=cols))
@@ -194,10 +235,14 @@ class MoexIssClient:
             if n < limit:
                 break
             start += n
-        else:  # all max_pages were full: the hard cap stopped the dataset
+        else:  # every page was full: the cap would truncate a live dataset
             logger.warning(
-                "%s: ISS page cap reached (%d full pages) - dataset may be "
-                "truncated; narrow the requested time range", dataset, max_pages
+                "%s: ISS page cap reached (%d full pages) - narrowing the "
+                "requested range is required", dataset, max_pages
+            )
+            raise PageLimitError(
+                f"{dataset}: ISS page cap reached ({max_pages} full pages); "
+                "data would be truncated - narrow the requested range"
             )
         df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)
         if transform is not None:
@@ -218,6 +263,7 @@ class MoexIssClient:
                 sha256=digest,
                 schema_version=SCHEMA_VERSION,
                 git_sha=repo_git_sha(),
+                overwrite=not self._forbid_overwrite,
             )
         return df
 
@@ -240,6 +286,7 @@ class MoexIssClient:
             "LASTTRADEDATE", "LASTDELDATE", "SECTYPE", "BUYSELLFEE",
             "FRSTTRADE",
         ]
+        self._refuse_existing_manifest(write_manifest)
         path = "engines/futures/markets/forts/securities.json"
         params = {
             "iss.meta": "off",
@@ -276,6 +323,7 @@ class MoexIssClient:
                 sha256=digest,
                 schema_version=SCHEMA_VERSION,
                 git_sha=repo_git_sha(),
+                overwrite=not self._forbid_overwrite,
             )
         return df
 
@@ -327,6 +375,7 @@ class MoexIssClient:
         secid = self._validate_secid(secid)
         if start > end:
             raise ValueError(f"start {start} must be <= end {end}")
+        self._refuse_existing_manifest(write_manifest)
         columns = ["begin", "open", "high", "low", "close", "volume", "value"]
 
         def transform(df: pd.DataFrame) -> pd.DataFrame:
@@ -369,6 +418,7 @@ class MoexIssClient:
 
         secid = self._validate_secid(secid)
         columns = ["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "OPENPOSITION"]
+        self._refuse_existing_manifest(write_manifest)
         frames: list[pd.DataFrame] = []
         for month in range(1, 13):
             last_day = calendar.monthrange(year, month)[1]
@@ -403,6 +453,7 @@ class MoexIssClient:
                 sha256=digest,
                 schema_version=SCHEMA_VERSION,
                 git_sha=repo_git_sha(),
+                overwrite=not self._forbid_overwrite,
             )
         return df
 

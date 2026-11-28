@@ -28,6 +28,7 @@
 - [x] Добавлены `scripts/check_env.py`, `scripts/run.ps1`, `scripts/bootstrap.ps1`; GPU и split проверены.
 - [x] Открыт verification-тикет [VER-20261128-001](verification/VER-20261128-001-bootstrap.md), статус PENDING (6 проверок).
 - [x] Проведён аудит плана: исправлены Wilson LB (0.60), expectancy (0.75R), fit на train+val, время решения 18:55, квалификация sandbox/2019.
+- [x] Git-workflow добавлен в план/правила: commit + push после каждой задачи/вехи, WIP-ветки, запрет секретов; первый commit `bfa48f0` запушен.
 - [x] Локальный `.venv` создан; CUDA-PyTorch 2.14, пакеты установлены; `requirements.lock.txt` сгенерирован.
 - [x] Cоздан `.env` (gitignored), account_id записан; CA-bundle Минцифры собран; REST проверен с `verify=True`.
 - [x] Токен проверен: read-only, `ACCOUNT_ACCESS_LEVEL_READ_ONLY`; полный доступ отсутствует.
@@ -50,6 +51,7 @@
 | Счёт | один `ACCOUNT_TYPE_TINKOFF`, OPEN; `liquidPortfolio 23 126,89 ₽` | `GetMarginAttributes` |
 | Счёт (план) | 250 000 ₽ | владелец |
 | Lock | `requirements.lock.txt`, 78 строк | `pip freeze` |
+| Git | `main`, первый commit `bfa48f0` в `origin/main` | `git log`, `git ls-remote` |
 | TLS REST | `tinkoff_rest=OK`, MOEX `https=OK` | `check_env.py` |
 | Комиссия «Трейдер», фьючерсы | 0,040% / 0,030% / 0,025% за сторону по дневному обороту; 0,080% доп. список | PDF тарифа от 18.11.2026 |
 | Обслуживание «Трейдер» | 0 или 390 ₽/мес (0 при отсутствии сделок) | help.tbank.ru |

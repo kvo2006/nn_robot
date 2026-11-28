@@ -445,3 +445,17 @@ d:\Projects\nn_robot\
 
 - Через ADR + проверку 3×2.
 - Нельзя ослабить проверки/сплит/риск «ради скорости» без явного решения владельца и записи в журнале.
+
+---
+
+## 11. Git: коммит и push прогресса
+
+1. **После каждой завершённой задачи/вехи** — commit + push в `origin/main`. Незакоммиченный прогресс считается потерянным.
+2. **WIP:** минимум один commit + push за рабочую сессию; незавершённые материальные артефакты — в ветке `wip/<topic>`; `main` — только после 6 PASS/DoD.
+3. Перед commit: `git status`, `git diff --cached`, проверка секретов и крупных файлов.
+4. После push: `git status`, `git log --oneline`, `git ls-remote`.
+5. Коммитим только `src/`, `scripts/`, `tests/`, `configs/`, `docs/`, `requirements*.txt`, публичные CA, `.gitkeep`.
+6. **Запрещено коммитить:** `.env`, `.venv`, токены, `data/raw/*`, `artifacts/*` (кроме README/manifest), сырые `logs/*`, временные файлы.
+7. Сообщение: `type(scope): summary` (`feat`, `fix`, `docs`, `test`, `chore`, `exp`, `model`).
+8. Не делать force-push в `main`, не переписывать историю. При утечке секрета — отозвать токен и вычистить историю.
+9. Коммит без обновлённых `STATE.md`/journal/verification считается незавершённым.

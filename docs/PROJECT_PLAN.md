@@ -881,6 +881,17 @@ execution adapter -> mock broker -> paper/shadow -> runbooks -> live
 6. GPU использован для длительных расчётов; CPU-джобов > 5 мин нет.
 7. Есть команда воспроизведения и ссылка на артефакт.
 
+### 12.6. Git: коммит и push прогресса
+
+- **После каждой завершённой задачи/вехи** — commit + push в `origin/main`. Прогресс не должен жить только в рабочей копии.
+- **WIP** — минимум один commit + push за рабочую сессию; для незавершённых материальных артефактов — ветка `wip/<topic>`, `main` — только после 6 PASS/DoD.
+- Перед commit: `git status`, `git diff --cached`, проверка на секреты/крупные файлы; после push: `git status`, `git log --oneline`, `git ls-remote`.
+- Коммитим: `src/`, `scripts/`, `tests/`, `configs/`, `docs/`, `requirements*.txt`, публичные CA, `.gitkeep`.
+- **Никогда:** `.env`, `.venv`, токены, `data/raw/*`, `artifacts/*` (кроме README/manifest), сырые `logs/*`, временные файлы.
+- Сообщение: `type(scope): summary` (`feat`, `fix`, `docs`, `test`, `chore`, `exp`, `model`).
+- Не делать force-push в `main`, не переписывать историю. Если секрет попал в commit — немедленно отозвать токен и вычистить историю.
+- Коммит без обновлённых `STATE.md`/journal/verification считается незавершённым.
+
 ---
 
 ## 13. Ресурсы, бюджет и риски

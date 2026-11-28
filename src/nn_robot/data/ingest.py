@@ -590,31 +590,69 @@ def _fetch_window(
 # ---------------------------------------------------------------------------
 
 
+TINKOFF_HISTORY_COLUMNS: tuple[str, ...] = (
+    "figi", "time", "open", "high", "low", "close", "volume",
+)
+
+
+def _read_tinkoff_history_csv(path: Path) -> pd.DataFrame:
+    """Parse one T-Invest history CSV into ``[time, open, high, low, close, volume]``.
+
+    The bulk archive downloaded by ``get_history_year`` is **semicolon-delimited
+    without a header**: ``figi;UTC-ISO-time;open;high;low;close;volume;`` (a
+    trailing empty field is dropped). A stray header line is dropped because its
+    ``time`` cell fails to parse. A comma-delimited CSV with a header (other
+    exporters) is handled as a fallback: the first column is the UTC timestamp.
+    """
+    names = list(TINKOFF_HISTORY_COLUMNS)
+    keep = ("time", "open", "high", "low", "close", "volume")
+    try:
+        # native T-Invest bulk format (';', no header, 7 fields)
+        df = pd.read_csv(path, sep=";", header=None, names=names, usecols=range(7))
+        times = pd.to_datetime(df["time"], errors="coerce", utc=True)
+        df = df[times.notna()].copy()
+        df["time"] = times[times.notna()].to_numpy()
+    except Exception:
+        # fallback: comma-delimited with a header line
+        df = pd.read_csv(path)
+        if not df.empty:
+            df.columns = [str(c).strip().lower() for c in df.columns]
+            if "time" not in df.columns:
+                df = df.rename(columns={df.columns[0]: "time"})
+            df["time"] = pd.to_datetime(df["time"], errors="coerce", utc=True)
+            df = df[df["time"].notna()].copy()
+    for col in ("open", "high", "low", "close", "volume"):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    present = [c for c in keep if c in df.columns]
+    return df[present]
+
+
 def load_tinkoff_history_year(history_dir: Path | str) -> pd.DataFrame:
     """Load the yearly 1m archive downloaded by ``TinkoffRestClient.get_history_year``.
 
-    The first CSV column holds the UTC timestamp; columns are lower-cased so
-    ``close`` is always addressable regardless of source header case.
+    The T-Invest archive is semicolon-delimited without a header
+    (see :func:`_read_tinkoff_history_csv`). Returns one frame sorted and
+    deduplicated on the UTC ``time`` column; columns are lower-cased so
+    ``close`` is always addressable regardless of source format.
     """
     history_dir = Path(history_dir)
     frames: list[pd.DataFrame] = []
     for csv_path in sorted(history_dir.glob("*.csv")):
-        df = pd.read_csv(csv_path)
-        if df.empty:
+        try:
+            df = _read_tinkoff_history_csv(csv_path)
+        except Exception as exc:  # noqa: BLE001 - per-file isolation (never kill the run)
+            logger.warning("tinkoff history: skipping %s: %s", csv_path.name, exc)
             continue
-        first = df.columns[0]
-        df = df.rename(columns={first: "time"})
-        df["time"] = pd.to_datetime(df["time"], utc=True, errors="coerce")
-        df.columns = [str(c).lower() for c in df.columns]
-        frames.append(df)
-    out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
-        columns=["time", "open", "close", "high", "low", "volume"]
-    )
-    if not out.empty:
-        out = (out.dropna(subset=["time"])
-                  .drop_duplicates(subset="time")
-                  .sort_values("time")
-                  .reset_index(drop=True))
+        if not df.empty:
+            frames.append(df)
+    if not frames:
+        return pd.DataFrame(columns=["time", "open", "high", "low", "close", "volume"])
+    out = pd.concat(frames, ignore_index=True)
+    out = (out.dropna(subset=["time"])
+              .drop_duplicates(subset="time")
+              .sort_values("time")
+              .reset_index(drop=True))
     return out
 
 

@@ -24,6 +24,7 @@ from nn_robot.data.ingest import (
     candidate_secid,
     family_of,
     is_active_in,
+    load_tinkoff_history_year,
     make_run_id,
     month_windows,
     rank_liquidity,
@@ -640,6 +641,38 @@ def test_crosscheck_skipped_without_flag(tmp_path: Path) -> None:
     run = IngestRun(config, "RUN-20211111-111111-0a1b2c3",
                     data_root=tmp_path, iss_client=StubMoexIssClient({}))
     assert run._pass4(stop_on_error=False, crosscheck=False) == []
+
+
+def test_load_tinkoff_history_native_semicolon(tmp_path: Path) -> None:
+    """Native T-Invest bulk format: ';'-separated, no header, trailing ';'."""
+    d = tmp_path / "history"; d.mkdir()
+    (d / "a.csv").write_text(
+        "FIG123;2026-01-05T06:22:00Z;88172;88172;88172;88172;1;\n"
+        "FIG123;2026-01-05T07:05:00Z;88415;88440;88300;88440;120;\n",
+        encoding="utf-8")
+    (d / "b.csv").write_text(
+        # duplicate minute bar of a.csv (must be deduped) + a stray header row (dropped)
+        "figi;time;open;high;low;close;volume\n"
+        "FIG123;2026-01-05T07:05:00Z;88415;88440;88300;88440;120;\n",
+        encoding="utf-8")
+    df = load_tinkoff_history_year(d)
+    assert list(df.columns) == ["time", "open", "high", "low", "close", "volume"]
+    assert len(df) == 2  # dedup on 'time'
+    assert df["time"].is_monotonic_increasing
+    assert float(df["close"].iloc[-1]) == 88440.0
+    assert float(df["volume"].iloc[0]) == 1.0
+
+
+def test_load_tinkoff_history_legacy_comma(tmp_path: Path) -> None:
+    """Fallback: comma-delimited CSV with a header line."""
+    d = tmp_path / "history2"; d.mkdir()
+    (d / "x.csv").write_text(
+        "UTC,open,close,high,low,volume\n"
+        "2026-01-05T10:00:00Z,1.00,1.05,0.95,1.00,5\n", encoding="utf-8")
+    df = load_tinkoff_history_year(d)
+    assert len(df) == 1
+    assert float(df["close"].iloc[0]) == 1.05
+    assert df["time"].iloc[0].tz is not None
 
 
 # ---------------------------------------------------------------------------

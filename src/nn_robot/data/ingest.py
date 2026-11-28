@@ -2,7 +2,8 @@
 
 Passes 0-4 over the MOEX ISS client (and, for crosscheck, the T-Invest client):
 
-- Pass 0  securities: FORTS listing snapshot + specs of all resolved contracts.
+- Pass 0  securities: FORTS listing snapshot + specs of resolved contracts (live:
+           true metadata; historical: family-reference defaults, spec cycle-2 §3).
 - Pass 1  daily:       daily history per resolved contract, active years only.
 - Pass 2  liquidity:   turnover proxy ``CLOSE*VOLUME*LOTVOLUME``, rank per
            family-year, top_k selection.
@@ -139,25 +140,39 @@ def _to_date(value: Any) -> date | None:
 
 
 def is_active_in(specs: dict[str, Any], year: int) -> bool:
-    """True if the contract's window [FRSTTRADE, LASTTRADEDATE] crosses ``year``.
+    """True if the contract traded in ``year``.
 
-    Missing window edges are treated as open (conservative: assume active).
+    The **observed window** ``[OBSERVED_MIN_TRADEDATE, OBSERVED_MAX_TRADEDATE]``
+    (from daily data, spec cycle-2 §3) has priority. The metadata window
+    ``[FRSTTRADE, LASTTRADEDATE]`` (only available for live contracts) is used as
+    a fallback; missing edges are treated as open (conservative: assume active).
     """
-    window_start = _to_date(specs.get("FRSTTRADE"))
-    window_end = _to_date(specs.get("LASTTRADEDATE"))
+    start = _to_date(specs.get("OBSERVED_MIN_TRADEDATE"))
+    end = _to_date(specs.get("OBSERVED_MAX_TRADEDATE"))
+    if start is None or end is None:
+        window_start = _to_date(specs.get("FRSTTRADE"))
+        window_end = _to_date(specs.get("LASTTRADEDATE"))
+        year_start, year_end = date(year, 1, 1), date(year, 12, 31)
+        start = window_start if window_start is not None else year_start
+        end = window_end if window_end is not None else year_end
     year_start, year_end = date(year, 1, 1), date(year, 12, 31)
-    start = window_start if window_start is not None else year_start
-    end = window_end if window_end is not None else year_end
     return not (end < year_start or start > year_end)
 
 
 def active_years(
     contract: Contract, years: list[int], specs_map: dict[str, dict[str, Any]]
 ) -> list[int]:
-    """Years from ``years`` in which ``contract`` traded (spec §3, for Q7/Q8)."""
+    """Years from ``years`` in which ``contract`` traded (spec §3, for Q7/Q8).
+
+    Uses the **observed** ``ACTIVE_YEARS`` derived from daily data when present,
+    falling back to the metadata window via :func:`is_active_in`.
+    """
     specs = specs_map.get(contract.secid)
     if specs is None:
         return []
+    observed = specs.get("ACTIVE_YEARS")
+    if observed:
+        return sorted(set(int(y) for y in observed) & set(years))
     return [y for y in years if is_active_in(specs, y)]
 
 
@@ -198,15 +213,30 @@ def resolve_contracts(
     config: IngestConfig,
     client: Any,
     specs_dir: Path | str | None = None,
+    daily_dir: Path | str | None = None,
 ) -> tuple[list[Contract], dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    """Resolve historical contracts of the starter pool (spec §3).
+    """Resolve historical contracts of the starter pool (spec cycle-2 §3).
 
-    Generates SECID candidates per (family, year, month) and confirms them via
-    ``get_security_specs``; ``PermanentError`` (ISS: contract does not exist)
-    means "skip". Perpetuals resolve to their own SECID. On-disk specs (from a
-    previous pass 0 of the same run_id) are reused without re-probing, and
-    confirmed-non-existent candidates are cached in ``missing-probes.json`` so
-    a re-run of the same run_id performs no ISS probes at all.
+    Contract existence is confirmed via **daily data**, NOT metadata: the
+    ``securities/<SECID>.json`` endpoint only serves live contracts, so for each
+    candidate ``get_daily_history`` is probed on the candidate's own years
+    ``{year-1, year} ∩ config.years`` (December contracts list from December of
+    the previous year; perpetuals probe all config years). ``rows>0`` in any
+    probe year means the contract exists, and the **observed** active window is
+    derived as ``[min TRADEDATE, max TRADEDATE]`` from that data; ``rows==0`` in
+    every probe year means no data (skip), and the candidate is cached in
+    ``missing-probes.json``.
+
+    Metadata: live contracts (present in the ISS listings snapshot) keep their
+    TRUE spec from ``get_security_specs`` + observed window; historical
+    contracts have no metadata (specs endpoint only serves live), so they are
+    filled with family defaults from a live contract of the same ASSETCODE and
+    marked ``metadata_source: family_reference_live_<SECID>``.
+
+    Pass 0 (securities snapshot + live specs) is still the source for the live
+    universe and family defaults. Daily probe frames written to ``daily_dir``
+    are exactly what Pass 1 reuses (no duplicate downloads). On-disk specs and
+    the missing cache make a re-run of the same run_id probe-free.
 
     Returns ``(contracts, specs_by_secid, probes_failed)``.
     """
@@ -218,44 +248,193 @@ def resolve_contracts(
         specs_dir = Path()
         persist = False
         missing = set()
+    daily_root = Path(daily_dir) if daily_dir is not None else None
+    config_years = set(config.years)
+
     contracts: list[Contract] = []
     specs_map: dict[str, dict[str, Any]] = {}
     probes_failed: list[dict[str, Any]] = []
 
-    def probe(secid: str) -> bool:
-        """Resolve one candidate; True if it exists (spec stored in specs_map)."""
-        if secid in missing or secid in specs_map:
-            return secid in specs_map
+    # On-disk resolved specs (idempotence: a re-run performs no ISS probes).
+    on_disk: dict[str, dict[str, Any]] = {}
+    if persist and specs_dir.is_dir():
+        for spec_file in sorted(specs_dir.glob("*.json")):
+            name = spec_file.name
+            if name == PENDING or name.endswith(".manifest.json"):
+                continue
+            try:
+                on_disk[spec_file.stem] = json.loads(
+                    spec_file.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError, UnicodeDecodeError):
+                logger.warning("specs/%s.json unreadable; will re-probe", name)
+    specs_map.update(on_disk)
+
+    # -- live universe (ISS listings snapshot) and family references ----------
+    live_secids: set[str] = set()
+    live_by_assetcode: dict[str, str] = {}
+    listing: pd.DataFrame | None = None
+
+    def _ensure_listing() -> None:
+        nonlocal listing
+        if listing is not None:
+            return
+        frame = client.get_futures_securities()
+        listing = frame
+        if frame is None or not len(frame):
+            return
+        for _, row in frame.iterrows():
+            secid = str(row.get("SECID", ""))
+            assetcode = str(row.get("ASSETCODE", ""))
+            if not secid or assetcode not in config.pool:
+                continue
+            live_secids.add(secid)
+            live_by_assetcode.setdefault(assetcode, secid)
+
+    def _family_reference(assetcode: str) -> tuple[dict[str, Any], str | None]:
+        """Live spec of the family, if any: a live candidate or a listing row."""
+        for secid in sorted(specs_map):
+            sp = specs_map[secid]
+            if (sp.get("ASSETCODE") == assetcode
+                    and "metadata_source" not in sp
+                    and sp.get("LOTVOLUME") is not None):
+                return sp, secid
+        _ensure_listing()
+        ref_secid = live_by_assetcode.get(assetcode)
+        if ref_secid is None:
+            return {}, None
         try:
-            specs = _load_or_probe_specs(client, secid, specs_dir)
-        except PermanentError:
-            missing.add(secid)
-            return False
-        except DataError as exc:  # transient even after client retries
+            return _load_or_probe_specs(client, ref_secid, specs_dir), ref_secid
+        except (PermanentError, DataError) as exc:
+            logger.warning("family reference %s unavailable: %s",
+                           ref_secid, exc)
+            return {}, None
+
+    def _probe_daily_year(secid: str, year: int) -> pd.DataFrame | None:
+        """Daily frame for (secid, year); None = probe error (contract skipped).
+
+        Reuses/ persists the Pass-1 ``<secid>_parts/<year>.parquet`` so Pass 1
+        does not re-download (spec §3: probe data == Pass 1 data).
+        """
+        parquet = None
+        if daily_root is not None:
+            parquet = daily_root / f"{secid}_parts" / f"{year}.parquet"
+            if parquet.exists():
+                if parquet.stat().st_size == 0:
+                    return pd.DataFrame(columns=DAILY_COLUMNS)
+                return pd.read_parquet(parquet)
+        try:
+            frame = client.get_daily_history(secid, year)
+        except (PermanentError, DataError) as exc:
             probes_failed.append(
-                {"secid": secid, "stage": "resolve_probe",
+                {"secid": secid, "year": year, "stage": "resolve_daily",
                  "error": f"{type(exc).__name__}: {exc}"}
             )
+            return None
+        if daily_root is not None and len(frame):
+            parquet.parent.mkdir(parents=True, exist_ok=True)
+            frame.to_parquet(parquet, index=False)
+        return frame
+
+    def resolve_one(
+        secid: str,
+        assetcode: str,
+        year: int | None,
+        month: int | None,
+        *,
+        is_perpetual: bool,
+        probe_years: list[int],
+    ) -> bool:
+        """Resolve a single candidate; True if it exists (stored in specs_map)."""
+        if secid in specs_map:
+            contracts.append(Contract(secid=secid, assetcode=assetcode,
+                                      year=year, month=month,
+                                      is_perpetual=is_perpetual))
+            return True
+        if secid in missing:
             return False
-        specs_map[secid] = specs
+        if not probe_years:
+            return False
+        frames: dict[int, pd.DataFrame] = {}
+        for py in probe_years:
+            frame = _probe_daily_year(secid, py)
+            if frame is None:
+                return False
+            frames[py] = frame
+        if not any(len(df) for df in frames.values()):
+            missing.add(secid)
+            return False
+        merged = pd.concat(frames.values(), ignore_index=True) if len(frames) > 1 \
+            else next(iter(frames.values()))
+        dates = pd.to_datetime(merged["TRADEDATE"], errors="coerce").dropna()
+        min_date = dates.min().date() if len(dates) else None
+        max_date = dates.max().date() if len(dates) else None
+        active = sorted(int(y) for y in set(dates.dt.year) if y in config_years)
+        _ensure_listing()
+        is_live = secid in live_secids
+        if is_live:
+            try:
+                specs = _load_or_probe_specs(client, secid, specs_dir)
+            except (PermanentError, DataError) as exc:
+                logger.warning("live spec %s unavailable (%s); using family "
+                               "defaults", secid, exc)
+                specs = None
+            if specs is not None:
+                specs = dict(specs)
+                if min_date is not None:
+                    specs["OBSERVED_MIN_TRADEDATE"] = min_date.isoformat()
+                    specs["OBSERVED_MAX_TRADEDATE"] = max_date.isoformat()
+                specs["ACTIVE_YEARS"] = active
+                specs.setdefault("ASSETCODE", assetcode)
+                specs_map[secid] = specs
+                contracts.append(Contract(secid=secid, assetcode=assetcode,
+                                          year=year, month=month,
+                                          is_perpetual=is_perpetual))
+                return True
+        # historical: exists in the data but the metadata endpoint cannot
+        # serve it -> family defaults filled in phase 2 below.
+        specs_map[secid] = {
+            "SECID": secid,
+            "ASSETCODE": assetcode,
+            "OBSERVED_MIN_TRADEDATE": min_date.isoformat() if min_date else None,
+            "OBSERVED_MAX_TRADEDATE": max_date.isoformat() if max_date else None,
+            "ACTIVE_YEARS": active,
+            "LOTVOLUME": None,
+            "BUYSELLFEE": None,
+            "INITIALMARGIN": None,
+        }
+        contracts.append(Contract(secid=secid, assetcode=assetcode, year=year,
+                                  month=month, is_perpetual=is_perpetual))
         return True
 
     for assetcode in config.pool:
         if assetcode in PERPETUAL_ASSETCODES:
-            if probe(assetcode):
-                contracts.append(
-                    Contract(secid=assetcode, assetcode=assetcode,
-                             year=None, month=None, is_perpetual=True)
-                )
+            resolve_one(assetcode, assetcode, None, None,
+                        is_perpetual=True, probe_years=sorted(config_years))
             continue
         for year in config.years:
+            probe_years = sorted({year - 1, year} & config_years)
             for month in sorted(MONTH_CODES):
                 secid = candidate_secid(assetcode, year, month)
-                if probe(secid):
-                    contracts.append(
-                        Contract(secid=secid, assetcode=assetcode, year=year,
-                                 month=month, is_perpetual=False)
-                    )
+                resolve_one(secid, assetcode, year, month,
+                            is_perpetual=False, probe_years=probe_years)
+
+    # -- phase 2: family-default metadata for historical contracts ------------
+    for secid, specs in specs_map.items():
+        if secid in on_disk:
+            continue
+        if "metadata_source" in specs or specs.get("LOTVOLUME") is not None:
+            continue
+        ref_spec, ref_secid = _family_reference(specs["ASSETCODE"])
+        if ref_secid is not None:
+            specs["LOTVOLUME"] = ref_spec.get("LOTVOLUME")
+            specs["BUYSELLFEE"] = ref_spec.get("BUYSELLFEE")
+            specs["INITIALMARGIN"] = ref_spec.get("INITIALMARGIN")
+            if not specs.get("SHORTNAME"):
+                specs["SHORTNAME"] = ref_spec.get("SHORTNAME")
+            specs["metadata_source"] = f"family_reference_live_{ref_secid}"
+        else:
+            specs["metadata_source"] = "family_reference_missing"
+
     if persist and missing:
         _save_missing_secids(specs_dir, missing)
     return contracts, specs_map, probes_failed
@@ -533,6 +712,7 @@ class IngestRun:
         self.failed: list[dict[str, Any]] = []
         self.counters: dict[str, int] = defaultdict(int)
         self._resolutions: tuple[list[Contract], dict[str, dict[str, Any]]] | None = None
+        self._resolution_stats: dict[str, Any] | None = None
 
     # -- clients (lazy; avoids imports/net at construction) -----------------
 
@@ -594,22 +774,35 @@ class IngestRun:
             raise exc
 
     def _get_resolution(
-        self,
+        self, stop_on_error: bool = False,
     ) -> tuple[list[Contract], dict[str, dict[str, Any]]]:
         if self._resolutions is None:
             contracts, specs, probes_failed = resolve_contracts(
-                self.config, self._get_iss(), self._specs_dir()
+                self.config, self._get_iss(), self._specs_dir(),
+                self._daily_root(),
             )
             for probe in probes_failed:
                 self.failed.append(probe)
                 self._log("probe_failed", **probe)
+                if stop_on_error:
+                    raise PermanentError(probe["error"])
+            n_hist = sum(
+                1 for sp in specs.values()
+                if str(sp.get("metadata_source", "")).startswith(
+                    "family_reference_live_")
+            )
             self._resolutions = (contracts, specs)
+            self._resolution_stats = {
+                "contracts_total": len(contracts),
+                "contracts_live": len(contracts) - n_hist,
+                "contracts_historical": n_hist,
+            }
         return self._resolutions
 
     # -- pass 0 -------------------------------------------------------------
 
     def _pass0(self, stop_on_error: bool) -> None:
-        contracts, specs = self._get_resolution()
+        contracts, specs = self._get_resolution(stop_on_error)
         sec_dir = self._securities_dir()
         securities_parquet = sec_dir / "securities.parquet"
         if securities_parquet.exists() or (sec_dir / "manifest.json").exists():
@@ -661,7 +854,7 @@ class IngestRun:
     # -- pass 1 -------------------------------------------------------------
 
     def _pass1(self, stop_on_error: bool) -> None:
-        contracts, specs = self._get_resolution()
+        contracts, specs = self._get_resolution(stop_on_error)
         daily_root = self._daily_root()
         for contract in contracts:
             secid = contract.secid
@@ -750,7 +943,7 @@ class IngestRun:
 
     # -- pass 2 -------------------------------------------------------------
 
-    def _load_secid_to_lotvol(self) -> dict[str, int]:
+    def _load_secid_to_lotvol(self, stop_on_error: bool = False) -> dict[str, int]:
         lotvol: dict[str, int] = {}
         securities_parquet = self._securities_dir() / "securities.parquet"
         if securities_parquet.exists():
@@ -761,7 +954,7 @@ class IngestRun:
                         lotvol[str(row["SECID"])] = int(row["LOTVOLUME"])
                     except (TypeError, ValueError, KeyError):
                         pass
-        _, specs = self._get_resolution()
+        _, specs = self._get_resolution(stop_on_error)
         for secid, sp in specs.items():
             if secid not in lotvol:
                 try:
@@ -780,7 +973,7 @@ class IngestRun:
 
     def _pass2(self, stop_on_error: bool = False) -> pd.DataFrame:
         daily = self._load_daily_lake()
-        lotvol = self._load_secid_to_lotvol()
+        lotvol = self._load_secid_to_lotvol(stop_on_error)
         ranked = rank_liquidity(daily, lotvol, self.config.years)
         selection = select_top_k(ranked, self.config.top_k_per_family_year)
         liq_dir = self._liquidity_dir()
@@ -821,7 +1014,7 @@ class IngestRun:
     # -- pass 3 -------------------------------------------------------------
 
     def _ingest_contract_candles(self, secid: str, stop_on_error: bool) -> None:
-        contracts, specs = self._get_resolution()
+        contracts, specs = self._get_resolution(stop_on_error)
         contract = next((c for c in contracts if c.secid == secid), None)
         if contract is None:
             self._handle_error(
@@ -901,8 +1094,8 @@ class IngestRun:
         else:
             self._log("contract_partial", pass_no=3, secid=secid)
 
-    def _contract_years(self, secid: str) -> list[int]:
-        contracts, specs = self._get_resolution()
+    def _contract_years(self, secid: str, stop_on_error: bool = False) -> list[int]:
+        contracts, specs = self._get_resolution(stop_on_error)
         contract = next((c for c in contracts if c.secid == secid), None)
         if contract is None:
             return []
@@ -944,7 +1137,7 @@ class IngestRun:
         results: list[dict[str, Any]] = []
         for assetcode, suffix in self.config.crosscheck_sample:
             secid = f"{assetcode}{suffix}"
-            years = self._contract_years(secid)
+            years = self._contract_years(secid, stop_on_error)
             if not years:
                 self._log("crosscheck_no_active_years", pass_no=4, secid=secid)
                 results.append({"secid": secid, "status": "no_active_years"})
@@ -1079,6 +1272,8 @@ class IngestRun:
             "failed": list(self.failed),
             "log": str(self.log_path),
         }
+        if self._resolution_stats is not None:
+            summary["resolution"] = dict(self._resolution_stats)
         return summary
 
 

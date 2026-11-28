@@ -47,15 +47,23 @@ LISTING_COLUMNS = [
 
 class StubMoexIssClient:
     """Offline stand-in for MoexIssClient; records calls and can inject
-    PageLimitError / PermanentError failures exactly where the spec wants them."""
+    PageLimitError / PermanentError failures exactly where the spec wants them.
 
-    def __init__(self, specs, *, assetcodes=("Si",), lotvol=None,
-                 daily_volume=None, page_limit_days=None,
+    ``specs`` hold true metadata of **live** contracts and drive the listings
+    snapshot (live universe). Daily activity per (secid, year) comes from
+    ``daily_rows`` (secid -> {year: n_bars}) or, falling back, from the spec's
+    metadata window; a secid absent from both has no data anywhere (i.e. a
+    non-existent contract, mirroring the real ISS ``get_daily_history`` returning
+    an empty frame for unknown SECIDs).
+    """
+
+    def __init__(self, specs, *, lotvol=None, daily_volume=None,
+                 daily_rows=None, page_limit_days=None,
                  fail_daily=(), fail_candles=()):
         self.specs = specs
-        self.assetcodes = list(assetcodes)
-        self.lotvol = dict(lotvol or {ac: 1 for ac in self.assetcodes})
+        self.lotvol = dict(lotvol or {})
         self.daily_volume = dict(daily_volume or {})
+        self.daily_rows = dict(daily_rows or {})
         self.page_limit_days = page_limit_days
         self.fail_daily = set(fail_daily)
         self.fail_candles = set(fail_candles)
@@ -64,6 +72,14 @@ class StubMoexIssClient:
         self.page_limit_hits = 0
 
     # -- helpers ------------------------------------------------------------
+
+    def _n_daily(self, secid: str, year: int) -> int:
+        if secid in self.daily_rows:
+            return int(self.daily_rows[secid].get(year, 0))
+        sp = self.specs.get(secid)
+        if sp is None:
+            return 0
+        return 12 if is_active_in(sp, year) else 0
 
     def _refuse(self, write_manifest):
         target = Path(write_manifest) / "manifest.json"
@@ -84,11 +100,18 @@ class StubMoexIssClient:
     def get_futures_securities(self, *, write_manifest=None):
         self.calls["get_futures_securities"] += 1
         rows = []
-        for ac in self.assetcodes:
-            rows.append([ac, "FUT", ac, ac, f"{ac} FUTURE", ac,
-                         self.lotvol.get(ac, 1), 100.0, 1.0, 1.0,
-                         "2027-03-18", "2027-03-10", "FUT", "3.81",
-                         "2026-01-05"])
+        for secid, sp in self.specs.items():
+            ac = sp.get("ASSETCODE") or family_of(secid)
+            rows.append([
+                secid, "FUT", sp.get("SHORTNAME") or secid, secid,
+                f"{secid} FUTURE", ac,
+                sp.get("LOTVOLUME") or self.lotvol.get(ac, 1),
+                sp.get("INITIALMARGIN") or 100.0, 1.0, 1.0,
+                sp.get("LASTTRADEDATE") or "2027-03-18",
+                sp.get("LASTTRADEDATE") or "2027-03-10",
+                "FUT", sp.get("BUYSELLFEE") or "3.81",
+                sp.get("FRSTTRADE") or "2026-01-05",
+            ])
         frame = pd.DataFrame(rows, columns=LISTING_COLUMNS)
         if write_manifest is not None:
             self._refuse(write_manifest)
@@ -106,17 +129,27 @@ class StubMoexIssClient:
         self.calls["get_daily_history"] += 1
         if secid in self.fail_daily:
             raise PermanentError(f"fail_daily: {secid}")
-        rows = [[f"{year}-{month:02d}-05", 100.0, 110.0, 90.0, 1000.0,
-                 self.daily_volume.get(secid, 1000), 5000]
-                for month in range(1, 13)]
-        frame = pd.DataFrame(rows, columns=DAILY_COLUMNS)
-        frame["TRADEDATE"] = pd.to_datetime(frame["TRADEDATE"])
+        n = self._n_daily(secid, year)
+        if n <= 0:
+            frame = pd.DataFrame(columns=DAILY_COLUMNS)
+        else:
+            day = date(year, 1, 1)
+            days: list[date] = []
+            while len(days) < n:
+                if day.weekday() < 5:
+                    days.append(day)
+                day += timedelta(days=1)
+            vol = self.daily_volume.get(secid, 1000)
+            rows = [[d, 100.0, 110.0, 90.0, 1000.0, vol, 5000]
+                    for d in days]
+            frame = pd.DataFrame(rows, columns=DAILY_COLUMNS)
+            frame["TRADEDATE"] = pd.to_datetime(frame["TRADEDATE"])
         if write_manifest is not None:
             self._refuse(write_manifest)
             self._manifest(write_manifest, dataset="daily_history",
                            params={"year": year}, rows=len(frame),
-                           min_ts=frame["TRADEDATE"].min(),
-                           max_ts=frame["TRADEDATE"].max())
+                           min_ts=frame["TRADEDATE"].min() if len(frame) else None,
+                           max_ts=frame["TRADEDATE"].max() if len(frame) else None)
         return frame
 
     def get_candles(self, secid, start, end, interval="1", board="FUT", *,
@@ -207,50 +240,163 @@ def test_is_active_in() -> None:
     assert is_active_in({"FRSTTRADE": "2021-01-01", "LASTTRADEDATE": None}, 2020) is False
 
 
+def test_resolve_contracts_expired_via_daily(tmp_path: Path) -> None:
+    """(а) Expired contracts resolve via DAILY data, not metadata.
+
+    ``get_security_specs`` is mocked PermanentError for the expired SiZ9 (the
+    live ISS behaviour: metadata endpoint only serves current contracts), while
+    daily history has rows -> the contract is found and its active window comes
+    from the data, not from metadata."""
+
+    specs = {"SiZ6": _spec("2025-12-01", "2026-12-18", lotvolume=100)}
+    daily_rows = {"SiZ9": {2019: 246}, "SiZ6": {2026: 246}}
+    client = StubMoexIssClient(specs, daily_rows=daily_rows)
+    config = IngestConfig(pool=["Si"], years=[2019, 2026])
+    contracts, specs_map, probes_failed = resolve_contracts(config, client)
+
+    by = {c.secid: c for c in contracts}
+    assert "SiZ9" in by, "expired contract must be resolved via daily data"
+    assert "SiZ6" in by
+    assert by["SiZ9"].is_perpetual is False
+    # observed window from data ([min,max] TRADEDATE), not FRSTTRADE/LASTTRADEDATE
+    assert specs_map["SiZ9"]["OBSERVED_MIN_TRADEDATE"] == "2019-01-01"
+    assert specs_map["SiZ9"]["OBSERVED_MAX_TRADEDATE"] >= "2019-12-01"
+    assert active_years(by["SiZ9"], [2019, 2026], specs_map) == [2019]
+    # live contract keeps true metadata (no family-reference marker)
+    assert "metadata_source" not in specs_map["SiZ6"]
+    assert active_years(by["SiZ6"], [2019, 2026], specs_map) == [2026]
+    assert probes_failed == []
+    # listing snapshot used once for the live-universe lookup
+    assert client.calls["get_futures_securities"] == 1
+
+
+def test_resolve_contracts_non_existent_skips_and_caches(tmp_path: Path) -> None:
+    """(б) Non-existent candidates: daily returns empty -> skip + missing cache."""
+
+    specs = {"SiZ6": _spec("2025-12-01", "2026-12-18", lotvolume=100)}
+    daily_rows = {"SiZ6": {2026: 246}}
+    specs_dir = tmp_path / "specs"
+    config = IngestConfig(pool=["Si"], years=[2019, 2026])
+
+    client = StubMoexIssClient(specs, daily_rows=daily_rows)
+    contracts, specs_map, probes_failed = resolve_contracts(
+        config, client, specs_dir)
+    assert {c.secid for c in contracts} == {"SiZ6"}
+    assert probes_failed == []
+
+    # every other candidate was cached as confirmed non-existent
+    missing = json.loads(
+        (specs_dir / "missing-probes.json").read_text(encoding="utf-8"))
+    assert "SiZ9" in missing and "SiF6" in missing
+    assert "SiZ6" not in missing
+
+    # seed the spec file exactly as pass 0 would, then re-run: no probes at all
+    (specs_dir / "SiZ6.json").write_text(
+        json.dumps(specs_map["SiZ6"]), encoding="utf-8")
+    client2 = StubMoexIssClient(specs, daily_rows=daily_rows)
+    contracts2, _, _ = resolve_contracts(config, client2, specs_dir)
+    assert {c.secid for c in contracts2} == {"SiZ6"}
+    assert client2.calls["get_daily_history"] == 0
+    assert client2.calls["get_futures_securities"] == 0
+    assert client2.calls["get_security_specs"] == 0
+
+
+def test_resolve_contracts_family_default_metadata(tmp_path: Path) -> None:
+    """(в) Historical contracts carry family-reference metadata + marker."""
+
+    specs = {"SiZ6": _spec("2025-12-01", lotvolume=5, last="2026-12-18")}
+    daily_rows = {"SiZ6": {2026: 246},
+                  "SiM6": {2026: 246},       # expired June'26 -> historical
+                  }
+    client = StubMoexIssClient(specs, daily_rows=daily_rows)
+    config = IngestConfig(pool=["Si"], years=[2019, 2026])
+    contracts, specs_map, _ = resolve_contracts(config, client)
+
+    by = {c.secid: c for c in contracts}
+    assert "SiM6" in by and "SiZ6" in by
+    hist = specs_map["SiM6"]
+    assert hist["metadata_source"] == "family_reference_live_SiZ6"
+    assert hist["LOTVOLUME"] == 5
+    assert hist["BUYSELLFEE"] == "3.81"
+    assert hist["INITIALMARGIN"] == 100.0
+    # live contract is not a family reference
+    assert "metadata_source" not in specs_map["SiZ6"]
+
+
+def test_resolve_contracts_probe_only_own_years(tmp_path: Path) -> None:
+    """(г) Probe years are {Y-1, Y}, not all config years (December lists in
+    December of the previous year; other contracts only in their own year)."""
+
+    specs = {"SiZ6": _spec("2025-12-01", lotvolume=100, last="2026-12-18")}
+    daily_rows = {
+        "SiZ0": {2019: 246, 2020: 246},     # Dec'20 contract: retour Dec'19 + own year
+        "SiM1": {2021: 246},                # Jun'21: only its own year carries bars
+    }
+    client = StubMoexIssClient(specs, daily_rows=daily_rows)
+    years = [2019, 2020, 2021, 2026]
+    config = IngestConfig(pool=["Si"], years=years)
+    contracts, specs_map, _ = resolve_contracts(config, client)
+
+    by = {c.secid: c for c in contracts}
+    assert by["SiZ0"].year == 2020 and by["SiZ0"].month == 12
+    assert active_years(by["SiZ0"], years, specs_map) == [2019, 2020]
+    assert specs_map["SiZ0"]["OBSERVED_MIN_TRADEDATE"] == "2019-01-01"
+    assert active_years(by["SiM1"], years, specs_map) == [2021]
+    # explicit probe-year check: SiZ0 probed 2019+2020, SiM1 only 2021
+    assert specs_map["SiZ0"]["ACTIVE_YEARS"] == [2019, 2020]
+    assert specs_map["SiM1"]["ACTIVE_YEARS"] == [2021]
+
+
 def test_resolve_contracts_skips_missing_and_keeps_perpetual(tmp_path: Path) -> None:
     specs = {
-        "SiM1": _spec(),           # June 2021
-        "SiZ1": _spec(),           # Dec 2021
+        "SiZ6": _spec("2025-12-01", "2026-12-18", lotvolume=100),
         "IMOEXF": _spec("2019-02-01", "2026-11-28"),
     }
-    client = StubMoexIssClient(specs, assetcodes=("Si", "IMOEXF"))
-    config = IngestConfig(pool=["Si", "IMOEXF"], years=[2021])
+    daily_rows = {
+        "SiZ6": {2026: 246},
+        "IMOEXF": {2026: 246},   # perpetual active in 2026
+    }
+    client = StubMoexIssClient(specs, daily_rows=daily_rows)
+    config = IngestConfig(pool=["Si", "IMOEXF"], years=[2021, 2026])
     contracts, specs_map, probes_failed = resolve_contracts(config, client)
 
     secids = {c.secid for c in contracts}
-    assert secids == {"SiM1", "SiZ1", "IMOEXF"}
+    assert secids == {"SiZ6", "IMOEXF"}
     judge = {c.secid: c for c in contracts}
     assert judge["IMOEXF"].is_perpetual is True
     assert judge["IMOEXF"].year is None and judge["IMOEXF"].month is None
-    assert judge["SiM1"].is_perpetual is False
-    assert judge["SiM1"].year == 2021 and judge["SiM1"].month == 6
-    # 10 nonexistent candidates were probed and skipped -> no failed entries:
-    # 2 existing Si contracts + 10 missing + 1 perpetual probe = 13 calls
+    assert judge["SiZ6"].is_perpetual is False
+    # all other candidates (2021 Si contracts etc.) were probed and skipped
     assert probes_failed == []
-    assert client.calls["get_security_specs"] == 13
-    # SiZ1 is active in 2021
-    assert active_years(judge["SiZ1"], [2021], specs_map) == [2021]
+    assert active_years(judge["SiZ6"], [2021, 2026], specs_map) == [2026]
+    # perpetual probes all config years
+    assert active_years(judge["IMOEXF"], [2021, 2026], specs_map) == [2026]
 
 
 def test_resolve_contracts_reuses_on_disk_specs(tmp_path: Path) -> None:
     """On-disk specs and the missing-probes cache make a re-run probe-free."""
     specs_dir = tmp_path / "specs" / "RUN-fix"
     specs_dir.mkdir(parents=True)
-    (specs_dir / "SiM1.json").write_text(
-        json.dumps(_spec()), encoding="utf-8")
+    (specs_dir / "SiZ6.json").write_text(
+        json.dumps(_spec("2025-12-01", "2026-12-18", lotvolume=5)),
+        encoding="utf-8")
     client = StubMoexIssClient({})  # would fail any live probe
-    config = IngestConfig(pool=["Si"], years=[2021])
+    config = IngestConfig(pool=["Si"], years=[2026])
     contracts, specs_map, _ = resolve_contracts(config, client, specs_dir)
-    assert [c.secid for c in contracts] == ["SiM1"]
-    assert specs_map["SiM1"]["LOTVOLUME"] == 1
-    # SiM1 was reused from disk; the other 11 candidates still need a first probe
-    assert client.calls["get_security_specs"] == 11
+    assert [c.secid for c in contracts] == ["SiZ6"]
+    assert specs_map["SiZ6"]["LOTVOLUME"] == 5
+    # SiZ6 reused from disk; the other 11 candidates still need a first daily probe
+    assert client.calls["get_daily_history"] == 11
+    assert client.calls["get_futures_securities"] == 0
 
-    # second resolution: missing candidates are cached -> no probes at all
+    # second resolution: spec + missing cache -> no probes at all
     client2 = StubMoexIssClient({})
     contracts2, specs_map2, _ = resolve_contracts(config, client2, specs_dir)
-    assert [c.secid for c in contracts2] == ["SiM1"]
+    assert [c.secid for c in contracts2] == ["SiZ6"]
+    assert specs_map2["SiZ6"]["LOTVOLUME"] == 5
+    assert client2.calls["get_daily_history"] == 0
     assert client2.calls["get_security_specs"] == 0
+    assert client2.calls["get_futures_securities"] == 0
 
 
 def test_resolve_contracts_without_specs_dir_writes_nothing(
@@ -258,9 +404,9 @@ def test_resolve_contracts_without_specs_dir_writes_nothing(
 ) -> None:
     """Regression: resolve without a specs_dir must NOT persist a probe cache
     (earlier bug wrote 'missing-probes.json' into the CWD)."""
-    specs = {"SiM1": _spec()}
-    client = StubMoexIssClient(specs, assetcodes=("Si",))
-    config = IngestConfig(pool=["Si"], years=[2021])
+    specs = {"SiZ6": _spec("2025-12-01", "2026-12-18", lotvolume=5)}
+    client = StubMoexIssClient(specs)
+    config = IngestConfig(pool=["Si"], years=[2026])
     monkeypatch.chdir(tmp_path)
     before = set(tmp_path.iterdir())
     resolve_contracts(config, client)
@@ -334,7 +480,7 @@ def _full_config(pool=None, years=None, top_k=1, **kw) -> IngestConfig:
 def test_pass0_through_pass3_full_run(tmp_path: Path) -> None:
     specs = {"SiM1": _spec(), "SiZ1": _spec(last="2021-12-18",
                                              lotvolume=100)}
-    client = StubMoexIssClient(specs, assetcodes=("Si",),
+    client = StubMoexIssClient(specs,
                                lotvol={"Si": 1},
                                daily_volume={"SiM1": 1000, "SiZ1": 1000})
     config = _full_config(top_k=1)
@@ -345,9 +491,12 @@ def test_pass0_through_pass3_full_run(tmp_path: Path) -> None:
     # report schema
     assert set(summary).issuperset(
         {"run_id", "status", "passes", "crosscheck", "config", "datasets",
-         "n_failed", "failed", "log"})
+         "n_failed", "failed", "log", "resolution"})
     assert summary["status"] == "ok"
     assert summary["n_failed"] == 0
+    # Q8-ready count of resolved historical vs live contracts
+    assert summary["resolution"] == {
+        "contracts_total": 2, "contracts_live": 2, "contracts_historical": 0}
 
     raw = tmp_path / "raw" / "moex_iss"
     # pass 0
@@ -382,7 +531,7 @@ def test_pass0_through_pass3_full_run(tmp_path: Path) -> None:
 
 def test_full_run_is_idempotent(tmp_path: Path) -> None:
     specs = {"SiM1": _spec(), "SiZ1": _spec(last="2021-12-18", lotvolume=100)}
-    client = StubMoexIssClient(specs, assetcodes=("Si",),
+    client = StubMoexIssClient(specs,
                                lotvol={"Si": 1},
                                daily_volume={"SiM1": 1000, "SiZ1": 1000})
     config = _full_config(top_k=1)
@@ -405,7 +554,7 @@ def test_full_run_is_idempotent(tmp_path: Path) -> None:
 
 def test_pagelimit_splits_window_in_half(tmp_path: Path) -> None:
     specs = {"SiZ1": _spec(last="2021-12-18", lotvolume=1)}
-    client = StubMoexIssClient(specs, assetcodes=("Si",),
+    client = StubMoexIssClient(specs,
                                daily_volume={"SiZ1": 1000},
                                page_limit_days=20)
     config = _full_config(top_k=1)
@@ -427,8 +576,7 @@ def test_pagelimit_splits_window_in_half(tmp_path: Path) -> None:
 
 def test_per_contract_failure_continues(tmp_path: Path) -> None:
     specs = {"SiM1": _spec(), "SiZ1": _spec(last="2021-12-18")}
-    client = StubMoexIssClient(specs, assetcodes=("Si",),
-                               fail_daily={"SiZ1"})
+    client = StubMoexIssClient(specs, fail_daily={"SiZ1"})
     config = _full_config()
     run_id = "RUN-20211111-111111-0a1b2c3"
     run = IngestRun(config, run_id, data_root=tmp_path, iss_client=client)
@@ -436,7 +584,7 @@ def test_per_contract_failure_continues(tmp_path: Path) -> None:
     assert summary["status"] == "partial"
     assert summary["n_failed"] == 1
     assert summary["failed"][0]["secid"] == "SiZ1"
-    assert summary["failed"][0]["stage"] == "pass1_daily"
+    assert summary["failed"][0]["stage"] == "resolve_daily"
     # the healthy contract was still ingested
     raw = tmp_path / "raw" / "moex_iss"
     assert (raw / "daily" / run_id / "SiM1.parquet").is_file()
@@ -445,8 +593,7 @@ def test_per_contract_failure_continues(tmp_path: Path) -> None:
 
 def test_stop_on_error_aborts(tmp_path: Path) -> None:
     specs = {"SiM1": _spec(), "SiZ1": _spec(last="2021-12-18")}
-    client = StubMoexIssClient(specs, assetcodes=("Si",),
-                               fail_daily={"SiZ1"})
+    client = StubMoexIssClient(specs, fail_daily={"SiZ1"})
     config = _full_config()
     run = IngestRun(config, "RUN-20211111-111111-0a1b2c3",
                     data_root=tmp_path, iss_client=client)
@@ -461,7 +608,7 @@ def test_stop_on_error_aborts(tmp_path: Path) -> None:
 
 def test_crosscheck_isa_vs_tinkoff(tmp_path: Path) -> None:
     specs = {"SiZ6": _spec("2025-12-01", "2026-12-18", lotvolume=1)}
-    iss = StubMoexIssClient(specs, assetcodes=("Si",),
+    iss = StubMoexIssClient(specs,
                             daily_volume={"SiZ6": 1000})
     config = IngestConfig(pool=["Si"], years=[2026], top_k_per_family_year=1,
                           crosscheck_sample=[("Si", "Z6")])

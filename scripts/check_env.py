@@ -235,6 +235,55 @@ def check_gpu(strict: bool) -> dict[str, Any]:
     return result
 
 
+def check_data_modules() -> dict[str, Any]:
+    """Check that nn_robot.data imports and configs/data_sources.yaml parse."""
+    result: dict[str, Any] = {"status": "OK", "warnings": []}
+    # 1) package + clients import with the project CA bundle present
+    try:
+        from nn_robot.data import __version__ as data_version
+        from nn_robot.data.moex_iss import MoexIssClient  # noqa: F401
+        from nn_robot.data.tinkoff_rest import TinkoffRestClient  # noqa: F401
+        from nn_robot.data import transport
+        result["version"] = data_version
+        if not callable(getattr(transport, "make_ssl_context", None)):
+            result["warnings"].append("nn_robot.data.transport: make_ssl_context missing")
+    except Exception as exc:  # noqa: BLE001 - report any import failure
+        result["status"] = "FAIL"
+        result["warnings"].append(f"import nn_robot.data failed: {type(exc).__name__}: {exc}")
+
+    # 2) data_sources.yaml parses and carries the required keys
+    path = ROOT / "configs" / "data_sources.yaml"
+    if not path.is_file():
+        result["status"] = "FAIL"
+        result["warnings"].append(f"missing {path.relative_to(ROOT)}")
+        return result
+    try:
+        import yaml  # type: ignore
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001
+        result["status"] = "FAIL"
+        result["warnings"].append(f"parse {path.relative_to(ROOT)} failed: {type(exc).__name__}: {exc}")
+        return result
+    dsrc = data.get("data_sources", {}) if isinstance(data, dict) else {}
+    moex = dsrc.get("moex_iss", {}) if isinstance(dsrc, dict) else {}
+    tink = dsrc.get("tinkoff", {}) if isinstance(dsrc, dict) else {}
+    manifest_cfg = dsrc.get("manifest", {}) if isinstance(dsrc, dict) else {}
+    required_keys = {
+        "data_sources.moex_iss.base_url": bool(moex.get("base_url")),
+        "data_sources.tinkoff.base_url": bool(tink.get("base_url")),
+        "data_sources.tinkoff.history_base_url": bool(tink.get("history_base_url")),
+        "data_sources.manifest.schema_version": bool(manifest_cfg.get("schema_version")),
+    }
+    result["config_keys"] = required_keys
+    missing = [name for name, ok in required_keys.items() if not ok]
+    if missing:
+        result["status"] = "FAIL"
+        result["warnings"].extend(f"{path.relative_to(ROOT)} missing key: {name}" for name in missing)
+    else:
+        result["config"] = "OK"
+    return result
+
+
 CA_BUNDLE = ROOT / "configs" / "certs" / "ca_bundle.pem"
 
 
@@ -361,6 +410,7 @@ def main() -> int:
         "temp_env": check_temp_env(),
         "packages": check_packages(),
         "split": check_split(),
+        "data_modules": check_data_modules(),
         "gpu": check_gpu(args.strict),
         "tls_moex": check_tls(),
         "grpc_tinkoff": check_grpc(),

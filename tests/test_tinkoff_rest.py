@@ -1,0 +1,197 @@
+"""Contract tests for the T-Invest REST client (data-ingest §6/§9), no network."""
+from __future__ import annotations
+
+import io
+import json
+import urllib.error
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from nn_robot.data import transport as tr
+from nn_robot.data.tinkoff_rest import TinkoffRestClient
+
+TOKEN = "test-readonly-token"
+
+
+class FakeResp:
+    status = 200
+
+    def __init__(self, body: bytes = b"{}") -> None:
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self) -> FakeResp:
+        return self
+
+    def __exit__(self, *exc_info) -> bool:
+        return False
+
+
+@pytest.fixture
+def client(monkeypatch) -> TinkoffRestClient:
+    monkeypatch.delenv("TINKOFF_READONLY_TOKEN", raising=False)
+    monkeypatch.delenv("INVEST_TOKEN", raising=False)
+    monkeypatch.delenv("TINKOFF_ACCOUNT_ID", raising=False)
+    return TinkoffRestClient(token=TOKEN, account_id="acc-1")
+
+
+def test_missing_token_fails_fast(monkeypatch) -> None:
+    monkeypatch.delenv("TINKOFF_READONLY_TOKEN", raising=False)
+    monkeypatch.delenv("INVEST_TOKEN", raising=False)
+    with pytest.raises(tr.PermanentError):
+        TinkoffRestClient()
+
+
+def test_token_resolved_from_env(monkeypatch) -> None:
+    monkeypatch.setenv("TINKOFF_READONLY_TOKEN", "env-token")
+    c = TinkoffRestClient()  # no token arg -> env resolution (no I/O)
+    assert c._token == "env-token"
+    assert c._account_id is None
+
+
+def test_accounts_exact_path_and_bearer(client, monkeypatch) -> None:
+    captured: dict = {}
+
+    def fake_open(req, timeout):
+        captured["req"] = req
+        return FakeResp(b'{"accounts":[{"id":"acc-1","accessLevel":"READ_ONLY"}]}')
+
+    monkeypatch.setattr(client, "_http_open", fake_open)
+    accounts = client.get_accounts()
+    req = captured["req"]
+    assert req.get_method() == "POST"
+    assert "UsersService/GetAccounts" in req.full_url
+    assert req.get_header("Authorization") == f"Bearer {TOKEN}"
+    header_lower = {k.lower(): v for k, v in req.headers.items()}
+    assert header_lower["content-type"] == "application/json"
+    assert accounts == [{"id": "acc-1", "accessLevel": "READ_ONLY"}]
+
+
+def test_candles_body_and_utc_parse(client, monkeypatch) -> None:
+    captured: dict = {}
+
+    def fake_open(req, timeout):
+        captured["req"] = req
+        body = {
+            "candles": [
+                {"time": "2026-11-28T07:00:00Z", "open": 1.0, "high": 1.1,
+                 "low": 0.9, "close": 1.05, "volume": 10},
+                {"time": "2026-11-28T07:01:00Z", "open": 1.05, "high": 1.2,
+                 "low": 1.0, "close": 1.1, "volume": 12},
+            ]
+        }
+        return FakeResp(json.dumps(body).encode("utf-8"))
+
+    monkeypatch.setattr(client, "_http_open", fake_open)
+    df = client.get_candles(
+        "FIGI001", "CANDLE_INTERVAL_1_MIN",
+        datetime(2026, 11, 28, 7, 0, tzinfo=timezone.utc),
+        datetime(2026, 11, 28, 8, 0, tzinfo=timezone.utc),
+    )
+    req = captured["req"]
+    assert "MarketDataService/GetCandles" in req.full_url
+    body = json.loads(req.data.decode("utf-8"))
+    assert body["figi"] == "FIGI001"
+    assert body["interval"] == "CANDLE_INTERVAL_1_MIN"
+    assert body["from"].endswith("Z") and body["to"].endswith("Z")
+    assert not df.empty
+    assert df["time"].dt.tz is not None
+    assert str(df["time"].dt.tz) == "UTC"
+
+
+def test_redaction_token_not_in_error(client, monkeypatch) -> None:
+    def fake_open(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, None)
+
+    monkeypatch.setattr(client, "_http_open", fake_open)
+    with pytest.raises(tr.PermanentError) as exc_info:
+        client.get_accounts()
+    assert TOKEN not in str(exc_info.value)
+    assert "Bearer" not in str(exc_info.value)
+    assert "GetAccounts" in str(exc_info.value)
+
+
+def test_history_year_downloads_extracts_and_manifests(client, monkeypatch,
+                                                      tmp_path: Path) -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("data.csv", "UTC,open,close,high,low,volume\n"
+                                     "2026-01-05T07:00:00Z,1,1,1,1,5\n")
+    zip_bytes = buffer.getvalue()
+    captured: dict = {}
+
+    def fake_open(req, timeout):
+        captured["req"] = req
+        return FakeResp(zip_bytes)
+
+    # reroute the data root to a temp dir so nothing escapes the project tree
+    c = TinkoffRestClient(token=TOKEN, config={"data_root": str(tmp_path)})
+    monkeypatch.setattr(c, "_http_open", fake_open)
+    out_dir = c.get_history_year("ABC123", 2026)
+
+    req = captured["req"]
+    assert "history-data" in req.full_url
+    assert "figi=ABC123" in req.full_url
+    assert "year=2026" in req.full_url
+    assert req.get_header("Authorization") == f"Bearer {TOKEN}"
+    assert req.get_method() == "GET"
+
+    assert (out_dir / "data.csv").is_file()
+    zip_path = out_dir / "ABC123_2026.zip"
+    assert zip_path.is_file()
+    manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["source"] == "tinkoff"
+    assert manifest["dataset"] == "history_year"
+    assert manifest["sha256"] == tr.sha256_file(zip_path)
+    assert manifest["rows"] == 1
+    assert manifest["git_sha"]
+
+
+def test_margin_attributes_uses_account(client, monkeypatch) -> None:
+    captured: dict = {}
+
+    def fake_open(req, timeout):
+        captured["req"] = req
+        return FakeResp(b'{"liquidPortfolio":"23126.89","moneyValue":null}')
+
+    monkeypatch.setattr(client, "_http_open", fake_open)
+    result = client.get_margin_attributes()
+    assert result["liquidPortfolio"] == "23126.89"
+    assert "UsersService/GetMarginAttributes" in captured["req"].full_url
+    assert json.loads(captured["req"].data)["accountId"] == "acc-1"
+
+
+def test_instruments_futures_dataframe(client, monkeypatch) -> None:
+    def fake_open(req, timeout):
+        body = {"instruments": [{"figi": "F1", "ticker": "Si", "lot": 1}]}
+        return FakeResp(json.dumps(body).encode("utf-8"))
+
+    monkeypatch.setattr(client, "_http_open", fake_open)
+    df = client.get_instruments_futures()
+    assert isinstance(df, pd.DataFrame)
+    assert len(df) == 1
+    assert df.loc[0, "ticker"] == "Si"
+
+
+def test_limits_from_config() -> None:
+    cfg = {"rate_limits": {"candles_per_minute": 300, "orders_per_minute": 100,
+                           "stop_orders_per_minute": 50}}
+    c = TinkoffRestClient(token=TOKEN, config=cfg)
+    assert c._rate_limits.candles_per_minute == 300
+    assert c._rate_limits.orders_per_minute == 100
+    assert c._rate_limits.stop_orders_per_minute == 50
+    # defaults from the module-level T-Invest limits when config omits them
+    c2 = TinkoffRestClient(token=TOKEN)
+    assert c2._rate_limits.candles_per_minute == 300
+
+
+def test_readonly_client_exposes_no_order_methods(client) -> None:
+    for name in ("post_order", "post_stop_order", "cancel_order", "get_trades",
+                 "get_portfolio"):
+        assert not hasattr(client, name), f"execution method leaked: {name}"

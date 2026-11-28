@@ -30,13 +30,23 @@ secrets/
 *.key
 cookies.txt
 
-# Данные: сырые и производные файлы не коммитим
+# Данные: сырые и производные файлы не коммитим.
+# Исключение — манифесты и quality-отчёты (управляющая информация, см. AGENTS.md «кроме README/manifest»).
 data/raw/**
 !data/raw/README.md
+!data/raw/**/
+!data/raw/**/manifest.json
+!data/raw/**/quality.json
 data/interim/**
 !data/interim/README.md
+!data/interim/**/
+!data/interim/**/manifest.json
+!data/interim/**/quality.json
 data/processed/**
 !data/processed/README.md
+!data/processed/**/
+!data/processed/**/manifest.json
+!data/processed/**/quality.json
 data/reference/**
 !data/reference/README.md
 *.parquet

@@ -1,0 +1,248 @@
+"""T-Invest REST (read-only) data client.
+
+REST transport via urllib/http.client with the project CA bundle, Bearer
+authentication, per-category rate limiting (300/100/50 per minute), and
+transient-error retry (data-ingest, §6). No order/stop-order methods exist
+here by design; execution lives in a separate module (later cycle).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from nn_robot.data.transport import (
+    DEFAULT_TIMEOUT_S,
+    DEFAULT_TINKOFF_LIMITS,
+    PROJECT_ROOT,
+    PermanentError,
+    RateLimiter,
+    RateLimits,
+    TransientError,
+    make_ssl_context,
+    merged_section,
+    repo_git_sha,
+    retry_call,
+    sha256_file,
+    write_manifest,
+)
+
+logger = logging.getLogger(__name__)
+
+_DEFAULTS: dict[str, Any] = {
+    "base_url": "https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.",
+    "history_base_url": "https://invest-public-api.tinkoff.ru/history-data",
+    "rate_limits": {
+        "candles_per_minute": 300,
+        "orders_per_minute": 100,
+        "stop_orders_per_minute": 50,
+    },
+    "retry": {"attempts": 4, "base_delay_s": 0.5, "max_delay_s": 8.0},
+    "data_root": "data/raw",
+}
+
+SCHEMA_VERSION = "1.0"
+TOKEN_ENV_NAMES = ("TINKOFF_READONLY_TOKEN", "INVEST_TOKEN")
+ACCOUNT_ENV_NAME = "TINKOFF_ACCOUNT_ID"
+
+
+class TinkoffRestClient:
+    """Read-only REST client for T-Invest public data."""
+
+    def __init__(
+        self,
+        *,
+        config: dict[str, Any] | None = None,
+        token: str | None = None,
+        account_id: str | None = None,
+        limiter: RateLimiter | None = None,
+    ) -> None:
+        cfg = merged_section(config, "tinkoff", _DEFAULTS)
+        self._base_url = str(cfg["base_url"])  # keep trailing '.': <Service>/<Method>
+        self._history_base_url = str(cfg["history_base_url"]).rstrip("/")
+        self._token = token or self._resolve_token()
+        if not self._token:
+            raise PermanentError(
+                "TinkoffRestClient needs a read-only token: pass token= or set "
+                f"{' or '.join(TOKEN_ENV_NAMES)}"
+            )
+        self._account_id = account_id or os.environ.get(ACCOUNT_ENV_NAME)
+        rl = cfg.get("rate_limits") or {}
+        self._rate_limits = RateLimits(
+            candles_per_minute=int(rl.get("candles_per_minute", DEFAULT_TINKOFF_LIMITS.candles_per_minute)),
+            orders_per_minute=int(rl.get("orders_per_minute", DEFAULT_TINKOFF_LIMITS.orders_per_minute)),
+            stop_orders_per_minute=int(rl.get("stop_orders_per_minute", DEFAULT_TINKOFF_LIMITS.stop_orders_per_minute)),
+        )
+        retry = dict(cfg.get("retry") or {})
+        self._retry = {
+            "attempts": int(retry.get("attempts", _DEFAULTS["retry"]["attempts"])),
+            "base_delay_s": float(retry.get("base_delay_s", _DEFAULTS["retry"]["base_delay_s"])),
+            "max_delay_s": float(retry.get("max_delay_s", _DEFAULTS["retry"]["max_delay_s"])),
+        }
+        self._limiters = {
+            "candles": limiter or RateLimiter(self._rate_limits.candles_per_minute, 60.0),
+            "orders": limiter or RateLimiter(self._rate_limits.orders_per_minute, 60.0),
+            "stop_orders": limiter or RateLimiter(self._rate_limits.stop_orders_per_minute, 60.0),
+        }
+        self._ssl = make_ssl_context()
+        self._timeout = DEFAULT_TIMEOUT_S
+        data_root = cfg.get("data_root", "data/raw")
+        root = Path(str(data_root)) if Path(str(data_root)).is_absolute() else PROJECT_ROOT / str(data_root)
+        self._history_root = root / "tinkoff" / "history"
+        logger.info(
+            "TinkoffRestClient ready (token present=%s, account present=%s)",
+            bool(self._token), bool(self._account_id),
+        )
+
+    @staticmethod
+    def _resolve_token() -> str | None:
+        for name in TOKEN_ENV_NAMES:
+            value = os.environ.get(name)
+            if value:
+                return value
+        return None
+
+    # -- low-level transport -------------------------------------------------
+
+    def _http_open(self, req: urllib.request.Request, timeout: float) -> Any:
+        """Perform one request (overridable in tests)."""
+        return urllib.request.urlopen(req, context=self._ssl, timeout=timeout)
+
+    def _request(self, method: str, path: str, *, body: dict[str, Any] | None = None,
+                 limiter: RateLimiter | None = None, binary: bool = False) -> Any:
+        """REST call with retry + rate limiting; logs only method/path/status."""
+        url = f"{self._base_url}{path.lstrip('/')}"
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+        req = urllib.request.Request(url, data=data, method=method)
+        req.add_header("Authorization", f"Bearer {self._token}")
+        req.add_header("Content-Type", "application/json")
+
+        rate = limiter or self._limiters["orders"]
+
+        def run() -> Any:
+            rate.acquire()
+            try:
+                resp = self._http_open(req, self._timeout)
+            except urllib.error.HTTPError as exc:
+                code = exc.code
+                if code in (429, 500, 502, 503, 504):
+                    raise TransientError(f"tinkoff REST {method} {path} HTTP {code}") from exc
+                raise PermanentError(f"tinkoff REST {method} {path} HTTP {code}") from exc
+            try:
+                status = getattr(resp, "status", 200)
+                logger.info("tinkoff REST %s %s -> %s", method, path, status)
+                raw = resp.read()
+                if binary:
+                    return raw
+                return json.loads(raw.decode("utf-8"))
+            finally:
+                if hasattr(resp, "close"):
+                    resp.close()
+
+        return retry_call(run, **self._retry)
+
+    # -- read-only public API ------------------------------------------------
+
+    def get_accounts(self) -> list[dict[str, Any]]:
+        resp = self._request("POST", "UsersService/GetAccounts", body={})
+        return list((resp or {}).get("accounts", []))
+
+    def get_margin_attributes(self, account_id: str | None = None) -> dict[str, Any]:
+        account = account_id or self._account_id
+        resp = self._request(
+            "POST", "UsersService/GetMarginAttributes", body={"accountId": account}
+        )
+        return dict(resp or {})
+
+    def get_instruments_futures(self) -> pd.DataFrame:
+        resp = self._request("POST", "InstrumentsService/Futures", body={})
+        instruments = list((resp or {}).get("instruments", []))
+        return pd.DataFrame(instruments)
+
+    def get_candles(self, figi: str, interval: str, from_utc: datetime,
+                    to_utc: datetime) -> pd.DataFrame:
+        resp = self._request(
+            "POST", "MarketDataService/GetCandles",
+            body={
+                "figi": figi,
+                "interval": interval,
+                "from": from_utc.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "to": to_utc.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
+            limiter=self._limiters["candles"],
+        )
+        candles = list((resp or {}).get("candles", []))
+        df = pd.DataFrame(candles)
+        if not df.empty and "time" in df.columns:
+            df["time"] = pd.to_datetime(df["time"], utc=True)
+        return df
+
+    def get_history_year(self, figi: str, year: int) -> Path:
+        """Download and extract the yearly minute-candle archive.
+
+        GET {history_base_url}?figi=..&year=.. returns a ZIP; it is stored as
+        ``<figi>_<year>.zip``, extracted into data/raw/tinkoff/history/
+        <figi>/<year>/, and a manifest is written. Returns the extraction dir.
+        """
+        params = {"figi": str(figi), "year": int(year)}
+        url = f"{self._history_base_url}?{urllib.parse.urlencode(params)}"
+        out_dir = self._history_root / str(figi) / str(year)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        zip_path = out_dir / f"{figi}_{year}.zip"
+        req = urllib.request.Request(url, method="GET")
+        req.add_header("Authorization", f"Bearer {self._token}")
+
+        def run() -> bytes:
+            self._limiters["candles"].acquire()
+            resp = self._http_open(req, self._timeout)
+            try:
+                logger.info("tinkoff history GET %s -> %s", "history-data",
+                            getattr(resp, "status", 200))
+                return resp.read()
+            finally:
+                if hasattr(resp, "close"):
+                    resp.close()
+
+        data = retry_call(run, **self._retry)
+        zip_path.write_bytes(data)
+        digest = sha256_file(zip_path)
+        with zipfile.ZipFile(zip_path, "r") as archive:
+            archive.extractall(out_dir)
+            n_entries = len(archive.infolist())
+        write_manifest(
+            out_dir,
+            source="tinkoff",
+            dataset="history_year",
+            url=url,
+            params=params,
+            rows=n_entries,
+            min_ts=None,
+            max_ts=None,
+            sha256=digest,
+            schema_version=SCHEMA_VERSION,
+            git_sha=repo_git_sha(),
+            archive=zip_path.name,
+        )
+        return out_dir
+
+    def get_orderbook(self, figi: str, depth: int = 50) -> dict[str, Any]:
+        resp = self._request(
+            "POST", "MarketDataService/GetOrderBook",
+            body={"figi": figi, "depth": int(depth)},
+        )
+        return dict(resp or {})
+
+
+__all__ = ["TinkoffRestClient"]

@@ -82,6 +82,87 @@ def test_q1_pass_on_clean_ohlc() -> None:
     assert q.check_q1(df).status == "PASS"
 
 
+def test_q1_no_trade_null_rows_not_invariant_violation() -> None:
+    # ISS daily returns a trading day with NULL OHLC/volume when no trades
+    # occurred (OPENPOSITION carries forward). These are not OHLC ordering
+    # violations: the check must PASS for daily and count them as no-trade rows.
+    cols = ["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "OPENPOSITION"]
+    days = pd.date_range("2019-01-03", periods=5, freq="B")
+    df = pd.DataFrame(
+        [
+            [d, None, None, None, None, None, 10.0]
+            for d in days[:2]
+        ]
+        + [
+            [days[2], 60.0, 62.0, 59.0, 61.0, 5.0, 12.0],
+            [days[3], 61.0, 63.0, 60.0, 62.5, 8.0, 14.0],
+            [days[4], None, None, None, None, None, 14.0],
+        ],
+        columns=cols,
+    )
+    daily = q.check_q1(df, "daily/BRF0", kind="daily")
+    assert daily.status == "PASS"
+    assert daily.metrics["violations"] == 0
+    assert daily.metrics["no_trade_rows"] == 3
+    # the same all-NaN bar in a candle dataset is abnormal -> WARN, not FAIL
+    cdf = pd.DataFrame(
+        [
+            candle_row(pd.Timestamp("2026-11-23T07:00:00Z")),
+            candle_row(pd.Timestamp("2026-11-23T07:01:00Z"), o=None, h=None, l=None, c=None, v=None),
+        ],
+        columns=CANDLE_COLUMNS,
+    )
+    cand = q.check_q1(cdf, "candles/SiH7", kind="candles")
+    assert cand.status == "WARN"
+    assert cand.metrics["violations"] == 0
+    assert cand.metrics["no_trade_rows"] == 1
+
+
+def test_q1_real_violation_still_fails_amongs_no_trade_rows() -> None:
+    # invariant violation among filled rows must still FAIL even when the
+    # dataset also contains legitimate no-trade (NULL) days.
+    cols = ["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "OPENPOSITION"]
+    df = pd.DataFrame(
+        [
+            ["2019-01-03", None, None, None, None, None, 10.0],  # no trade
+            ["2019-01-04", 60.0, 55.0, 59.0, 61.0, 5.0, 12.0],  # low > high: real violation
+        ],
+        columns=cols,
+    )
+    res = q.check_q1(df, "daily/BRF0", kind="daily")
+    assert res.status == "FAIL"
+    assert res.metrics["violations"] == 1
+    assert res.metrics["no_trade_rows"] == 1
+
+
+def test_q1_zero_sentinel_no_trade_rows_not_violation() -> None:
+    # ISS sometimes returns a no-trade day with an all-zero OHLC + zero volume
+    # sentinel instead of NULL. That is a no-trade row, not a pricing violation.
+    cols = ["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "OPENPOSITION"]
+    df = pd.DataFrame(
+        [
+            ["2026-04-01", 0.0, 0.0, 0.0, 0.0, 0, 10.0],  # no-trade sentinel
+            ["2026-04-02", 60.0, 62.0, 59.0, 61.0, 5.0, 12.0],
+        ],
+        columns=cols,
+    )
+    daily = q.check_q1(df, "daily/BRZ6", kind="daily")
+    assert daily.status == "PASS"
+    assert daily.metrics["violations"] == 0
+    assert daily.metrics["no_trade_rows"] == 1
+    # same all-zero bar in a candle dataset is abnormal -> WARN
+    cand = pd.DataFrame(
+        [
+            candle_row(pd.Timestamp("2026-04-01T07:00:00Z"), o=0.0, h=0.0, l=0.0, c=0.0, v=0),
+            candle_row(pd.Timestamp("2026-04-01T07:01:00Z")),
+        ],
+        columns=CANDLE_COLUMNS,
+    )
+    res = q.check_q1(cand, "candles/SiZ6", kind="candles")
+    assert res.status == "WARN"
+    assert res.metrics["no_trade_rows"] == 1
+
+
 # ---------------------------------------------------------------------------
 # Q2 duplicates
 # ---------------------------------------------------------------------------
@@ -387,3 +468,29 @@ def test_json_serializable_with_timestamps() -> None:
                            {"dt": datetime(2026, 11, 23)})
     import json as _json
     _json.dumps(q.to_jsonable(result), default=q._json_default)
+
+
+def test_q5_no_jumps_is_pass() -> None:
+    df = pd.DataFrame({"TRADEDATE": pd.date_range("2026-10-01", periods=30, freq="D"),
+                       "CLOSE": [100.0 + i * 0.1 for i in range(30)]})
+    res = q.check_q5(df, "daily/SiZ6")
+    assert res.status == "PASS"
+    assert res.metrics["n_jumps"] == 0
+
+
+def test_q5_jumps_warns_and_lists_examples() -> None:
+    # a single huge jump (close *2) must be detected, and the example rows must
+    # be addressable without misaligning the boolean mask (regression: the mask
+    # was previously .iloc[1:] which broke on real data with "Boolean index
+    # has wrong length").
+    closes = [100.0 + i * 0.1 for i in range(40)]
+    closes[20] = 300.0  # +189% jump
+    df = pd.DataFrame({"TRADEDATE": pd.date_range("2026-10-01", periods=40, freq="D"),
+                       "CLOSE": closes})
+    res = q.check_q5(df, "daily/SiZ6")
+    assert res.status == "WARN"
+    assert res.metrics["n_jumps"] >= 1
+    assert res.evidence is not None
+    assert len(res.evidence["examples"]) >= 1
+    # the reported jump row is the 20th bar (index 20 in RangeIndex)
+    assert res.evidence["examples"][0]["row"] == 20

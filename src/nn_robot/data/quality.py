@@ -55,6 +55,11 @@ EXPECTED_SCHEMAS: dict[str, list[str]] = {
 
 DEFAULT_SESSION_TZ = "Europe/Moscow"
 
+# Q5: absolute lower bound for jump detection on daily closes (10% of a
+# normally-quiet instrument must not be auto-flagged, but clear data errors
+# still are). Below this the robust (MAD-based) 10-sigma threshold applies.
+Q5_ABS_FLOOR = 0.02
+
 
 class QualityError(ValueError):
     """Raised on a hard data-quality failure (schema mismatch / broken dataset).
@@ -203,10 +208,21 @@ def _locale_time(df: pd.DataFrame, schedule: SessionSchedule) -> pd.Series:
     return begin.dt.tz_convert(schedule.timezone)
 
 
-def check_q1(df: pd.DataFrame, dataset_id: str = "dataset") -> CheckResult:
+def check_q1(
+    df: pd.DataFrame,
+    dataset_id: str = "dataset",
+    kind: str = "candles",
+) -> CheckResult:
     """Q1 OHLC invariants: low<=open,close<=high, volume>=0, prices>0.
 
     Accepts lower-case candle columns and upper-case daily columns.
+
+    Rows with NaN prices or an all-zero OHLC + zero volume are NOT invariant
+    violations: for ``daily`` they are legitimate no-trade days (ISS returns the
+    trading day with NULL (or 0.0 sentinel) OHLC/volume and a carried-forward
+    OPENPOSITION); for ``candles`` an empty/zero bar is suspicious -> WARN but
+    still not an ordering violation. They are reported as a separate
+    ``no_trade_rows`` metric.
     """
     low = df.columns[df.columns.str.lower() == "low"][0]
     high = df.columns[df.columns.str.lower() == "high"][0]
@@ -214,25 +230,32 @@ def check_q1(df: pd.DataFrame, dataset_id: str = "dataset") -> CheckResult:
     close_c = df.columns[df.columns.str.lower() == "close"][0]
     volume = df.columns[df.columns.str.lower() == "volume"][0]
 
-    # A cell that is NaN, non-positive, out of the low..high band, or carries a
-    # negative volume is a violation: corrupt data must surface, not slip by.
+    prices = df[[open_c, high, low, close_c]]
+    nan_any = prices.isna().any(axis=1)
+    zero_all = (prices.fillna(0.0) == 0.0).all(axis=1) & (
+        df[volume].fillna(0.0) == 0.0
+    )
+    no_trade = nan_any | zero_all
+    no_trade_rows = int(no_trade.sum()) if len(df) else 0
+
+    filled = df[~no_trade]
     non_pos = (
-        (df[open_c] <= 0) | (df[high] <= 0) | (df[low] <= 0) | (df[close_c] <= 0)
+        (filled[open_c] <= 0) | (filled[high] <= 0)
+        | (filled[low] <= 0) | (filled[close_c] <= 0)
     )
-    nan_rows = df[[open_c, high, low, close_c, volume]].isna().any(axis=1)
     order_ok = (
-        (df[low] <= df[open_c])
-        & (df[low] <= df[close_c])
-        & (df[high] >= df[open_c])
-        & (df[high] >= df[close_c])
+        (filled[low] <= filled[open_c])
+        & (filled[low] <= filled[close_c])
+        & (filled[high] >= filled[open_c])
+        & (filled[high] >= filled[close_c])
     )
-    vol_ok = df[volume] >= 0
-    bad = (~order_ok) | (~vol_ok) | non_pos | nan_rows
-    count = int(bad.fillna(False).sum()) if len(df) else 0
+    vol_ok = filled[volume] >= 0
+    bad = (~order_ok) | (~vol_ok) | non_pos
+    count = int(bad.fillna(False).sum()) if len(filled) else 0
 
     mask = bad.fillna(False)
     examples: list[dict[str, Any]] = []
-    for _, row in df[mask].head(5).iterrows():
+    for _, row in filled[mask].head(5).iterrows():
         examples.append(
             {
                 "row": int(row.name),
@@ -243,9 +266,18 @@ def check_q1(df: pd.DataFrame, dataset_id: str = "dataset") -> CheckResult:
                 "volume": _json_default(row[volume]),
             }
         )
-    status = "FAIL" if count else "PASS"
-    metrics: dict[str, Any] = {"violations": count, "rows": int(len(df))}
-    evidence = {"examples": examples[:5]} if count else None
+    if count:
+        status = "FAIL"
+    elif no_trade_rows and kind == "candles":
+        status = "WARN"  # an empty/zero candle bar is abnormal
+    else:
+        status = "PASS"
+    metrics: dict[str, Any] = {
+        "violations": count,
+        "no_trade_rows": no_trade_rows,
+        "rows": int(len(df)),
+    }
+    evidence = {"examples": examples[:5]} if count else ({"note": "NaN/zero OHLC rows are no-trade days"} if no_trade_rows else None)
     return CheckResult("Q1", status, metrics, evidence)
 
 
@@ -368,27 +400,46 @@ def check_q3(
 
 
 def check_q5(df: pd.DataFrame, dataset_id: str = "dataset") -> CheckResult:
-    """Q5 daily close jumps > 10 sigma (WARN only, manual review list)."""
+    """Q5 daily close jumps (WARN only, manual review list).
+
+    Robust jump detection: a bar is flagged when ``|pct_change|`` exceeds
+    ``max(Q5_ABS_FLOOR, 10 * MAD_sigma)`` where ``MAD_sigma = 1.4826 * MAD``.
+
+    A plain ``10 * std`` version fails on real data in two ways, so we use the
+    robust scale instead:
+    - a smooth/drifting series has near-zero std, collapsing the threshold and
+      flagging every ordinary bar (false WARN storm);
+    - a single large outlier inflates std and thus masks itself (self-masking).
+    MAD is not sensitive to either effect.
+    """
     close_c = df.columns[df.columns.str.lower() == "close"][0]
     date_c = next((c for c in df.columns if c.lower() == "tradedate"), None)
     values = pd.to_numeric(df[close_c], errors="coerce")
     pct = values.pct_change(fill_method=None).replace([np.inf, -np.inf], np.nan)
-    sigma = float(pct.std(ddof=1)) if pct.notna().sum() > 2 else float("nan")
-    threshold = 10.0 * sigma if not np.isnan(sigma) and sigma > 0 else 0.0
+    pct_nz = pct.dropna()
+    if len(pct_nz) > 2:
+        med = pct_nz.median()
+        mad = float((pct_nz - med).abs().median())
+        robust_sigma = 1.4826 * mad
+        threshold = max(Q5_ABS_FLOOR, 10.0 * robust_sigma)
+    else:
+        threshold = Q5_ABS_FLOOR
     jump = pct.abs() > threshold
     n_jumps = int(jump.sum()) if len(df) else 0
     status = "WARN" if n_jumps else "PASS"
     rows: list[dict[str, Any]] = []
     if n_jumps:
-        idx = jump.iloc[1:].fillna(False)
+        # ``jump`` already has False for the NaT/NaN leading row (NaN.abs() > t
+        # is False), so it is aligned to the frame index; no shift needed.
+        idx = jump.fillna(False)
         for pos in df.index[idx][:5]:
             rows.append({
                 "date": _json_default(df.at[pos, date_c]) if date_c else str(pos),
                 "row": int(pos),
                 "delta_pct": round(float(pct.at[pos]) * 100.0, 4),
             })
-    metrics = {"n_jumps": n_jumps, "sigma": (None if np.isnan(sigma) else round(sigma, 6)),
-               "threshold_pct": round(threshold * 100.0, 6), "rows": int(len(df))}
+    metrics = {"n_jumps": n_jumps, "threshold_pct": round(threshold * 100.0, 6),
+               "rows": int(len(df))}
     return CheckResult("Q5", status, metrics, {"examples": rows} if n_jumps else None)
 
 
@@ -644,7 +695,7 @@ def run_dataset_checks(
         "Q10": check_q10(df, expected, kind, dataset_id),
     }
     if kind in ("candles", "daily"):
-        checks["Q1"] = check_q1(df, dataset_id)
+        checks["Q1"] = check_q1(df, dataset_id, kind=kind)
         checks["Q2"] = check_q2(df, kind, dataset_id)
         checks["Q3"] = check_q3(df, kind=kind, dataset_id=dataset_id, schedule=default_sched)
         if kind == "daily":

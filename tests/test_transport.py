@@ -128,7 +128,29 @@ def test_rate_limiter_burst_then_blocks() -> None:
 def test_rate_limiter_context_manager() -> None:
     with tr.RateLimiter(rate=10.0, per_seconds=60.0) as limiter:
         limiter.acquire()
-        assert limiter is not None
+
+
+def test_rate_limiter_interval_follows_per_seconds() -> None:
+    """Bug 2 regression: RateLimiter(rate, per_seconds) spaces acquires at
+    >= per_seconds/rate. A 50/s limit (per_seconds=1.0) must average ~0.02s
+    between acquires; misreading it as 50/min (per_seconds=60.0) would take
+    ~24x longer (Monte-Carlo count/tolerance, no tight timing asserts)."""
+    limiter = tr.RateLimiter(rate=50.0, per_seconds=1.0)
+    for _ in range(50):
+        limiter.acquire()  # drain the initial burst capacity
+    n = 10
+    start = time.monotonic()
+    for _ in range(n):
+        limiter.acquire()
+    elapsed = time.monotonic() - start
+    assert elapsed >= n / 50.0 * 0.7, (
+        f"acquires too fast ({elapsed:.3f}s < {n / 50.0 * 0.7:.3f}s); "
+        "per_seconds is being ignored"
+    )
+    assert elapsed < 5.0, (
+        f"acquires too slow ({elapsed:.3f}s); limiter looks like a 50/"
+        "minute rate instead of 50/second"
+    )
 
 
 def test_sha256_file_and_manifest_fields(tmp_path: Path) -> None:

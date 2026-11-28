@@ -70,6 +70,16 @@ class TinkoffRestClient:
         cfg = merged_section(config, "tinkoff", _DEFAULTS)
         self._base_url = str(cfg["base_url"])  # keep trailing '.': <Service>/<Method>
         self._history_base_url = str(cfg["history_base_url"]).rstrip("/")
+        # Security (Bug 4): the Bearer token is a secret; never send it over
+        # plaintext http. No allow_http escape hatch for T-Invest (unlike the
+        # public ISS reads). MITM/integrity guard, not just a warning.
+        for name, value in (("base_url", self._base_url),
+                            ("history_base_url", self._history_base_url)):
+            if urllib.parse.urlparse(value).scheme == "http":
+                raise PermanentError(
+                    f"TinkoffRestClient {name} is http:// - the read-only "
+                    "Bearer token would be sent in plaintext; HTTPS is required"
+                )
         self._token = token or self._resolve_token()
         if not self._token:
             raise PermanentError(

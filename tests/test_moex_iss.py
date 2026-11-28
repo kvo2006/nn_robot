@@ -1,6 +1,8 @@
 """Contract tests for the MOEX ISS client (data-ingest §5/§9), fixtures only."""
 from __future__ import annotations
 
+import urllib.error
+import urllib.request
 from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -240,6 +242,63 @@ def test_moex_retries_transient_error(monkeypatch) -> None:
     df = client.get_futures_securities()
     assert len(df) == 1
     assert state["calls"] == 2
+
+
+def test_candle_begin_msk_shifted_to_utc(monkeypatch, tmp_path: Path) -> None:
+    """Bug 1 regression (A2 live case): ISS returns naive MSK wall time; ``begin``
+    must become UTC (09:55 MSK -> 06:55 UTC, +3h) both in the frame and manifest."""
+    import json
+
+    client = _client()
+    rows = [["2026-11-24 09:55:00", 85450.0, 85570.0, 85400.0, 85500.0, 10, 850000.0]]
+
+    def fake_get_json(url: str) -> dict:
+        return {"candles": {"columns": CANDLE_COLUMNS, "data": rows}}
+
+    monkeypatch.setattr(client, "_get_json", fake_get_json)
+    df = client.get_candles("SiH7", date(2026, 11, 24), date(2026, 11, 24),
+                            write_manifest=tmp_path)
+    assert df["begin"].iloc[0] == pd.Timestamp("2026-11-24T06:55:00Z"), (
+        f"begin must be MSK->UTC; got {df['begin'].iloc[0]}"
+    )
+    doc = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert doc["min_ts_utc"] == "2026-11-24T06:55:00+00:00"
+    assert doc["max_ts_utc"] == "2026-11-24T06:55:00+00:00"
+
+
+def test_moex_limiter_is_per_second() -> None:
+    """Bug 2 regression: ``rate_limit_per_second: 50`` must build a 50 requests
+    PER SECOND limiter (per_seconds=1.0), not 50 per minute (60.0)."""
+    client = _client()
+    assert client._limiter._per_seconds == pytest.approx(1.0)
+
+
+def test_moex_http_400_is_permanent_error(monkeypatch) -> None:
+    """Bug 3 regression: ISS 4xx must surface as PermanentError (spec §3.6),
+    never a bare HTTPError the caller cannot classify."""
+    client = _client()
+
+    def fake_urlopen(req, *args, **kwargs):
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(tr.PermanentError):
+        client.get_futures_securities()
+
+
+def test_moex_http_429_is_transient_error(monkeypatch) -> None:
+    """429/5xx must surface as TransientError (retryable), not PermanentError."""
+    client = _client()
+    monkeypatch.setattr(
+        client, "_retry", {"attempts": 1, "base_delay_s": 0.001, "max_delay_s": 0.01}
+    )
+
+    def fake_urlopen(req, *args, **kwargs):
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(tr.TransientError):
+        client.get_futures_securities()
 
 
 def test_get_daily_history_columns(monkeypatch) -> None:

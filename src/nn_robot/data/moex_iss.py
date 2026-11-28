@@ -22,6 +22,7 @@ from nn_robot.data.transport import (
     DEFAULT_TIMEOUT_S,
     PermanentError,
     RateLimiter,
+    TransientError,
     make_ssl_context,
     merged_section,
     repo_git_sha,
@@ -69,7 +70,9 @@ class MoexIssClient:
             "base_delay_s": float(retry.get("base_delay_s", _DEFAULTS["retry"]["base_delay_s"])),
             "max_delay_s": float(retry.get("max_delay_s", _DEFAULTS["retry"]["max_delay_s"])),
         }
-        self._limiter = limiter or RateLimiter(float(cfg["rate_limit_per_second"]), 60.0)
+        self._limiter = limiter or RateLimiter(
+            float(cfg["rate_limit_per_second"]), per_seconds=1.0
+        )
         self._ssl = make_ssl_context()
         self._timeout = DEFAULT_TIMEOUT_S
         scheme = urllib.parse.urlparse(self._base_url).scheme
@@ -91,9 +94,20 @@ class MoexIssClient:
         return f"{self._base_url}{path.lstrip('/')}?{query}"
 
     def _get_json(self, url: str) -> dict[str, Any]:
-        """Perform one HTTPS GET and parse the JSON payload."""
+        """Perform one HTTPS GET and parse the JSON payload.
+
+        HTTP 429/5xx and network errors surface as :class:`TransientError`
+        (retried by ``retry_call``); all other HTTP errors surface as
+        :class:`PermanentError` (spec §3.6) - never a bare HTTPError the
+        caller cannot classify.
+        """
         req = urllib.request.Request(url, headers={"User-Agent": "nn_robot-iss/0.1"})
-        resp = urllib.request.urlopen(req, context=self._ssl, timeout=self._timeout)
+        try:
+            resp = urllib.request.urlopen(req, context=self._ssl, timeout=self._timeout)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 500, 502, 503, 504):
+                raise TransientError(f"MOEX ISS GET {url} HTTP {exc.code}") from exc
+            raise PermanentError(f"MOEX ISS GET {url} HTTP {exc.code}") from exc
         try:
             return json.loads(resp.read().decode("utf-8"))
         finally:
@@ -293,7 +307,14 @@ class MoexIssClient:
 
         def transform(df: pd.DataFrame) -> pd.DataFrame:
             if not df.empty:
-                df["begin"] = pd.to_datetime(df["begin"], utc=True)
+                # ISS `begin` is naive MSK wall time (Europe/Moscow, fixed +3,
+                # no DST): localize, then convert so storage is UTC tz-aware
+                # (spec §3.5) and joins with T-Invest line up to the minute.
+                df["begin"] = (
+                    pd.to_datetime(df["begin"])
+                    .dt.tz_localize("Europe/Moscow")
+                    .dt.tz_convert("UTC")
+                )
                 df = (df.drop_duplicates(subset=["begin"])
                         .sort_values("begin")
                         .reset_index(drop=True))

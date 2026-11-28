@@ -48,6 +48,19 @@ def test_missing_token_fails_fast(monkeypatch) -> None:
         TinkoffRestClient()
 
 
+def test_http_base_url_rejected_fails_fast(monkeypatch) -> None:
+    """Bug 4 regression (security): http:// base_url must fail-fast at
+    construction — a Bearer token would otherwise travel in plaintext. HTTPS
+    remains the default; no requests are made."""
+    monkeypatch.delenv("TINKOFF_READONLY_TOKEN", raising=False)
+    monkeypatch.delenv("INVEST_TOKEN", raising=False)
+    with pytest.raises(tr.PermanentError):
+        TinkoffRestClient(
+            token=TOKEN,
+            config={"base_url": "http://invest-public-api.tbank.ru/rest/"},
+        )
+
+
 def test_token_resolved_from_env(monkeypatch) -> None:
     monkeypatch.setenv("TINKOFF_READONLY_TOKEN", "env-token")
     c = TinkoffRestClient()  # no token arg -> env resolution (no I/O)

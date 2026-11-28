@@ -1,0 +1,167 @@
+"""Tests for the universe snapshot (data-ingest-cycle2 §8), fixtures only.
+
+Synthetic DataFrames (securities/daily/specs), no network, no tokens.
+"""
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from nn_robot.data import universe as uv
+
+# Keys expected by the builders
+
+
+def make_securities() -> pd.DataFrame:
+    rows = [
+        # SECID, ASSETCODE, SHORTNAME, SECTYPE, LOTVOLUME, INITIALMARGIN, BUYSELLFEE, FRSTTRADE, LASTTRADEDATE
+        {"SECID": "SiH7", "ASSETCODE": "Si", "SHORTNAME": "Si", "SECTYPE": "FUT",
+         "LOTVOLUME": 1000, "INITIALMARGIN": 12631.31, "BUYSELLFEE": 3.81,
+         "FRSTTRADE": "2026-01-01", "LASTTRADEDATE": "2027-03-12"},
+        {"SECID": "BRH7", "ASSETCODE": "BR", "SHORTNAME": "Brent", "SECTYPE": "FUT",
+         "LOTVOLUME": 10, "INITIALMARGIN": 50000.0, "BUYSELLFEE": 2.0,
+         "FRSTTRADE": "2026-01-01", "LASTTRADEDATE": "2027-03-12"},
+        {"SECID": "IMOEXF", "ASSETCODE": "IMOEXF", "SHORTNAME": "IMOEX", "SECTYPE": "PFUT",
+         "LOTVOLUME": 1, "INITIALMARGIN": 10000.0, "BUYSELLFEE": 1.0,
+         "FRSTTRADE": "2021-01-01", "LASTTRADEDATE": None},
+    ]
+    df = pd.DataFrame(rows)
+    for col in ("INITIALMARGIN", "BUYSELLFEE", "LOTVOLUME"):
+        df[col] = df[col].astype("float64")
+    return df
+
+
+def make_specs() -> dict[str, dict]:
+    return {
+        "SiU0": {  # historical contract resolved via ISS, not in live listing
+            "SECID": "SiU0", "ASSETCODE": "Si", "SHORTNAME": "Si",
+            "LOTVOLUME": 1000, "INITIALMARGIN": 12000.0, "BUYSELLFEE": 3.81,
+            "FRSTTRADE": "2019-09-02", "LASTTRADEDATE": "2019-12-16",
+        },
+    }
+
+
+def make_daily(secid: str, n: int = 20, close: float = 10000.0,
+               volume: int = 5000) -> pd.DataFrame:
+    base = date(2026, 10, 1)
+    return pd.DataFrame(
+        {
+            "TRADEDATE": pd.bdate_range(base, periods=n).date,
+            "OPEN": [close * 0.99] * n, "HIGH": [close * 1.01] * n,
+            "LOW": [close * 0.98] * n, "CLOSE": [close] * n,
+            "VOLUME": [volume] * n, "OPENPOSITION": [100] * n,
+        }
+    )
+
+
+def test_cluster_and_sectype_classification() -> None:
+    assert uv.classify_sectype("IMOEXF") == "perpetual"
+    assert uv.classify_sectype("CNYRUBF") == "perpetual"
+    assert uv.classify_sectype("SiH7") == "regular"
+    # classify_cluster takes the ASSETCODE convention (spec §8)
+    assert uv.classify_cluster("SI") == "fx"
+    assert uv.classify_cluster("BR") == "energy"
+    assert uv.classify_cluster("IMOEXF") == "index"
+    assert uv.classify_cluster("GD") == "metal"
+    assert uv.classify_cluster("UNKNOWN", "perpetual") == "perpetual"
+    assert uv.classify_cluster("UNKNOWN", "FUT") == "other"
+
+
+def test_universe_columns_and_resolution() -> None:
+    securities = make_securities()
+    daily = {"SiH7": make_daily("SiH7", close=10000.0, volume=5000),  # 50M/day
+             "SiU0": make_daily("SiU0", close=80000.0, volume=100)}
+    specs = make_specs()
+    df = uv.build_universe_snapshot(
+        securities, daily, specs, reference_date=date(2026, 11, 24)
+    )
+    assert set(uv.REQUIRED_REPORT_COLUMNS) <= set(df.columns)
+    assert set(df.columns) >= {
+        "cluster", "median_turnover_rub", "days_to_expiry",
+        "tradable", "excluded_reason", "deferred", "data_min", "data_max",
+    }
+    by_secid = {row["SECID"]: row for _, row in df.iterrows()}
+
+    # historical contract resolved via specs (not in live listing)
+    assert by_secid["SiU0"]["source"] == "resolved"
+    assert by_secid["SiU0"]["SECTYPE"] == "regular"
+    assert by_secid["SiU0"]["cluster"] == "fx"
+    assert by_secid["SiU0"]["GO"] == 12000.0
+
+    # perpetual from listing
+    assert by_secid["IMOEXF"]["SECTYPE"] == "perpetual"
+    assert by_secid["IMOEXF"]["cluster"] == "index"
+    assert pd.isna(by_secid["IMOEXF"]["days_to_expiry"])  # no expiry
+
+
+def test_universe_tradable_filters() -> None:
+    securities = make_securities()
+    # SiH7 turnovers 50,000,000/day -> tradable; far expiry.
+    daily = {
+        "SiH7": make_daily("SiH7", close=10000.0, volume=5000),
+        "BRH7": make_daily("BRH7", close=50.0, volume=100),          # tiny turnover
+        "SiU0": make_daily("SiU0", close=80000.0, volume=700, n=5),  # expiring soon
+        "IMOEXF": make_daily("IMOEXF", close=100000.0, volume=1000),  # liquid perpetual
+    }
+    specs = make_specs()
+    df = uv.build_universe_snapshot(
+        securities, daily, specs, reference_date=date(2026, 11, 24)
+    )
+    by_secid = {row["SECID"]: row for _, row in df.iterrows()}
+
+    assert by_secid["SiH7"]["tradable"] == True, by_secid["SiH7"]["excluded_reason"]
+    assert by_secid["BRH7"]["tradable"] == False
+    assert "turnover<50M" in by_secid["BRH7"]["excluded_reason"]
+    # SiU0 expires 2019 -> 0 trading days left -> excluded
+    assert by_secid["SiU0"]["tradable"] == False
+    assert "expiry<10" in by_secid["SiU0"]["excluded_reason"]
+    # perpetual never blocked by expiry (liquid data present)
+    assert by_secid["IMOEXF"]["tradable"] == True, by_secid["IMOEXF"]["excluded_reason"]
+    assert "expiry" not in by_secid["IMOEXF"]["excluded_reason"]
+
+
+def test_universe_deferred_marks_present() -> None:
+    df = uv.build_universe_snapshot(
+        make_securities(), {"SiH7": make_daily("SiH7")},
+        make_specs(), reference_date=date(2026, 11, 24),
+    )
+    deferral_ids = {c["id"] for c in uv.DEFERRED_CRITERIA}
+    assert deferral_ids == {"spread", "c_R", "capital_250k"}
+    for _, row in df.iterrows():
+        assert set(row["deferred"]) == deferral_ids
+
+
+def test_universe_reference_date_inferred_from_data() -> None:
+    daily = {"SiH7": make_daily("SiH7", n=20)}
+    df = uv.build_universe_snapshot(
+        make_securities(), daily, make_specs(), reference_date=None
+    )
+    row = df[df["SECID"] == "SiH7"].iloc[0]
+    # no exception; expiry computed from inferred (max data date ~ 2026-10-28)
+    assert row["days_to_expiry"] is not None
+
+
+def test_universe_fee_suspicious_excluded() -> None:
+    securities = make_securities().copy()
+    securities.loc[securities["SECID"] == "SiH7", "BUYSELLFEE"] = None
+    df = uv.build_universe_snapshot(
+        securities, {"SiH7": make_daily("SiH7")}, {}, reference_date=date(2026, 11, 24)
+    )
+    row = df[df["SECID"] == "SiH7"].iloc[0]
+    assert row["tradable"] == False
+    assert "fee_tier" in row["excluded_reason"]
+
+
+def test_universe_render_markdown() -> None:
+    df = uv.build_universe_snapshot(
+        make_securities(),
+        {"SiH7": make_daily("SiH7"), "BRH7": make_daily("BRH7", close=100.0)},
+        make_specs(), reference_date=date(2026, 11, 24),
+    )
+    md = uv.render_universe_markdown(df, "RUN-20261128-000000-abc1234")
+    assert "Universe Snapshot" in md
+    assert "Deferred" in md
+    assert "15 bps" in md  # deferred spread criterion is rendered

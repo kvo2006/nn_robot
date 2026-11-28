@@ -1,0 +1,26 @@
+# Конфигурация ingest истории MOEX FORTS (data-ingest-cycle2, §6; задача T-2a).
+# Стартовый пул 12 семей. Финальные значения параметров фиксирует оркестратор
+# при первом live-run; unit-тесты используют маленькие фикстуры (мок-клиент).
+# Секретов и абсолютных путей здесь нет.
+pool:
+  - Si
+  - MIX
+  - BR
+  - GD
+  - CR
+  - RI
+  - NG
+  - GZ
+  - SR
+  - IMOEXF
+  - USDRUBF
+  - CNYRUBF
+years: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+intervals: [1m]
+top_k_per_family_year: 2        # фронт + деференс, для roll-признаков
+chunk_by: month                 # разрезка окна свечей
+split_on_page_limit: true       # PageLimitError -> сплит окна пополам (не resume)
+crosscheck_sample:
+  - [Si, Z6]
+  - [BR, Z6]
+max_contracts_candles: null     # лимит числа контрактов на 1m (null = без лимита)

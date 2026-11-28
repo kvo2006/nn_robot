@@ -1,0 +1,33 @@
+# Вселенная: анализируем полный спектр фьючерсов, торгуем только ликвидное подмножество.
+universe:
+  source: tinkoff_instruments
+  instrument_type: FUTURES
+  # Счёт 250 000 ₽ — целевой; при фактическом балансе ниже 1 контракта
+  # инструмент исключается из tradable universe.
+  min_account_equity_rub: 250000
+  require_equity_for_one_contract: true
+  include_perpetual: true              # вечные фьючерсы (IMOEXF, CNYRUBF, ...)
+  require_api_trade_available: true
+  require_margin_trading: true
+  exclude_options: true                # торговля опционами через API недоступна
+  filters:
+    min_history_days: 365
+    min_median_daily_turnover_rub: 50_000_000
+    max_median_spread_bps: 15
+    min_top5_depth_lots: 10
+    min_days_to_expiry: 10
+    exclude_expiry_week: true
+    exclude_additional_commission_list: true   # 0.08% — только по отдельному ADR
+  clusters:
+    index: [RTS, MIX, IMOEX, MXI]
+    currency: [SI, CR, EU, ED, USDRUB, CNYRUB, EURRUB]
+    commodities: [BR, NG, GD, GL, SV, PT, PD, CU, TIO]
+    rates: [1MFR, RUONIA]
+    stocks: [SBRF, GAZR, LKOH, ROSN, VTBR, ALRS, GMKR, MGNT]
+    crypto: [BTC, ETH, SOL, XRP, TRX]
+  roll:
+    days_before_expiry: 5
+    method: front_by_open_interest
+    exclude_roll_window_from_labels: true
+  research_universe: all               # анализ полного спектра
+  tradable_universe: liquid_only       # исполнение — только прошедшие фильтры

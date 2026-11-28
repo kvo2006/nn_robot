@@ -1,0 +1,62 @@
+# Исполнение. По умолчанию — sandbox/paper; production только после G9.
+execution:
+  broker: tinkoff
+  contour: sandbox                     # sandbox | paper | production
+  transport: rest
+  rest_base: https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.
+  token_env: TINKOFF_TOKEN             # full-access trade token only
+  readonly_token_env: TINKOFF_READONLY_TOKEN
+  account_id_env: TINKOFF_ACCOUNT_ID
+  tls:
+    ca_bundle: configs/certs/ca_bundle.pem
+    verify: true
+    allow_insecure: false              # CERT_NONE запрещён для ордеров
+  entry:
+    order_type: limit
+    limit_offset_bps: 5
+    timeout_sec: 60
+    cancel_if_not_filled: true
+    max_chase_bps: 10
+  stop_loss:
+    # STOP_LOSS is assumed market-on-trigger; verify with 1 contract.
+    # Fallback: STOP_LIMIT + local market-close monitor (separate ADR).
+    order_type: STOP_ORDER_TYPE_STOP_LOSS
+    execution_on_trigger: market
+    expiration_type: GOOD_TILL_CANCEL
+    stop_price_from: atr
+  take_profit:
+    order_type: STOP_ORDER_TYPE_TAKE_PROFIT
+    expiration_type: GOOD_TILL_CANCEL
+    price_from: atr
+  bracket:
+    oco_supported: false               # проверить; пока мониторим второй ордер
+    monitor_sibling: true
+    cancel_sibling_on_fill: true
+  pre_trade:
+    require_sl_tp: true
+    fail_if_sl_rejected: true
+    max_order_value_rub: 30_000_000
+    max_lots_per_order: 20
+    check_trading_status: true
+    check_margin: true
+    check_liquidity: true
+    check_correlation: true
+    check_kill_switch: true
+  rate_limits:
+    market_data_per_min: 300
+    orders_per_min: 100
+    stop_orders_per_min: 50
+    stream_subscriptions: 300
+  sandbox:
+    # SandboxService exposes no stop-order methods; verify StopOrdersService in sandbox.
+    stop_orders_supported: false
+    emulate_stops_locally: true
+    emulate_slippage_bps: 10
+  live_smoke_test:
+    max_contracts: 1
+    max_trades: 3
+    require_manual_approval: true
+  state:
+    store: artifacts/execution/state.json
+    reconcile_on_start: true
+    idempotency: order_id

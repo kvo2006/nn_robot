@@ -1,0 +1,56 @@
+# Базовый конфиг проекта. Все пути относительны корня проекта.
+project:
+  name: nn_robot
+  timezone: Europe/Moscow
+  exchange_timezone: Europe/Moscow
+  seed: 42
+  device: cuda
+  deterministic: false          # True замедляет; используем для финальных прогонов
+  language_docs: ru
+  language_code: en
+
+paths:
+  data_raw: data/raw
+  data_interim: data/interim
+  data_processed: data/processed
+  data_reference: data/reference
+  artifacts: artifacts
+  models: artifacts/models
+  experiments: artifacts/experiments
+  backtests: artifacts/backtests
+  logs: logs
+  reports: reports
+  tmp: .tmp
+  cache: .cache
+
+runtime:
+  python_min: "3.11"
+  require_cuda: true
+  fail_if_cuda_unavailable: true
+  amp_dtype: bfloat16
+  matmul_precision: high
+  num_workers: 6
+  pin_memory: true
+  persistent_workers: true
+  gpu_memory_fraction: 0.85
+  log_level: INFO
+  json_logs: true
+  console_logs: true
+
+transport:
+  tinkoff: rest
+  rest_base: https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.
+  history_archive: https://invest-public-api.tinkoff.ru/history-data
+  # SDK optional: tinkoff-investments is not usable on Python 3.14 (protobuf _upb).
+
+tls:
+  ca_bundle: configs/certs/ca_bundle.pem
+  verify: true
+  allow_insecure_readonly: false
+  # CERT_NONE запрещён для торговых запросов.
+
+secrets:
+  # Значения только из переменных окружения; в YAML храним имена.
+  tinkoff_token_env: TINKOFF_TOKEN                 # full-access trade token
+  tinkoff_readonly_token_env: TINKOFF_READONLY_TOKEN
+  tinkoff_account_env: TINKOFF_ACCOUNT_ID

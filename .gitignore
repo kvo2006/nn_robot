@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# nn_robot: всё создаётся и хранится внутри проекта.
+# Крупные данные, веса и сырые логи не коммитим, но манифесты и README — да.
+# ---------------------------------------------------------------------------
+
+# Python / окружение
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Внутрипроектные временные и кэшевые каталоги
+.tmp/
+.cache/
+tmp/
+temp/
+
+# Секреты
+.env
+.env.*
+!.env.example
+secrets/
+*.token
+*.key
+cookies.txt
+
+# Данные: сырые и производные файлы не коммитим
+data/raw/**
+!data/raw/README.md
+data/interim/**
+!data/interim/README.md
+data/processed/**
+!data/processed/README.md
+data/reference/**
+!data/reference/README.md
+*.parquet
+*.feather
+*.arrow
+*.zip
+*.gz
+*.bz2
+*.7z
+*.csv
+!docs/**/*.csv
+
+# Артефакты обучения
+artifacts/**
+!artifacts/README.md
+!artifacts/**/README.md
+!artifacts/**/
+!artifacts/**/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.joblib
+*.pkl
+*.h5
+*.safetensors
+
+# Логи и отчёты: сырые не коммитим, README/сводки — да
+logs/**
+!logs/README.md
+!logs/**/README.md
+!logs/**/
+!logs/**/.gitkeep
+reports/**
+!reports/README.md
+!reports/**/README.md
+!reports/**/*.md
+!reports/**/*.json
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# ОС / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/settings.json
+.idea/
+
+# Локальные БД состояния исполнения
+*.sqlite
+*.sqlite3
+*.db
+
+# Пустые каталоги структуры проекта должны сохраняться в git
+!**/.gitkeep

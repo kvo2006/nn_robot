@@ -1,0 +1,59 @@
+# Ансамбль. Бейзлайны обязательны: NN должны побить их после издержек.
+ensemble:
+  random_seed: 42
+  experts:
+    - id: gbdt_tabular
+      enabled: true
+      role: baseline
+      lib: catboost
+    - id: tcn_multitimeframe
+      enabled: true
+      role: sequence
+      device: cuda
+    - id: transformer_cross_asset
+      enabled: true
+      role: cross_section
+      device: cuda
+    - id: deep_lob
+      enabled: false                    # включаем после сбора стаканов
+      role: microstructure
+      device: cuda
+    - id: regime_classifier
+      enabled: true
+      role: gating
+  meta_labeler:
+    enabled: true
+    model: catboost
+    target: tp_before_sl
+  calibration:
+    method: isotonic                   # сравнить с Platt
+    fit_on: validation_oof
+    max_ece: 0.05
+  combiner:
+    method: constrained_logit_stacking
+    non_negative_weights: true
+    diversity_penalty: 0.1
+    per_regime_weights: true
+  abstention:
+    method: conformal
+    alpha: 0.10
+  threshold:
+    optimize_on: validation
+    # 9% is realistic at 8-10/month; 6-7 allowed only with materially higher b.
+    target_trades_per_month: [6, 10]
+    min_precision: 0.70
+  training:
+    amp: bfloat16
+    optimizer: adamw
+    early_stopping_metric: brier
+    patience: 15
+    max_epochs: 200
+    batch_size: 512
+    gradient_clip_norm: 1.0
+    num_seeds: 5
+  optuna:
+    n_trials: 100
+    pruner: asha
+    direction: minimize
+    metric: validation_logloss
+    timeout_minutes: 240

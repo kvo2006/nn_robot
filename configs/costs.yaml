@@ -1,0 +1,34 @@
+# Издержки. Источник: тариф «Трейдер» (PDF от 18.11.2026) + MOEX ISS.
+# ВАЖНО: проверить, включены ли биржевые сборы в брокерскую комиссию.
+# До подтверждения считаем консервативно: брокер + биржевой сбор + слиппедж.
+broker:
+  name: tinkoff
+  tariff: trader
+  monthly_fee_rub: 390
+  monthly_fee_waived_if_no_trades: true
+  futures_commission:
+    charge_per_side: true
+    tiers_daily_turnover_rub:
+      - up_to: 5_000_000
+        pct: 0.040
+      - up_to: 10_000_000
+        pct: 0.030
+      - up_to: null
+        pct: 0.025
+    additional_list_pct: 0.080       # дополнительный список базовых активов
+  options_commission_note: "опционы через API недоступны; не торгуем"
+exchange:
+  fee_source: moex_iss
+  column: BUYSELLFEE                  # руб. за контракт за сторону
+  include_in_backtest: true
+  include_in_live_pnl: true
+slippage:
+  entry_bps: 2
+  stop_market_bps: 10                 # рыночный SL на триггере
+  tp_limit_bps: 0                     # TP лимитом; считаем fill по цене или лучше
+  gap_model: true
+  stress_multiplier: 2.0
+taxes:
+  ndfl_pct: 13                        # проверить прогрессию/льготы
+  include_in_net: false               # включать после консультации
+  note: "цель 9%/квартал считаем до НДФЛ; отдельно показываем net после налога"

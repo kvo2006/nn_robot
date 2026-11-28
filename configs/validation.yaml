@@ -1,0 +1,53 @@
+# Сплит исторических данных. Требование пользователя:
+# validation <= 15%, test <= 15%; по умолчанию 70/15/15.
+# Сплит ХРОНОЛОГИЧЕСКИЙ: train -> validation -> test (test — последний отрезок).
+# Никакого shuffle, стратификации по исходу или случайного перемешивания.
+split:
+  scheme: chronological
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  test_fraction: 0.15
+  max_validation_fraction: 0.15
+  max_test_fraction: 0.15
+  test_position: tail            # test всегда в конце, чтобы после успеха сразу торговать
+  boundaries:
+    # purge = горизонт метки + максимальный lookback признаков; embargo — после границы
+    purge: auto
+    embargo: auto
+  walk_forward:
+    enabled: true
+    mode: expanding
+    min_train_fraction: 0.40
+    folds: 6                     # минимум; больше — если хватает данных
+    step: 1M
+  final_model:
+    # Гиперпараметры/архитектура выбираются на train CV и validation.
+    # Затем финальный артефакт обучается на train+validation (85%), test не трогаем.
+    # Это уменьшает staleness к моменту live; после PASS артефакт не дообучается.
+    fit_on: train_plus_validation
+    # Early stopping is inside train CV; validation is used for model comparison,
+    # then becomes part of the final fit. Test is never touched.
+    early_stopping_on: train_cv
+    calibration_on: train_plus_validation_oof
+    threshold_on: train_plus_validation_oof
+    test_evaluations_max: 1
+    freeze_after_pass: true
+    post_acceptance_refit: after_30_live_days
+  acceptance:
+    # 100 сделок при p=0.70 дают 95% Wilson CI ~[0.604, 0.781].
+    # LB 0.65 требует ~350 сделок = 35 мес при 10/мес; при test<=15% недостижимо.
+    min_test_trades: 100
+    min_test_hit_rate: 0.70
+    min_wilson_lb: 0.60
+    max_ece: 0.05
+    min_profit_factor_net: 1.50
+    # At N=30, E>=0.75R is required for 9%; at N<30 the binding gate is quarter return.
+    min_expectancy_r: 0.75
+    max_monthly_dd_pct: 3.00
+    min_quarter_return_pct: 9.00
+  test_integrity:
+    # Если test < 100 сделок, расширяем историю, а НЕ долю test.
+    # LB 0.65 сознательно не требуем: он недостижим при <=10 сделках/мес и test<=15%.
+    allow_test_fraction_increase: false
+    forbid_test_tuning: true
+    burn_test_after_failure: true

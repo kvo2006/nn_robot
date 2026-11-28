@@ -1,0 +1,31 @@
+# Бюджет риска. Значения — стартовые; менять только через ADR и проверку.
+risk:
+  # Плановый капитал; фактический брать из API (liquidPortfolio) на момент расчёта.
+  account_equity_rub: 250000
+  risk_per_trade_pct: 0.40          # % капитала на 1R (расстояние до SL)
+  max_daily_loss_pct: 1.00
+  max_monthly_drawdown_pct: 3.00
+  max_concurrent_positions: 3
+  max_positions_per_cluster: 1      # индекс/валюта/товар/ставки/акция/крипта
+  max_asset_class_risk_pct: 1.00
+  max_portfolio_risk_pct: 1.20
+  margin_utilization_max_pct: 35    # ГО позиций / equity
+  min_go_buffer_x: 2.5              # свободные средства >= 2.5 * ГО
+  min_reward_risk: 1.70             # TP/SL после издержек
+  sl_atr_multiple: 2.0
+  tp_atr_multiple: 3.4              # ~1.7 R:R
+  max_cost_r: 0.10                  # издержки <= 10% от 1R
+  max_slippage_r: 0.10
+  max_spread_bps: 15
+  max_order_pct_top5_depth: 10      # не более 10% доступной глубины
+  kill_switch:
+    daily_loss: true
+    monthly_dd: true
+    consecutive_losses: 4
+    model_drift: true
+    data_stale: true
+    api_errors: true
+  cooldown:
+    after_daily_stop: next_trading_day
+    after_monthly_stop: next_month
+    after_consecutive_losses: 2_trading_days

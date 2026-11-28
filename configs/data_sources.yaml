@@ -1,0 +1,21 @@
+# Конфигурация источников данных (data-ingest, §7 спецификации).
+# Значения по умолчанию продублированы в коде клиентов (src/nn_robot/data/*).
+# Никаких секретов и абсолютных путей; токены — только из env.
+data_sources:
+  moex_iss:
+    base_url: https://iss.moex.com/iss/
+    allow_http_fallback: false
+    page_limit: 500
+    max_pages: 200
+    rate_limit_per_second: 50
+    retry: { attempts: 4, base_delay_s: 0.5, max_delay_s: 8.0 }
+  tinkoff:
+    base_url: https://invest-public-api.tbank.ru/rest/tinkoff.public.invest.api.contract.v1.
+    history_base_url: https://invest-public-api.tinkoff.ru/history-data
+    rate_limits: { candles_per_minute: 300, orders_per_minute: 100, stop_orders_per_minute: 50 }
+    retry: { attempts: 4, base_delay_s: 0.5, max_delay_s: 8.0 }
+  manifest:
+    schema_version: "1.0"
+    forbid_overwrite: true
+  timezone_storage: UTC
+  timezone_session: Europe/Moscow

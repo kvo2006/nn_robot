@@ -304,6 +304,20 @@ def test_q4_pass_on_clean() -> None:
     assert result.status == "PASS"
 
 
+def test_q4_pass_on_empty_window() -> None:
+    # F2 VER-20261128-003: a legitimately absent window (empty ISS data) must
+    # not crash with a raw traceback; it is PASS, consistent with Q3/Q6.
+    empty_candle = pd.DataFrame(
+        {"begin": pd.Series([], dtype="datetime64[ns, UTC]")}
+    )
+    empty_daily = pd.DataFrame(
+        {"TRADEDATE": pd.Series([], dtype="datetime64[ns]")}
+    )
+    result = q.check_q4({"candles/EMPTY9": empty_candle, "daily/EMPTY9": empty_daily})
+    assert result.status == "PASS", result.metrics
+    assert result.metrics["datasets"] == 2
+
+
 # ---------------------------------------------------------------------------
 # Q6 ISS vs T-Invest crosscheck (composite "same tape", ADR-0009)
 # ---------------------------------------------------------------------------

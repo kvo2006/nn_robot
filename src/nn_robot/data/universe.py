@@ -56,23 +56,26 @@ PERPETUAL_ASSETCODES: frozenset[str] = frozenset(
 )
 
 # Cluster by ASSETCODE convention (spec §8: index/fx/energy/metal/stock/perpetual).
+# Keys are the REAL ISS ASSETCODEs as they appear in ``securities.parquet`` /
+# contract specs (e.g. the CR family exposes CNY, GD -> GOLD, GZ -> GAZR,
+# RI -> RTS); short section-codes are kept as aliases.
 CLUSTER_BY_ASSETCODE: dict[str, str] = {
     # fx
     "SI": "fx", "EU": "fx", "CR": "fx", "ED": "fx", "UT": "fx",
     "USDRUB": "fx", "USDRUBF": "fx", "USDRUBTOM": "fx", "CNYRUBF": "fx",
-    "CNYRUBTOM": "fx", "EURRUBF": "fx",
-    "KRORUBF": "fx", "TRYRUBF": "fx",
+    "CNYRUBTOM": "fx", "CNY": "fx",
+    "EURRUBF": "fx", "KRORUBF": "fx", "TRYRUBF": "fx",
     # index
-    "MIX": "index", "RI": "index", "IMOEXF": "index", "IMOEX": "index",
-    "MMI": "index",
+    "MIX": "index", "RI": "index", "RTS": "index", "IMOEXF": "index",
+    "IMOEX": "index", "MMI": "index",
     "NA": "index", "SF": "index", "SPYF": "index", "VX": "index",
     # energy
     "BR": "energy", "NG": "energy",
     # metal
-    "GD": "metal", "SV": "metal", "PT": "metal", "PD": "metal",
+    "GD": "metal", "GOLD": "metal", "SV": "metal", "PT": "metal", "PD": "metal",
     "GLDRUBF": "metal", "GLDRUBTOM": "metal",
     # stock
-    "GZ": "stock", "SR": "stock", "LK": "stock", "GAZPF": "stock",
+    "GZ": "stock", "GAZR": "stock", "SR": "stock", "LK": "stock", "GAZPF": "stock",
     "SBRF": "stock", "ALRS": "stock", "GMKR": "stock", "MVID": "stock",
     "YNDX": "stock",
     # crypto

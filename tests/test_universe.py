@@ -77,6 +77,12 @@ def test_cluster_and_sectype_classification() -> None:
     assert uv.classify_cluster("USDRUBTOM") == "fx"         # real ASSETCODE
     assert uv.classify_cluster("GLDRUBTOM") == "metal"      # real ASSETCODE
     assert uv.classify_cluster("GD") == "metal"
+    # real front ASSETCODEs of listed section codes (A5 F1 regression): the
+    # CR family exposes CNY, GD -> GOLD, GZ -> GAZR, RI -> RTS in securities.parquet
+    assert uv.classify_cluster("CNY") == "fx"
+    assert uv.classify_cluster("GOLD") == "metal"
+    assert uv.classify_cluster("GAZR") == "stock"
+    assert uv.classify_cluster("RTS") == "index"
     assert uv.classify_cluster("UNKNOWN", "perpetual") == "perpetual"
     assert uv.classify_cluster("UNKNOWN", "FUT") == "other"
 

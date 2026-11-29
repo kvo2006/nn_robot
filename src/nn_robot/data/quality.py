@@ -525,6 +525,11 @@ def check_q4(
     metrics: dict[str, Any] = {"datasets": int(len(time_series))}
     first_last: dict[str, Any] = {}
     for ds, df in time_series.items():
+        if len(df) == 0:
+            # Empty (legitimately absent) window: nothing to check; consistent
+            # with Q3/Q6 which treat 0-row datasets as PASS (F2 VER-20261128-003).
+            first_last[ds] = {"first": None, "last": None}
+            continue
         if "begin" in df.columns:
             tcol = "begin"
             if df[tcol].dt.tz is None:

@@ -150,7 +150,10 @@ mean_volume, source (resolved/generated)`.
 `до экспирации >= 10 торговых дней`, не подозрительный fee-tier. **Отложено (не вычисляем в этом цикле):**
 спред ≤ 15 bps (нужны стаканы/1m depth), `c_R <= 0.10` (риск/сл — Phase 2), капитал 250k (sizing — Phase 2/G7).
 Эти отложенные пункты помечаются в отчёте `DEFERRED` с причиной. Кластер инструмента — по ASSETCODE/конвенции
-(index/fx/energy/metal/stock/perpetual), выводится в отчёт.
+(index/fx/energy/metal/stock/perpetual), выводится в отчёт. Конвенция распознаёт и секционные коды, и **реальные
+ASSETCODE из листинга ISS** (CR→`CNY`→fx, GD→`GOLD`→metal, GZ→`GAZR`→stock, RI→`RTS`→index, вечные —
+`IMOEX/CNYRUBTOM/USDRUBTOM/GLDRUBTOM/GAZPF`) — см. `CLUSTER_BY_ASSETCODE` в `universe.py` (фикс по A5
+VER-20261128-003, F1: секционные коды уже были, реальные ASSETCODE добавлены; см. также §3 для perpetual).
 
 ## 9. CLI
 

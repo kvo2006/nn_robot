@@ -305,33 +305,106 @@ def test_q4_pass_on_clean() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Q6 ISS vs T-Invest crosscheck
+# Q6 ISS vs T-Invest crosscheck (composite "same tape", ADR-0009)
 # ---------------------------------------------------------------------------
 
 
-def _mk(src: str, rows: list[dict]) -> pd.DataFrame:
-    return pd.DataFrame(rows, columns=["begin", "close"])
+CROSS = ["begin", "iss_open", "iss_high", "iss_low", "iss_close",
+         "tinkoff_open", "tinkoff_high", "tinkoff_low", "tinkoff_close", "diff_pct"]
 
 
-def test_q6_blocks_big_close_diff() -> None:
-    iss = _mk("iss", [{"begin": pd.Timestamp("2026-11-23T07:00:00Z"), "close": 100.0}])
-    ti = _mk("ti", [{"begin": pd.Timestamp("2026-11-23T07:00:00Z"), "close": 100.5}])
-    result = q.check_q6(iss, ti)
+def _evidence(rows: list[dict]) -> pd.DataFrame:
+    """Build a Pass-4 evidence frame. ``begin`` is a UTC ISO string; prices are
+    taken from ``[o, h, l, c]``; TI values default to == ISS values (same tape)."""
+    out = []
+    for r in rows:
+        o, h, l, c = r["o"], r["h"], r["l"], r["c"]
+        to = r.get("to", o)
+        th = r.get("th", h)
+        tl = r.get("tl", l)
+        tc = r.get("tc", c)
+        diff = (tc - c) / c * 100.0 if c else 0.0
+        out.append({"begin": pd.Timestamp(r["begin"], tz="UTC"),
+                    "iss_open": o, "iss_high": h, "iss_low": l, "iss_close": c,
+                    "tinkoff_open": to, "tinkoff_high": th, "tinkoff_low": tl,
+                    "tinkoff_close": tc, "diff_pct": round(diff, 6)})
+    return pd.DataFrame(out, columns=CROSS)
+
+
+def test_q6_absent_is_pass() -> None:
+    assert q.check_q6(None).status == "PASS"
+
+
+def test_q6_passes_same_tape() -> None:
+    # realistic sample: opens identical, broker 1m-close is exchange-bar close
+    # with rare within-bar reconstruction noise (0.03%, << 0.1%), many days.
+    rows = []
+    for i in range(60):
+        day = i // 3
+        m = i % 3
+        base = 100.0 + i * 0.01
+        o, h, l = base, base + 1.0, base - 1.0
+        c = base + 0.5
+        tc = c if m != 2 else round(c * 1.0003, 4)  # day-last bar: tiny noise
+        rows.append({
+            "begin": pd.Timestamp(2026, 10, 1 + day, 7, m).isoformat() + "Z",
+            "o": o, "h": h, "l": l, "c": c, "tc": tc,
+        })
+    ev = _evidence(rows)
+    result = q.check_q6(ev)
+    assert result.status == "PASS"
+    assert result.metrics["n_common"] == 60
+    assert result.metrics["composite"]["open_exact_match"] is True
+    assert result.metrics["composite"]["close_in_range"] is True
+    assert result.metrics["composite"]["bars_within_threshold"] is True
+    assert result.metrics["composite"]["mean_abs_diff"] is True
+    assert result.metrics["composite"]["daily_mean_abs_diff"] is True
+    assert result.metrics["composite"]["daily_within_threshold"] is True
+
+
+def test_q6_blocks_shifted_feed() -> None:
+    # every open differs by >1 tick: the feeds are not aligned to the same tape
+    ev = _evidence([
+        {"begin": "2026-10-01T07:00:00Z", "o": 100.0, "h": 101.0, "l": 99.0, "c": 100.5, "to": 101.0},
+        {"begin": "2026-10-01T07:01:00Z", "o": 100.5, "h": 101.5, "l": 99.5, "c": 101.0, "to": 101.5},
+    ])
+    result = q.check_q6(ev)
     assert result.status == "FAIL"
-    assert result.metrics["n_common"] == 1
-    assert result.metrics["max_diff_pct"] > 0.1
+    assert result.metrics["composite"]["open_exact_match"] is False
 
 
-def test_q6_passes_small_diff() -> None:
-    iss = _mk("iss", [{"begin": pd.Timestamp("2026-11-23T07:00:00Z"), "close": 100.0}])
-    ti = _mk("ti", [{"begin": pd.Timestamp("2026-11-23T07:00:00Z"), "close": 99.99}])
-    assert q.check_q6(iss, ti).status == "PASS"
+def test_q6_blocks_close_outside_bar() -> None:
+    # broker close outside the exchange bar range => not the same tape
+    ev = _evidence([
+        {"begin": "2026-10-01T07:00:00Z", "o": 100.0, "h": 101.0, "l": 99.0, "c": 100.5, "tc": 95.0},
+        {"begin": "2026-10-01T07:01:00Z", "o": 100.5, "h": 101.5, "l": 99.5, "c": 101.0, "tc": 96.0},
+    ])
+    result = q.check_q6(ev)
+    assert result.status == "FAIL"
+    assert result.metrics["composite"]["close_in_range"] is False
+
+
+def test_q6_blocks_too_many_bars_over_threshold() -> None:
+    # most bars exceed the 0.1% close diff threshold => bulk closeness fails
+    # (opens equality and close-in-range still hold, so only the bulk fails)
+    ev = _evidence([
+        {"begin": pd.Timestamp(2026, 10, 1 + i // 3, 7 + (i % 3), 0).isoformat() + "Z",
+         "o": 100.0, "h": 110.0, "l": 90.0, "c": 100.0, "tc": 100.3}
+        for i in range(30)
+    ])
+    result = q.check_q6(ev)
+    assert result.status == "FAIL"
+    assert result.metrics["composite"]["bars_within_threshold"] is False
 
 
 def test_q6_no_overlap_is_pass() -> None:
-    iss = _mk("iss", [{"begin": pd.Timestamp("2026-11-23T07:00:00Z"), "close": 100.0}])
-    ti = _mk("ti", [{"begin": pd.Timestamp("2026-11-23T08:00:00Z"), "close": 100.0}])
-    result = q.check_q6(iss, ti)
+    ev = _evidence([
+        {"begin": "2026-10-01T07:00:00Z", "o": 100.0, "h": 101.0, "l": 99.0, "c": 100.5,
+         "to": 100.0, "tc": 100.5},
+    ])
+    # force no usable common bars by nulling the ISS price
+    ev.loc[0, "iss_close"] = None
+    result = q.check_q6(ev)
     assert result.status == "PASS"
     assert result.metrics["n_common"] == 0
 

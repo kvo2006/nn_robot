@@ -260,16 +260,17 @@ def _q6_from_evidence(data_root: Path, run_id: str) -> CheckResult:
     """Q6 (ISS vs T-Invest crosscheck) over Pass-4 evidence.
 
     Evidence parquets live in ``data/raw/moex_iss/crosscheck/<run_id>/*.parquet``
-    with columns ``[begin, iss_close, tinkoff_close, diff_pct]`` (written by
-    ingest pass 4). Each sample is checked with :func:`check_q6`; the aggregate
-    FAILs if any sample violates the 0.1% close-difference threshold (spec §7,
-    G1 criterion 3). With no evidence the check is PASS with the 'absent
-    (optional)' note, matching spec §7 for runs without ``--crosscheck``.
+    with columns ``[begin, iss_open, iss_high, iss_low, iss_close, tinkoff_open,
+    tinkoff_high, tinkoff_low, tinkoff_close, diff_pct]`` (written by ingest
+    pass 4). Each sample is a composite "same tape" check via :func:`check_q6`
+    (ADR-0009); the aggregate FAILs if any sample FAILs. With no evidence the
+    check is PASS with the 'absent (optional)' note, matching spec §7 for runs
+    without ``--crosscheck``.
     """
     evidence_dir = data_root / "crosscheck" / run_id
     files = sorted(evidence_dir.glob("*.parquet")) if evidence_dir.is_dir() else []
     if not files:
-        return check_q6(None, None)  # absent (optional): PASS
+        return check_q6(None)  # absent (optional): PASS
     per_sample: list[tuple[str, CheckResult]] = []
     total_common = 0
     worst_diff = 0.0
@@ -277,11 +278,9 @@ def _q6_from_evidence(data_root: Path, run_id: str) -> CheckResult:
         ev = pd.read_parquet(path)
         label = path.stem  # e.g. SiZ6-2026
         if ev.empty:
-            per_sample.append((label, check_q6(None, None)))
+            per_sample.append((label, check_q6(None)))
             continue
-        iss_df = ev[["begin", "iss_close"]].rename(columns={"iss_close": "close"})
-        tink_df = ev[["begin", "tinkoff_close"]].rename(columns={"tinkoff_close": "close"})
-        result = check_q6(iss_df, tink_df)
+        result = check_q6(ev)
         per_sample.append((label, result))
         total_common += int(result.metrics.get("n_common", 0))
         m = result.metrics.get("max_diff_pct")

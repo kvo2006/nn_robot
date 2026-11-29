@@ -1217,10 +1217,12 @@ class IngestRun:
                 results.append({"secid": secid, "year": year,
                                 "status": "no_tinkoff_data"})
                 continue
-            iss = iss_frame[["begin", "close"]].rename(
-                columns={"close": "iss_close"})
-            tink = tinkoff_frame[["time", "close"]].rename(
-                columns={"time": "begin", "close": "tinkoff_close"})
+            iss = iss_frame[["begin", "open", "high", "low", "close"]].rename(
+                columns={"open": "iss_open", "high": "iss_high", "low": "iss_low",
+                         "close": "iss_close"})
+            tink = tinkoff_frame[["time", "open", "high", "low", "close"]].rename(
+                columns={"time": "begin", "open": "tinkoff_open", "high": "tinkoff_high",
+                         "low": "tinkoff_low", "close": "tinkoff_close"})
             common = pd.merge(iss, tink, on="begin", how="inner")
             if common.empty:
                 self._log("crosscheck_no_common", pass_no=4, secid=secid,

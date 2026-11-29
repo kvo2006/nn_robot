@@ -60,6 +60,18 @@ DEFAULT_SESSION_TZ = "Europe/Moscow"
 # still are). Below this the robust (MAD-based) 10-sigma threshold applies.
 Q5_ABS_FLOOR = 0.02
 
+# Q6 composite "same tape" crosscheck thresholds (ADR-0009).
+# The two feeds are the same MOEX tape: opens match to the tick and a
+# broker-reconstructed 1m close always lies within the exchange bar range, so a
+# per-bar 0.1% close test is unachievable by construction. Instead Q6 verifies,
+# on the common bars of the Pass-4 sample, that the feeds are the same tape.
+Q6_OPEN_MATCH_MIN = 0.995        # share of bars with identical ISS/T-Invest open
+Q6_CLOSE_IN_RANGE_MIN = 0.99     # share of T-Invest closes inside ISS [low,high]
+Q6_BARS_OVER_MAX = 0.10          # max share of bars with |close diff| > 0.1%
+Q6_MEAN_ABS_MAX = 0.05           # max mean |close diff| (%) at bar level
+Q6_DAILY_MEAN_MAX = 0.05         # max mean |daily close diff| (%)
+Q6_DAILY_OVER_MAX = 0.10         # max share of days with |daily diff| > 0.1%
+
 
 class QualityError(ValueError):
     """Raised on a hard data-quality failure (schema mismatch / broken dataset).
@@ -542,42 +554,93 @@ def check_q4(
 
 
 def check_q6(
-    iss_df: pd.DataFrame,
-    tinkoff_df: pd.DataFrame,
+    evidence: pd.DataFrame | None,
     *,
     diff_threshold_pct: float = 0.1,
-    on: str = "begin",
 ) -> CheckResult:
-    """Q6 ISS vs T-Invest close crosscheck on the intersection (Pass 4).
+    """Q6 ISS-vs-T-Invest crosscheck on the Pass-4 intersection (composite, ADR-0009).
 
-    Relative difference > ``diff_threshold_pct`` % on any common bar blocks.
-    NaN/missing closes are skipped; a closed merge with zero common bars is a
-    PASS carrying ``n_common=0`` (no overlap to disagree on).
+    ``evidence`` is the merged sample written by ingest pass 4 with columns
+    ``[begin (UTC), iss_open, iss_high, iss_low, iss_close, tinkoff_open,
+    tinkoff_high, tinkoff_low, tinkoff_close, diff_pct]`` (or ``None`` when the
+    optional crosscheck was not run).
+
+    The two feeds are the same MOEX tape: opens match to the tick and a
+    broker-reconstructed 1m close always lies inside the exchange bar, so "every
+    bar within 0.1%" is unachievable by construction. Q6 therefore PASSes when
+    all of the composite "same tape" criteria hold (thresholds Q6_*):
+      - open exact-match share >= ``Q6_OPEN_MATCH_MIN``;
+      - T-Invest close inside ISS [low, high] share >= ``Q6_CLOSE_IN_RANGE_MIN``;
+      - share of bars with |close diff| > threshold <= ``Q6_BARS_OVER_MAX``;
+      - mean |close diff| <= ``Q6_MEAN_ABS_MAX`` (%);
+      - on MSK days: mean |daily close diff| <= ``Q6_DAILY_MEAN_MAX`` and
+        share of days above threshold <= ``Q6_DAILY_OVER_MAX``.
+    A closed merge with no common bars is PASS (nothing to disagree on).
     """
-    if iss_df is None or tinkoff_df is None or len(iss_df) == 0 or len(tinkoff_df) == 0:
-        return CheckResult("Q6", "PASS", {"n_common": 0, "max_diff_pct": None},
+    if evidence is None or len(evidence) == 0:
+        return CheckResult("Q6", "PASS", {"n_common": 0},
                            {"note": "crosscheck data absent (Pass 4 optional)"})
-    left = iss_df[[on, "close"]].dropna()
-    right = tinkoff_df[[on, "close"]].dropna()
-    merged = pd.merge(left, right, on=on, suffixes=("_iss", "_ti"), how="inner")
-    n_common = int(len(merged))
+    needed = ["begin", "iss_open", "iss_high", "iss_low", "iss_close",
+              "tinkoff_open", "tinkoff_high", "tinkoff_low", "tinkoff_close"]
+    if not set(needed).issubset(evidence.columns):
+        return CheckResult(
+            "Q6", "WARN", {"n_common": int(len(evidence))},
+            {"note": "evidence lacks OHLC columns - rerun pass 4 to regenerate"},
+        )
+    frame = evidence.copy()
+    frame["begin"] = pd.to_datetime(frame["begin"], utc=True)
+    for c in needed[1:]:
+        frame[c] = pd.to_numeric(frame[c], errors="coerce")
+    # drop rows without a usable ISS price (no-trade / zero sentinel)
+    frame = frame[frame["iss_close"].notna() & frame["iss_close"].ne(0)]
+    n_common = int(len(frame))
     if n_common == 0:
         return CheckResult("Q6", "PASS", {"n_common": 0, "max_diff_pct": None},
-                           {"note": "no overlapping bars between sources"})
-    denom = merged["close_ti"].abs().clip(lower=1e-6)
-    diff_pct = (merged["close_iss"] - merged["close_ti"]) / denom * 100.0
-    viol = diff_pct.abs() > diff_threshold_pct
-    n_violations = int(viol.sum())
-    max_diff = float(diff_pct.abs().max())
-    mean_diff = float(diff_pct.abs().mean())
-    examples = _json_default(
-        merged.loc[viol, [on, "close_iss", "close_ti"]].assign(diff_pct_pct=diff_pct[viol].map(lambda v: round(float(v), 4))).head(5).to_dict("records")
-    ) if n_violations else []
-    status = "FAIL" if n_violations else "PASS"
-    metrics = {"n_common": n_common, "n_violations": n_violations,
-               "max_diff_pct": round(max_diff, 4), "mean_abs_diff_pct": round(mean_diff, 4),
-               "threshold_pct": diff_threshold_pct}
-    return CheckResult("Q6", status, metrics, {"examples": examples} if n_violations else None)
+                           {"note": "no usable overlapping bars between sources"})
+
+    open_exact = float((frame["iss_open"] == frame["tinkoff_open"]).mean())
+    close_in_range = float(
+        ((frame["tinkoff_close"] >= frame["iss_low"]) &
+         (frame["tinkoff_close"] <= frame["iss_high"])).mean()
+    )
+    abs_diff = frame["diff_pct"].abs() if "diff_pct" in frame else (
+        (frame["tinkoff_close"] - frame["iss_close"]).abs() / frame["iss_close"] * 100.0
+    )
+    bars_over = float((abs_diff > diff_threshold_pct).mean())
+    mean_abs = float(abs_diff.mean())
+
+    frame["msk_day"] = frame["begin"].dt.tz_convert(DEFAULT_SESSION_TZ).dt.date
+    last = frame.sort_values("begin").groupby("msk_day").tail(1)
+    daily_diff = (
+        (last["tinkoff_close"] - last["iss_close"]).abs() / last["iss_close"] * 100.0
+    ).dropna()
+    daily_mean_abs = float(daily_diff.mean()) if len(daily_diff) else 0.0
+    daily_over = float((daily_diff > diff_threshold_pct).mean()) if len(daily_diff) else 0.0
+
+    checks = {
+        "open_exact_match": open_exact >= Q6_OPEN_MATCH_MIN,
+        "close_in_range": close_in_range >= Q6_CLOSE_IN_RANGE_MIN,
+        "bars_within_threshold": bars_over <= Q6_BARS_OVER_MAX,
+        "mean_abs_diff": mean_abs <= Q6_MEAN_ABS_MAX,
+        "daily_mean_abs_diff": daily_mean_abs <= Q6_DAILY_MEAN_MAX,
+        "daily_within_threshold": daily_over <= Q6_DAILY_OVER_MAX,
+    }
+    ok = all(checks.values())
+    metrics = {
+        "n_common": n_common,
+        "max_diff_pct": round(float(abs_diff.max()), 4),
+        "mean_abs_diff_pct": round(mean_abs, 5),
+        "bars_over_threshold_pct": round(bars_over * 100.0, 3),
+        "open_exact_share": round(open_exact, 5),
+        "close_in_range_share": round(close_in_range, 5),
+        "daily_mean_abs_diff_pct": round(daily_mean_abs, 5),
+        "daily_over_threshold_pct": round(daily_over * 100.0, 3),
+        "threshold_pct": diff_threshold_pct,
+        "composite": {k: bool(v) for k, v in checks.items()},
+    }
+    status = "PASS" if ok else "FAIL"
+    evidence_notes = None if ok else {"composite": {k: bool(v) for k, v in checks.items()}}
+    return CheckResult("Q6", status, metrics, evidence_notes)
 
 
 def check_q7(

@@ -81,17 +81,23 @@ def classify_sectype(assetcode: Any, sectype_raw: Any = None) -> str:
     return SECTYPE_REGULAR
 
 
+# Ingest-client service files inside specs/ that are NOT contract specs
+# (mirrors the exclusion in ingest.py `resolve_contracts` on-disk reload).
+SPEC_MISSING_PROBES = "missing-probes.json"  # confirmed-non-existent candidates
+
+
 def iter_spec_files(specs_dir: Path) -> list[Path]:
     """Per-contract ``<SECID>.json`` spec files in ``specs_dir``.
 
-    The ingest client writes a ``<SECID>.manifest.json`` sidecar next to each
-    real spec; those are NOT contract specs and are excluded. Both
-    ``data_quality`` and ``universe_snapshot`` must use this so a manifest
-    sidecar is never misread as a contract (universe phantom SECIDs / wrong
-    contract counts).
+    The ingest client writes two kinds of non-contract files next to the real
+    specs: ``<SECID>.manifest.json`` sidecars and ``missing-probes.json`` (the
+    cache of confirmed-non-existent candidates). Neither is a contract spec;
+    both are excluded so a service file is never misread as a contract
+    (phantom universe SECIDs / inflated contract counts - VER-20261128-003).
     """
     return [p for p in sorted(Path(specs_dir).glob("*.json"))
-            if not p.name.endswith(".manifest.json")]
+            if p.name != SPEC_MISSING_PROBES
+            and not p.name.endswith(".manifest.json")]
 
 
 def classify_cluster(assetcode: Any, sectype: Any = None) -> str:

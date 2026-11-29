@@ -85,6 +85,13 @@ def test_cluster_and_sectype_classification() -> None:
     assert uv.classify_cluster("RTS") == "index"
     assert uv.classify_cluster("UNKNOWN", "perpetual") == "perpetual"
     assert uv.classify_cluster("UNKNOWN", "FUT") == "other"
+    # ISS perpetual sentinel (A5 U5 regression): a contract whose ASSETCODE is
+    # not in the fixed table is still perpetual when LASTTRADEDATE=2100-01-01
+    assert uv.classify_sectype("TSLAF", "TS", last_tradedate="2100-01-01") == "perpetual"
+    assert uv.classify_sectype("TSLAF", "TS") == "regular"              # no sentinel
+    assert uv.classify_sectype("GAZPF", last_tradedate=None) == "perpetual"  # name fallback
+    assert uv.classify_cluster("TSLAF", "TS", last_tradedate="2100-01-01") == "perpetual"
+    assert uv.classify_cluster("TSLAF", "TS") == "other"
 
 
 def test_universe_columns_and_resolution() -> None:
@@ -112,6 +119,31 @@ def test_universe_columns_and_resolution() -> None:
     assert by_secid["IMOEXF"]["SECTYPE"] == "perpetual"
     assert by_secid["IMOEXF"]["cluster"] == "index"
     assert pd.isna(by_secid["IMOEXF"]["days_to_expiry"])  # no expiry
+
+
+def test_sentinel_perpetual_in_snapshot() -> None:
+    """U5 regression: a contract with the ISS sentinel LASTTRADEDATE=2100-01-01
+    and an unknown ASSETCODE must be classified perpetual with no expiry, even
+    though it is not in the fixed PERPETUAL_ASSETCODES table."""
+    rows = [
+        {"SECID": "EURRUBF", "ASSETCODE": "EURRUBTOM", "SHORTNAME": "EUR/RUB perp",
+         "SECTYPE": "EU", "LOTVOLUME": 1000, "INITIALMARGIN": 5000.0,
+         "BUYSELLFEE": 1.0, "FRSTTRADE": "2022-04-26", "LASTTRADEDATE": "2100-01-01"},
+        {"SECID": "SiH0", "ASSETCODE": "Si", "SHORTNAME": "Si",
+         "SECTYPE": "FUT", "LOTVOLUME": 1000, "INITIALMARGIN": 12631.31,
+         "BUYSELLFEE": 3.81, "FRSTTRADE": "2019-01-01", "LASTTRADEDATE": "2019-03-14"},
+    ]
+    securities = pd.DataFrame(rows)
+    df = uv.build_universe_snapshot(
+        securities, {}, {}, reference_date=date(2026, 11, 24)
+    )
+    by_secid = {row["SECID"]: row for _, row in df.iterrows()}
+    assert by_secid["EURRUBF"]["SECTYPE"] == "perpetual"
+    assert pd.isna(by_secid["EURRUBF"]["days_to_expiry"])
+    assert by_secid["EURRUBF"]["cluster"] == "perpetual"  # no known cluster
+    # non-sentinel contract with a real (already passed) expiry stays regular
+    assert by_secid["SiH0"]["SECTYPE"] == "regular"
+    assert by_secid["SiH0"]["days_to_expiry"] == 0
 
 
 def test_universe_tradable_filters() -> None:

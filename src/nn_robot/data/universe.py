@@ -39,13 +39,21 @@ UNIVERSE_COLUMNS: list[str] = [
 SECTYPE_PERPETUAL = "perpetual"
 SECTYPE_REGULAR = "regular"
 
-# Fixed perpetual contracts (spec §3 / §4.2). Perpetual SECIDs are IMOEXF,
-# CNYRUBF, USDRUBF, GLDRUBF, GAZPF; their real ISS ASSETCODEs are IMOEX,
-# CNYRUBTOM, USDRUBTOM, GLDRUBTOM, GAZPF. The set holds BOTH namespaces so the
+# ISS marks perpetual futures with a far-future LASTTRADEDATE sentinel instead
+# of a real expiry (verified on the 2026-11-28 listing: 63 contracts carry it,
+# including the classic FORTS perpetuals IMOEXF/CNYRUBF/USDRUBF/GLDRUBF/GAZPF,
+# plus EURRUBF/SLVRUBF/SBERF and the 2026 US/stock & crypto listings). This is
+# the data-driven marker; the ASSETCODE/SECID table below is a name-based
+# fallback (A5 VER-20261128-003, final re-run #4: 58 contracts outside the
+# fixed-5 were mislabelled regular with days_to_expiry=19070).
+PERPETUAL_LASTTRADEDATE_SENTINEL = "2100-01-01"
+
+# Fixed perpetual ASSETCODEs/SECIDs (spec §3 / §4.2 + ingest pool knowledge).
+# The set holds BOTH namespaces (real ISS ASSETCODEs and SECID/pool names) so
 # classification works whether the caller passes a listing ASSETCODE (from
-# ``securities.parquet``) or a SECID / ingest-pool name. (A5 VER-20261128-003:
-# 4/5 perpetuals were misclassified as regular because only the SECID-style
-# names were listed.)
+# ``securities.parquet``) or a SECID / ingest-pool name. It is a FALLBACK for
+# listing rows that lack the sentinel (e.g. synthetic fixtures); the primary
+# perpetual marker is ``PERPETUAL_LASTTRADEDATE_SENTINEL``.
 PERPETUAL_ASSETCODES: frozenset[str] = frozenset(
     {
         # real ISS ASSETCODEs
@@ -85,8 +93,15 @@ CLUSTER_BY_ASSETCODE: dict[str, str] = {
 DEFAULT_CLUSTER = "other"
 
 
-def classify_sectype(assetcode: Any, sectype_raw: Any = None) -> str:
-    """Perpetual by ASSETCODE convention (spec §3/§4.2) or explicit SECTYPE."""
+def classify_sectype(assetcode: Any, sectype_raw: Any = None,
+                     last_tradedate: Any = None) -> str:
+    """Perpetual if the ISS sentinel ``LASTTRADEDATE=2100-01-01`` is present
+    (data-driven), else by ASSETCODE table (PERPETUAL_ASSETCODES) or an
+    explicit SECTYPE like perpetual/pfut."""
+    if last_tradedate is not None:
+        ltd = str(last_tradedate).strip()
+        if ltd == PERPETUAL_LASTTRADEDATE_SENTINEL:
+            return SECTYPE_PERPETUAL
     code = str(assetcode or "").upper().strip()
     if code in PERPETUAL_ASSETCODES:
         return SECTYPE_PERPETUAL
@@ -116,12 +131,13 @@ def iter_spec_files(specs_dir: Path) -> list[Path]:
             and not p.name.endswith(".manifest.json")]
 
 
-def classify_cluster(assetcode: Any, sectype: Any = None) -> str:
+def classify_cluster(assetcode: Any, sectype: Any = None,
+                     last_tradedate: Any = None) -> str:
     """Cluster by ASSETCODE table; unknown perpetuals fall back to 'perpetual'."""
     code = str(assetcode or "").upper().strip()
     if code in CLUSTER_BY_ASSETCODE:
         return CLUSTER_BY_ASSETCODE[code]
-    if classify_sectype(assetcode, sectype) == SECTYPE_PERPETUAL:
+    if classify_sectype(assetcode, sectype, last_tradedate) == SECTYPE_PERPETUAL:
         return "perpetual"
     return DEFAULT_CLUSTER
 
@@ -296,9 +312,13 @@ def build_universe_snapshot(
             or (sp.get("ASSETCODE") or "").upper().strip() or None
         )
         shortname = _spec_value(sec_row, "SHORTNAME") or _spec_value(sp, "SHORTNAME")
-        sectype = classify_sectype(assetcode, _spec_value(sec_row, "SECTYPE") or _spec_value(sp, "SECTYPE"))
         frst = _spec_value(sec_row, "FRSTTRADE") or _spec_value(sp, "FRSTTRADE")
         last = _spec_value(sec_row, "LASTTRADEDATE") or _spec_value(sp, "LASTTRADEDATE")
+        sectype = classify_sectype(
+            assetcode,
+            _spec_value(sec_row, "SECTYPE") or _spec_value(sp, "SECTYPE"),
+            last_tradedate=last,  # ISS perpetual sentinel 2100-01-01 (U5)
+        )
         lot = _spec_value(sec_row, "LOTVOLUME") or _spec_value(sp, "LOTVOLUME", "LOT")
         go = _spec_value(sec_row, "INITIALMARGIN") or _spec_value(sp, "INITIALMARGIN", "GO")
         fee = _spec_value(sec_row, "BUYSELLFEE") or _spec_value(sp, "BUYSELLFEE")
@@ -354,7 +374,7 @@ def build_universe_snapshot(
                 "median_turnover_rub_per_year": stats["per_year"],
                 "mean_volume": stats["mean_volume"],
                 "source": source,
-                "cluster": classify_cluster(assetcode, sectype),
+                "cluster": classify_cluster(assetcode, sectype, last_tradedate=last),
                 "median_turnover_rub": turnover,
                 "days_to_expiry": days_to_expiry,
                 "tradable": tradable,

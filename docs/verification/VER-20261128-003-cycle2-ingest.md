@@ -40,11 +40,12 @@
 - **F3/F5:** в письме G1 задокументирован скоуп Q7 (живые контракты; исторические — через Q8); из `tests/README.md` убрана stale-ссылка на `test_no_lookahead.py`.
 - Тесты: добавлены `summarize_status`-тесты (Q6-blocking-регрессия), расширен `test_pagelimit_splits_window_in_half` (идемпотентность split). **192 passed exit 0.**
 
-## Исправления по A4 (2026-11-29, universe-счётчик)
+## Исправления U1/U2 (2026-11-29, universe-счётчик)
 
-- **U1 (материальный только для чисел отчёта; G1 не затрагивает):** `universe_snapshot.load_lake` и `data_quality.load_specs` через `glob("*.json")` принимали ingest-клиентские sidecar'ы `<SECID>.manifest.json` как контрактные спеки → фантомные SECID (`BRF0.manifest`) и завышенный размер universe (1248 вместо реальных 887).
-- **Фикс:** общий хелпер `iter_spec_files()` в `src/nn_robot/data/universe.py` (исключает `*.manifest.json`), используется обоими скриптами; регрессионный тест `test_iter_spec_files_excludes_manifest_sidecars`. **193 passed exit 0.**
-- **Отчёты перегенерированы:** universe 887 контрактов / 0 фантомов, 6 tradable; данные-качества Q1–Q10 без изменений (только Q7/Q8 входные spec-множества без sidecar'ов); `_status=FAIL`. Числа §1 письма G1 уточнены (536 securities / 361 daily (11+350) / 125 датасетов · 2 892 чанка / 362 real specs).
+- **U1:** `universe_snapshot.load_lake` и `data_quality.load_specs` через `glob("*.json")` принимали ingest-клиентские sidecar'ы `<SECID>.manifest.json` как контрактные спеки → фантомные SECID (`BRF0.manifest`) и завышенный размер universe (1248 вместо реальных 887). Найдено в A4 (Wave 2).
+- **U2 (финальная пересдача Wave 1):** после U1 `iter_spec_files` всё ещё принимал `missing-probes.json` (кэш подтверждённо-несуществующих контрактов ingest) как контракт → universe 887 = 886 реальных + 1 фантом; Q7 `contracts` 887. Найдено в финальной пересдаче A2.
+- **Фикс:** общий хелпер `iter_spec_files()` в `src/nn_robot/data/universe.py` исключает **оба** служебных файла — `<SECID>.manifest.json` и `missing-probes.json` (константа `SPEC_MISSING_PROBES`; зеркалит исключение `ingest.py:263` при on-disk reload); используется обоими скриптами; регрессионный тест `test_iter_spec_files_excludes_manifest_sidecars` расширен на `missing-probes.json`. **193 passed exit 0.**
+- **Отчёты перегенерированы:** universe **886 контрактов / 0 фантомов**, 6 tradable; Q7 `contracts` 886; данные-качества Q1–Q10 без изменений по вердиктам; `_status=FAIL` (ожидаем). Числа §1 письма G1 уточнены (536 securities / 361 daily (11+350) / 125 датасетов · 2 892 чанка / **361 real specs** + служебные `*.manifest.json` и `missing-probes.json`).
 
 ## Волна 2 — данные и статистика
 

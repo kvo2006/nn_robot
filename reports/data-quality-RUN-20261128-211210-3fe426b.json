@@ -37474,7 +37474,7 @@
       "Q7": {
         "status": "PASS",
         "metrics": {
-          "contracts": 887,
+          "contracts": 886,
           "duplicate_secid": 0,
           "outside_window": 0,
           "tolerance_days": 1

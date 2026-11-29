@@ -31,7 +31,7 @@
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
 | A1 | Независимое воспроизведение | **PASS** | [A1-reproducer.md](../../logs/verification/VER-20261128-003/A1-reproducer.md): pytest 188 passed exit 0; counters Q1–Q10 совпали; Q6 композит пересчитан (SiZ6/BRZ6 6/6 критериев); Q1-артефакты GZM2/SiM2 подтверждены из сырых свечей; universe 6 tradable; SHA256 7 артефактов |
-| A2 | Ревью кода против spec cycle-2 + data-ingest.md | **FAIL (F1) → исправлен → пересдача** | [A2-code-review.md](../../logs/verification/VER-20261128-003/A2-code-review.md): F1 MATERIAL — FAIL summary-проверки Q6 не ронял `_status`/exit code (Q6 вне `failures`, `data_quality.py`): перепутанный фид дал бы «PASS». Запущенные тесты: 188 passed. F2 minor — split-ветка PageLimitError не кэширует месяц (`ingest.py`). F3–F5 — документация |
+| A2 | Ревью кода против spec cycle-2 + data-ingest.md | **PASS** (пересдача) | [A2-code-review.md](../../logs/verification/VER-20261128-003/A2-code-review.md): F1 `summarize_status()` (`quality.py:208-228`) — FAIL только при блокирующем FAIL per-dataset или summary-Q6; WARN/неблокирующие не дают FAIL; `_status` в JSON/CLI/exit. F2 `ingest.py:576-584` — split-кэш без гонок/дублей (проктив пустого среза). 192 passed. Non-material: resume после частичного pass-3 не покрыт тестом |
 
 ## Исправления по A2 (2026-11-29, повторная сдача)
 
@@ -40,12 +40,18 @@
 - **F3/F5:** в письме G1 задокументирован скоуп Q7 (живые контракты; исторические — через Q8); из `tests/README.md` убрана stale-ссылка на `test_no_lookahead.py`.
 - Тесты: добавлены `summarize_status`-тесты (Q6-blocking-регрессия), расширен `test_pagelimit_splits_window_in_half` (идемпотентность split). **192 passed exit 0.**
 
+## Исправления по A4 (2026-11-29, universe-счётчик)
+
+- **U1 (материальный только для чисел отчёта; G1 не затрагивает):** `universe_snapshot.load_lake` и `data_quality.load_specs` через `glob("*.json")` принимали ingest-клиентские sidecar'ы `<SECID>.manifest.json` как контрактные спеки → фантомные SECID (`BRF0.manifest`) и завышенный размер universe (1248 вместо реальных 887).
+- **Фикс:** общий хелпер `iter_spec_files()` в `src/nn_robot/data/universe.py` (исключает `*.manifest.json`), используется обоими скриптами; регрессионный тест `test_iter_spec_files_excludes_manifest_sidecars`. **193 passed exit 0.**
+- **Отчёты перегенерированы:** universe 887 контрактов / 0 фантомов, 6 tradable; данные-качества Q1–Q10 без изменений (только Q7/Q8 входные spec-множества без sidecar'ов); `_status=FAIL`. Числа §1 письма G1 уточнены (536 securities / 361 daily (11+350) / 125 датасетов · 2 892 чанка / 362 real specs).
+
 ## Волна 2 — данные и статистика
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A3 | Point-in-time, манифесты, idempotency, survivorship, layout | PENDING | – |
-| A4 | Значения лимитеров/через CFO, окна, счёт рядов, сверка ISS/T-Invest | PENDING | – |
+| A3 | Point-in-time, манифесты, idempotency, survivorship, layout | **PASS** | [A3-leakage.md](../../logs/verification/VER-20261128-003/A3-leakage.md): sweep 125 датасетов/10.4M строк — max begin ≤ дата ingest, tz-UTC, 0 дублей; сумма чанков == 1m.parquet точь-в-точь (6 контр.); идемпотентность (байт-в-байт SHA); survivorship tradable-6 без пустых месяцев; Pass-4 без сдвига/дублей. Non-material: (1) securities manifest sha256 от csv, `_pass0` переписывает parquet без обновления manifest; (2) `liquidity/` вне §4 + chunk-parquet-сосед листа; (3) фикстурный `logs/ingest/RUN-20211111-….jsonl` от pytest (~765 КБ) |
+| A4 | Значения лимитеров/через CFO, окна, счёт рядов, сверка ISS/T-Invest | **PASS** (+ fix universe-счётчика) | [A4-statistician.md](../../logs/verification/VER-20261128-003/A4-statistician.md): пороги не подогнаны; Q3 ramp подтверждён; Q5 формула верна; Q6 6/6 критериев + CI (Wilson LB open 99.678/99.829%); дублей 0; агрегация честна. Найдено: `universe_snapshot` считал `.manifest.json` sidecar'ы как контракты (1248 = 887 реальных + 361 фантом) → исправлено (ниже) + неточные числа §1 письма |
 
 ## Волна 3 — адверсариальная и операционная
 

@@ -39,25 +39,38 @@ UNIVERSE_COLUMNS: list[str] = [
 SECTYPE_PERPETUAL = "perpetual"
 SECTYPE_REGULAR = "regular"
 
-# Fixed perpetual ASSETCODEs (spec §3 / §4.2); perpetuals ARE their own SECID.
+# Fixed perpetual contracts (spec §3 / §4.2). Perpetual SECIDs are IMOEXF,
+# CNYRUBF, USDRUBF, GLDRUBF, GAZPF; their real ISS ASSETCODEs are IMOEX,
+# CNYRUBTOM, USDRUBTOM, GLDRUBTOM, GAZPF. The set holds BOTH namespaces so the
+# classification works whether the caller passes a listing ASSETCODE (from
+# ``securities.parquet``) or a SECID / ingest-pool name. (A5 VER-20261128-003:
+# 4/5 perpetuals were misclassified as regular because only the SECID-style
+# names were listed.)
 PERPETUAL_ASSETCODES: frozenset[str] = frozenset(
-    {"IMOEXF", "CNYRUBF", "USDRUBF", "GLDRUBF", "GAZPF"}
+    {
+        # real ISS ASSETCODEs
+        "IMOEX", "CNYRUBTOM", "USDRUBTOM", "GLDRUBTOM", "GAZPF",
+        # SECID / ingest-pool names (perpetuals are their own SECID)
+        "IMOEXF", "CNYRUBF", "USDRUBF", "GLDRUBF",
+    }
 )
 
 # Cluster by ASSETCODE convention (spec §8: index/fx/energy/metal/stock/perpetual).
 CLUSTER_BY_ASSETCODE: dict[str, str] = {
     # fx
     "SI": "fx", "EU": "fx", "CR": "fx", "ED": "fx", "UT": "fx",
-    "USDRUB": "fx", "USDRUBF": "fx", "CNYRUBF": "fx", "EURRUBF": "fx",
+    "USDRUB": "fx", "USDRUBF": "fx", "USDRUBTOM": "fx", "CNYRUBF": "fx",
+    "CNYRUBTOM": "fx", "EURRUBF": "fx",
     "KRORUBF": "fx", "TRYRUBF": "fx",
     # index
-    "MIX": "index", "RI": "index", "IMOEXF": "index", "MMI": "index",
+    "MIX": "index", "RI": "index", "IMOEXF": "index", "IMOEX": "index",
+    "MMI": "index",
     "NA": "index", "SF": "index", "SPYF": "index", "VX": "index",
     # energy
     "BR": "energy", "NG": "energy",
     # metal
     "GD": "metal", "SV": "metal", "PT": "metal", "PD": "metal",
-    "GLDRUBF": "metal",
+    "GLDRUBF": "metal", "GLDRUBTOM": "metal",
     # stock
     "GZ": "stock", "SR": "stock", "LK": "stock", "GAZPF": "stock",
     "SBRF": "stock", "ALRS": "stock", "GMKR": "stock", "MVID": "stock",

@@ -24,7 +24,7 @@ def make_securities() -> pd.DataFrame:
         {"SECID": "BRH7", "ASSETCODE": "BR", "SHORTNAME": "Brent", "SECTYPE": "FUT",
          "LOTVOLUME": 10, "INITIALMARGIN": 50000.0, "BUYSELLFEE": 2.0,
          "FRSTTRADE": "2026-01-01", "LASTTRADEDATE": "2027-03-12"},
-        {"SECID": "IMOEXF", "ASSETCODE": "IMOEXF", "SHORTNAME": "IMOEX", "SECTYPE": "PFUT",
+        {"SECID": "IMOEXF", "ASSETCODE": "IMOEX", "SHORTNAME": "IMOEX", "SECTYPE": "IM",
          "LOTVOLUME": 1, "INITIALMARGIN": 10000.0, "BUYSELLFEE": 1.0,
          "FRSTTRADE": "2021-01-01", "LASTTRADEDATE": None},
     ]
@@ -61,10 +61,21 @@ def test_cluster_and_sectype_classification() -> None:
     assert uv.classify_sectype("IMOEXF") == "perpetual"
     assert uv.classify_sectype("CNYRUBF") == "perpetual"
     assert uv.classify_sectype("SiH7") == "regular"
+    # real ISS ASSETCODEs of the perpetuals (A5 VER-20261128-003 regression)
+    assert uv.classify_sectype("IMOEX") == "perpetual"
+    assert uv.classify_sectype("CNYRUBTOM") == "perpetual"
+    assert uv.classify_sectype("USDRUBTOM") == "perpetual"
+    assert uv.classify_sectype("GLDRUBTOM") == "perpetual"
+    assert uv.classify_sectype("GAZPF") == "perpetual"
+    assert uv.classify_sectype("MIX") == "regular"
     # classify_cluster takes the ASSETCODE convention (spec §8)
     assert uv.classify_cluster("SI") == "fx"
     assert uv.classify_cluster("BR") == "energy"
     assert uv.classify_cluster("IMOEXF") == "index"
+    assert uv.classify_cluster("IMOEX") == "index"          # real ASSETCODE
+    assert uv.classify_cluster("CNYRUBTOM") == "fx"         # real ASSETCODE
+    assert uv.classify_cluster("USDRUBTOM") == "fx"         # real ASSETCODE
+    assert uv.classify_cluster("GLDRUBTOM") == "metal"      # real ASSETCODE
     assert uv.classify_cluster("GD") == "metal"
     assert uv.classify_cluster("UNKNOWN", "perpetual") == "perpetual"
     assert uv.classify_cluster("UNKNOWN", "FUT") == "other"

@@ -42,7 +42,7 @@ Per-contract ошибка **не роняет весь run**: контракт �
 - month code: Jan=F, Feb=G, Mar=H, Apr=J, May=K, Jun=M, Jul=N, Aug=Q, Sep=U, Oct=V, Nov=X, Dec=Z;
 - year digit = последняя цифра года (2019→9 … 2026→6; внутри окна уникальны);
 - кандидат `SECID = <ASSETCODE><month><digit>`;
-- **вечные** (perpetual): фиксированные ASSETCODE {IMOEXF, CNYRUBF, USDRUBF, GLDRUBF, GAZPF} — сами по себе SECID, без суффикса.
+- **вечные** (perpetual): 5 контрактов — SECID = {IMOEXF, CNYRUBF, USDRUBF, GLDRUBF, GAZPF} (сами по себе SECID, без суффикса). Их реальные ASSETCODE в листинге ISS: {IMOEX, CNYRUBTOM, USDRUBTOM, GLDRUBTOM, GAZPF} (совпадает только GAZPF). Классификация распознаёт **оба** набора (SECID и реальный ASSETCODE) — см. `PERPETUAL_ASSETCODES` в `universe.py` (фикс по A5 VER-20261128-003).
 
 **Проверено live (2026-11-28):** `get_security_specs`/`securities/<SECID>.json` отдаёт данные только для
 ТЕКУЩИХ контрактов; для истёкших (SiM6, SiZ5, SiZ1, SiZ9) и несуществующих (ZZZ9) — PermanentError

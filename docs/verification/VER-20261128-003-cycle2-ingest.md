@@ -6,7 +6,7 @@
 - **Оркестратор:** opencode
 - **Критерии приёмки:** [data-ingest-cycle2.md](../architecture/data-ingest-cycle2.md) §10 (G1), план §4.2–§4.6, §8.6 (G1)
 - **Пакет контекста:** spec §1–§11; дата-лейк §4–§5; тесты tests/test_ingest.py, test_quality.py, test_universe.py
-- **Статус:** VERIFICATION IN PROGRESS (артефакты готовы, G1-письмо сформировано)
+- **Статус:** **ЗАКРЫТ — 6/6 PASS (2026-11-29)**; freeze кода `b9df91e` (wip/cycle2-ingest) → merged в main; данные `RUN-20261128-211210-3fe426b`
 
 ## Заметки оркестратора (2026-11-28, до запуска)
 
@@ -30,8 +30,8 @@
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A1 | Независимое воспроизведение | **PASS** | [A1-reproducer.md](../../logs/verification/VER-20261128-003/A1-reproducer.md): pytest 188 passed exit 0; counters Q1–Q10 совпали; Q6 композит пересчитан (SiZ6/BRZ6 6/6 критериев); Q1-артефакты GZM2/SiM2 подтверждены из сырых свечей; universe 6 tradable; SHA256 7 артефактов |
-| A2 | Ревью кода против spec cycle-2 + data-ingest.md | **PASS** (пересдача) | [A2-code-review.md](../../logs/verification/VER-20261128-003/A2-code-review.md): F1 `summarize_status()` (`quality.py:208-228`) — FAIL только при блокирующем FAIL per-dataset или summary-Q6; WARN/неблокирующие не дают FAIL; `_status` в JSON/CLI/exit. F2 `ingest.py:576-584` — split-кэш без гонок/дублей (проктив пустого среза). 192 passed. Non-material: resume после частичного pass-3 не покрыт тестом |
+| A1 | Независимое воспроизведение | **PASS** (пересдача №5, freeze `b9df91e`) | [A1-reproducer.md](../../logs/verification/VER-20261128-003/A1-reproducer.md): pytest **195 passed exit 0**; data_quality FAIL → git clean (байт-в-байт); universe **886 / 0 фантомов / 6 tradable**; U5 — 63 perpetual (58 вне фикс-5, `days_to_expiry` NaN, изоморфизм sentinel↔сектип); U3/U4 регрессии (0 данных в `other`, 0 tradable в `other`); U1/U2 union == 886; SHA256 7 артефактов |
+| A2 | Ревью кода против spec cycle-2 | **PASS** (пересдача №5, freeze `b9df91e`) | [A2-code-review.md](../../logs/verification/VER-20261128-003/A2-code-review.md): U5 — sentinel-first в `classify_sectype`/`classify_cluster` (universe.py), `last` до сектипа, классические 5 — семейные кластеры, `ingest.py`/`quality.py`/скрипты не тронуты (diff пуст); U1–U4 закрыты; спека §3/§8/§10 согласована; 195 passed. Блокеров нет |
 
 ## Исправления по A2 (2026-11-29, повторная сдача)
 
@@ -51,8 +51,8 @@
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A3 | Point-in-time, манифесты, idempotency, survivorship, layout | **PASS** | [A3-leakage.md](../../logs/verification/VER-20261128-003/A3-leakage.md): sweep 125 датасетов/10.4M строк — max begin ≤ дата ingest, tz-UTC, 0 дублей; сумма чанков == 1m.parquet точь-в-точь (6 контр.); идемпотентность (байт-в-байт SHA); survivorship tradable-6 без пустых месяцев; Pass-4 без сдвига/дублей. Non-material: (1) securities manifest sha256 от csv, `_pass0` переписывает parquet без обновления manifest; (2) `liquidity/` вне §4 + chunk-parquet-сосед листа; (3) фикстурный `logs/ingest/RUN-20211111-….jsonl` от pytest (~765 КБ) |
-| A4 | Значения лимитеров/через CFO, окна, счёт рядов, сверка ISS/T-Invest | **PASS** (+ fix universe-счётчика) | [A4-statistician.md](../../logs/verification/VER-20261128-003/A4-statistician.md): пороги не подогнаны; Q3 ramp подтверждён; Q5 формула верна; Q6 6/6 критериев + CI (Wilson LB open 99.678/99.829%); дублей 0; агрегация честна. Найдено: `universe_snapshot` считал `.manifest.json` sidecar'ы как контракты (1248 = 887 реальных + 361 фантом) → исправлено (ниже) + неточные числа §1 письма |
+| A3 | Point-in-time, манифесты, idempotency, survivorship, layout | **PASS** (пересдача №5, freeze `b9df91e`) | [A3-leakage.md](../../logs/verification/VER-20261128-003/A3-leakage.md): sweep 125 датасетов/10.4M строк — max begin ≤ дата ingest, tz-UTC, 0 дублей; сумма чанков == 1m.parquet (125/125); ~1246 пустых месячных чанков после экспирации не искажают суммы; идемпотентность (байт-в-байт SHA); manifest specs 361+361+1; Q7=886; U5 — 63 sentinel ↔ 63 perpetual, с данными только 3; survivorship tradable-6 без пустых месяцев; non-material — трекер LOW |
+| A4 | Значения лимитеров/через CFO, окна, счёт рядов, сверка ISS/T-Invest | **PASS** (пересдача №5, freeze `b9df91e`) | [A4-statistician.md](../../logs/verification/VER-20261128-003/A4-statistician.md): `quality.py` diff пуст (U5 не трогал статистику); пороги/BLOCKING_CHECKS не подогнаны; Q6 пересчитан (SiZ6/BRZ6 Wilson LB open 99.678/99.829% ≥ 99.5%); Q3/Q5 окна совпадают; candles 10 414 294 / дублей 0; Q1-артефакты ровно 2; `_status=FAIL` честен; data-quality JSON байт-идентичен |
 
 ## Исправление U3 (2026-11-29, perpetual-классификация; финальная пересдача №3)
 
@@ -82,15 +82,15 @@
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A5 | Red team: чанки/PageLimit, битые данные, таймауты, ликвидность-метрика | **FAIL → перепроверка** | [A5-red-team.md](../../logs/verification/VER-20261128-003/A5-red-team.md): perpetual-мисклассификация (фикс U3 выше); остальные 6 сценариев (split/PageLimit, порчи→FAIL, manifest/probe, Q6/F1, ликвидность, операционные) выживают с `file:line`. Перепроверка на финальном freeze — ниже |
-| A6 | Приёмка: G1-критерии, отчёты, воспроизводимость, docs, merge | **PASS** (до U3) | [A6-acceptance.md](../../logs/verification/VER-20261128-003/A6-acceptance.md): числа совпали (886/6/361/536/125·2892, Q7=886), 193 passed + SHA байт-в-байт, docs/git чисты. Перепроверка после U3 (изменился только SECTYPE/cluster) — ниже |
+| A5 | Red team: сентинел/таксономия (U5), чанки/PageLimit, битые данные, manifest/probe, Q6/F1, операционные, G1-консистентность | **PASS** (пересдача №5, freeze `b9df91e`) | [A5-red-team.md](../../logs/verification/VER-20261128-003/A5-red-team.md): **7/7 сценариев выживают** — (1) сентинел-таксономия: 63 sentinel == 63 perpetual, 0 ложных-positive, 0 пропущенных вечных с данными (данные∩perpetual = те же 3), `days_to_expiry` 63+350 NaN (perpetual + исторические reason `expiry:unknown`, tradable 0), кластеры tradable-6 верны («1 позиция на кластер» не ломается); (2) чанки/PageLimit (2892, 1246 пустых, sum==1m 125/125); (3) битые данные → Q1/Q2/Q3 FAIL, пустое окно → Q4 PASS без краша (F2); (4) manifest/probe исключены обоими скриптами; (5) Q6/F1 CLI e2e (сдвинутый open → FAIL/exit 1); (6) операционные (SHA байт-в-байт, 0 дублей, без секретов/абс.путей); (7) G1-консистентность (числа письма==отчётов, без «вечные=5»). Новых материальных находок нет |
+| A6 | Приёмка: G1-критерии, отчёты, воспроизводимость, docs, merge | **PASS** (пересдача №5, freeze `b9df91e`) | [A6-acceptance.md](../../logs/verification/VER-20261128-003/A6-acceptance.md): G1 ПРИНЯТ с кавеатами (ADR-0009); 63 perpetual (классические 5 → index/fx/fx/metal/stock, 58 вне → `perpetual`, days NaN), GZZ6→stock/CRZ6→fx/GDZ6→metal/RIZ6→index, 0 данных и 0 tradable в `other`; числа 886/6/361/536/125·2892/Q7=886 согласованы; 195 passed exit 0 + SHA байт-в-байт; тикет с историей U1→U5; git чист; блокеров к merge нет |
 
 ## Итог
 
-- Все 6 PASS: **нет (PENDING)**
-- Блокирующие замечания: –
-- Что исправлено и какие волны перезапущены: –
-- Решение оркестратора: –
-- Подпись/дата: –
+- **Все 6 PASS:** **да — 6/6** (пересдача №5, freeze `b9df91e`) — A1/A2 (Волна 1), A3/A4 (Волна 2), A5/A6 (Волна 3)
+- **Блокирующие замечания:** нет. `_status=FAIL` data_quality — осознанный: 2 Q1-артефакта (GZM2/SiM2) в неторгуемых контрактах, задокументированы в ADR-0009/письме G1; tradable-6 чистые (Q1/Q2/Q10 PASS, Q6 PASS, Q3 non-blocking)
+- **Что исправлено и какие волны перезапущены:** U1 (manifest-sidecar счётчик) → A5/A6 повторно; U2 (missing-probes) → A2 повторно; U3 (SECID↔ASSETCODE вечных) → все 3 волны (пер. №3); U4/F1+F2 (кластеры реальных ASSETCODE; 0-row Q4-краш) → все 3 волны (пер. №4); U5 (сентинельная детекция вечных `2100-01-01`) → все 3 волны (пер. №5). После каждой волны-пересдачи — полные 6 вердиктов с доказательствами.
+- **Решение оркестратора:** G1 **ПРИНЯТ** с кавеатами (решение владельца, ADR-0009); данные `RUN-20261128-211210-3fe426b` и код freeze `b9df91e` замораживаются; VER закрыт; merge `wip/cycle2-ingest` → `main`.
+- **Подпись/дата:** opencode (оркестратор), 2026-11-29. Владелец принял ADR-0008/0009 и G1-скоуп ранее (2026-11-29).
 
 > Вердикт без доказательств недействителен. Автор артефакта не может быть проверяющим.

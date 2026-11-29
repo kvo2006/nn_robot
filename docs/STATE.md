@@ -2,9 +2,9 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
-- **Дата:** 2026-11-28
-- **Фаза:** 1 — data ingest (адаптеры готовы, прошли VER-20261128-002 6 PASS; legacy ingest/universe/quality — следующий шаг)
-- **Модель:** **нет**. Ни одна нейросеть не обучена, данных/меток/бэктеста пока нет.
+- **Дата:** 2026-11-29
+- **Фаза:** 2 — labels & backtest (G1 подписан; ingest + universe + data quality готовы и проверены 6 PASS; следующий шаг — triple-barrier labeling, cost model, event-driven backtest)
+- **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), меток/бэктеста ещё нет.
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
 
@@ -38,7 +38,7 @@
 - [ ] **Безопасность:** read-only токен случайно попал в вывод сессии — отозвать/перевыпустить.
 - [ ] Full-access trade-токен (текущий read-only), пополнение до 250 000 ₽, маржинальная торговля, sandbox.
 - [ ] Проверка стоп-заявок на боевом контуре 1 контрактом.
-- [ ] **Первый ingest истории (2019–2026, чанкование окон) + universe-снимок + data quality report** (cycle 2, шаг B плана).
+- [x] **Цикл 2 (шаг B) завершён:** `scripts/ingest.py` (passes 0–4, чанкование окон, манифесты), `scripts/universe_snapshot.py`, `scripts/data_quality.py`, модули `src/nn_robot/data/{ingest,universe,quality}.py`. Первый live-run `RUN-20261128-211210-3fe426b`: 886 контрактов / 6 tradable (IMOEXF, CNYRUBF, USDRUBF, SiZ6, SRZ6, GZZ6), Q7=886, data_quality `_status=FAIL` — только 2 Q1-артефакта (GZM2/SiM2) в неторгуемых (ADR-0009). Verification [VER-20261128-003](verification/VER-20261128-003-cycle2-ingest.md) — **6 PASS** (ретраи U1–U5), freeze `b9df91e`, merged в main. **G1 ПОДПИСАН** (письмо [gate-g1-RUN-20261128-211210-3fe426b.md](../reports/gate-g1-RUN-20261128-211210-3fe426b.md), кавеаты — ADR-0009). Тесты: **195 passed**.
 
 ## 3. Проверенные факты
 
@@ -67,19 +67,20 @@
 
 ## 4. Открытые вопросы / блокеры
 
-### Текущие блокеры research (Phase 1–4)
+### Текущие блокеры research (Phase 2–4)
 
-1. **Данные:** адаптеры готовы (VER-20261128-002 6 PASS), но НЕТ ingest истории (2019–2026), universe-снимка и data quality report.
-2. **Метки/бэктест:** не реализованы triple-barrier, cost model и event-driven backtest.
-3. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
-4. **Качество ISS:** проверить `first_1min_candle_date`, пропуски, аукционы, выходные, вечные фьючерсы (в data quality).
-5. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию.
-6. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
+1. **Метки/бэктест:** не реализованы triple-barrier, cost model и event-driven backtest (данные/лейк готовы — RUN-20261128-211210-3fe426b, G1 подписан).
+2. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
+3. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
+4. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
 
-### Открытые LOW data-адаптеров (трекер cycle 2, не блокируют)
+### Открытые LOW data-адаптеров (трекер cycle-1, не блокируют)
 
-- `ssl.SSLError` ретраится как Transient (лучше Permanent); bucket capacity==rate → burst до 2×; битый zip остаётся на диске при DataError; absolute data_root допустим конфигом (не активирован); candles не фильтруются [start,end] на клиенте.
-- Требование cycle 2: при загрузке истории **чанковать окна** (PageLimitError — не resume, а признак перебора окна).
+- `ssl.SSLError` ретраится как Transient (лучше Permanent); bucket capacity==rate → burst до 2×; битый zip остаётся на диске при DataError; absolute data_root допустим конфигом (не активирован); candles не фильтруются [start,end] на клиенте; `pd.to_datetime` без формата warning (ingest.py:615).
+
+### Открытые LOW ingest/universe/quality (трекер cycle-2, не блокируют, VER-20261128-003 6 PASS)
+
+- `quality.py:453` — молчаливый дроп inf-скачков при close=0; `universe_snapshot.py:141` — relative `--reports-dir` → ValueError после записи; ~1246 пустых месячных chunk-parquet после экспирации (вне 487 датасетов, не влияют на суммы); фикстурный `logs/ingest/RUN-20211111-*.jsonl` (~765 КБ от pytest); securities-manifest sha256≠parquet при `_pass0`; `liquidity/`+`crosscheck/` вне дерева §4 + chunk-сосед листа; 0-row/usable-0 Q3/Q6 PASS-нюансы; Q6 float-граница; stale «close>0.1%» в `PROJECT_PLAN.md:332` (актуальный критерий — композит Q6, ADR-0009); 350 исторических regular без LASTTRADEDATE → `days_to_expiry=NaN` by design (не tradable).
 
 ### Live-предпосылки (отложены до G7+G8, сейчас НЕ нужны)
 
@@ -92,14 +93,14 @@
 
 1. ✅ ~~Написать `src/nn_robot/data/tinkoff_rest.py` + smoke~~ — готово (VER-20261128-002 6 PASS).
 2. ✅ ~~Написать `src/nn_robot/data/moex_iss.py` + smoke~~ — готово.
-3. Реализовать цикл 2 (шаг B): ingest истории 2019–2026 (ISS candles/daily/history, чанкование окон) с манифестами + скрипт `scripts/ingest.py`; test >= 100 сделок учтём на бэктесте.
-4. Собрать universe-снимок и отчёт по ликвидности/ГО/комиссиям (250 тыс. — только параметр sizing) + data quality report; подписать G1/G2.
-5. Реализовать triple-barrier labeling + unit-тесты на отсутствие утечек.
-6. Реализовать cost/slippage model и golden-тест на Si.
-7. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT).
-8. Обучить baseline на GPU, purged CV; только потом TCN/Transformer.
-9. (VER-20261128-001 bootstrap всё ещё не закрыт; VER-20261128-002 закрыт 6 PASS.)
-10. Live-предпосылки (токен/деньги/маржа) — только после G7.
+3. ✅ ~~Цикл 2 (шаг B): ingest истории 2019–2026 + universe-снимок + data quality~~ — готово (RUN-20261128-211210-3fe426b, VER-20261128-003 6 PASS, 195 passed).
+4. ✅ ~~Универсум-снимок + data quality + подписать G1~~ — готово; **G1 подписан** с кавеатами (ADR-0009).
+5. Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo.
+6. Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si.
+7. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test.
+8. Обучить baseline на GPU, purged CV; только потом TCN/Transformer (ансамбль + мета-модель + калибровка + conformal).
+9. (VER-20261128-001 bootstrap всё ещё не закрыт; VER-20261128-002 и VER-20261128-003 закрыты 6 PASS.)
+10. Live-предпосылки (токен/деньги/маржа) — только после G7/G8.
 
 ## 6. Принятые решения
 
@@ -110,6 +111,8 @@
 - [ADR-0005](decisions/ADR-0005-project-local-runtime.md) — все скрипты, логи, кэши и venv внутри проекта.
 - [ADR-0006](decisions/ADR-0006-risk-budget.md) — риск 0,4%/сделка, R:R >= 1,7, kill-switch.
 - [ADR-0007](decisions/ADR-0007-tinkoff-transport-and-tls.md) — REST вместо SDK, проверенный TLS/CA, read-only/trade токены.
+- [ADR-0008](decisions/ADR-0008-iss-primary-tinkoff-execution.md) — ISS — основная история 2019–2026, T-Invest — исполнение.
+- [ADR-0009](decisions/ADR-0009-q6-composite-and-g1-scope.md) — Q6 композит «один тейп»; G1 скоуп = tradable-6 с кавеатами.
 
 ## 7. Ссылки
 

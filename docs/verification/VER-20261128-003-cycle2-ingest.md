@@ -1,12 +1,12 @@
 # VER-20261128-003 — ingest + universe + data quality (cycle 2)
 
 - **Артефакт:** цикл 2 (шаг B): `scripts/ingest.py` (passes 0–4), `scripts/universe_snapshot.py`, `scripts/data_quality.py`, модули `src/nn_robot/data/{ingest,universe,quality}.py`, `configs/ingest.yaml`, `reports/` (первый live-run стартового пула)
-- **Git SHA:** <будет после интеграции>
+- **Git SHA:** `RUN-20261128-211210-3fe426b` (данные); freeze кода — после 6 PASS (текущая ветка `wip/cycle2-ingest`)
 - **Автор (не проверяет):** T-2a (ingest), T-2b (universe+quality) — субагенты-имплементаторы
 - **Оркестратор:** opencode
 - **Критерии приёмки:** [data-ingest-cycle2.md](../architecture/data-ingest-cycle2.md) §10 (G1), план §4.2–§4.6, §8.6 (G1)
 - **Пакет контекста:** spec §1–§11; дата-лейк §4–§5; тесты tests/test_ingest.py, test_quality.py, test_universe.py
-- **Статус:** PENDING (после интеграции — VERIFICATION IN PROGRESS)
+- **Статус:** VERIFICATION IN PROGRESS (артефакты готовы, G1-письмо сформировано)
 
 ## Заметки оркестратора (2026-11-28, до запуска)
 
@@ -21,6 +21,10 @@
   `load_tinkoff_history_year` парсил как запятые+заголовок → пустая сверка (`crosscheck_no_tinkoff` на SiZ6/BRZ6 2026),
   хотя архивы скачаны (SiZ6 261 файл, BRZ6 207 файлов). Парсер переписан толерантно к обоим форматам
   (`_read_tinkoff_history_csv`, фикс `180 passed`); Pass 4 перезапущен на том же run_id (идемпотентно).
+- **Материальная находка (Q6):** побаровый порог «close ≤ 0.1%» недостижим по конструкции — T-Invest 1m-close это брокерская реконструкция; фиды — один тейп (opens 99.7%+, close всегда в баре ISS). **ADR-0008** (ISS — основная история, T-Invest — исполнение), **ADR-0009** (композит «один тейп» + скоуп G1) — приняты владельцем 2026-11-29.
+- **Исправления качества (реальные данные):** Q1 — неторговые дни ISS (NULL/0.0-сентинел) теперь `no_trade_rows`, не нарушение (343→2 FAIL, 2 подлинных артефакта в неторгуемых контрактах); Q5 — robust MAD/1.4826 + floor 2% (10σ ломался на гладких рядах).
+- **Финальный прогон data_quality** (после изменений): Q1 FAIL×2 / PASS×484; Q2 PASS×487; Q3 FAIL×125 (non-blocking, покрытие за весь срок жизни; активное окно плотное)/WARN×359/PASS×2; Q4 WARN; Q5 WARN×52/PASS×309; **Q6 PASS** (композит: SiZ6 99.71% opens, close-in-range 100%, mean 0.012%; BRZ6 99.86%/100%/0.033%); Q7 PASS; Q8 PASS (350 исторических, история до 2023); Q9 PASS; Q10 PASS×487. Trade-6 (IMOEXF, CNYRUBF, USDRUBF, SiZ6, SRZ6, GZZ6): Q1/Q2/Q10 PASS; Q3 non-blocking (активное окно 448–1009 бар/день).
+- **G1:** письмо [gate-g1-RUN-20261128-211210-3fe426b.md](../../reports/gate-g1-RUN-20261128-211210-3fe426b.md) — G1 ПРИНЯТ с кавеатами (решение владельца, ADR-0009); блокирующих FAIL, кроме 2 задокументированных артефактов в неторгуемых контрактах, нет.
 
 ## Волна 1 — воспроизведение и корректность
 

@@ -42,7 +42,7 @@ Per-contract ошибка **не роняет весь run**: контракт �
 - month code: Jan=F, Feb=G, Mar=H, Apr=J, May=K, Jun=M, Jul=N, Aug=Q, Sep=U, Oct=V, Nov=X, Dec=Z;
 - year digit = последняя цифра года (2019→9 … 2026→6; внутри окна уникальны);
 - кандидат `SECID = <ASSETCODE><month><digit>`;
-- **вечные** (perpetual): 5 контрактов — SECID = {IMOEXF, CNYRUBF, USDRUBF, GLDRUBF, GAZPF} (сами по себе SECID, без суффикса). Их реальные ASSETCODE в листинге ISS: {IMOEX, CNYRUBTOM, USDRUBTOM, GLDRUBTOM, GAZPF} (совпадает только GAZPF). Классификация распознаёт **оба** набора (SECID и реальный ASSETCODE) — см. `PERPETUAL_ASSETCODES` в `universe.py` (фикс по A5 VER-20261128-003).
+- **вечные** (perpetual): детекция по сентинелу листинга ISS `LASTTRADEDATE = 2100-01-01` (маркер бессрочности в самих данных, а не жёсткий список). На снимке 2026-11-28 таких **63** контракта: классические FORTS-вечные {IMOEXF, CNYRUBF, USDRUBF, GLDRUBF, GAZPF} (их реальные ASSETCODE — {IMOEX, CNYRUBTOM, USDRUBTOM, GLDRUBTOM, GAZPF}, совпадает только GAZPF), а также EURRUBF (EURRUBTOM), SLVRUBF (SLVRUBTOM), SBERF и листинги 2026 (US-акции, крипто). Пул ингеста включает только IMOEXF/USDRUBF/CNYRUBF; с данными из 63 — только эти 3 (все в tradable-6). Дополнительно `PERPETUAL_ASSETCODES` в `universe.py` держит оба пространства имён (SECID и реальный ASSETCODE) как fallback для имён вне сентинела (фиксы по A5 VER-20261128-003: U3 — SECID↔ASSETCODE, U5 — сентинел).
 
 **Проверено live (2026-11-28):** `get_security_specs`/`securities/<SECID>.json` отдаёт данные только для
 ТЕКУЩИХ контрактов; для истёкших (SiM6, SiZ5, SiZ1, SiZ9) и несуществующих (ZZZ9) — PermanentError
@@ -169,7 +169,7 @@ VER-20261128-003, F1: секционные коды уже были, реаль�
 
 1. Есть `data/raw/moex_iss/*` для стартового пула 2019–2026: securities+specs+daily+candles(1m), манифесты.
 2. `data_quality` отчёт: Q1–Q10 пройдены (нет BLOCK); список WARN задокументирован.
-3. Сверка ISS vs T-Invest (Pass 4, выборка) — расхождение close ≤ 0.1% на пересечении.
+3. Сверка ISS vs T-Invest (Pass 4, выборка) — композитный критерий «один тейп» (ADR-0009): open-совпадения ≥ 99.5% (Wilson LB), close ∈ [low,high] 100%, баров |Δclose| > 0.1% ≤ 10%, mean|Δclose| ≤ 0.05% (детали §7/Q6).
 4. `universe_snapshot`: liquity/ГО/комиссии/экспирация, tradable-фильтр с DEFERRED-пометками.
 5. Воспроизводимость: повторный запуск тех же passes идемпотентен (skip готовых), тот же run_id.
 6. Весь код цикла 2 прошёл 6 проверок (A1–A6) — тикет VER-20261128-003.

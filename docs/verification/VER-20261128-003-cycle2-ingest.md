@@ -71,6 +71,13 @@
 - **Отчёты после U4:** `universe.md` — только `GZZ6` cluster `other→stock` (остальные ярлыки уже были корректны); `data_quality` — **байт-в-байт** (F2 не меняет вывод на существующих данных, пустых окон нет). Числа: universe **886 / 6 tradable / 0 tradable в other / Q7 886 / `_status=FAIL`** — не изменились. Тесты: **194 passed exit 0** (+ `test_q4_pass_on_empty_window`, + регрессии F1).
 - Волны 1–3 перезапускаются на новом freeze (финальная пересдача №4).
 
+## Исправление U5 (2026-11-29, сентинельная детекция вечных; пересдача №4)
+
+- **A5 (пересдача №4) вернул FAIL** с новой материальной находкой (тот же класс U3/F1, но по оси детекции): в теме всего **63 контракта с perpetual-сентинелом `LASTTRADEDATE=2100-01-01`** в листинге (`securities.parquet`), а `PERPETUAL_ASSETCODES` был жёстким списком из 5 → **58** вне фиксированной пятёрки (EURRUBF/EURRUBTOM, SLVRUBF/SLVRUBTOM, SBERF, BTCUSDF/ETHUSDF/…, US-акции) маркировались `regular`/`other` с `days_to_expiry=19070` — противоречило листингу проекта (спека §3 «вечные = 5» тоже была неверна). EURRUBF: FRSTTRADE 2022-04-26 синхронен с CNYRUBF/USDRUBF, TOM-стиль. **Данные/числа не пострадали:** из 63 сентинельных с данными — только 3 (CNYRUBF/IMOEXF/USDRUBF, все уже perpetual и в tradable-6); 58 — без данных (вне пула, не торгуются).
+- **Фикс (U5):** `classify_sectype`/`classify_cluster` принимают `last_tradedate`; первичная детекция вечного — сентинел `PERPETUAL_LASTTRADEDATE_SENTINEL=2100-01-01` (данные, не список), `PERPETUAL_ASSETCODES` — именной fallback (fixtures/pool). `build_universe_snapshot` считает `last` до сектипа и передаёт его. Спека §3 и §10 обновлены (63 вечных на снимке; пул ингеста/данные — 3; Q6 — композитный критерий ADR-0009 вместо stale «close ≤ 0.1%»). Тесты: + `test_sentinel_perpetual_in_snapshot` + регрессии в `test_cluster_and_sectype_classification`. **195 passed exit 0.**
+- **Отчёты после U5:** universe **63 perpetual** (58 за пределами пятёрки теперь корректны, `days_to_expiry=NaN`, кластер `perpetual` для неизвестных), tradable-6/886/Q7 886 unchanged; `universe.md` — добавлен кластер `'perpetual'` в сводку распределения; `data_quality` — **байт-в-байт**. Письмо G1: правок чисел не требуется (утверждения «вечные=5» нет), обновлено «193 теста → 195» (соответствия тестам, §6).
+- Волны 1–3 перезапускаются на новом freeze (финальная пересдача №5).
+
 ## Волна 3 — адверсариальная и операционная
 
 | Агент | Роль | Вердикт | Доказательства |

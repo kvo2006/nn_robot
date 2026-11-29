@@ -54,12 +54,19 @@
 | A3 | Point-in-time, манифесты, idempotency, survivorship, layout | **PASS** | [A3-leakage.md](../../logs/verification/VER-20261128-003/A3-leakage.md): sweep 125 датасетов/10.4M строк — max begin ≤ дата ingest, tz-UTC, 0 дублей; сумма чанков == 1m.parquet точь-в-точь (6 контр.); идемпотентность (байт-в-байт SHA); survivorship tradable-6 без пустых месяцев; Pass-4 без сдвига/дублей. Non-material: (1) securities manifest sha256 от csv, `_pass0` переписывает parquet без обновления manifest; (2) `liquidity/` вне §4 + chunk-parquet-сосед листа; (3) фикстурный `logs/ingest/RUN-20211111-….jsonl` от pytest (~765 КБ) |
 | A4 | Значения лимитеров/через CFO, окна, счёт рядов, сверка ISS/T-Invest | **PASS** (+ fix universe-счётчика) | [A4-statistician.md](../../logs/verification/VER-20261128-003/A4-statistician.md): пороги не подогнаны; Q3 ramp подтверждён; Q5 формула верна; Q6 6/6 критериев + CI (Wilson LB open 99.678/99.829%); дублей 0; агрегация честна. Найдено: `universe_snapshot` считал `.manifest.json` sidecar'ы как контракты (1248 = 887 реальных + 361 фантом) → исправлено (ниже) + неточные числа §1 письма |
 
+## Исправление U3 (2026-11-29, perpetual-классификация; финальная пересдача №3)
+
+- **A5 (финальная пересдача №2) вернул FAIL** с новой материальной находкой: perpetual-контракты мисклассифицировались. В `securities.parquet` реальные ASSETCODE вечных = `IMOEX / CNYRUBTOM / USDRUBTOM / GLDRUBTOM` (совпадает только `GAZPF`), а `PERPETUAL_ASSETCODES` в `universe.py` содержал SECID-имена (`IMOEXF/CNYRUBF/USDRUBF/GLDRUBF`). `build_universe_snapshot` сверял ASSETCODE из листинга → 4/5 perpetual маркировались `regular`/`other` с `days_to_expiry=19070` (LASTTRADEDATE 2100-01-01), что противоречило спеке §3/§8 и письму G1 §5. Spec `data-ingest-cycle2.md` §3 (стр. 45) тоже называл ASSETCODE SECID-имена. Заметка: `ingest.py` определял perpetual верно (по pool-SECID-именам, `ingest.py:409-413`), поэтому данные не пострадали (вечные листингуются 2022–2023+, IMOEXF с 2023-11), а доходы/чарты волн остались корректны.
+- **Фикс:** `PERPETUAL_ASSETCODES` теперь покрывает **оба** пространства имён (реальные ASSETCODE + SECID/pool-имена); в `CLUSTER_BY_ASSETCODE` добавлены реальные ключи (`IMOEX→index`, `CNYRUBTOM/USDRUBTOM→fx`, `GLDRUBTOM→metal`). Спека §3 уточнена (SECID ↔ реальный ASSETCODE). Тест расширен (включая data-real фикстуру `ASSETCODE=IMOEX`, SECTYPE=`IM`). **193 passed exit 0.**
+- **Отчёты перегенерированы:** все 5 perpetual = `perpetual` (`index/fx/fx/metal/stock`), `days_to_expiry=NaN`; universe **886 / 6 tradable / Q7 886 / `_status=FAIL`** — числа НЕ изменились, изменились только корректные ярлыки (письмо G1 стало точнее, правки чисел не требуются).
+- Волны 1–3 перезапускаются на новом freeze (финальная пересдача №3).
+
 ## Волна 3 — адверсариальная и операционная
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A5 | Red team: чанки/PageLimit, битые данные, таймауты, ликвидность-метрика | PENDING | – |
-| A6 | Приёмка: G1-критерии, отчёты, воспроизводимость, docs, merge | PENDING | – |
+| A5 | Red team: чанки/PageLimit, битые данные, таймауты, ликвидность-метрика | **FAIL → перепроверка** | [A5-red-team.md](../../logs/verification/VER-20261128-003/A5-red-team.md): perpetual-мисклассификация (фикс U3 выше); остальные 6 сценариев (split/PageLimit, порчи→FAIL, manifest/probe, Q6/F1, ликвидность, операционные) выживают с `file:line`. Перепроверка на финальном freeze — ниже |
+| A6 | Приёмка: G1-критерии, отчёты, воспроизводимость, docs, merge | **PASS** (до U3) | [A6-acceptance.md](../../logs/verification/VER-20261128-003/A6-acceptance.md): числа совпали (886/6/361/536/125·2892, Q7=886), 193 passed + SHA байт-в-байт, docs/git чисты. Перепроверка после U3 (изменился только SECTYPE/cluster) — ниже |
 
 ## Итог
 

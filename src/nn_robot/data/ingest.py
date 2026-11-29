@@ -578,6 +578,9 @@ def _fetch_window(
             frame = (frame.drop_duplicates(subset="begin")
                           .sort_values("begin")
                           .reset_index(drop=True))
+        # Persist the merged window so a repeated pass / resumed run of the
+        # same run_id does not re-fetch it (idempotent resume, spec §2/§6).
+        frame.to_parquet(parquet, index=False)
         return frame
     except FileExistsError as exc:  # client refused a repeat ingest
         raise DataError(f"{secid}: {exc}") from exc

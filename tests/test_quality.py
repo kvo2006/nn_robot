@@ -512,6 +512,56 @@ def test_blocking_q1_fail_blocks() -> None:
     assert q.dataset_overall_status(checks) == "FAIL"
 
 
+def _clean_dataset_checks(dataset_id: str = "candles/SiH7") -> dict[str, q.CheckResult]:
+    return {
+        "Q1": q.CheckResult("Q1", "PASS"),
+        "Q2": q.CheckResult("Q2", "PASS"),
+        "Q3": q.CheckResult("Q3", "WARN"),
+        "Q10": q.CheckResult("Q10", "PASS"),
+    }
+
+
+def test_summarize_status_all_pass() -> None:
+    summary = {"Q4": q.CheckResult("Q4", "WARN"), "Q6": q.CheckResult("Q6", "PASS"),
+               "Q7": q.CheckResult("Q7", "PASS"), "Q8": q.CheckResult("Q8", "PASS"),
+               "Q9": q.CheckResult("Q9", "PASS")}
+    status, failing = q.summarize_status({"candles/SiH7": _clean_dataset_checks()}, summary)
+    assert status == "PASS"
+    assert failing == []
+
+
+def test_summarize_status_dataset_blocking_fail_blocks_run() -> None:
+    datasets = {"candles/SiH7": _clean_dataset_checks(),
+                "candles/GZM2": {**_clean_dataset_checks(), "Q1": q.CheckResult("Q1", "FAIL")}}
+    summary = {"Q6": q.CheckResult("Q6", "PASS")}
+    status, failing = q.summarize_status(datasets, summary)
+    assert status == "FAIL"
+    assert "candles/GZM2" in failing
+
+
+def test_summarize_status_summary_q6_fail_blocks_run() -> None:
+    # A2 F1 regression: Q6 is *summary-only*; a corrupted/crossed feed must
+    # fail the run (exit 1) even when every dataset's per-file status is PASS.
+    datasets = {"candles/SiH7": _clean_dataset_checks()}
+    summary = {"Q4": q.CheckResult("Q4", "WARN"), "Q6": q.CheckResult("Q6", "FAIL", {"n_common": 0}),
+               "Q7": q.CheckResult("Q7", "PASS"), "Q8": q.CheckResult("Q8", "PASS"),
+               "Q9": q.CheckResult("Q9", "PASS")}
+    status, failing = q.summarize_status(datasets, summary)
+    assert status == "FAIL"
+    assert "summary/Q6" in failing
+
+
+def test_summarize_status_nonblocking_summary_warn_is_pass() -> None:
+    # Q4/Q7/Q8/Q9 are non-blocking summary checks: WARN (or even FAIL in the
+    # non-blocking set) must not fail the run.
+    summary = {"Q4": q.CheckResult("Q4", "WARN"), "Q6": q.CheckResult("Q6", "PASS"),
+               "Q7": q.CheckResult("Q7", "PASS"), "Q8": q.CheckResult("Q8", "PASS"),
+               "Q9": q.CheckResult("Q9", "PASS")}
+    status, failing = q.summarize_status({"candles/SiH7": _clean_dataset_checks()}, summary)
+    assert status == "PASS"
+    assert failing == []
+
+
 def test_build_report_shape_and_jsonable() -> None:
     df = make_candles(Q3_DAYS)
     checks = q.run_dataset_checks(df, kind="candles", dataset_id="candles/SiH7")

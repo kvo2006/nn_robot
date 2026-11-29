@@ -205,6 +205,29 @@ def dataset_overall_status(checks: Mapping[str, CheckResult]) -> str:
     return "PASS"
 
 
+def summarize_status(
+    per_dataset: Mapping[str, Mapping[str, CheckResult]],
+    summary: Mapping[str, CheckResult],
+) -> tuple[str, list[str]]:
+    """Aggregate run status (spec §7, ADR-0009).
+
+    FAIL iff any per-dataset *blocking* check (Q1/Q2/Q10) OR any summary-level
+    *blocking* check (Q6 same-tape composite) FAILs; WARN never blocks. Q6 is a
+    summary-only check, so without this a corrupted/crossed feed would pass the
+    run with exit 0. Returns ``(status, failing_labels)`` where labels are
+    dataset ids or ``summary/<QID>``.
+    """
+    failures: list[str] = []
+    for ds, checks in per_dataset.items():
+        if dataset_overall_status(checks) == "FAIL":
+            failures.append(ds)
+    failures += [
+        f"summary/{qid}" for qid, result in summary.items()
+        if qid in BLOCKING_CHECKS and result.status == "FAIL"
+    ]
+    return ("FAIL" if failures else "PASS"), failures
+
+
 # ---------------------------------------------------------------------------
 # Per-dataset checks
 # ---------------------------------------------------------------------------
@@ -857,6 +880,7 @@ __all__ = [
     "SessionSchedule",
     "to_jsonable",
     "dataset_overall_status",
+    "summarize_status",
     "check_q1",
     "check_q2",
     "check_q3",

@@ -569,6 +569,19 @@ def test_pagelimit_splits_window_in_half(tmp_path: Path) -> None:
                             / "SiZ1" / "1m.parquet")
     assert len(frame) > 0  # data was NOT silently truncated
 
+    # F2 regression: a split window must be persisted like an unsplit one, so
+    # re-running the same run_id does NOT touch the network again (idempotent
+    # resume). Before the fix the month-level parquet was missing on the
+    # PageLimitError branch and every re-run re-fetched the month.
+    calls_after_first = dict(client.calls)
+    run2 = IngestRun(config, run_id, data_root=tmp_path, iss_client=client)
+    summary2 = run2.run(passes=[0, 1, 2, 3])
+    assert summary2["status"] == "ok"
+    assert dict(client.calls) == calls_after_first, "re-run must not re-fetch split windows"
+    frame2 = pd.read_parquet(tmp_path / "raw" / "moex_iss" / "candles" / run_id
+                             / "SiZ1" / "1m.parquet")
+    assert len(frame2) == len(frame)
+
 
 # ---------------------------------------------------------------------------
 # Failure handling

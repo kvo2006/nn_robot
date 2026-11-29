@@ -41,6 +41,7 @@ from nn_robot.data.quality import (
     dataset_overall_status,
     render_markdown,
     run_dataset_checks,
+    summarize_status,
     to_jsonable,
 )
 
@@ -139,7 +140,6 @@ def run_quality(
 
     per_dataset: dict[str, dict[str, Any]] = {}
     by_dir: dict[Path, dict[str, dict[str, Any]]] = {}
-    failures: list[str] = []
     for item in datasets:
         df = pd.read_parquet(item["path"])
         checks = run_dataset_checks(
@@ -151,8 +151,6 @@ def run_quality(
             "status": overall,
             "checks": {qid: to_jsonable(res) for qid, res in checks.items()},
         }
-        if overall == "FAIL":
-            failures.append(item["dataset_id"])
         # daily parquet files live flat in one directory: same per-directory
         # quality.json collects all contracts of that dataset directory.
         out_dir = item["out_dir"]
@@ -224,6 +222,11 @@ def run_quality(
     }
 
     report = build_report(run_id, per_dataset, summary)
+    # Aggregate status drives the CLI / exit code (spec §7). FAIL iff any
+    # per-dataset OR summary-level blocking check FAILs; Q6 is summary-only, so
+    # a corrupted/crossed feed must fail the run (A2 F1). WARN never blocks.
+    _status, failures = summarize_status(per_dataset, summary)
+    report["_status"] = _status
     if write_json:
         reports_dir.mkdir(parents=True, exist_ok=True)
         (reports_dir / f"data-quality-{run_id}.json").write_text(
@@ -233,8 +236,7 @@ def run_quality(
         (reports_dir / f"data-quality-{run_id}.md").write_text(
             render_markdown(report) + "\n", encoding="utf-8"
         )
-    report["_status"] = "FAIL" if failures else "PASS"
-    logger.info("aggregate status: %s; failing datasets: %s", report["_status"], failures)
+    logger.info("aggregate status: %s; failing: %s", _status, failures)
     return report
 
 

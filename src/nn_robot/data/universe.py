@@ -20,6 +20,7 @@ from __future__ import annotations
 import json  # noqa: F401  (kept out of the public API surface)
 from dataclasses import dataclass
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 import numpy as np
@@ -78,6 +79,19 @@ def classify_sectype(assetcode: Any, sectype_raw: Any = None) -> str:
     ):
         return SECTYPE_PERPETUAL
     return SECTYPE_REGULAR
+
+
+def iter_spec_files(specs_dir: Path) -> list[Path]:
+    """Per-contract ``<SECID>.json`` spec files in ``specs_dir``.
+
+    The ingest client writes a ``<SECID>.manifest.json`` sidecar next to each
+    real spec; those are NOT contract specs and are excluded. Both
+    ``data_quality`` and ``universe_snapshot`` must use this so a manifest
+    sidecar is never misread as a contract (universe phantom SECIDs / wrong
+    contract counts).
+    """
+    return [p for p in sorted(Path(specs_dir).glob("*.json"))
+            if not p.name.endswith(".manifest.json")]
 
 
 def classify_cluster(assetcode: Any, sectype: Any = None) -> str:
@@ -418,6 +432,7 @@ __all__ = [
     "DEFERRED_CRITERIA",
     "classify_sectype",
     "classify_cluster",
+    "iter_spec_files",
     "UniverseConfig",
     "build_universe_snapshot",
     "render_universe_markdown",

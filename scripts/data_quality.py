@@ -44,6 +44,7 @@ from nn_robot.data.quality import (
     summarize_status,
     to_jsonable,
 )
+from nn_robot.data.universe import iter_spec_files
 
 logger = logging.getLogger("data_quality")
 PROJECT_ROOT = tr.PROJECT_ROOT
@@ -107,7 +108,7 @@ def load_specs(data_root: Path, run_id: str) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     if not specs_dir.is_dir():
         return out
-    for path in sorted(specs_dir.glob("*.json")):
+    for path in iter_spec_files(specs_dir):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:

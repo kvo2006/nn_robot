@@ -165,3 +165,19 @@ def test_universe_render_markdown() -> None:
     assert "Universe Snapshot" in md
     assert "Deferred" in md
     assert "15 bps" in md  # deferred spread criterion is rendered
+
+
+def test_iter_spec_files_excludes_manifest_sidecars(tmp_path: Path) -> None:
+    # The ingest client writes <SECID>.manifest.json next to the real specs;
+    # they must never be treated as contract specs (phantom universe SECIDs,
+    # inflated contract counts - A4 VER-20261128-003).
+    specs = tmp_path / "specs"
+    specs.mkdir()
+    (specs / "SiZ6.json").write_text('{"secid": "SiZ6"}', encoding="utf-8")
+    (specs / "SiZ6.manifest.json").write_text('{"params": {"secid": "SiZ6"}}', encoding="utf-8")
+    (specs / "BRZ6.json").write_text('{"secid": "BRZ6"}', encoding="utf-8")
+    (specs / "BRZ6.manifest.json").write_text('{"params": {"secid": "BRZ6"}}', encoding="utf-8")
+    (specs / "notes.txt").write_text("noise", encoding="utf-8")
+    files = uv.iter_spec_files(specs)
+    stems = sorted(p.stem for p in files)
+    assert stems == ["BRZ6", "SiZ6"]  # manifest sidecars and non-json excluded

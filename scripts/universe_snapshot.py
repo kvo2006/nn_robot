@@ -28,6 +28,7 @@ from nn_robot.data.universe import (
     REQUIRED_REPORT_COLUMNS,
     UniverseConfig,
     build_universe_snapshot,
+    iter_spec_files,
     render_universe_markdown,
 )
 
@@ -87,7 +88,7 @@ def load_lake(data_root: Path, run_id: str) -> tuple[
         daily[path.stem] = pd.read_parquet(path)
 
     specs: dict[str, dict[str, Any]] = {}
-    for path in sorted((data_root / "specs" / run_id).glob("*.json")):
+    for path in iter_spec_files(data_root / "specs" / run_id):
         try:
             loaded = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:

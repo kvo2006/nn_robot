@@ -30,8 +30,15 @@
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A1 | Независимое воспроизведение | PENDING | – |
-| A2 | Ревью кода против spec cycle-2 + data-ingest.md | PENDING | – |
+| A1 | Независимое воспроизведение | **PASS** | [A1-reproducer.md](../../logs/verification/VER-20261128-003/A1-reproducer.md): pytest 188 passed exit 0; counters Q1–Q10 совпали; Q6 композит пересчитан (SiZ6/BRZ6 6/6 критериев); Q1-артефакты GZM2/SiM2 подтверждены из сырых свечей; universe 6 tradable; SHA256 7 артефактов |
+| A2 | Ревью кода против spec cycle-2 + data-ingest.md | **FAIL (F1) → исправлен → пересдача** | [A2-code-review.md](../../logs/verification/VER-20261128-003/A2-code-review.md): F1 MATERIAL — FAIL summary-проверки Q6 не ронял `_status`/exit code (Q6 вне `failures`, `data_quality.py`): перепутанный фид дал бы «PASS». Запущенные тесты: 188 passed. F2 minor — split-ветка PageLimitError не кэширует месяц (`ingest.py`). F3–F5 — документация |
+
+## Исправления по A2 (2026-11-29, повторная сдача)
+
+- **F1 (материальный):** агрегация статуса централизована в `summarize_status()` (`src/nn_robot/data/quality.py`) — FAIL, если блокирующий FAIL в любом per-dataset **или** в summary-проверке Q6; `_status`/exit code теперь учитывает summary. CLI `scripts/data_quality.py` использует её; `_status` пишется в отчёт-JSON. End-to-end sanity: битый Q6-evidence → `_status=FAIL` (`.tmp/f1_sanity.py`).
+- **F2 (minor):** `_fetch_window` на PageLimitError-ветке теперь пишет объединённый месячный parquet — повторный pass 3 того же run_id не перекачивает сеть.
+- **F3/F5:** в письме G1 задокументирован скоуп Q7 (живые контракты; исторические — через Q8); из `tests/README.md` убрана stale-ссылка на `test_no_lookahead.py`.
+- Тесты: добавлены `summarize_status`-тесты (Q6-blocking-регрессия), расширен `test_pagelimit_splits_window_in_half` (идемпотентность split). **192 passed exit 0.**
 
 ## Волна 2 — данные и статистика
 

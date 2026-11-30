@@ -18,6 +18,7 @@ slippage is never double counted.
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 from pydantic import BaseModel, Field, model_validator
@@ -27,6 +28,7 @@ from pydantic import BaseModel, Field, model_validator
 # Never hard-code absolute paths (e.g. Windows drive letters) anywhere.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_COSTS_YAML = PROJECT_ROOT / "configs" / "costs.yaml"
+DEFAULT_RISK_YAML = PROJECT_ROOT / "configs" / "risk.yaml"
 
 
 class CostsConfig(BaseModel):
@@ -87,6 +89,11 @@ class CostsConfig(BaseModel):
 
         cfg_path = Path(path) if path is not None else DEFAULT_COSTS_YAML
         raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        # max_cost_r is a RISK parameter (configs/risk.yaml), used here as the
+        # tradability threshold. Read it from the live risk.yaml so a change of
+        # the risk budget cannot silently drift from the cost filter.
+        risk_raw = yaml.safe_load(DEFAULT_RISK_YAML.read_text(encoding="utf-8"))
+        max_cost_r = float(risk_raw["risk"]["max_cost_r"])
         broker = raw["broker"]
         fut = broker["futures_commission"]
         tiers = fut["tiers_daily_turnover_rub"]
@@ -108,6 +115,7 @@ class CostsConfig(BaseModel):
             tp_limit_bps=raw["slippage"]["tp_limit_bps"],
             gap_model=raw["slippage"]["gap_model"],
             stress_multiplier=raw["slippage"]["stress_multiplier"],
+            max_cost_r=max_cost_r,
         )
 
 
@@ -144,6 +152,18 @@ class CostModel:
         ``<= 5M`` -> 0.040%, ``<= 10M`` -> 0.030%, ``> 10M`` -> 0.025%.
         """
         cfg = self.config
+        if not isinstance(daily_turnover_rub, (int, float)):
+            raise TypeError(
+                f"daily_turnover_rub must be a number, got {daily_turnover_rub!r}"
+            )
+        if not math.isfinite(daily_turnover_rub) or daily_turnover_rub < 0.0:
+            # Fail fast instead of silently picking a tier: NaN previously
+            # fell through to the cheapest 0.025% tier (understating costs in
+            # the tradability filter -- non-conservative). Negative turnover is
+            # non-sensical input; both must be loud (ADR-0010 conservatism).
+            raise ValueError(
+                f"daily_turnover_rub must be finite and >= 0, got {daily_turnover_rub!r}"
+            )
         if daily_turnover_rub <= cfg.tier_1_up_to_rub:
             return cfg.tier_1_pct
         if daily_turnover_rub <= cfg.tier_2_up_to_rub:

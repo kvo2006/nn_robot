@@ -320,3 +320,40 @@ def test_determinism() -> None:
     # Pure functions: no stateful mutation between calls.
     assert m.tier_pct(1_000_000.0) == 0.040
     assert m.tier_pct(6_000_000.0) == 0.030
+
+
+# ---------------------------------------------------------------------------
+# 8. MED fixes (VER-20261130-005): max_cost_r from risk.yaml, tier_pct guard
+# ---------------------------------------------------------------------------
+
+
+def test_from_yaml_loads_max_cost_r_from_risk_yaml() -> None:
+    """Loader must mirror risk.yaml -- the filter threshold cannot drift (MED).
+
+    Regression for A2: from_yaml previously kept the hard-coded default,
+    so a later change of ``risk.yaml max_cost_r`` would not reach the
+    tradability filter.
+    """
+    import yaml
+
+    risk = yaml.safe_load(RISK_YAML.read_text(encoding="utf-8"))["risk"]
+    cfg = CostsConfig.from_yaml()
+    assert cfg.max_cost_r == risk["max_cost_r"] == 0.10
+    # Explicit constructor default stays in sync, too.
+    assert CostsConfig().max_cost_r == risk["max_cost_r"]
+
+
+def test_tier_pct_rejects_non_finite() -> None:
+    """NaN/lnf turnover must fail loudly, never fall to the cheapest tier (MED)."""
+    m = CostModel()
+    for bad in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(ValueError):
+            m.tier_pct(bad)
+
+
+def test_tier_pct_rejects_negative_and_non_numeric() -> None:
+    m = CostModel()
+    with pytest.raises(ValueError):
+        m.tier_pct(-100.0)
+    with pytest.raises(TypeError):
+        m.tier_pct("5M")  # type: ignore[arg-type]

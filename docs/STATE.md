@@ -3,8 +3,8 @@
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
 - **Дата:** 2026-11-30
-- **Фаза:** 2 — labels & backtest (шаг 5 «labels/weights/split» **закрыт: VER-20261130-004 6/6 PASS, merged в main**; эталонный набор меток 2 575 146 на tradable-6 заморожен; следующий шаг — cost model)
-- **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), меток/бэктеста ещё нет.
+- **Фаза:** 2 — labels & backtest (шаг 5 «labels/weights/split» **закрыт: VER-20261130-004 6/6 PASS, merged в main**, эталонный набор меток 2 575 146 заморожен; шаг 6 «cost/slippage model» **закрыт: VER-20261130-005 6/6 PASS, merged в main**; следующий шаг — event-driven backtest)
+- **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), эталонный набор меток (2 575 146) и cost/slippage model готовы и merged; event-driven backtest ещё нет.
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
 
@@ -46,6 +46,11 @@
   - [x] Прогон на лейке: tradable-6 long **2 575 146 меток**; y-rate 1.4%, timeout 91.6% (несбаланс от стартовых k/H — тюнинг на validation). Smoke-интеграция — все инварианты §7 PASS, сплит ровно 70/15/15, purge/embargo −59 030 (отчёт [labels-...-smoke.json](../reports/labels-RUN-20261128-211210-3fe426b-long-smoke.json)).
   - [ ] Verification [VER-20261130-004](verification/VER-20261130-004-labeling.md) 3×2 → merge в main → шаг 6 (cost model).
   - [x] **VER-20261130-004 ЗАКРЫТ 6/6 PASS** (A1–A6 + CLI-повтор R1/R2); фиксы MED1/MED2 `88da3c7`; эталонный набор меток заморожен `RUN-20261128-211210-3fe426b/long` (2 575 146); **merged в main**. Шаг 5 завершён → **следующий шаг 6: cost model**.
+- [x] **Фаза 2, шаг 6 (cost/slippage model) — завершён, merged в main:**
+  - [x] Спека [cost-model.md](architecture/cost-model.md) + **ADR-0010** (консервативная агрегация брокер+сбор+слиппедж; без двойного учёта — fill меток уже содержит слиппедж).
+  - [x] `src/nn_robot/backtest/{costs,sizing}.py` (CostsConfig/CostBreakdown/CostModel: тиры 0.040/0.030/0.025% + доп.список 0.080%, BUYSELLFEE, слиппедж 2/10/0 bps, stress ×2, c_R-фильтр ≤0.10; sizing: риск 0.4%, equity_min, contracts floor+reason, go_check util 35%/буфер 2.5×) + `tests/test_{costs,sizing}.py`. Полный pytest **314 passed exit 0**.
+  - [x] Golden Si: круг 73.64 ₽, c_R_cash 0.178/0.089/0.059/0.044/0.030 (план §2.3), c_R full со слиппеджем → SL≥3% проходит фильтр.
+  - [x] [VER-20261130-005](verification/VER-20261130-005-cost-model.md) **ЗАКРЫТ 6/6 PASS** (A1–A6 + пересдачи R1–R4); фиксы MED1 `5974ac9` (max_cost_r из risk.yaml + tier_pct fail-fast), MED2 `4724308` (guards входов — garbage не проходит c_R-фильтр); **merged в main**. Шаг 6 завершён → **следующий шаг 7: event-driven backtest**.
 
 ## 3. Проверенные факты
 
@@ -76,7 +81,7 @@
 
 ### Текущие блокеры research (Phase 2–4)
 
-1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split **закрыты** (VER-20261130-004 6/6 PASS, merged, эталон 2 575 146 меток); cost model и event-driven backtest — шаги 6–7, ещё не начаты.
+1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split и cost/slippage model **закрыты** (VER-20261130-004, VER-20261130-005 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing}` в репо); **event-driven backtest — шаг 7, ещё не начат**.
 2. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
 3. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
 4. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
@@ -103,8 +108,8 @@
 2. ✅ ~~Написать `src/nn_robot/data/moex_iss.py` + smoke~~ — готово.
 3. ✅ ~~Цикл 2 (шаг B): ingest истории 2019–2026 + universe-снимок + data quality~~ — готово (RUN-20261128-211210-3fe426b, VER-20261128-003 6 PASS, 195 passed).
 4. ✅ ~~Универсум-снимок + data quality + подписать G1~~ — готово; **G1 подписан** с кавеатами (ADR-0009).
-5. ✅ ~~Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo~~ — **готово** на `wip/phase2-labeling` (labels.py/weights.py/split.py, 260 passed, 2 575 146 меток tradable-6, smoke PASS); **идёт verification 3×2 VER-20261130-004** → merge в main.
-6. Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si.
+5. ✅ ~~Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo~~ — **готово, merged в main** (labels.py/weights.py/split.py, 2 575 146 меток tradable-6, эталон заморожен; VER-20261130-004 6/6 PASS).
+6. ✅ ~~Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si~~ — **готово** (ADR-0010, `backtest/{costs,sizing}.py`, 314 passed, golden Si совпадает с планом §2.3; VER-20261130-005 6/6 PASS, merged в main).
 7. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test.
 8. Обучить baseline на GPU, purged CV; только потом TCN/Transformer (ансамбль + мета-модель + калибровка + conformal).
 9. (VER-20261128-001 bootstrap всё ещё не закрыт; VER-20261128-002 и VER-20261128-003 закрыты 6 PASS.)

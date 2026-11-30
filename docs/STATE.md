@@ -67,6 +67,11 @@
   - [x] Отчёты `reports/backtest-model/RUN-.../long/{logit,xgb}.json|.md`, сравнение `reports/baselines-RUN-...-long.md`; model cards MDL-20261130-001/002; EXP-20261130-001 (failed/NO_GO).
   - [ ] **Блокер (ADR-0013, предложено):** test без событий (k_tp=3.4/H=3, ATR вырос → TP 7.1% за 3 дня), test=2.8 мес из-за row-count сплита → G7 «≥100 сделок» недостижим. Решение: rolling front-контракты 2019–2026 + time-based сплит (отдельный ADR) + пересмотр k_tp/H только на train/val.
   - [ ] Verification [VER-20261130-007](verification/VER-20261130-007-step8-baselines.md) 3×2 — PENDING; merge в main только после 6 PASS.
+- [x] **Фаза 2 (V2), T1 (front-календарь + покрытие 1m) — реализован на `wip/phase2-v2` (первые прогоны сделаны):**
+  - [x] Спека [front-universe.md](architecture/front-universe.md) + `configs/universe_v2.yaml` (16 семейств, реальные secid-префиксы).
+  - [x] `src/nn_robot/data/front_v2.py` (roll max-OI/fallback volume, неделя экспирации, `days_to_expiry`, `is_gap`, coverage 1m) + `scripts/build_front_universe.py` + `tests/test_front_v2.py` (10 passed); полный pytest **457 passed**.
+  - [x] Прогон на v1-лейке `RUN-20261130-201034-60f3316`: **13 152 front-строки, 7 семейств** (Si/RI/BR/GD/SR/GZ/CR), 274 контракта, 35 gap-дней; **покрытие 1m 151/320 (47%) ≥0.95** — половина front-контрактов без 1m.
+  - [ ] **Скоуп T2:** daily+1m для 9 недостающих семейств (SV, EU, AF, LK, PT, PD, MMI, NA, SF) + 1m для front-контрактов без свечей → пересборка T1 на полном лейке (QA-гейты §2.4).
 
 ## 3. Проверенные факты
 
@@ -138,7 +143,7 @@
 6. ✅ ~~Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si~~ — **готово** (ADR-0010, `backtest/{costs,sizing}.py`, 314 passed, golden Si совпадает с планом §2.3; VER-20261130-005 6/6 PASS, merged в main).
 7. ✅ ~~Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test~~ — **готово** (движок + always_long/momentum/random-контроль + метрики/стресс/отчёты; golden §9 совпал; VER-20261130-006 6/6 PASS, merged в main; GBDT → шаг 8).
 8. ✅ ~~Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009)~~ — **готово на `wip/phase2-baselines`, NO_GO**: F1/v1 (2 495 422), logit+XGB-GPU, daily-порог, интеграция с движком, отчёты, model cards, EXP-20261130-001; pytest **447 passed**.
-9. **T1 (V2):** `scripts/build_front_universe.py` + `configs/universe_v2.yaml` → front-календарь 2019–2026 по 12 базовым инструментам (OI/volume), отчёт покрытия 1m по контрактам/годам.
+9. ✅ ~~**T1 (V2):** `scripts/build_front_universe.py` + `configs/universe_v2.yaml` → front-календарь 2019–2026 по 12 базовым инструментам (OI/volume), отчёт покрытия 1m по контрактам/годам~~ — **готово (первый прогон `RUN-20261130-201034-60f3316`, 7 семейств из 16 в v1-лейке; 47% пар «контракт-год» с покрытием ≥0.95)**; скоуп daily+1m для 9 недостающих семейств → T2.
 10. **T2–T3 (V2):** ingest 1m/daily/specs для front-контрактов (ISS + T-Invest history-data fallback/turnover), QA-гейты; затем `labels_daily` + sweep `k_sl/k_tp/H` на train/val (цель 8–15% событий) и freeze меток. После этого — E1 GBDT → E2 TCN → E3 Transformer → E4/E5/E6. Детали и недельный план — `PROJECT_PLAN_V2.md`.
 
 ## 6. Принятые решения

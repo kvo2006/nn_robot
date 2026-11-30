@@ -1,6 +1,7 @@
-# Universe v2: rolling front-контракты MOEX FORTS (план docs/PROJECT_PLAN_V2.md).
-# Проверено 2026-11-30: ISS отдаёт 1m-свечи с 2019-01-10 по Si/RI/GD/SV/SR/GZ/EU/AF/LK/PT/PD.
-# BR проверяется по месяцам (в 2019-01 данные есть; в 2019-06 на BRM9 — 0 строк).
+# Universe v2: rolling front-контракты MOEX FORTS (docs/PROJECT_PLAN_V2.md §2).
+# Проверено на живом ISS 2026-11-30: исторические префиксы контрактов и даты
+# листинга сверены daily-пробами (SV/PT/EU/PD — классические префиксы).
+# НЕ менять префиксы/даты без ADR и повторной проверки на data.
 universe: FORTS_v2
 start_date: "2019-01-10"
 end_date: null            # null -> последняя доступная дата ingest
@@ -10,8 +11,8 @@ window_utc_min: ["15:45", "16:05"]
 roll:
   method: max_open_interest      # fallback: max_volume
   fallback: max_volume
-  days_before_expiry: 5
-  exclude_expiry_week: true
+  days_before_expiry: 5          # roll за 5 торговых дней до экспирации
+  exclude_expiry_week: true      # контракт в последние 5 торговых дней не выбирается
   continuity: returns            # склейка по доходностям, не по уровням
 
 liquidity_gate:                  # PIT, по завершённым дням
@@ -19,25 +20,28 @@ liquidity_gate:                  # PIT, по завершённым дням
   min_median_trades_per_day: 500
   min_days_history: 60
 
-contracts:
-  # asset: базовый код семейства; prefix: код контракта (asset + месяц + год)
-  - {asset: Si,  prefix: Si,  cluster: currency,    venue: FORTS, since: 2019-01-10}
-  - {asset: RI,  prefix: RI,  cluster: index,       venue: FORTS, since: 2019-01-10}
-  - {asset: BR,  prefix: BR,  cluster: commodities, venue: FORTS, since: 2019-01-10}
-  - {asset: GD,  prefix: GD,  cluster: commodities, venue: FORTS, since: 2019-01-10}
-  - {asset: SV,  prefix: SV,  cluster: commodities, venue: FORTS, since: 2019-01-10}
-  - {asset: SR,  prefix: SR,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
-  - {asset: GZ,  prefix: GZ,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
-  - {asset: EU,  prefix: EU,  cluster: currency,    venue: FORTS, since: 2019-01-10}
-  - {asset: AF,  prefix: AF,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
-  - {asset: LK,  prefix: LK,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
-  - {asset: PT,  prefix: PT,  cluster: commodities, venue: FORTS, since: 2019-01-10}
-  - {asset: PD,  prefix: PD,  cluster: commodities, venue: FORTS, since: 2019-01-10}
-  # листинг позже 2019 — подключаются с фактической даты, если проходят ликвидность
-  - {asset: CR,  prefix: CR,  cluster: currency,    venue: FORTS, since: null}
-  - {asset: MMI, prefix: MMI, cluster: index,       venue: FORTS, since: null}
-  - {asset: NA,  prefix: NA,  cluster: index,       venue: FORTS, since: null}
-  - {asset: SF,  prefix: SF,  cluster: index,       venue: FORTS, since: null}
+families:
+  # asset: ключ семейства; assetcode: ASSETCODE ISS (для identity);
+  # secid_prefix: РЕАЛЬНЫЙ префикс исторических SECID (кандидат = prefix+месяц+год%10);
+  #   не совпадает с asset для MMI (MA) — проверено daily-пробами 2019-2026.
+  # since: первая дата доступности (для поздних листингов — по данным ISS).
+  - {asset: Si,  assetcode: Si,    secid_prefix: Si,  cluster: currency,    since: "2019-01-10"}
+  - {asset: RI,  assetcode: RTS,   secid_prefix: RI,  cluster: index,       since: "2019-01-10"}
+  - {asset: BR,  assetcode: BR,    secid_prefix: BR,  cluster: commodities, since: "2019-01-10"}
+  - {asset: GD,  assetcode: GOLD,  secid_prefix: GD,  cluster: commodities, since: "2019-01-10"}
+  - {asset: SV,  assetcode: SILV,  secid_prefix: SV,  cluster: commodities, since: "2019-01-10"}
+  - {asset: SR,  assetcode: SBRF,  secid_prefix: SR,  cluster: stocks,      since: "2019-01-10"}
+  - {asset: GZ,  assetcode: GAZR,  secid_prefix: GZ,  cluster: stocks,      since: "2019-01-10"}
+  - {asset: EU,  assetcode: EU,    secid_prefix: EU,  cluster: currency,    since: "2019-01-10"}
+  - {asset: AF,  assetcode: AFLT,  secid_prefix: AF,  cluster: stocks,      since: "2019-01-10"}
+  - {asset: LK,  assetcode: LKOH,  secid_prefix: LK,  cluster: stocks,      since: "2019-01-10"}
+  - {asset: PT,  assetcode: PLTM,  secid_prefix: PT,  cluster: commodities, since: "2019-01-10"}
+  - {asset: PD,  assetcode: PLD,   secid_prefix: PD,  cluster: commodities, since: "2019-01-10"}
+  # поздние листинги (даты — по данным ISS, а не по декларациям)
+  - {asset: CR,  assetcode: CNY,   secid_prefix: CR,  cluster: currency,    since: "2022-04-21"}
+  - {asset: MMI, assetcode: MMI,   secid_prefix: MA,  cluster: index,       since: "2022-02-08"}
+  - {asset: NA,  assetcode: NASD,  secid_prefix: NA,  cluster: index,       since: "2022-09-06"}
+  - {asset: SF,  assetcode: SPYF,  secid_prefix: SF,  cluster: index,       since: "2021-05-25"}
 
 limits:
   max_positions: 3

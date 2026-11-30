@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from nn_robot.backtest.baselines import (
     always_long_mask,
+    missing_probability_mask,
+    model_probability_mask,
     momentum_mask,
+    probability_lookup,
     random_entries_mask,
     select_daily_candidates,
 )
@@ -58,6 +61,9 @@ __all__ = [
     "always_long_mask",
     "momentum_mask",
     "random_entries_mask",
+    "probability_lookup",
+    "missing_probability_mask",
+    "model_probability_mask",
     "build_report_json",
     "render_markdown",
 ]

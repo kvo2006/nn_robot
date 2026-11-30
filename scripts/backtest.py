@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -205,10 +206,10 @@ def main(argv: list[str] | None = None) -> int:
     git_sha = _git_sha()
 
     bt_cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))["backtest"]["baselines"]
-    chosen = [b.strip() for b in args.baselines.split(",") if b.strip()]
+    chosen = [b for b in re.split(r"[\s,;]+", args.baselines) if b]
     bad = [b for b in chosen if b not in BASELINES]
-    if bad:
-        logger.error("unknown baselines: %s", bad)
+    if not chosen or bad:
+        logger.error("unknown baselines: %s", bad or args.baselines)
         return 2
 
     manifest = {

@@ -235,3 +235,41 @@ def test_random_entries_guards() -> None:
         bl.random_entries_mask(sel, fraction=0.5, seed="abc")  # type: ignore[arg-type]
     with pytest.raises(TypeError):
         bl.random_entries_mask(sel, fraction=True, seed=0)  # type: ignore[arg-type]
+
+
+# ---------------------------------------------------------------------------
+# model_probability_mask -- step-8 serving policy (features.md section 9)
+# ---------------------------------------------------------------------------
+
+
+def test_model_probability_mask_selects_and_reports_missing() -> None:
+    df = bl.select_daily_candidates(candidate_df())
+    t0 = pd.to_datetime(df["t0"], utc=True)
+    table = pd.DataFrame({
+        "secid": [df["secid"].iloc[0], df["secid"].iloc[2]],
+        "t0": [t0.iloc[0], t0.iloc[2]],
+        "prob": [0.90, 0.40],
+    })
+    mask = bl.model_probability_mask(df, table, 0.50)
+    assert mask.tolist() == [True, False, False]
+    assert bl.missing_probability_mask(df, table).tolist() == [False, True, False]
+    # mapping form (the spec's (secid, t0) index) is equivalent
+    mapping = {(r.secid, pd.Timestamp(r.t0)): float(r.prob)
+               for r in table.itertuples(index=False)}
+    assert bl.model_probability_mask(df, mapping, 0.50).tolist() == mask.tolist()
+
+
+def test_model_probability_mask_guards() -> None:
+    df = bl.select_daily_candidates(candidate_df())
+    with pytest.raises(ValueError):
+        bl.model_probability_mask(df, {}, threshold=1.5)
+    with pytest.raises(ValueError):
+        bl.model_probability_mask(df, {}, threshold=float("nan"))
+    with pytest.raises(TypeError):
+        bl.model_probability_mask(df, {}, threshold=True)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        bl.probability_lookup(pd.DataFrame({"secid": ["A"], "t0": ["2026-01-05"],
+                                            "prob": [float("nan")]}))
+    with pytest.raises(ValueError):
+        bl.probability_lookup(pd.DataFrame({"secid": ["A"], "t0": ["2026-01-05"],
+                                            "prob": [0.5], "p": [0.5]}))

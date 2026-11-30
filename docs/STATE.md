@@ -3,8 +3,8 @@
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
 - **Дата:** 2026-11-30
-- **Фаза:** 2 — labels & backtest (шаг 5 «labels/weights/split» **закрыт: VER-20261130-004 6/6 PASS, merged в main**, эталонный набор меток 2 575 146 заморожен; шаг 6 «cost/slippage model» **закрыт: VER-20261130-005 6/6 PASS, merged в main**; шаг 7 «event-driven backtest» **закрыт: VER-20261130-006 6/6 PASS, merged в main**; следующий шаг — baseline-модели + feature-сборка датасета)
-- **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), эталонный набор меток (2 575 146), cost/slippage model и event-driven backtest-движок (бейзлайны + метрики + стресс + отчёты) готовы и merged; baseline-модели не начаты.
+- **Фаза:** 2 — labels & backtest (шаги 5–7 закрыты, merged в main); **шаг 8 «feature/dataset + baseline-модели» реализован на `wip/phase2-baselines`, обучение/интеграция выполнены, результат — честный NO_GO**; verification VER-20261130-007 PENDING; **блокер приёмки G7: test-сегмент без событий + row-count сплит (ADR-0013, предложено)**.
+- **Модель:** обучены два бейзлайна F1/v1 long — logit и XGBoost-GPU (`data/processed/models/{logit,xgb}/v1`, model cards MDL-20261130-001/002); оба **NO_GO**: precision на daily-val 1.6–1.8% при цели 0.70, PR-AUC ≈ base rate; на val 14–16 сделок, 0 побед, PF 0.135/0.868. Нейросети не начаты (заблокированы ADR-0013).
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
 
@@ -57,6 +57,15 @@
   - [x] Тесты `test_{engine,fills,metrics,stress,reports,baselines}.py`; полный pytest **393 passed exit 0**; golden Si §9 совпадает (cash 73.64, c_R_cash 0.089233566, PF_net 1.3668).
   - [x] Реальный прогон на эталоне: always_long **468 сделок** (hit 1.28%, PF_net 0.962, exp_R −0.0148, DD −1.72%), momentum 280 (PF 1.116), random 99–128 (PF 0.650–1.080); отчёты `reports/backtest/RUN-20261128-211210-3fe426b/long/`.
   - [x] [VER-20261130-006](verification/VER-20261130-006-backtest-engine.md) **ЗАКРЫТ 6/6 PASS** (W1: A1/A2 FAIL→MED `213e71c`→A1-R/A2-R PASS; W2: A3 утечки PASS, A4 статистика PASS; W3: A5 red-team PASS, A6 приёмка PASS); LOW-5 A5 → трекер шага 8 (ГО по книге, gap-поля в trade-book, side-фильтр, 4× cash-комбо, max_concurrent). Шаг 7 завершён → **следующий шаг 8: baseline-модели + feature-сборка датасета**.
+- [x] **Фаза 2, шаг 8 (feature/dataset + baseline-модели) — реализован на `wip/phase2-baselines`, NO_GO:**
+  - [x] Спека [features.md](architecture/features.md) + `configs/features.yaml` + ADR-0012 (обучение на полной популяции, test не трогаем).
+  - [x] `src/nn_robot/data/{features,dataset}.py` (PIT-признаки §3, liquidity-гейт, split/purge/embargo, au/cls_w, manifest c `segment_stats`), `src/nn_robot/models/baselines.py` (logit + XGB-GPU, purged WFCV, isotonic/Platt, порог **на daily-канале**), CLI `scripts/{features,train_baseline,backtest_model}.py`; pytest **447 passed exit 0**.
+  - [x] Датасет F1/v1: 2 575 146 → 2 495 422 (drop 3.10%), parquet SHA256 детерминирован; события: train 31 570 / val 3 430 / **test 0** (y=1).
+  - [x] Обучение: logit 37 с, XGB-GPU 40 с; оба `status=NO_GO` (precision 1.6%/1.8% на 584 daily-val кандидатах, 4 позитива; WFCV PR-AUC 0.0084/0.0869).
+  - [x] Интеграция с движком шага 7: `model_probability_mask` + `scripts/backtest_model.py`, test исключён (`test_touched=false`, 449 строк); val: logit 14 сделок/0 побед/PF 0.135, xgb 16/0/0.868; train+val 77/50 сделок.
+  - [x] Отчёты `reports/backtest-model/RUN-.../long/{logit,xgb}.json|.md`, сравнение `reports/baselines-RUN-...-long.md`; model cards MDL-20261130-001/002; EXP-20261130-001 (failed/NO_GO).
+  - [ ] **Блокер (ADR-0013, предложено):** test без событий (k_tp=3.4/H=3, ATR вырос → TP 7.1% за 3 дня), test=2.8 мес из-за row-count сплита → G7 «≥100 сделок» недостижим. Решение: rolling front-контракты 2019–2026 + time-based сплит (отдельный ADR) + пересмотр k_tp/H только на train/val.
+  - [ ] Verification [VER-20261130-007](verification/VER-20261130-007-step8-baselines.md) 3×2 — PENDING; merge в main только после 6 PASS.
 
 ## 3. Проверенные факты
 
@@ -87,11 +96,13 @@
 
 ### Текущие блокеры research (Phase 2–4)
 
-1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **не начато: baseline-модели + feature-сборка датасета (шаг 8)**.
-2. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
-3. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
-4. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
-5. **LOW (данные для обучения):** 1m-история длинно-датированных контрактов (SiZ6/GZZ6/SRZ6 до рампы ликвидности) разрежена (1 бар/день, дни без баров) → окно метки `[t0,t1]` до 5 торговых дней (гэп до entry-бара); экспозиция ≤ H=3, вертикаль не баг. Закрыть liquidity-гейтом при сборке датасета (шаг 8, ADR-0009 Q6).
+1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **шаг 8 (features/dataset + baseline-модели) реализован, NO_GO** — см. §2 и ADR-0013.
+2. **Модели:** обучены logit и XGB-GPU (F1/v1 long), оба NO_GO (precision 1.6–1.8% на val, test без событий); purged CV работает; **нейросети не запускаются** до снятия блокера test/сплита.
+3. **БЛОКЕР G7 (ADR-0013, предложено):** test-сегмент содержит 0 событий y=1 (360 919 строк; независимый пересчёт барьеров подтвердил — TP 3.4×ATR не достигается при выросшем ATR), test = 2.8 месяца из-за row-count сплита при растущей плотности меток → требование «≥100 сделок в test» при ≤10 сделок/мес недостижимо. Нужно: (а) история на rolling front-контракты 2019–2026 вместо снимка tradable-6; (б) отдельный ADR на time-based сплит; (в) пересмотр k_tp/H только на train/val. Test не «сжигается» модельным выбором, но как окно приёмки невалиден.
+4. **Данные:** MOEX ISS отдаёт `value=0` для 1m-фьючерсов → `vwap_dev_d0` полностью NaN (logit отбрасывает, XGB игнорирует), `vwap_dev_na` константа; исправление — новый feature set v2/другой источник.
+5. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
+6. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
+7. **LOW/данные:** liquidity-гейт шага 8 реализован (drop 3.10%, `insufficient_bars_day_decision`=21 201); разреженная 1m-история дальних контрактов остаётся частью selection-bias блокера (ADR-0013): бэктест 2022–2026 опирается на вечные контракты, а SiZ6/SRZ6/GZZ6 почти не имеют истории до рампы.
 
 ### Открытые LOW шага 7 — бэктест (трекер после VER-20261130-006, не блокируют)
 
@@ -125,9 +136,9 @@
 5. ✅ ~~Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo~~ — **готово, merged в main** (labels.py/weights.py/split.py, 2 575 146 меток tradable-6, эталон заморожен; VER-20261130-004 6/6 PASS).
 6. ✅ ~~Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si~~ — **готово** (ADR-0010, `backtest/{costs,sizing}.py`, 314 passed, golden Si совпадает с планом §2.3; VER-20261130-005 6/6 PASS, merged в main).
 7. ✅ ~~Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test~~ — **готово** (движок + always_long/momentum/random-контроль + метрики/стресс/отчёты; golden §9 совпал; VER-20261130-006 6/6 PASS, merged в main; GBDT → шаг 8).
-8. Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009); только потом TCN/Transformer (ансамбль + мета-модель + калибровка + conformal).
-9. (VER-20261128-001 bootstrap всё ещё не закрыт; VER-20261128-002 и VER-20261128-003 закрыты 6 PASS.)
-10. Live-предпосылки (токен/деньги/маржа) — только после G7/G8.
+8. ✅ ~~Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009)~~ — **готово на `wip/phase2-baselines`, NO_GO**: F1/v1 (2 495 422), logit+XGB-GPU, daily-порог, интеграция с движком, отчёты, model cards, EXP-20261130-001; pytest **447 passed**.
+9. **Закрыть VER-20261130-007 (3×2)** → merge `wip/phase2-baselines` в main; до 6 PASS шаг 8 не принят.
+10. **Решение владельца по ADR-0013 (блокер G7):** (а) ingest истории 2019–2026 на rolling front-контракты (Si/SR/GZ/…, не снимок tradable-6); (б) отдельный ADR на time-based сплит 15% торговых дней; (в) пересмотр k_tp/H только на train/val с публикацией событийности по месяцам. Только после этого — TCN/Transformer (ансамбль + мета-модель + калибровка + conformal). Live-предпосылки (токен/деньги/маржа) — после G7/G8. VER-20261128-001 bootstrap всё ещё не закрыт.
 
 ## 6. Принятые решения
 
@@ -140,6 +151,10 @@
 - [ADR-0007](decisions/ADR-0007-tinkoff-transport-and-tls.md) — REST вместо SDK, проверенный TLS/CA, read-only/trade токены.
 - [ADR-0008](decisions/ADR-0008-iss-primary-tinkoff-execution.md) — ISS — основная история 2019–2026, T-Invest — исполнение.
 - [ADR-0009](decisions/ADR-0009-q6-composite-and-g1-scope.md) — Q6 композит «один тейп»; G1 скоуп = tradable-6 с кавеатами.
+- [ADR-0010](decisions/ADR-0010-cost-model.md) — консервативная агрегация издержек, без двойного учёта слиппеджа.
+- [ADR-0011](decisions/ADR-0011-backtest-engine.md) — метки = ground-truth fills; движок добавляет только cash.
+- [ADR-0012](decisions/ADR-0012-baselines-step8.md) — обучение на полной популяции; test не трогается на шаге 8.
+- [ADR-0013](decisions/ADR-0013-test-segment-infeasible.md) — test без событий + row-count сплит → блокер G7; расширение истории/rolling front + time-based split (**предложено**).
 
 ## 7. Ссылки
 

@@ -9,5 +9,11 @@
 | [ADR-0005](ADR-0005-project-local-runtime.md) | Всё runtime/логи/кэши внутри проекта | принято |
 | [ADR-0006](ADR-0006-risk-budget.md) | Риск 0,4%/сделка, R:R >= 1,7, kill-switch | принято |
 | [ADR-0007](ADR-0007-tinkoff-transport-and-tls.md) | REST вместо SDK, проверенный TLS/CA, read-only/trade токены | принято |
+| [ADR-0008](ADR-0008-iss-primary-tinkoff-execution.md) | ISS — основная история 2019–2026, T-Invest — исполнение | принято |
+| [ADR-0009](ADR-0009-q6-composite-and-g1-scope.md) | Q6 композит «один тейп»; G1 скоуп = tradable-6 с кавеатами | принято |
+| [ADR-0010](ADR-0010-cost-model.md) | Консервативная агрегация издержек; без двойного учёта слиппеджа | принято |
+| [ADR-0011](ADR-0011-backtest-engine.md) | Метки = ground-truth fills; движок добавляет только cash | принято |
+| [ADR-0012](ADR-0012-baselines-step8.md) | Обучающая популяция шага 8; test не трогается | принято |
+| [ADR-0013](ADR-0013-test-segment-infeasible.md) | Test без событий и row-count сплит — блокер G7; расширить историю/перейти на time-based split | предложено |
 
 Новое решение — по шаблону `docs/templates/adr.md`. Решения не удаляются; изменённые помечаются «заменено» со ссылкой.

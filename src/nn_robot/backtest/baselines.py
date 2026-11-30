@@ -233,6 +233,87 @@ def random_entries_mask(
     return rng.random(len(df)) < fraction
 
 
+def probability_lookup(prob_table: Any) -> dict[tuple[str, pd.Timestamp], float]:
+    """Normalise a probability table into ``{(secid, t0 UTC): p}``.
+
+    Accepts either a DataFrame with ``secid``/``t0`` and one probability column
+    (``prob``, ``probability`` or ``p``) or a mapping whose keys are
+    ``(secid, t0)`` pairs. Raises on duplicate keys, non-finite or out-of-range
+    probabilities -- garbage must never silently become a trade filter.
+    """
+    out: dict[tuple[str, pd.Timestamp], float] = {}
+    if isinstance(prob_table, pd.DataFrame):
+        missing = {"secid", "t0"} - set(prob_table.columns)
+        if missing:
+            raise ValueError(f"prob_table missing columns {sorted(missing)}")
+        prob_cols = [c for c in ("prob", "probability", "p") if c in prob_table.columns]
+        if len(prob_cols) != 1:
+            raise ValueError(
+                "prob_table must carry exactly one of 'prob', 'probability', 'p'; "
+                f"got {prob_cols or list(prob_table.columns)}"
+            )
+        secids = prob_table["secid"].astype(str).to_numpy()
+        t0s = pd.to_datetime(prob_table["t0"], errors="raise", utc=True).to_numpy()
+        probs = np.asarray(prob_table[prob_cols[0]], dtype=float)
+        items = zip(secids, t0s, probs)
+    elif isinstance(prob_table, Mapping):
+        items = ((str(secid), ts, p) for (secid, ts), p in prob_table.items())
+    else:
+        raise TypeError(
+            f"prob_table must be a DataFrame or Mapping, got {type(prob_table)!r}"
+        )
+    for secid, ts, p in items:
+        key = (str(secid), pd.Timestamp(pd.to_datetime(ts, utc=True)))
+        if key in out:
+            raise ValueError(f"duplicate probability key {key!r}")
+        val = float(p)
+        if not math.isfinite(val) or not (0.0 <= val <= 1.0):
+            raise ValueError(f"probability for {key!r} must be finite in [0, 1], got {p!r}")
+        out[key] = val
+    return out
+
+
+def missing_probability_mask(daily_candidates: pd.DataFrame,
+                             prob_table: Any) -> np.ndarray:
+    """True where a candidate has no row in ``prob_table`` (reported, never silent)."""
+    df = _validate_df(daily_candidates)
+    table = probability_lookup(prob_table)
+    t0 = pd.to_datetime(df["t0"], errors="raise", utc=True)
+    secids = df["secid"].astype(str).to_numpy()
+    return np.asarray(
+        [(str(s), pd.Timestamp(t)) not in table for s, t in zip(secids, t0)],
+        dtype=bool,
+    )
+
+
+def model_probability_mask(
+    daily_candidates: pd.DataFrame,
+    prob_table: Any,
+    threshold: float,
+) -> np.ndarray:
+    """Keep daily candidates whose calibrated ``P(y=1)`` is ``>= threshold``.
+
+    ``prob_table`` is the step-8 model output (see :func:`probability_lookup`);
+    candidates without a probability row are dropped (``False``) and must be
+    counted by the caller through :func:`missing_probability_mask`. Pure and
+    deterministic: no I/O, no RNG (features.md section 9).
+    """
+    df = _validate_df(daily_candidates)
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+        raise TypeError(f"threshold must be a number, got {threshold!r}")
+    if not math.isfinite(threshold) or not (0.0 <= threshold <= 1.0):
+        raise ValueError(f"threshold must be finite in [0, 1], got {threshold!r}")
+    table = probability_lookup(prob_table)
+    t0 = pd.to_datetime(df["t0"], errors="raise", utc=True)
+    secids = df["secid"].astype(str).to_numpy()
+    out = np.zeros(len(df), dtype=bool)
+    for i, (secid, ts) in enumerate(zip(secids, t0)):
+        p = table.get((str(secid), pd.Timestamp(ts)))
+        if p is not None and p >= float(threshold):
+            out[i] = True
+    return out
+
+
 __all__ = [
     "DEFAULT_TIME_UTC",
     "DEFAULT_WINDOW_UTC_MIN",
@@ -241,4 +322,7 @@ __all__ = [
     "always_long_mask",
     "momentum_mask",
     "random_entries_mask",
+    "probability_lookup",
+    "missing_probability_mask",
+    "model_probability_mask",
 ]

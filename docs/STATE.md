@@ -3,8 +3,8 @@
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
 - **Дата:** 2026-11-30
-- **Фаза:** 2 — labels & backtest (шаг 5 «labels/weights/split» **закрыт: VER-20261130-004 6/6 PASS, merged в main**, эталонный набор меток 2 575 146 заморожен; шаг 6 «cost/slippage model» **закрыт: VER-20261130-005 6/6 PASS, merged в main**; следующий шаг — event-driven backtest)
-- **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), эталонный набор меток (2 575 146) и cost/slippage model готовы и merged; event-driven backtest ещё нет.
+- **Фаза:** 2 — labels & backtest (шаг 5 «labels/weights/split» **закрыт: VER-20261130-004 6/6 PASS, merged в main**, эталонный набор меток 2 575 146 заморожен; шаг 6 «cost/slippage model» **закрыт: VER-20261130-005 6/6 PASS, merged в main**; шаг 7 «event-driven backtest» **закрыт: VER-20261130-006 6/6 PASS, merged в main**; следующий шаг — baseline-модели + feature-сборка датасета)
+- **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), эталонный набор меток (2 575 146), cost/slippage model и event-driven backtest-движок (бейзлайны + метрики + стресс + отчёты) готовы и merged; baseline-модели не начаты.
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
 
@@ -51,6 +51,12 @@
   - [x] `src/nn_robot/backtest/{costs,sizing}.py` (CostsConfig/CostBreakdown/CostModel: тиры 0.040/0.030/0.025% + доп.список 0.080%, BUYSELLFEE, слиппедж 2/10/0 bps, stress ×2, c_R-фильтр ≤0.10; sizing: риск 0.4%, equity_min, contracts floor+reason, go_check util 35%/буфер 2.5×) + `tests/test_{costs,sizing}.py`. Полный pytest **314 passed exit 0**.
   - [x] Golden Si: круг 73.64 ₽, c_R_cash 0.178/0.089/0.059/0.044/0.030 (план §2.3), c_R full со слиппеджем → SL≥3% проходит фильтр.
   - [x] [VER-20261130-005](verification/VER-20261130-005-cost-model.md) **ЗАКРЫТ 6/6 PASS** (A1–A6 + пересдачи R1–R4); фиксы MED1 `5974ac9` (max_cost_r из risk.yaml + tier_pct fail-fast), MED2 `4724308` (guards входов — garbage не проходит c_R-фильтр); **merged в main**. Шаг 6 завершён → **следующий шаг 7: event-driven backtest**.
+- [x] **Фаза 2, шаг 7 (event-driven backtest) — завершён, merged в main:**
+  - [x] Спека [backtest-engine.md](architecture/backtest-engine.md) + **ADR-0011** (метки = ground-truth fills, движок добавляет только cash; `net_R = r_multiple − c_R_cash`); `configs/{backtest,contracts}.yaml`.
+  - [x] `src/nn_robot/backtest/{engine,broker_sim,fills,metrics,stress,reports,baselines}.py` (v0.2.0, чистые функции): event loop по t0, портфельные лимиты (≤3 поз., ≤1 на контракт/кластер, purge), метрики (hit/Wilson/PF/expectancy/segments/max monthly DD), cost-stress ×1.5/×2, отчёты по §8 (seed/trade-book/versions/sha.labels/ISO-timestamps), бейзлайны always_long/momentum/random(5 сидов).
+  - [x] Тесты `test_{engine,fills,metrics,stress,reports,baselines}.py`; полный pytest **393 passed exit 0**; golden Si §9 совпадает (cash 73.64, c_R_cash 0.089233566, PF_net 1.3668).
+  - [x] Реальный прогон на эталоне: always_long **468 сделок** (hit 1.28%, PF_net 0.962, exp_R −0.0148, DD −1.72%), momentum 280 (PF 1.116), random 99–128 (PF 0.650–1.080); отчёты `reports/backtest/RUN-20261128-211210-3fe426b/long/`.
+  - [x] [VER-20261130-006](verification/VER-20261130-006-backtest-engine.md) **ЗАКРЫТ 6/6 PASS** (W1: A1/A2 FAIL→MED `213e71c`→A1-R/A2-R PASS; W2: A3 утечки PASS, A4 статистика PASS; W3: A5 red-team PASS, A6 приёмка PASS); LOW-5 A5 → трекер шага 8 (ГО по книге, gap-поля в trade-book, side-фильтр, 4× cash-комбо, max_concurrent). Шаг 7 завершён → **следующий шаг 8: baseline-модели + feature-сборка датасета**.
 
 ## 3. Проверенные факты
 
@@ -81,11 +87,19 @@
 
 ### Текущие блокеры research (Phase 2–4)
 
-1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split и cost/slippage model **закрыты** (VER-20261130-004, VER-20261130-005 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing}` в репо); **event-driven backtest — шаг 7, ещё не начат**.
+1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **не начато: baseline-модели + feature-сборка датасета (шаг 8)**.
 2. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
 3. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
 4. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
-5. **LOW (данные для обучения):** 1m-история длинно-датированных контрактов (SiZ6/GZZ6/SRZ6 до рампы ликвидности) разрежена (1 бар/день, дни без баров) → окно метки `[t0,t1]` до 5 торговых дней (гэп до entry-бара); экспозиция ≤ H=3, вертикаль не баг. Закрыть liquidity-гейтом при сборке датасета (шаг 7, ADR-0009 Q6).
+5. **LOW (данные для обучения):** 1m-история длинно-датированных контрактов (SiZ6/GZZ6/SRZ6 до рампы ликвидности) разрежена (1 бар/день, дни без баров) → окно метки `[t0,t1]` до 5 торговых дней (гэп до entry-бара); экспозиция ≤ H=3, вертикаль не баг. Закрыть liquidity-гейтом при сборке датасета (шаг 8, ADR-0009 Q6).
+
+### Открытые LOW шага 7 — бэктест (трекер после VER-20261130-006, не блокируют)
+
+- **ГО считается по одной позиции, не по сумме книги** (engine.py:274-295, sizing.go_check): при текущем конфиге макс. портфельный ГО≈8%<35% — безопасно, но при росте ГО-контрактов проверять портфель (шаг 8/live).
+- **gap_sl/barrier/is_timeout нет в trade-book отчёта** (reports.py): 1 исполненная gap-сделка (r≈−1.02) в отчёте невидима.
+- **always_long без side-фильтра** (baselines.py:128; engine.py:403) — корректно только для long-паркетов; для смешанных side нужен фильтр.
+- **max_concurrent не срабатывает никогда** (real count=0): 3 кластера + one_per_cluster структурно дают ≤3 позиции.
+- **cash_multiplier(engine)×cost_sensitivity(stress)=4×** достижимо программно; через CLI/YAML недостижимо (`from_yaml` не читает cash_multiplier, pinned=1.0) — добавить assert в cost_sensitivity при необходимости.
 
 ### Открытые LOW data-адаптеров (трекер cycle-1, не блокируют)
 
@@ -110,8 +124,8 @@
 4. ✅ ~~Универсум-снимок + data quality + подписать G1~~ — готово; **G1 подписан** с кавеатами (ADR-0009).
 5. ✅ ~~Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo~~ — **готово, merged в main** (labels.py/weights.py/split.py, 2 575 146 меток tradable-6, эталон заморожен; VER-20261130-004 6/6 PASS).
 6. ✅ ~~Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si~~ — **готово** (ADR-0010, `backtest/{costs,sizing}.py`, 314 passed, golden Si совпадает с планом §2.3; VER-20261130-005 6/6 PASS, merged в main).
-7. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test.
-8. Обучить baseline на GPU, purged CV; только потом TCN/Transformer (ансамбль + мета-модель + калибровка + conformal).
+7. ✅ ~~Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test~~ — **готово** (движок + always_long/momentum/random-контроль + метрики/стресс/отчёты; golden §9 совпал; VER-20261130-006 6/6 PASS, merged в main; GBDT → шаг 8).
+8. Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009); только потом TCN/Transformer (ансамбль + мета-модель + калибровка + conformal).
 9. (VER-20261128-001 bootstrap всё ещё не закрыт; VER-20261128-002 и VER-20261128-003 закрыты 6 PASS.)
 10. Live-предпосылки (токен/деньги/маржа) — только после G7/G8.
 

@@ -1,0 +1,16 @@
+{
+  "run_id": "RUN-20261128-211210-3fe426b",
+  "side": "long",
+  "contracts": 6,
+  "samples_total": 2575146,
+  "counts_barrier": {
+    "time": 2358050,
+    "sl": 181687,
+    "tp": 35409
+  },
+  "y_rate": 0.013750288333166353,
+  "r_multiple_mean": 0.0090017337012464,
+  "r_multiple_std": 0.5300510124124129,
+  "gap_sl_share": 0.0030833203243621917,
+  "timeout_share": 0.9156956537609906
+}

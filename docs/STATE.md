@@ -2,8 +2,8 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
-- **Дата:** 2026-11-29
-- **Фаза:** 2 — labels & backtest (G1 подписан; ingest + universe + data quality готовы и проверены 6 PASS; следующий шаг — triple-barrier labeling, cost model, event-driven backtest)
+- **Дата:** 2026-11-30
+- **Фаза:** 2 — labels & backtest (шаг 5 «labels/weights/split» реализован на `wip/phase2-labeling`, интеграция и прогон на лейке готовы; идёт verification 3×2 VER-20261130-004; после merge — cost model)
 - **Модель:** **нет**. Ни одна нейросеть не обучена; данные/лейк истории есть (RUN-20261128-211210-3fe426b), меток/бэктеста ещё нет.
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
@@ -39,6 +39,12 @@
 - [ ] Full-access trade-токен (текущий read-only), пополнение до 250 000 ₽, маржинальная торговля, sandbox.
 - [ ] Проверка стоп-заявок на боевом контуре 1 контрактом.
 - [x] **Цикл 2 (шаг B) завершён:** `scripts/ingest.py` (passes 0–4, чанкование окон, манифесты), `scripts/universe_snapshot.py`, `scripts/data_quality.py`, модули `src/nn_robot/data/{ingest,universe,quality}.py`. Первый live-run `RUN-20261128-211210-3fe426b`: 886 контрактов / 6 tradable (IMOEXF, CNYRUBF, USDRUBF, SiZ6, SRZ6, GZZ6), Q7=886, data_quality `_status=FAIL` — только 2 Q1-артефакта (GZM2/SiM2) в неторгуемых (ADR-0009). Verification [VER-20261128-003](verification/VER-20261128-003-cycle2-ingest.md) — **6 PASS** (ретраи U1–U5), freeze `b9df91e`, merged в main. **G1 ПОДПИСАН** (письмо [gate-g1-RUN-20261128-211210-3fe426b.md](../reports/gate-g1-RUN-20261128-211210-3fe426b.md), кавеаты — ADR-0009). Тесты: **195 passed**.
+- [ ] **Фаза 2, шаг 5 (labels/weights/split) — реализация готова на `wip/phase2-labeling`, ждёт verification 3×2:**
+  - [x] Спека [labeling.md](architecture/labeling.md) + `configs/labels.yaml` (k_sl=2.0, k_tp=3.4, H=3, ATR 14 Wilder daily PIT, split 0.70/0.15/0.15 purge horizon embargo 5).
+  - [x] `src/nn_robot/data/labels.py` (triple-barrier + meta-target, SL-first, гэп-филлы, вертикаль H по торговым дням), `weights.py` (average uniqueness O(N log N), time-decay, class weights), `split.py` (chrono 70/15/15, purge/embargo, WFCV) + тесты `test_{labels,no_lookahead,weights,split}.py`. Полный pytest **260 passed exit 0**.
+  - [x] CLI `scripts/label.py` (лейк → `data/processed/labels/<run>/<side>/`, manifest+SHA256, отчёт `reports/labels-<run>-<side>.json`); детерминизм байт-в-байт (SiZ6 sha `88942bff`).
+  - [x] Прогон на лейке: tradable-6 long **2 575 146 меток**; y-rate 1.4%, timeout 91.6% (несбаланс от стартовых k/H — тюнинг на validation). Smoke-интеграция — все инварианты §7 PASS, сплит ровно 70/15/15, purge/embargo −59 030 (отчёт [labels-...-smoke.json](../reports/labels-RUN-20261128-211210-3fe426b-long-smoke.json)).
+  - [ ] Verification [VER-20261130-004](verification/VER-20261130-004-labeling.md) 3×2 → merge в main → шаг 6 (cost model).
 
 ## 3. Проверенные факты
 
@@ -69,10 +75,11 @@
 
 ### Текущие блокеры research (Phase 2–4)
 
-1. **Метки/бэктест:** не реализованы triple-barrier, cost model и event-driven backtest (данные/лейк готовы — RUN-20261128-211210-3fe426b, G1 подписан).
+1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split реализованы (2 575 146 меток tradable-6, 260 passed), но verification 3×2 VER-20261130-004 не завершён; cost model и event-driven backtest — шаги 6–7, ещё не начаты.
 2. **Модели:** нет baseline-моделей, purged CV и обучения; нейросети ещё не начинали.
 3. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
 4. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
+5. **LOW (данные для обучения):** 1m-история длинно-датированных контрактов (SiZ6/GZZ6/SRZ6 до рампы ликвидности) разрежена (1 бар/день, дни без баров) → окно метки `[t0,t1]` до 5 торговых дней (гэп до entry-бара); экспозиция ≤ H=3, вертикаль не баг. Закрыть liquidity-гейтом при сборке датасета (шаг 7, ADR-0009 Q6).
 
 ### Открытые LOW data-адаптеров (трекер cycle-1, не блокируют)
 
@@ -95,7 +102,7 @@
 2. ✅ ~~Написать `src/nn_robot/data/moex_iss.py` + smoke~~ — готово.
 3. ✅ ~~Цикл 2 (шаг B): ingest истории 2019–2026 + universe-снимок + data quality~~ — готово (RUN-20261128-211210-3fe426b, VER-20261128-003 6 PASS, 195 passed).
 4. ✅ ~~Универсум-снимок + data quality + подписать G1~~ — готово; **G1 подписан** с кавеатами (ADR-0009).
-5. Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo.
+5. ✅ ~~Реализовать triple-barrier labeling + meta-labeling (ADR-0002) + unit-тесты на отсутствие утечек; сплит 70/15/15 хронологический с purge/embargo~~ — **готово** на `wip/phase2-labeling` (labels.py/weights.py/split.py, 260 passed, 2 575 146 меток tradable-6, smoke PASS); **идёт verification 3×2 VER-20261130-004** → merge в main.
 6. Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si.
 7. Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test.
 8. Обучить baseline на GPU, purged CV; только потом TCN/Transformer (ансамбль + мета-модель + калибровка + conformal).

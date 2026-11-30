@@ -1,0 +1,109 @@
+{
+  "total_samples": 2575146,
+  "per_secid": {
+    "USDRUBF": 843659,
+    "CNYRUBF": 789699,
+    "IMOEXF": 640047,
+    "SiZ6": 128067,
+    "GZZ6": 97138,
+    "SRZ6": 76536
+  },
+  "schema_cols": {
+    "ok": true,
+    "desc": "got ['secid', 't0', 't1', 'side', 'entry', 'sl', 'tp', 'y', 'barrier', 'is_timeout', 'gap_sl', 'atr_pct', 'fill_price', 'r_multiple', 'atr_na']"
+  },
+  "t0_utc": {
+    "ok": true,
+    "desc": "t0 dtype=datetime64[us, UTC]"
+  },
+  "t0_monotonic_per_secid": {
+    "ok": true,
+    "desc": "t0 not monotonic within a secid"
+  },
+  "t1_gt_t0": {
+    "ok": true,
+    "desc": "some t1 <= t0"
+  },
+  "atr_na_all_false": {
+    "ok": true,
+    "desc": "atr_na rows leaked"
+  },
+  "side_pos": {
+    "ok": true,
+    "desc": "side != +1 present"
+  },
+  "long_invariants": {
+    "ok": true,
+    "desc": "long sl/tp ordering broken"
+  },
+  "y_eq_tp": {
+    "ok": true,
+    "desc": "y=1 but barrier!='tp'"
+  },
+  "timeout_flag": {
+    "ok": true,
+    "desc": "is_timeout mismatch"
+  },
+  "barrier_set": {
+    "ok": true,
+    "desc": "unknown barrier values <ArrowStringArray>\n['time', 'sl', 'tp']\nLength: 3, dtype: str"
+  },
+  "r_sl_minus1": {
+    "ok": true,
+    "desc": "SL non-gap r_multiple != -1 (mean=-1.0000)"
+  },
+  "window_trading_days": {
+    "max_all": 5,
+    "timeout_max": 5,
+    "signal_max": 4
+  },
+  "horizon_trading_days": {
+    "ok": true,
+    "desc": "max contract trading days in window=5 > 6 (H=3 + decision day + sparse-data slack)"
+  },
+  "horizon_signal_pos": {
+    "ok": true,
+    "desc": "tp/sl samples with zero trading days in window"
+  },
+  "horizon_caveat": "windows wider than H trading days are caused by sparse 1m history of long-dated contracts (SiZ6 etc. before liquidity ramp); exposure from the entry bar is still <= H. To be gated by a liquidity filter at training dataset assembly (step 7, ADR-0009 Q6). Not a vertical-barrier bug.",
+  "split_counts": {
+    "train": 1802604,
+    "val": 386271,
+    "test": 386271
+  },
+  "split_shares": {
+    "val": 0.1499996505052529,
+    "test": 0.1499996505052529
+  },
+  "split_train_first": {
+    "ok": true,
+    "desc": "train not chronologically before val (ties allowed)"
+  },
+  "split_val_before_test": {
+    "ok": true,
+    "desc": "val not chronologically before test (ties allowed)"
+  },
+  "purged_counts": {
+    "train": 1793553,
+    "val": 359424,
+    "test": 363139,
+    "dropped_from_chrono": 59030
+  },
+  "purge_reduces": {
+    "ok": true,
+    "desc": "purge/embargo not applied"
+  },
+  "purge_valid_smaller_or_eq": {
+    "ok": true,
+    "desc": "val grew after purge"
+  },
+  "au_slice": {
+    "mean": 0.0019397654948315483,
+    "min": 0.001258299913130068,
+    "max": 0.020625694958374796
+  },
+  "au_range": {
+    "ok": true,
+    "desc": "AU outside [0,1]: 0.001258299913130068, 0.020625694958374796"
+  }
+}

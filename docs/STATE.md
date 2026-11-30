@@ -3,8 +3,9 @@
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
 - **Дата:** 2026-11-30
-- **Фаза:** 2 — labels & backtest (шаги 5–7 закрыты, merged в main); **шаг 8 «feature/dataset + baseline-модели» реализован на `wip/phase2-baselines`, обучение/интеграция выполнены, результат — честный NO_GO**; verification VER-20261130-007 PENDING; **блокер приёмки G7: test-сегмент без событий + row-count сплит (ADR-0013, предложено)**.
-- **Модель:** обучены два бейзлайна F1/v1 long — logit и XGBoost-GPU (`data/processed/models/{logit,xgb}/v1`, model cards MDL-20261130-001/002); оба **NO_GO**: precision на daily-val 1.6–1.8% при цели 0.70, PR-AUC ≈ base rate; на val 14–16 сделок, 0 побед, PF 0.135/0.868. Нейросети не начаты (заблокированы ADR-0013).
+- **Действующий план:** **[PROJECT_PLAN_V2](PROJECT_PLAN_V2.md)** (ADR-0014): rolling front-контракты 2019–2026, **одно решение в день**, time-based split, затем ансамбль E1–E6. Старый `PROJECT_PLAN.md` действует в части целей/риска/gates.
+- **Фаза:** 2 → переход к V2. Шаги 5–7 закрыты (merged). Шаг 8 (v1: снимок tradable-6 + минутные метки) дал NO_GO — это диагноз, а не финал: по V2 ожидается **35 тыс. независимых решений / 3–4 тыс. событий / 112–140 сделок в test** (расчёт в плане §1). Verification старого шага VER-20261130-007 — PENDING, в main не мержится.
+- **Модель:** v1-бейзлайны logit/XGB обучены (NO_GO, MDL-20261130-001/002) — остаются как воспроизводимый baseline. Нейросети (TCN/Transformer/ensemble) запускаются по V2 после T1–T3 (данные/метки/QA).
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
 
@@ -98,7 +99,7 @@
 
 1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **шаг 8 (features/dataset + baseline-модели) реализован, NO_GO** — см. §2 и ADR-0013.
 2. **Модели:** обучены logit и XGB-GPU (F1/v1 long), оба NO_GO (precision 1.6–1.8% на val, test без событий); purged CV работает; **нейросети не запускаются** до снятия блокера test/сплита.
-3. **БЛОКЕР G7 (ADR-0013, предложено):** test-сегмент содержит 0 событий y=1 (360 919 строк; независимый пересчёт барьеров подтвердил — TP 3.4×ATR не достигается при выросшем ATR), test = 2.8 месяца из-за row-count сплита при растущей плотности меток → требование «≥100 сделок в test» при ≤10 сделок/мес недостижимо. Нужно: (а) история на rolling front-контракты 2019–2026 вместо снимка tradable-6; (б) отдельный ADR на time-based сплит; (в) пересмотр k_tp/H только на train/val. Test не «сжигается» модельным выбором, но как окно приёмки невалиден.
+3. **Диагноз v1 (ADR-0013) → решение V2 (ADR-0014):** test без событий и row-count сплит были следствием снимка tradable-6 и минутных меток. V2: rolling front 2019–2026 (15–20 инструментов), одно решение в день, time-based split, sweep барьеров на train/val. Это **рабочий путь к G7**, а не блокер. Первые шаги — T1–T3 (§5).
 4. **Данные:** MOEX ISS отдаёт `value=0` для 1m-фьючерсов → `vwap_dev_d0` полностью NaN (logit отбрасывает, XGB игнорирует), `vwap_dev_na` константа; исправление — новый feature set v2/другой источник.
 5. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
 6. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
@@ -137,8 +138,8 @@
 6. ✅ ~~Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si~~ — **готово** (ADR-0010, `backtest/{costs,sizing}.py`, 314 passed, golden Si совпадает с планом §2.3; VER-20261130-005 6/6 PASS, merged в main).
 7. ✅ ~~Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test~~ — **готово** (движок + always_long/momentum/random-контроль + метрики/стресс/отчёты; golden §9 совпал; VER-20261130-006 6/6 PASS, merged в main; GBDT → шаг 8).
 8. ✅ ~~Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009)~~ — **готово на `wip/phase2-baselines`, NO_GO**: F1/v1 (2 495 422), logit+XGB-GPU, daily-порог, интеграция с движком, отчёты, model cards, EXP-20261130-001; pytest **447 passed**.
-9. **Закрыть VER-20261130-007 (3×2)** → merge `wip/phase2-baselines` в main; до 6 PASS шаг 8 не принят.
-10. **Решение владельца по ADR-0013 (блокер G7):** (а) ingest истории 2019–2026 на rolling front-контракты (Si/SR/GZ/…, не снимок tradable-6); (б) отдельный ADR на time-based сплит 15% торговых дней; (в) пересмотр k_tp/H только на train/val с публикацией событийности по месяцам. Только после этого — TCN/Transformer (ансамбль + мета-модель + калибровка + conformal). Live-предпосылки (токен/деньги/маржа) — после G7/G8. VER-20261128-001 bootstrap всё ещё не закрыт.
+9. **T1 (V2):** `scripts/build_front_universe.py` + `configs/universe_v2.yaml` → front-календарь 2019–2026 по 12 базовым инструментам (OI/volume), отчёт покрытия 1m по контрактам/годам.
+10. **T2–T3 (V2):** ingest 1m/daily/specs для front-контрактов (ISS + T-Invest history-data fallback/turnover), QA-гейты; затем `labels_daily` + sweep `k_sl/k_tp/H` на train/val (цель 8–15% событий) и freeze меток. После этого — E1 GBDT → E2 TCN → E3 Transformer → E4/E5/E6. Детали и недельный план — `PROJECT_PLAN_V2.md`.
 
 ## 6. Принятые решения
 
@@ -154,7 +155,8 @@
 - [ADR-0010](decisions/ADR-0010-cost-model.md) — консервативная агрегация издержек, без двойного учёта слиппеджа.
 - [ADR-0011](decisions/ADR-0011-backtest-engine.md) — метки = ground-truth fills; движок добавляет только cash.
 - [ADR-0012](decisions/ADR-0012-baselines-step8.md) — обучение на полной популяции; test не трогается на шаге 8.
-- [ADR-0013](decisions/ADR-0013-test-segment-infeasible.md) — test без событий + row-count сплит → блокер G7; расширение истории/rolling front + time-based split (**предложено**).
+- [ADR-0013](decisions/ADR-0013-test-segment-infeasible.md) — test без событий + row-count сплит → диагноз v1; расширение истории/rolling front + time-based split (**предложено**).
+- [ADR-0014](decisions/ADR-0014-plan-v2-rolling-universe-daily-labels.md) — **действующий план V2:** rolling front 2019–2026, дневные метки, time-based split, ансамбль E1–E6 (**принято**).
 
 ## 7. Ссылки
 

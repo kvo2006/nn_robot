@@ -1,0 +1,50 @@
+# Universe v2: rolling front-контракты MOEX FORTS (план docs/PROJECT_PLAN_V2.md).
+# Проверено 2026-11-30: ISS отдаёт 1m-свечи с 2019-01-10 по Si/RI/GD/SV/SR/GZ/EU/AF/LK/PT/PD.
+# BR проверяется по месяцам (в 2019-01 данные есть; в 2019-06 на BRM9 — 0 строк).
+universe: FORTS_v2
+start_date: "2019-01-10"
+end_date: null            # null -> последняя доступная дата ingest
+decision_time_utc: "15:55"
+window_utc_min: ["15:45", "16:05"]
+
+roll:
+  method: max_open_interest      # fallback: max_volume
+  fallback: max_volume
+  days_before_expiry: 5
+  exclude_expiry_week: true
+  continuity: returns            # склейка по доходностям, не по уровням
+
+liquidity_gate:                  # PIT, по завершённым дням
+  min_median_daily_turnover_rub: 50000000
+  min_median_trades_per_day: 500
+  min_days_history: 60
+
+contracts:
+  # asset: базовый код семейства; prefix: код контракта (asset + месяц + год)
+  - {asset: Si,  prefix: Si,  cluster: currency,    venue: FORTS, since: 2019-01-10}
+  - {asset: RI,  prefix: RI,  cluster: index,       venue: FORTS, since: 2019-01-10}
+  - {asset: BR,  prefix: BR,  cluster: commodities, venue: FORTS, since: 2019-01-10}
+  - {asset: GD,  prefix: GD,  cluster: commodities, venue: FORTS, since: 2019-01-10}
+  - {asset: SV,  prefix: SV,  cluster: commodities, venue: FORTS, since: 2019-01-10}
+  - {asset: SR,  prefix: SR,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
+  - {asset: GZ,  prefix: GZ,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
+  - {asset: EU,  prefix: EU,  cluster: currency,    venue: FORTS, since: 2019-01-10}
+  - {asset: AF,  prefix: AF,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
+  - {asset: LK,  prefix: LK,  cluster: stocks,      venue: FORTS, since: 2019-01-10}
+  - {asset: PT,  prefix: PT,  cluster: commodities, venue: FORTS, since: 2019-01-10}
+  - {asset: PD,  prefix: PD,  cluster: commodities, venue: FORTS, since: 2019-01-10}
+  # листинг позже 2019 — подключаются с фактической даты, если проходят ликвидность
+  - {asset: CR,  prefix: CR,  cluster: currency,    venue: FORTS, since: null}
+  - {asset: MMI, prefix: MMI, cluster: index,       venue: FORTS, since: null}
+  - {asset: NA,  prefix: NA,  cluster: index,       venue: FORTS, since: null}
+  - {asset: SF,  prefix: SF,  cluster: index,       venue: FORTS, since: null}
+
+limits:
+  max_positions: 3
+  max_positions_per_cluster: 1
+  max_trades_per_month: 10
+
+provenance:
+  primary: moex_iss
+  secondary: tinkoff_history_data
+  crosscheck_overlap_days_per_year: 20

@@ -31,6 +31,37 @@ DEFAULT_COSTS_YAML = PROJECT_ROOT / "configs" / "costs.yaml"
 DEFAULT_RISK_YAML = PROJECT_ROOT / "configs" / "risk.yaml"
 
 
+def _require_positive(name: str, value: float) -> None:
+    """Fail fast on non-numeric / non-finite / non-positive inputs.
+
+    Mirrors ``_validate_positive`` in sizing.py. Without this, a garbage
+    (e.g. negative) notional/SL distance would silently produce a *negative
+    c_R* with ``rule_ok=True`` -- the tradability filter would approve junk
+    (non-conservative, A4 VER-20261130-005).
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{name} must be a number, got {value!r}")
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be finite and > 0, got {value!r}")
+
+
+def _require_nonnegative(name: str, value: float) -> None:
+    """Zero is a legal fee/SL edge; negative values are garbage -> loud."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{name} must be a number, got {value!r}")
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be finite and >= 0, got {value!r}")
+
+
+def _require_contracts(value: int) -> int:
+    """Whole contracts -- bool/float/0/negative rejected, int normalized."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"contracts must be an int, got {value!r}")
+    if value < 1:
+        raise ValueError(f"contracts must be >= 1, got {value}")
+    return value
+
+
 class CostsConfig(BaseModel):
     """Cost parameters (configs/costs.yaml + configs/risk.yaml, cost-model.md section 2).
 
@@ -182,15 +213,19 @@ class CostModel:
         regardless of the daily-turnover tier.
         """
         pct = self.config.additional_list_pct if additional_list else self.tier_pct(daily_turnover_rub)
+        _require_positive("notional_per_contract", notional_per_contract)
         return notional_per_contract * pct / 100.0
 
     def exchange_side_rub(self, buy_sell_fee: float, contracts: int) -> float:
         """Exchange fee, RUB per side for ``contracts`` contracts (BUYSELLFEE)."""
-        return buy_sell_fee * contracts
+        _require_nonnegative("buy_sell_fee", buy_sell_fee)
+        return buy_sell_fee * _require_contracts(contracts)
 
     def slippage_round_rub(self, notional: float, contracts: int) -> float:
         """Round-trip slippage in RUB: entry + stop-market (TP limit -> 0 bps)."""
         cfg = self.config
+        _require_positive("notional", notional)
+        _require_contracts(contracts)
         bps = cfg.entry_bps + cfg.stop_market_bps
         return notional * contracts * bps / 10000.0
 
@@ -211,6 +246,10 @@ class CostModel:
         ``sl_distance_rub``-- SL distance, RUB per contract.
         """
         cfg = self.config
+        _require_positive("notional", notional)
+        _require_positive("sl_distance_rub", sl_distance_rub)
+        _require_nonnegative("buy_sell_fee", buy_sell_fee)
+        _require_contracts(contracts)
         commission_round = 2.0 * self.commission_side_rub(notional, daily_turnover, additional_list) * contracts
         exchange_round = 2.0 * self.exchange_side_rub(buy_sell_fee, contracts)
         cash_round = commission_round + exchange_round

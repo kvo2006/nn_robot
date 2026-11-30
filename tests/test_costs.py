@@ -357,3 +357,50 @@ def test_tier_pct_rejects_negative_and_non_numeric() -> None:
         m.tier_pct(-100.0)
     with pytest.raises(TypeError):
         m.tier_pct("5M")  # type: ignore[arg-type]
+
+
+# ---------------------------------------------------------------------------
+# 9. MED (A4): input guards -- garbage must never pass the tradability filter
+# ---------------------------------------------------------------------------
+
+
+def test_breakdown_rejects_nonpositive_inputs() -> None:
+    """Negative/zero money inputs must fail loudly, never yield rule_ok=True.
+
+    Regression for A4: notional=-82525 previously produced c_R<0 with
+    rule_ok=True (non-conservative) -- a garbage trade would pass the filter.
+    """
+    m = CostModel()
+    with pytest.raises(ValueError):
+        m.breakdown(notional=-82_525.0, daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=825.25)
+    with pytest.raises(ValueError):
+        m.breakdown(notional=0.0, daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=825.25)
+    with pytest.raises(ValueError):
+        m.breakdown(notional=82_525.0, daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=0.0)
+    with pytest.raises(ValueError):
+        m.breakdown(notional=82_525.0, daily_turnover=5e6, buy_sell_fee=-1.0, sl_distance_rub=825.25)
+    with pytest.raises(ValueError):
+        m.breakdown(notional=82_525.0, daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=825.25, contracts=0)
+    with pytest.raises(TypeError):
+        m.breakdown(notional=82_525.0, daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=825.25, contracts=2.5)
+    # NaN notional / sl distance must not silently pass.
+    with pytest.raises(ValueError):
+        m.breakdown(notional=float("nan"), daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=825.25)
+    with pytest.raises(ValueError):
+        m.breakdown(notional=82_525.0, daily_turnover=5e6, buy_sell_fee=3.81, sl_distance_rub=float("inf"))
+
+
+def test_component_input_guards() -> None:
+    m = CostModel()
+    with pytest.raises(ValueError):
+        m.commission_side_rub(-100_000.0, 5e6)
+    with pytest.raises(ValueError):
+        m.slippage_round_rub(0.0, 1)
+    with pytest.raises(ValueError):
+        m.exchange_side_rub(-3.81, 1)
+    with pytest.raises(ValueError):
+        m.exchange_side_rub(3.81, 0)
+    with pytest.raises(TypeError):
+        m.exchange_side_rub(3.81, 2.5)
+    # Valid edge cases still work: zero fee (no exchange fee), 1 contract.
+    assert m.exchange_side_rub(0.0, 1) == 0.0

@@ -1,22 +1,63 @@
-"""Backtest package (phase 2, step 6).
+"""Backtest package (phase 2, steps 6--7).
 
 Structure per PROJECT_PLAN.md section 9 / cost-model.md section 8:
-``engine, broker_sim, costs, fills, stress, reports``. Currently implements
-``costs`` (cost/slippage model); the remaining modules arrive with the
-event-driven backtest engine (step 7).
+``engine, broker_sim, costs, fills, stress, reports`` (+``metrics``,
+``baselines``). Step 6 provided ``costs``/``sizing`` (cost/slippage model);
+step 7 adds the event-driven engine (``engine``/``broker_sim``/``fills``),
+``metrics``, ``stress``, ``baselines`` and ``reports`` (backtest-engine.md).
 """
 from __future__ import annotations
 
+from nn_robot.backtest.baselines import (
+    always_long_mask,
+    momentum_mask,
+    random_entries_mask,
+    select_daily_candidates,
+)
 from nn_robot.backtest.costs import (
     CostBreakdown,
     CostModel,
     CostsConfig,
 )
+from nn_robot.backtest.engine import (
+    BacktestConfig,
+    BacktestEngine,
+    BacktestResult,
+    TradeRecord,
+)
+from nn_robot.backtest.fills import money_to_rub, net_r_from_raw, trade_pnl
+from nn_robot.backtest.metrics import (
+    compute_metrics,
+    segment_metrics,
+    wilson_lower_bound,
+)
+from nn_robot.backtest.reports import build_report_json, render_markdown
+from nn_robot.backtest.stress import cost_sensitivity
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
+    # step 6 - costs / sizing
     "CostsConfig",
     "CostModel",
     "CostBreakdown",
+    # step 7 - engine
+    "BacktestConfig",
+    "BacktestEngine",
+    "BacktestResult",
+    "TradeRecord",
+    "money_to_rub",
+    "net_r_from_raw",
+    "trade_pnl",
+    # step 7 - metrics / stress / baselines / reports
+    "compute_metrics",
+    "segment_metrics",
+    "wilson_lower_bound",
+    "cost_sensitivity",
+    "select_daily_candidates",
+    "always_long_mask",
+    "momentum_mask",
+    "random_entries_mask",
+    "build_report_json",
+    "render_markdown",
 ]

@@ -1,0 +1,28 @@
+# Параметры event-driven backtest (шаг 7). Дефолты == risk.yaml / costs.yaml; assert в коде.
+backtest:
+  # Плановый капитал и риск; дублируют risk.yaml (account_equity_rub, risk_per_trade_pct).
+  equity_rub: 250000
+  equity_mode: constant        # constant | compound (compound — research, шумнее)
+  risk_per_trade_pct: 0.40
+  # Тир комиссии: research-значение дневного оборота позиции. 5M = тир 0.040% (консервативно).
+  daily_turnover_rub: 5000000
+  decision:
+    time_utc: "15:55"          # 18:55 MSK
+    window_utc_min: ["15:45", "16:05"]
+  constraints:
+    one_position_per_contract: true
+    one_per_cluster: true
+    max_concurrent_positions: 3     # == risk.yaml (assert)
+  baselines:
+    always_long: true
+    momentum:
+      enabled: true
+      lookback_trading_days: 5      # mom = C[D-1]/C[D-1-K] - 1 (point-in-time)
+      threshold: 0.0
+    random_entries:
+      enabled: true
+      fraction: 0.10                # доля дневных кандидатов (контроль удачи)
+      seeds: [0, 1, 2, 3, 4]
+  stress:
+    cost_multipliers: [1.0, 1.5, 2.0]
+  output_dir: reports/backtest      # относительный от корня проекта

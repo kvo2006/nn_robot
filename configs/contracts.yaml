@@ -1,0 +1,12 @@
+# Постоянные параметры контрактов для backtest (шаг 7).
+# Источник: ISS securities/universe снимка RUN-20261128-211210-3fe426b (заморожен, G1/ADR-0009).
+# money_per_point = STEPPRICE / MINSTEP (₽ за 1 пункт цены за 1 контракт); проверен для tradable-6.
+# BUYSELLFEE/GO — руб. за контракт; additional_list — доп. список 0.080% (universe исключал его в tradable).
+# Менять значения — только при новом замороженном снимке и через ADR/проверку.
+contracts:
+  SiZ6:      {money_per_point: 1.0,   cluster: currency, additional_list: false, buy_sell_fee: 3.81,  go: 12631.31}
+  SRZ6:      {money_per_point: 1.0,   cluster: stock,    additional_list: false, buy_sell_fee: 5.70,  go: 5049.09}
+  GZZ6:      {money_per_point: 1.0,   cluster: stock,    additional_list: false, buy_sell_fee: 2.02,  go: 1788.86}
+  IMOEXF:    {money_per_point: 10.0,  cluster: index,    additional_list: false, buy_sell_fee: 1.55,  go: 2351.34}
+  CNYRUBF:   {money_per_point: 1000.0, cluster: currency, additional_list: false, buy_sell_fee: 0.57,  go: 993.88}
+  USDRUBF:   {money_per_point: 1000.0, cluster: currency, additional_list: false, buy_sell_fee: 3.79,  go: 12365.57}

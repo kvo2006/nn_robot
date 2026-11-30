@@ -156,4 +156,9 @@ r_multiple    float64               # в R (знаменатель |entry - sl|)
 ```powershell
 .\scripts\run.ps1 -m pytest -q            # все тесты (старые + новые)
 .\scripts\run.ps1 -m pytest tests/test_labels.py tests/test_weights.py tests/test_split.py tests/test_no_lookahead.py -q
+
+# Генерация меток из лейка (пример: tradable-6 side=long, RUN-20261128-211210-3fe426b)
+.\scripts\run.ps1 scripts\label.py --run-id RUN-20261128-211210-3fe426b --secids SiZ6,SRZ6,GZZ6,IMOEXF,CNYRUBF,USDRUBF --side long
+# Выход: data\processed\labels\<run_id>\<side>\{<SECID>.parquet, manifest.json}; отчёт reports\labels-<run_id>-<side>.json
+# Детерминизм: повторный запуск даёт байт-в-байт одинаковые *.parquet (SiZ6 sha256 88942bff…)
 ```

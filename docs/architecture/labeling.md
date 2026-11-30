@@ -81,9 +81,12 @@ weights:
 5. **Гэп через SL:** если бар, где сработал SL, открывается за пределами SL (`side=+1`: `open <= sl`), то исполнение — по `open(bar)` **со сдвигом** `stop_gap_slippage_bps` в невыгодную сторону (`gap_fill=True`). Обычное срабатывание SL (бар коснулся уровня, open внутри) — fill по `sl` (маркет; доп. слиппедж на шаге costs).
 6. **Fill-цены и r_multiple:**
    - `fill_tp = tp` (лимит; `tp_limit_slippage_bps=0`).
-   - `fill_sl = max(open_bar, sl)` при не-гэпе (для long), при гэпе `fill = open_bar - side*stop_gap_slippage_bps/1e4*open_bar`.
+   - `fill_sl = sl` при не-гэпе (маркет на триггере; доп. слиппедж учтёт cost model на шаге 6);
+     при гэпе через SL (`side=+1`: `open <= sl`) — `fill = open - side*stop_gap_slippage_bps/1e4*open`
+     (для long гэп вниз: open − 10 bps·open; fill хуже/равен sl — консервативно).
    - `fill_timeout = close(last_bar_of_H)`.
-   - `pnl_pct = side * (fill - entry) / entry`; `r_multiple = side * (fill - entry) / (entry - sl)` (для long знаменатель>0; для short `(sl - entry)`, т.е. `|entry - sl|`).
+   - `pnl_pct = side * (fill - entry) / entry`; `r_multiple = side * (fill - entry) / (entry - sl)`
+     (для long знаменатель>0; для short `(sl - entry)`, т.е. `|entry - sl|`).
 7. Выход — DataFrame (схема §7). Все сэмплы детерминированы; seed не нужен.
 
 ## 6. Meta-label target

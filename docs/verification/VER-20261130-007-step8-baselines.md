@@ -1,7 +1,7 @@
 # VER-20261130-007 — feature/dataset + baseline-модели (шаг 8)
 
 - **Артефакт:** `src/nn_robot/data/{features,dataset}.py`, `src/nn_robot/models/{__init__,baselines}.py`, `scripts/{features,train_baseline,backtest_model}.py`, `scripts/backtest.py` (парсинг), F1/v1 dataset + артефакты logit/xgb v1, отчёты `reports/backtest-model/...` и `reports/baselines-...md`.
-- **Git SHA:** `59693486` (база; фиксы сессии — рабочий diff на `wip/phase2-baselines`).
+- **Git SHA:** `59693486` (база); фиксы сессии — коммит `06d2fd5` на `wip/phase2-baselines`.
 - **Автор (не проверяет):** субагенты T-8a/T-8b (слепые) + оркестратор (интеграция/фиксы).
 - **Оркестратор:** opencode (kvo2006).
 - **Критерии приёмки:** спека `docs/architecture/features.md` (§3–§15) + ADR-0012/0013; pytest зелёный; dataset детерминирован (parquet SHA256 повторяется); порог/калибровка только на train/val (test `test_touched=false`); бейзлайны сравнены с шагом 7 на val после издержек; NO_GO задокументирован честно; все дропы/пропуски учтены.

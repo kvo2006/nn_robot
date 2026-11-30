@@ -1,0 +1,35 @@
+# Labels v2 (PROJECT_PLAN_V2 §3-§4): одно решение в день на front-контракт,
+# daily triple-barrier + time-based split. Стартовые k/H для sweep на train/val;
+# финальные k_sl/k_tp/H фиксируются по train/val, test НЕ трогается (T3).
+# Менять пороговые значения — только через ADR.
+
+labels_v2:
+  k_sl: 2.0                      # SL = entry * (1 - side*k_sl*ATR_pct(D-1))
+  k_tp: 3.4                      # TP = entry * (1 + side*k_tp*ATR_pct(D-1))
+  h_trading_days: 3              # вертикальный барьер H (стартовое; тюнинг на train/val)
+  atr_period: 14                 # Wilder (RMA) по дневным барам, строго <= D-1 (PIT)
+  entry_slippage_bps: 2          # entry = next open * (1 + side*entry_slippage_bps/1e4)
+  gap_slippage_bps: 10           # гэп через SL: fill по open со сдвигом
+  roll_days_before_expiry: 5     # совпадает с universe_v2.yaml roll.days_before_expiry
+  window_utc_min: ["15:45", "16:05"]  # окно решения (≈18:55 MSK); end = метка времени бара
+  split_fractions: [0.70, 0.15, 0.15]  # по торговым ДНЯМ (не по строкам), test <= 15%
+  purge_horizon: H               # purge = H + lookback (lookback — на этапе признаков)
+  embargo_days: 5                # первые 5 торговых дней сегмента после границы исключаются
+  timeout_is_loss: true          # таймаут => y=0, но is_timeout=True (отдельный класс/вес)
+
+sweep:
+  k_sl_min: 1.5
+  k_sl_max: 2.5
+  k_sl_step: 0.5
+  k_tp_min: 1.5
+  k_tp_max: 3.0
+  k_tp_step: 0.5
+  h_min: 1
+  h_max: 5
+  h_step: 1
+  target_event_min: 0.08         # целевая событийность 8–15% на дневных кандидатах (§3)
+  target_event_max: 0.15
+  min_b_net: 1.7                 # b = k_tp/k_sl после издержек >= 1.7 (план §1/§2)
+  cost_r_estimate: 0.05          # linear-приближение round-trip cost в единицах R
+  min_coverage: 10               # мин. число train+val решений для eligibility
+  min_year_samples: 5            # мин. решений в году для стабильности по годам

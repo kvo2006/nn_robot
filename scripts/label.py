@@ -101,9 +101,14 @@ def process_contract(
     daily_path = data_root / "daily" / run_id / f"{secid}.parquet"
     if not candles_path.exists():
         raise FileNotFoundError(f"no 1m lake for {secid}: {candles_path}")
+    if not daily_path.exists():
+        # ATR is daily-anchored (labeling.md §4); without the daily lake a
+        # contract cannot be labeled point-in-time. Fail cleanly like a
+        # missing candles file, never pass daily=None with garbage labels.
+        raise FileNotFoundError(f"no daily lake for {secid}: {daily_path}")
 
     candles = pd.read_parquet(candles_path)
-    daily = pd.read_parquet(daily_path) if daily_path.exists() else None
+    daily = pd.read_parquet(daily_path)
 
     s = SIDES[side]
     df = triple_barrier(candles, config=config, side=s, daily=daily)
@@ -142,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     if not secids:
         raise SystemExit("--secids: no contracts parsed")
     processed_root.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
 
     entries: list[dict] = []
     rows: list[pd.DataFrame] = []

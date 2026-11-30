@@ -1,7 +1,7 @@
 # VER-20261130-005 — cost/slippage model + sizing (фаза 2, шаг 6)
 
 - **Артефакт:** `src/nn_robot/backtest/{__init__,costs,sizing}.py`, `tests/test_{costs,sizing}.py`, спека `docs/architecture/cost-model.md`, `docs/decisions/ADR-0010-cost-model.md`; golden reveal — Si 82 525 ₽, круг 73.64 ₽, c_R-таблица §2.3
-- **Git SHA (freeze):** после интеграции (см. «Заметки оркестратора»)
+- **Git SHA (freeze):** `66c9971` (ветка `wip/phase2-costs`, от `main` `42b021a`)
 - **Автор (не проверяет):** T-6a (costs), T-6b (sizing) — субагенты-имплементаторы; интеграция/спека/ADR — оркестратор opencode
 - **Оркестратор:** opencode
 - **Критерии приёмки:** [cost-model.md](../architecture/cost-model.md) (полный контракт, §3 формулы, §4 схема, §5 golden Si, §6 sizing, §7 тесты), [ADR-0010](../decisions/ADR-0010-cost-model.md), `configs/{costs,risk}.yaml`, план §2.3/§8.2/§8.3
@@ -14,7 +14,7 @@
 - **Golden (независимый кросс-чек оркестратора через установленный модуль):** cash_round=73.64, slippage=99.03, full=172.67; cR_cash SL1%=0.0892, SL3%=0.0297; stress=0.1097; rule_ok: SL1% → False, SL3% → True; инвариантность contracts 1==3; sizing: risk_rub(250k)=1000, contracts=1, equity_min=206312.5, go_check(1,12631.31,250k)=(True,None). Совпадает с планом §2.3 и спекой §5/§6.
 - **Полный pytest: 309 passed exit 0** (260 старых + 49 новых).
 - **Решение для верификаторов:** `c_R_cash` (комиссия+сбор) должен совпадать с числами плана §2.3 в tendancy абс 1e-3; полный `c_R` со слиппеджем (12 bps round-trip) — проспективный фильтр `≤0.10` → для Si SL≥3%. Агрегация консервативная (ADR-0010), Q5 (сборы в комиссии) НЕ подтверждён.
-- **Freeze:** после этой записи — `git add` реализации (`8119...` номер HEAD после коммита), freeze SHA в «Git SHA».
+- **Freeze:** `66c9971` (реализация + тесты + тикет); тикет обновлён после коммита.
 
 ## Волна 1 — воспроизведение и корректность
 

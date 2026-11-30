@@ -1,0 +1,218 @@
+"""Cost / slippage model (phase 2, step 6).
+
+Spec: docs/architecture/cost-model.md (section 1--10), configs/costs.yaml,
+configs/risk.yaml, ADR-0010. Pure and deterministic: every value is computed
+from explicit inputs (notional, daily turnover, BUYSELLFEE, SL distance), the
+module never opens files, never touches the network and never reads the label
+tick tape.
+
+Two cost levels (ADR-0010):
+  * ``c_R_cash`` -- commission + exchange fee only (reproduces the plan's
+    golden numbers, cost-model.md section 5);
+  * ``c_R``      -- full round-trip (cash + slippage), prospective tradability
+    filter (``rule_ok``: ``c_R <= max_cost_r == 0.10``).
+
+The backtest engine adds only the cash commission + exchange fee to
+``fill_price``; slippage is already embedded in the labels' ``r_multiple`` --
+slippage is never double counted.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic import BaseModel, Field, model_validator
+
+# Project root, computed from this file (src/nn_robot/backtest/costs.py):
+# parents[0]=backtest, [1]=nn_robot, [2]=src, [3]=<project root>.
+# Never hard-code absolute paths (e.g. Windows drive letters) anywhere.
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_COSTS_YAML = PROJECT_ROOT / "configs" / "costs.yaml"
+
+
+class CostsConfig(BaseModel):
+    """Cost parameters (configs/costs.yaml + configs/risk.yaml, cost-model.md section 2).
+
+    Defaults mirror the YAMLs exactly; tests pin the two together so they
+    cannot silently drift apart. All monetary/percentage fields are ``ge=0``;
+    tier percentages are validated to be non-increasing.
+    """
+
+    # Broker service fee -- net-report level only, never part of per-trade c_R.
+    monthly_fee_rub: float = Field(default=390.0, ge=0.0)
+    monthly_fee_waived_if_no_trades: bool = True
+
+    # Broker futures commission, per side (configs/costs.yaml broker.futures_commission).
+    charge_per_side: bool = True
+    tier_1_up_to_rub: float = Field(default=5_000_000, gt=0.0)
+    tier_1_pct: float = Field(default=0.040, ge=0.0)   # daily turnover <= 5M
+    tier_2_up_to_rub: float = Field(default=10_000_000, gt=0.0)
+    tier_2_pct: float = Field(default=0.030, ge=0.0)   # 5M < turnover <= 10M
+    tier_3_pct: float = Field(default=0.025, ge=0.0)   # turnover > 10M
+    additional_list_pct: float = Field(default=0.080, ge=0.0)  # additional list, any turnover
+
+    # Exchange fee: MOEX ISS ``BUYSELLFEE`` (RUB/contract/side). The actual
+    # per-contract value is a per-instrument input passed explicitly to
+    # CostModel (SiZ6 = 3.81); the model does not ingest the lake.
+    exchange_fee_source: str = "moex_iss"
+    exchange_fee_column: str = "BUYSELLFEE"
+    include_exchange_in_backtest: bool = True
+
+    # Slippage in bps (configs/costs.yaml slippage).
+    entry_bps: float = Field(default=2.0, ge=0.0)      # fill at entry
+    stop_market_bps: float = Field(default=10.0, ge=0.0)  # market SL on trigger (gap model)
+    tp_limit_bps: float = Field(default=0.0, ge=0.0)   # TP limit: fill at price or better
+    gap_model: bool = True
+    stress_multiplier: float = Field(default=2.0, ge=1.0)  # stress applies 2x to slippage only
+
+    # risk.yaml ``max_cost_r`` -- tradability filter threshold ``c_R <= max_cost_r``.
+    max_cost_r: float = Field(default=0.10, ge=0.0)
+
+    @model_validator(mode="after")
+    def _tiers_consistent(self) -> "CostsConfig":
+        if self.tier_1_up_to_rub >= self.tier_2_up_to_rub:
+            raise ValueError("tier_1_up_to_rub must be strictly below tier_2_up_to_rub")
+        if not (self.tier_1_pct >= self.tier_2_pct >= self.tier_3_pct):
+            raise ValueError("broker turnover tier pct must be non-increasing")
+        return self
+
+    @classmethod
+    def from_yaml(cls, path: Path | str | None = None) -> "CostsConfig":
+        """Load costs.yaml (root resolved from ``__file__``).
+
+        ``path`` is only overridden in tests; production always uses the
+        project-local config. Kept separate from CostModel so the model itself
+        stays I/O-free.
+        """
+        import yaml
+
+        cfg_path = Path(path) if path is not None else DEFAULT_COSTS_YAML
+        raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        broker = raw["broker"]
+        fut = broker["futures_commission"]
+        tiers = fut["tiers_daily_turnover_rub"]
+        return cls(
+            monthly_fee_rub=broker["monthly_fee_rub"],
+            monthly_fee_waived_if_no_trades=broker["monthly_fee_waived_if_no_trades"],
+            charge_per_side=fut["charge_per_side"],
+            tier_1_up_to_rub=tiers[0]["up_to"],
+            tier_1_pct=tiers[0]["pct"],
+            tier_2_up_to_rub=tiers[1]["up_to"],
+            tier_2_pct=tiers[1]["pct"],
+            tier_3_pct=tiers[2]["pct"],
+            additional_list_pct=fut["additional_list_pct"],
+            exchange_fee_source=raw["exchange"]["fee_source"],
+            exchange_fee_column=raw["exchange"]["column"],
+            include_exchange_in_backtest=raw["exchange"]["include_in_backtest"],
+            entry_bps=raw["slippage"]["entry_bps"],
+            stop_market_bps=raw["slippage"]["stop_market_bps"],
+            tp_limit_bps=raw["slippage"]["tp_limit_bps"],
+            gap_model=raw["slippage"]["gap_model"],
+            stress_multiplier=raw["slippage"]["stress_multiplier"],
+        )
+
+
+class CostBreakdown(BaseModel):
+    """Output schema (cost-model.md section 4). Money values in RUB."""
+
+    commission_round_rub: float   # 2 * broker_commission * contracts
+    exchange_round_rub: float     # 2 * BUYSELLFEE * contracts
+    slippage_round_rub: float     # round-trip slippage (entry + stop)
+    total_cash_round_rub: float   # cash = commission + exchange (golden base)
+    total_full_round_rub: float   # cash + slippage
+    sl_distance_rub: float        # input: SL distance, RUB per contract
+    c_R_cash: float               # cash / (sl_distance * contracts)
+    c_R: float                    # full / (sl_distance * contracts)
+    stress_c_R: float             # (cash + 2*slippage) / (sl_distance * contracts)
+    rule_ok: bool                 # c_R <= max_cost_r
+    contracts: int
+
+
+class CostModel:
+    """Pure cost math (cost-model.md sections 3--4); deterministic, no I/O.
+
+    The :class:`CostsConfig` is injected at construction; every method derives
+    its output only from its arguments, so repeated calls are bit-identical and
+    the object keeps no mutable state.
+    """
+
+    def __init__(self, config: CostsConfig | None = None) -> None:
+        self.config = config if config is not None else CostsConfig()
+
+    def tier_pct(self, daily_turnover_rub: float) -> float:
+        """Broker commission tier in percent per side, by daily turnover.
+
+        ``<= 5M`` -> 0.040%, ``<= 10M`` -> 0.030%, ``> 10M`` -> 0.025%.
+        """
+        cfg = self.config
+        if daily_turnover_rub <= cfg.tier_1_up_to_rub:
+            return cfg.tier_1_pct
+        if daily_turnover_rub <= cfg.tier_2_up_to_rub:
+            return cfg.tier_2_pct
+        return cfg.tier_3_pct
+
+    def commission_side_rub(
+        self,
+        notional_per_contract: float,
+        daily_turnover_rub: float,
+        additional_list: bool = False,
+    ) -> float:
+        """Broker commission, RUB per contract per side (cost-model.md section 3).
+
+        Additional-list instruments always pay ``additional_list_pct`` (0.080%)
+        regardless of the daily-turnover tier.
+        """
+        pct = self.config.additional_list_pct if additional_list else self.tier_pct(daily_turnover_rub)
+        return notional_per_contract * pct / 100.0
+
+    def exchange_side_rub(self, buy_sell_fee: float, contracts: int) -> float:
+        """Exchange fee, RUB per side for ``contracts`` contracts (BUYSELLFEE)."""
+        return buy_sell_fee * contracts
+
+    def slippage_round_rub(self, notional: float, contracts: int) -> float:
+        """Round-trip slippage in RUB: entry + stop-market (TP limit -> 0 bps)."""
+        cfg = self.config
+        bps = cfg.entry_bps + cfg.stop_market_bps
+        return notional * contracts * bps / 10000.0
+
+    def breakdown(
+        self,
+        notional: float,
+        daily_turnover: float,
+        buy_sell_fee: float,
+        sl_distance_rub: float,
+        contracts: int = 1,
+        additional_list: bool = False,
+    ) -> CostBreakdown:
+        """Full cost breakdown per cost-model.md sections 3--4.
+
+        ``notional``       -- notional RUB per contract;
+        ``daily_turnover`` -- account daily turnover RUB (broker tier);
+        ``buy_sell_fee``   -- BUYSELLFEE RUB per contract per side;
+        ``sl_distance_rub``-- SL distance, RUB per contract.
+        """
+        cfg = self.config
+        commission_round = 2.0 * self.commission_side_rub(notional, daily_turnover, additional_list) * contracts
+        exchange_round = 2.0 * self.exchange_side_rub(buy_sell_fee, contracts)
+        cash_round = commission_round + exchange_round
+        slippage_round = self.slippage_round_rub(notional, contracts)
+        full_round = cash_round + slippage_round
+
+        risk_total = sl_distance_rub * contracts
+        c_R_cash = cash_round / risk_total
+        c_R = full_round / risk_total
+        stress_c_R = (cash_round + cfg.stress_multiplier * slippage_round) / risk_total
+        rule_ok = c_R <= cfg.max_cost_r
+
+        return CostBreakdown(
+            commission_round_rub=commission_round,
+            exchange_round_rub=exchange_round,
+            slippage_round_rub=slippage_round,
+            total_cash_round_rub=cash_round,
+            total_full_round_rub=full_round,
+            sl_distance_rub=sl_distance_rub,
+            c_R_cash=c_R_cash,
+            c_R=c_R,
+            stress_c_R=stress_c_R,
+            rule_ok=rule_ok,
+            contracts=int(contracts),
+        )

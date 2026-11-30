@@ -259,6 +259,10 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     stress = report.get("stress", {})
     lines.append("## Cost stress (PF_net by cash multiplier)")
     lines.append("")
+    lines.append("_PF_net over the engine trade-book (n "
+                 f"= {_fmt(counts.get('n_trades'))} "
+                 "incl. purged attribution); ``metrics_overall`` excludes purged._")
+    lines.append("")
     lines.append("| multiplier | PF_net | gross_profit | gross_loss | n_negative |")
     lines.append("|---|---|---|---|---|")
     for m, v in dict(stress).items():

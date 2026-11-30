@@ -1,0 +1,80 @@
+# Feature/dataset/config для шага 8 (бейзлайны). Спека: docs/architecture/features.md.
+# Все пути/имена читаются кодом; менять только через ADR/проверку.
+
+feature_set: F1            # уникальное имя набора признаков
+version: v1                # версия набора (новые фичи -> новый version)
+
+inputs:
+  run_id: RUN-20261128-211210-3fe426b
+  side: long
+  secids: [SiZ6, SRZ6, GZZ6, IMOEXF, CNYRUBF, USDRUBF]   # tradable-6 (ADR-0009)
+
+# --- PIT window / decision ---------------------------------------------------
+decision_time_utc: "15:55"          # базовый бар решения (шаг 7)
+window_utc_min: ["15:45", "16:05"]  # окно daily-канала (шаг 7)
+
+# --- Liquidity gate (roads.md §5), PIT ---------------------------------------
+liquidity_gate:
+  min_bars_day_before_decision: 5   # 1m-баров дня D с begin <= t0
+  min_daily_days: 1                 # завершённых дней (есть close[D-1])
+
+# --- Feature windows (горизонты) ---------------------------------------------
+feature_windows:
+  daily_returns: [1, 5, 20, 60]
+  vol_daily_windows: [5, 20]
+  parkinson_window: 5
+  garman_klass_window: 5
+  range_window: 5
+  vol_z_window: 20                  # скользящее окно для z ВОЛУМА
+  oi_z_window: 20
+  intraday_vol_5d: 5                # средн. внутридневной 1m-vol за 5 дней
+
+# --- Split / CV ----------------------------------------------------------------
+split:
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  test_fraction: 0.15
+  embargo_trading_days: 5
+walk_forward:
+  folds: 6
+  step: "1M"
+  min_train_fraction: 0.40
+
+# --- Веса ---------------------------------------------------------------------
+weights:
+  au: true              # average uniqueness (train, по t0/t1)
+  class_weights: true   # inverse-frequency внутри train
+  time_decay: false     # не используем на шаге 8 (спека §8)
+
+# --- Baseline-модели -----------------------------------------------------------
+models:
+  seed: 7              # детерминизм (numpy/sklearn/стоган-порядки)
+  logit:
+    enabled: true
+    C: 1.0
+    max_iter: 2000
+  xgb:
+    enabled: true
+    device: cuda           # fail-fast, если недоступно (RULES §6)
+    n_estimators: 600
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 5
+    reg_lambda: 1.0
+    eval_metric: aucpr
+    early_stopping: false  # фикс. число деревьев; настройка — WFCV, не test
+  calibration:
+    method: isotonic       # fallback: platt
+    min_pos_isotonic: 30   # положительных в OOF-train для isotonic
+  threshold:
+    target_trades_per_month: [6, 10]
+    min_precision: 0.70
+  test_holdout: true       # test НЕ трогаем на шаге 8 (ADR-0012); выбор — train/val
+
+# --- Куда писать ----------------------------------------------------------------
+paths:
+  datasets: data/processed/datasets
+  models: data/processed/models
+  reports: reports

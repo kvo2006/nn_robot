@@ -1,0 +1,32 @@
+# Конфигурация V2 ingest (PROJECT_PLAN_V2, T2). Вспомогательный слой к
+# configs/universe_v2.yaml (источник истины по семьям/префиксам/листингам).
+# Пути — относительные к корню проекта; секретов и абсолютных путей нет.
+universe_config: configs/universe_v2.yaml
+years: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+
+# Замороженный v1 лейк (переиспользуется в stage front; НЕ модифицируется).
+v1_daily_dirs:
+  - data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b
+v1_candles_dirs:
+  - data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b
+reuse_daily: true
+
+# 9 семейств, которых НЕТ в v1 лейке: их daily качаем в новый v2 лейк.
+# Остальные (Si, RI, BR, GD, SR, GZ, CR) переиспользуются из v1 через
+# front-слейку (в stage daily не трогаем).
+daily_families: [SV, EU, AF, LK, PT, PD, MMI, NA, SF]
+
+chunk_by: month
+split_on_page_limit: true
+
+# QA-гейт: минимальное покрытие 1m по (front-контракт, год).
+coverage_min: 0.95
+
+# Лимиты для smoke-запусков (null = без лимита; реальный прогон — полный).
+max_candidates_daily: null
+max_contracts_candles: null
+
+crosscheck:
+  sample_size: 5
+  days_per_sample: 5
+  max_diff_pct: 0.05

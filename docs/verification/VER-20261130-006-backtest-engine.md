@@ -8,7 +8,7 @@
 
 ## Ключевые факты для проверки (уже зафиксированы оркестратором)
 
-- `391 passed, 1 warning`, exit 0 (полный pytest).
+- `393 passed, 1 warning`, exit 0 (полный pytest).
 - Golden-кросс-чек (независимый probe): `cash_round=73.64`, `c_R_cash=0.089233566` (SL 1%), net_R A/B/C = +1.610766/−1.089234/−0.089234, net_rub = +1329.285/−898.890/−73.64, PF_net=1.3668, exp_R=0.1441, hit=1/3, `wilson(70,100)=0.6041`, `wilson(0,0)=None`.
 - Реальный прогон `scripts/backtest.py --run-id RUN-20261128-211210-3fe426b --side long` (выход 0):
   - always_long: n_cand=3779 (labels 2 575 146 → daily 3779), n_trades=468, hit=1.28% (0.0128), wilson_lb=0.0059, PF_net=0.962, exp_R=−0.0148, purged=4; skips {risk_budget_below_one_contract:738, cluster_occupied:1339, position_on_contract:1004, cost_rule_ok:226} — 4 категории.
@@ -17,6 +17,15 @@
   - `max_monthly_dd_pct` заполнен (always_long: overall −1.72%, train −0.03%, val −2.51%, test −0.31%).
 - Отчёты: `reports/backtest/RUN-20261128-211210-3fe426b/long/*.json|.md` (6 отчётов + manifest).
 - Причины пропуска нормализованы до стабильных кодов (движок режет строку по `:`); hit-rate бейзлайнов ~1% ожидаем (y-rate меток ~1%, это честный контроль, не цель шага 7).
+
+## MED-фиксы волны 1 (после A2 FAIL)
+
+- **reports.py**: `build_report_json` дополнен по спеке §8: `run.seed`, компактный `trades` (trade-book), `versions` (SHA256 исходников модулей), `sha.labels` получает manifest-хэш меток (передаётся CLI); timestamps сериализуются в ISO-строки (не `repr` pd.Timestamp). `render_markdown` выводит seed/trade-book/versions.
+- **CLI** `scripts/backtest.py`: передаёт `seed`, `labels_sha`, `module_versions` в отчёт.
+- **broker_sim.py/engine.py**: флаг `one_position_per_contract` реально передаётся в `block_reasons` (был мёртвым).
+- **test_metrics.py**: убрана тавтология `hit_rate == hit_rate` → проверка empirical-доли winning labels.
+- **Спека §7**: задокументировано, что `cash_multiplier` движка и `cost_sensitivity` не комбинируются.
+- Итог: **393 passed exit 0**; CLI-числа идентичны до/после фиксов (468 сделок, те же skip-категории).
 
 ## Пакет контекста для субагентов
 

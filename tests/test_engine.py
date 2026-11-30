@@ -523,6 +523,20 @@ def test_block_reasons_no_overlap_after_close() -> None:
     assert reasons == []
 
 
+def test_block_reasons_one_per_contract_false() -> None:
+    """one_per_contract=False lifts the same-secid block (spec config flag)."""
+    book = OpenBook()
+    add_position(book, "SiZ6", "currency", _ts("2020-01-01 15:55:00"),
+                 _ts("2020-01-03 15:55:00"), 1)
+    # Default (one_per_contract=True): same secid -> blocked on contract.
+    assert block_reasons(_ts("2020-01-02 09:00:00"), _ts("2020-01-04 09:00:00"),
+                         "SiZ6", "stock", book, 3) == ["position_on_contract"]
+    # Flag off: the contract check is skipped; cluster still binds.
+    assert block_reasons(_ts("2020-01-02 09:00:00"), _ts("2020-01-04 09:00:00"),
+                         "SiZ6", "stock", book, 3,
+                         one_per_contract=False) == []
+
+
 def test_purge_closed_removes_finished_positions() -> None:
     book = OpenBook()
     add_position(book, "A", "c1", _ts("2020-01-01"), _ts("2020-01-03"), 1)

@@ -221,6 +221,23 @@ def main(argv: list[str] | None = None) -> int:
         "baselines": chosen,
     }
 
+    import nn_robot.backtest as _bt
+    module_versions = {
+        "nn_robot.backtest": getattr(_bt, "__version__", "?"),
+    }
+    for _mod_name, _mod in (
+        ("costs", "src/nn_robot/backtest/costs.py"),
+        ("engine", "src/nn_robot/backtest/engine.py"),
+        ("metrics", "src/nn_robot/backtest/metrics.py"),
+        ("stress", "src/nn_robot/backtest/stress.py"),
+        ("baselines", "src/nn_robot/backtest/baselines.py"),
+        ("reports", "src/nn_robot/backtest/reports.py"),
+    ):
+        _p = PROJECT_ROOT / _mod
+        module_versions[f"nn_robot.backtest.{_mod_name}"] = (
+            _sha256_bytes(_p.read_bytes()) if _p.exists() else "missing"
+        )
+
     out_dir = reports_dir / args.run_id / args.side
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "manifest.json").write_text(
@@ -242,6 +259,9 @@ def main(argv: list[str] | None = None) -> int:
             report = build_report_json(
                 result, policy, overall, by_segment, stress,
                 config_sha=cfg_sha, git_sha=git_sha,
+                seed=seed if seed >= 0 else None,
+                labels_sha=manifest_sha,
+                module_versions=module_versions,
             )
             md = render_markdown(report)
             suffix = f"_seed{seed}" if seed >= 0 else ""

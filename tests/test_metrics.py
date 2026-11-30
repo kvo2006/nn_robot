@@ -146,8 +146,12 @@ def test_golden_si_metrics() -> None:
     # raw (pre-cost) values: mean r_multiple and PF over raw R values.
     assert m["expectancy_r_raw"] == pytest.approx((1.70 - 1.00 + 0.00) / 3.0)
     assert m["pf_raw"] == pytest.approx(1.70 / 1.00)
-    # hit raw == hit (label property, cost-invariant).
-    assert m["hit_rate"] == m["hit_rate"]
+    # hit rate equals the empirical fraction of winning labels (y == 1) --
+    # costs never change the label property, only the money.
+    assert m["hit_rate"] == pytest.approx(
+        sum(1 for t in trades if int(t.y) > 0) / len(trades),
+        abs=1e-15,
+    )
     # wilson small-sample bound exists and is below the point estimate.
     assert m["wilson_lb_95"] is not None and 0.0 < m["wilson_lb_95"] < (1.0 / 3.0) + 1e-12
 

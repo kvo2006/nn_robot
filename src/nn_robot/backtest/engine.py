@@ -350,6 +350,7 @@ class BacktestEngine:
                 book,
                 cfg.max_concurrent_positions,
                 one_per_cluster=cfg.one_per_cluster,
+                one_per_contract=cfg.one_position_per_contract,
             )
             if reasons:
                 skips.append((t0, secid, reasons[0]))

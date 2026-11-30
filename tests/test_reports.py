@@ -84,6 +84,10 @@ def build() -> tuple[dict, SimpleNamespace]:
         res._stress,
         config_sha="cfgsha9f",
         git_sha="1234abc",
+        seed=7,
+        labels_sha="labsha_abc",
+        module_versions={"nn_robot.backtest": "0.2.0",
+                         "nn_robot.backtest.engine": "e" * 64},
     )
     return report, res
 
@@ -91,9 +95,11 @@ def build() -> tuple[dict, SimpleNamespace]:
 def test_json_schema_all_keys() -> None:
     """Machine report has the mandatory sections and every segment/sha field."""
     report, res = build()
-    assert set(report) == {"run", "config", "counts", "metrics_overall",
-                           "metrics_by_segment", "stress", "sha"}
+    assert set(report) == {"run", "config", "counts", "trades",
+                           "metrics_overall", "metrics_by_segment",
+                           "stress", "sha", "versions"}
     assert report["run"]["baseline"] == "always_long"
+    assert report["run"]["seed"] == 7
     assert set(report["counts"]) == {"n_candidates", "n_trades",
                                      "n_skips_by_reason", "purged"}
     # counts: candidates >= trades; skips grouped by reason; purged from .segment.
@@ -103,9 +109,15 @@ def test_json_schema_all_keys() -> None:
         "contracts_zero": 1, "rule_ok_false": 2
     }
     assert set(report["metrics_by_segment"]) == {"train", "val", "test"}
+    # compact trade-book mirrors the executed trades (one row each).
+    assert len(report["trades"]) == len(res.trades)
+    assert set(report["trades"][0]) >= {
+        "secid", "cluster", "t0", "side", "contracts", "net_R", "net_rub",
+    }
     assert report["sha"]["config_sha"] == "cfgsha9f"
     assert report["sha"]["git_sha"] == "1234abc"
-    assert report["sha"]["labels"] == {"labels": "abc123", "counts": 2_575_146}
+    assert report["sha"]["labels"] == "labsha_abc"
+    assert report["versions"]["nn_robot.backtest"] == "0.2.0"
     # Fully JSON-serialisable (round-trips without a schema warning).
     assert json.loads(json.dumps(report)) == report
 
@@ -179,6 +191,26 @@ def test_markdown_empty_segments_and_skips() -> None:
     assert "_(no skips)_" in md
     for seg in ("train", "val", "test"):
         assert f"| {seg} | 0 |" in md
+
+
+def test_timestamps_serialize_as_iso() -> None:
+    """Trade-book timestamps must be ISO strings, not pd.Timestamp reprs."""
+    import pandas as pd
+
+    res = fake_result()
+    res.trades[0] = Tr(
+        t0=pd.Timestamp("2026-01-05 15:55:00+00:00"),
+        t1=pd.Timestamp("2026-01-05 17:00:00+00:00"),
+    )
+    report = rp.build_report_json(
+        res, "p", res._overall, res._by_seg, res._stress,
+        config_sha="c", git_sha="g",
+    )
+    row = report["trades"][0]
+    assert row["t0"] == "2026-01-05T15:55:00+00:00"
+    assert row["t1"] == "2026-01-05T17:00:00+00:00"
+    # And the whole report still round-trips through JSON.
+    assert json.loads(json.dumps(report)) == report
 
 
 def test_no_secrets_in_report_or_markdown() -> None:

@@ -83,12 +83,15 @@ def block_reasons(
     book: OpenBook,
     max_concurrent: int,
     one_per_cluster: bool = True,
+    one_per_contract: bool = True,
 ) -> list[str]:
     """Reasons why ``candidate`` cannot open; empty list means it can.
 
     Only *overlapping* positions are considered, so the function is correct
     whether or not ``purge_closed`` was called first. Reasons come in spec
     priority order: position_on_contract, cluster_occupied, max_concurrent.
+    ``one_per_contract`` gates the position_on_contract check (== the engine
+    config flag, spec section 5 step 1); ``one_per_cluster`` the cluster one.
     """
     if not isinstance(book, OpenBook):
         raise TypeError(f"book must be an OpenBook, got {book!r}")
@@ -102,7 +105,7 @@ def block_reasons(
         if _overlaps(candidate_t0, candidate_t1, p.t0, p.t1)
     ]
     reasons: list[str] = []
-    if any(p.secid == secid for p in overlapping):
+    if one_per_contract and any(p.secid == secid for p in overlapping):
         reasons.append(REASON_POSITION_ON_CONTRACT)
     if one_per_cluster and any(p.cluster == cluster for p in overlapping):
         reasons.append(REASON_CLUSTER_OCCUPIED)

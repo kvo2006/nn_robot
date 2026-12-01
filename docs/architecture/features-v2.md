@@ -84,7 +84,11 @@
 - `data/processed/features_v2/F2/v1/` (parquet per contract или единый + manifest)
   + `run.json` + отчёт `reports/features-F2-v1.json` (числа, drop-stats, сверка
   segment_counts с run.json labels, детерминизм-хеш).
-- Команда воспроизведения: `script features_v2.py` — в README/ARCH.
+- **Команда воспроизведения:** `.\scripts\run.ps1 scripts\features_v2.py --run-id RUN-<id> --out-root <dst>`
+  (пути по умолчанию — из `configs/features_v2.yaml`; для байт-сверки с эталоном задай
+  другой `--out-root` и сравни sha256 515 parquet с `manifest.json`). Фактическая команда
+  эталонного прогона: `.\scripts\run.ps1 scripts\features_v2.py --run-id RUN-20261201-154118`.
+  Идентичные входы → идентичные байты (детерминизм, две независимые сборки A1 — 515/515).
 
 ## 7. Критерии приёмки E1 (ДО test; test — только power-check)
 
@@ -97,8 +101,49 @@
 - test: НЕ выбираем; только проверка мощности n≥100 (3 898 решений в test → при
   4% ~156 сделок ≥100).
 
+### Контракт фич и калибровка (по VER-20261201-009, A4 MED1/MED2)
+
+- `train_gbdt` подаёт **РОВНО** `FEATURE_V2_NAMES` (40) + `cluster` + 4 `*_na`-флага.
+  В served-паркете есть и label-колонки (`r_multiple/barrier/is_timeout/is_gap_sl`,
+  `y/segment`) — подача всех 55 колонок = **протечка таргета/метаданных**.
+- y_rate нестационарен по сегментам: 11.4 % (train) → 10.5 % (val) → 9.3 % (test),
+  значимо (χ² p=0.0006; режим рынка по годам 8.0–14.6 %, rate test НИЖЕ, не завышен).
+  Калибровку считать **по сегментам** (ECE train/val/test отдельно), EV — по
+  фактическому test-rate; OOF train+val ECE≤0.05 может не переноситься на test.
+
 ## 8. Что НЕ входит в F2/v1
 
 - Sequences (для E2/E3 NN — отдельный store); turnover из T-Invest (нет в лейке —
   откладывается); терм-структура front/next (нет хранимого runner-up — зависит от
   `n_candidates`; отдельный EXP); VWAP-отклонение (value=0 для fьючерсов — v1-блокер).
+
+## Прил. A — аудит данных против спеки (E1-B, 2026-12-01, `.tmp/audit_f2/`)
+
+Независимая проверхка выполнимости на frozen-данных до обучения. **Вердикт: PASS
+(блокеров нет)**. Фактура (23 890 меток / front 28 843 / merged daily 1 129 secid):
+
+| # | Проверка | Результат |
+|---|---|---|
+| 1 | daily-комплектность | 0 меток без бара `< day`; min n_before=14 (warmup ATR); **гейт `min_daily_days=30`** — см. ниже про расхождение счётчиков |
+| 2 | ATR-QC | **23 890/23 890 = `atr_pct` точно** (rel 0.0) при очистке daily, **идентичной лейблеру** (drop NaN-OHLC placeholder-строк — они есть: MAU6:10, PTZ1:15 и т.п.) |
+| 3 | D-1 корректa | 0 меток с day == max(TRADEDATE); 0 на is_gap-днях front; 0 NaN days_to_expiry |
+| 4 | front/кластеры | 23 890/23 890 имеют front-запись; кластеры commodities 8 130/stocks 6 850/currency 4 475/index 4 435 (16 активов); **доля front-дней с daily-close = 1.0 у всех активов** (MMI 1216, CR 1165, NA 1073, SF 1399) → для G3-серий гейт не нужен |
+| 5 | 1m coverage<0.95 | **670 меток (2.8%)**: train 410 / val 169 / test 84 (MMI 428/595; halt-2022 пары; PT 24; BR 12) — относится только к G4 (`include_intraday=false` в v1) |
+| 6 | сплит | точное совпадение: rows 15 799/3 827/3 898, y 1 800/403/362, дни 1400/299/299, границы 2024-07-26/2025-09-26; excluded 366 |
+| 7 | PIT | OI(D)/front_switch(D) — конец дня, в фичи не входят (согласен); в G1–G3 нет CLOSE[D]/HIGH[D]/LOW[D], только OPEN[D] в gap_d0; gap_d0 PIT (OPEN известен к 10:00 MSK << 19:05 MSK); label day = naive midnight, TRADEDATE = naive date (0 с временем) — совпадают 1-в-1 |
+| 8 | contract_id==front secid | **0/23 890 расхождений** — G3-маппинг безопасен |
+
+### Счётчики гейта `min_daily_days=30` (аудит vs реализация)
+
+- Аудит E1-B считал бары `< day` в **raw merged daily**: 234 train-строки < 30.
+- Реализация `features_v2._normalize_daily` дропает NaN-OHLC placeholder-строки
+  (та же очистка, что у лейблера — без неё ATR-QC не сходится), затем `n_daily_closed`:
+  **403 insufficient_daily_days** (334 train / 62 val / 0 test), из них 7 пересекаются
+  с purge-сегментом → 396 уникальных сетевых дропов.
+- Разница 234 vs 334 объяснена семантикой очистки; test не задет (0 дропов).
+  Независимый переcчёт с той же очисткой — в VER-20261201-009 (A1).
+
+### Прочие находки (LOW/INFO)
+
+- 517 пустых daily-parquet в лейке (вне 523 контрактов меток) — код обязан пропускать.
+- 80 NaN-secid front-строк (все после 2026-11-11, вне label-диапазона) — дроп/assert.

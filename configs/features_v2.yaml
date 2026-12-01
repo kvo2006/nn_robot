@@ -1,0 +1,48 @@
+# F2 — feature store v2 (E1 GBDT baseline)
+
+# Дата: 2026-12-01
+# Спека: docs/architecture/features-v2.md
+# Входы (frozen): labels RUN-20261201-112000-b4cbe99, front RUN-20261201-062645-b199927,
+# daily-лейк merged v1+v2, contract_families.yaml
+
+features_v2:
+  # версия feature store (F2/v1 = daily-first; .../v1b добавляет G4 через ADR)
+  version: "F2/v1"
+  include_intraday: false        # G4 за 1m-coverage-гейтом, off в первой итерации
+
+  # daily окна (торговые дни)
+  daily_lookbacks: [1, 2, 5, 10, 21]
+  atr_period: 14
+  z_window: 21
+  corr_window: 21
+
+  # гейты (PIT, не зависят от сегмента)
+  min_daily_days: 30             # минимальная длина daily-истории до решения
+
+  # 1m-гейт для G4 (включается с include_intraday=true)
+  coverage_min: 0.95
+
+  # окно решения (UTC) — совпадает с labels_v2
+  decision_utc_time: "16:05"
+
+  # сплит (совпадает с labels v2 run.json)
+  split_fractions: [0.70, 0.15, 0.15]
+  purge_days: 7                  # = H frozen (1.5/3.0/H7)
+  embargo_days: 5
+
+  # веса
+  cls_weight_method: "balanced"  # классы взвешиваются обратно частоте (train only)
+
+  # входные пути (относительные, от корня проекта)
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  front_calendar: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  coverage_path: "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/qa/coverage.parquet"
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  contract_families: "configs/contract_families.yaml"
+  out_root: "data/processed/features_v2"
+  reports_root: "reports"

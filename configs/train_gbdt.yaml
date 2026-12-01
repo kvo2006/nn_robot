@@ -1,0 +1,84 @@
+# E1 GBDT baseline — конфиг обучения (spec docs/architecture/train-gbdt-e1.md, ADR-0016)
+# train/val/test фиксируются F2/v1 (frozen); здесь — параметры модели/калибровки/порога.
+
+train_gbdt:
+  seed: 7
+
+  # --- контракт фич (A4 MED1: строго 40 + cluster + 4 *_na) ---
+  # feature set берётся из run.json датасета (feature_list/40); здесь — явный assert-контракт
+  feature_meta_excluded:                          # никогда не фичи (из served-паркета)
+    - contract_id
+    - day
+    - decision_ts
+    - side
+    - y
+    - r_multiple
+    - barrier
+    - is_timeout
+    - is_gap_sl
+    - segment
+    - au
+    - cls_w
+    - n_daily_closed
+  feature_categorical_extra: ["cluster"]         # + 4 *_na флага по суффиксу
+
+  # --- веса (MED-3: пересчёт на отгейтченном train) ---
+  recompute_weights: true                         # au/cls_w из labels по [decision_ts, t1_ts]; stored тоже в отчёт
+
+  # --- purged WFCV (train-дни) ---
+  walk_forward:
+    folds: 6                                       # >= 6, expanding по торговым дням train
+    purge_trading_days: 7                          # = H frozen (1.5/3.0/H7)
+    embargo_trading_days: 5
+    min_train_fraction: 0.30                       # MED-4 (аудит B): фолд 1 вырожден (1 день/11 строк)
+                                                   #   -> фолды с train < 30% дней пропускаются/объединяются
+
+  # --- модели ---
+  xgb:
+    device: "cuda"                                 # fail-fast: нет CUDA -> RuntimeError (RULES 6)
+    n_estimators: 800
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 5.0
+    reg_lambda: 1.0
+    eval_metric: "aucpr"
+    early_stopping: true
+    early_stopping_eval_frac: 0.15                 # последние ~15% дней train (inner, не val/test)
+    deterministic_histogram: true
+  logit:
+    C: 1.0
+    max_iter: 2000
+
+  # --- калибровка (A4 MED2: ECE по сегментам) ---
+  calibration:
+    method: "isotonic"                             # platt fallback при малом n_pos
+    min_pos_isotonic: 30
+
+  # --- порог на val (каждая F2-строка = решение; density из val = 268.9 реш/мес) ---
+  threshold:
+    target_trades_per_month: [6, 10]               # лимит <= 10 сделок/мес
+    min_precision: 0.70                            # hit >= 0.70
+    max_selectivity: 0.0372                        # MED-3 (аудит B): 10/268.9 -> 4% дал бы 10.8>10
+    cost_r_max: 0.10                               # фильтр издержек (ADR-0015)
+    cost_ok_on_final: true                         # MED-2: cost_ok/median c_R на ИТОГОВОМ наборе после порога
+    ev_conditional_returns: true                   # MED-1: EV = p*E[r|1] - (1-p)*|E[r|0]| - c_median,
+                                                   #   E[r|1]~+2.00R / E[r|0]~-0.215R из frozen labels
+                                                   #   (расчёт в коде из r_multiple, НЕ хардкод); b_net не используется
+    ev_min_p_rule: false                           # EV>0 <=> p > (|E0|+c)/(E1+|E0|) ~ 0.129 при c=0.07
+
+  # --- сравнения ---
+  baselines:
+    always_long: true
+    random_seeds: [11, 17, 23, 29, 31]             # 5 сидов
+    random_population: "val"                       # только val (test не трогать)
+
+  # --- входные пути ---
+  features_dir: "data/processed/features_v2/F2/v1"
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  families_config: "configs/contract_families.yaml"
+  cost_config: "configs/backtest.yaml"             # блок costs (ADR-0010); при отсутствии — дефолты CostModel
+  out_root: "data/processed/models_v2"
+  version: "E1/v1"
+  reports_root: "reports"

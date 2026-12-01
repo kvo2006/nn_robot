@@ -99,13 +99,13 @@ def scene_row(ohlc: dict[int, tuple[float, float, float, float]],
 
 def test_config_defaults_match_yaml() -> None:
     c = LabelsV2Config.from_yaml()
-    assert c.k_sl == 2.0 and c.k_tp == 3.4 and c.h_trading_days == 3
+    assert c.k_sl == 1.5 and c.k_tp == 3.0 and c.h_trading_days == 7
     assert c.entry_slippage_bps == 2.0 and c.gap_slippage_bps == 10.0
     assert c.atr_period == 14
     assert c.window_utc_min == ["15:45", "16:05"]
     assert c.split_fractions == [0.70, 0.15, 0.15]
     assert c.embargo_days == 5 and c.purge_horizon == "H"
-    assert c.purge_trading_days() == 3  # purge = H
+    assert c.purge_trading_days() == 7  # purge = H (frozen 1.5/3.0/H7)
 
 
 def test_config_rejects_bad_values() -> None:
@@ -125,11 +125,12 @@ def test_config_rejects_bad_values() -> None:
 
 def test_sweep_config_defaults_match_yaml() -> None:
     s = SweepConfig.from_yaml()
-    assert s.k_sl_min == 1.5 and s.k_sl_max == 2.5
-    assert s.k_tp_min == 1.5 and s.k_tp_max == 3.0
-    assert s.h_min == 1 and s.h_max == 5
-    assert s.target_event_min == 0.08 and s.target_event_max == 0.15
-    assert s.min_b_net == 1.7 and s.cost_r_estimate == 0.05
+    assert s.k_sl_min == 1.5 and s.k_sl_max == 1.75
+    assert s.k_tp_min == 2.75 and s.k_tp_max == 3.25
+    assert s.h_min == 6 and s.h_max == 7
+    assert s.target_event_min == 0.09 and s.target_event_max == 0.15
+    assert s.min_b_net == 1.9 and s.cost_r_estimate == 0.05
+    assert s.min_cost_ok_share == 0.70
 
 
 def test_sweep_grid_within_ranges() -> None:
@@ -509,6 +510,37 @@ def test_sweep_selects_in_range_with_event_rate_logic() -> None:
     assert best.b_net >= s.min_b_net
     assert best.b_net == pytest.approx(linear_b_net(
         best.k_sl, best.k_tp, s.cost_r_estimate))
+
+
+def test_sweep_cost_filter_uses_only_cost_ok_rows() -> None:
+    """Cost-aware sweep: rate/EV on c_R-ok rows; low cost share is ineligible."""
+    days = fdays(400, "2025-01-01")
+    base = _label_fn(days, event_step=8)
+
+    def fn(k_sl: float, k_tp: float, h: int) -> pd.DataFrame:
+        df = base(k_sl, k_tp, h)
+        # Half the rows fail the engine c_R filter; all positives are in the
+        # failing half -> cost-aware event rate must be 0, not 8%.
+        n = len(df)
+        fail = np.arange(n) % 2 == 0
+        df["c_R"] = np.where(fail, 0.20, 0.05)
+        df["c_R_cash"] = np.where(fail, 0.08, 0.02)
+        df["cost_ok"] = ~fail
+        df.loc[fail, "y"] = 1
+        return df
+
+    s = SweepConfig(k_sl_min=1.5, k_sl_max=1.5, k_tp_min=2.5, k_tp_max=2.5,
+                    h_min=5, h_max=5, min_cost_ok_share=0.70,
+                    min_coverage=10)
+    report = run_sweep(fn, s, trade_days=days, embargo_days=5)
+    rec = report.records[0]
+    assert rec.cost_ok_share == pytest.approx(0.5, abs=0.01)
+    assert abs(rec.n_cost_ok - rec.coverage // 2) <= 1
+    assert rec.event_rate == 0.0          # positives are all cost-rejected
+    assert rec.eligible is False          # cost share < min_cost_ok_share
+    # b_net uses the actual median c_R of cost-ok rows, not the 0.05 estimate
+    assert rec.c_R_median == pytest.approx(0.05)
+    assert rec.b_net == pytest.approx(2.5 / 1.5 - 0.05)
 
 
 def test_sweep_never_uses_test() -> None:

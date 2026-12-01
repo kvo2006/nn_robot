@@ -25,8 +25,11 @@ import logging
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import yaml
 
+from nn_robot.backtest.costs import CostModel
 from nn_robot.data.front_v2 import load_daily_lake
 from nn_robot.data.ingest import make_run_id
 from nn_robot.data.labels_v2 import (
@@ -40,8 +43,11 @@ from nn_robot.data.transport import repo_git_sha
 logger = logging.getLogger("label_sweep")
 
 DEFAULT_CONFIG = Path("configs/labels_v2.yaml")
+DEFAULT_FAMILIES = Path("configs/contract_families.yaml")
 DEFAULT_PROCESSED = Path("data/processed/labels_v2")
 DEFAULT_REPORTS = Path("reports")
+# backtest.yaml daily turnover tier base (configs/costs.yaml tier_1_up_to_rub)
+DEFAULT_DAILY_TURNOVER = 5_000_000.0
 SIDES = {"long": 1, "short": -1}
 # full merged daily lake: frozen v1 + V2 ingest (later wins per SECID)
 DEFAULT_DAILY = [
@@ -55,6 +61,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         description="T3: barrier sweep on train+val (test untouched).")
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument("--families-config", default=str(DEFAULT_FAMILIES),
+                        help="family mpp/fee for the cost-aware c_R filter")
     parser.add_argument("--front", required=True)
     parser.add_argument("--daily-dir", action="append", default=[],
                         help="daily lake root(s); repeatable, later wins")
@@ -63,6 +71,55 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--reports-dir", default=None, type=Path)
     parser.add_argument("--verbose", action="store_true")
     return parser.parse_args(argv)
+
+
+def _load_families(path: str | Path) -> dict[str, tuple[float, float]]:
+    """family -> (money_per_point, buy_sell_fee) for the c_R filter (T3 audit)."""
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict) or "families" not in raw:
+        raise ValueError(f"{path}: expected top-level 'families'")
+    return {str(k): (float(v["mpp"]), float(v["fee"]))
+            for k, v in raw["families"].items()}
+
+
+def _attach_costs(df: pd.DataFrame, sec2asset: dict[str, str],
+                  families: dict[str, tuple[float, float]],
+                  cost_model: CostModel) -> pd.DataFrame:
+    """Attach ``c_R``/``c_R_cash``/``cost_ok`` (engine filter) to label rows.
+
+    Historical ISS specs are unavailable for expired contracts, so the family
+    multiplier/fee (configs/contract_families.yaml) is used as a documented
+    approximation; the final serving check uses per-contract specs.
+    """
+    if not len(df):
+        return df
+    out = df.copy()
+    assets = out["contract_id"].astype(str).map(sec2asset)
+    mpp = assets.map(lambda a: families.get(a, (float("nan"), float("nan")))[0]).astype(float)
+    fee = assets.map(lambda a: families.get(a, (float("nan"), float("nan")))[1]).astype(float)
+    entry = out["entry"].astype(float)
+    sl = out["sl"].astype(float)
+    notional = entry * mpp
+    sl_dist = (entry - sl).abs() * mpp
+
+    # Exact vectorised mirror of CostModel.breakdown for contracts=1,
+    # additional_list=False, daily_turnover at tier-1:
+    #   cash = 2*(notional*tier_pct/100 + fee); slippage = notional*(entry+stop)bps/1e4
+    #   c_R = (cash + slippage) / sl_distance; rule_ok = c_R <= max_cost_r
+    cfg = cost_model.config
+    tier = cost_model.tier_pct(DEFAULT_DAILY_TURNOVER) / 100.0
+    slip_bps = cfg.entry_bps + cfg.stop_market_bps
+    cash = 2.0 * (notional * tier + fee)
+    c_r = (cash + notional * slip_bps / 10000.0) / sl_dist
+    c_cash = cash / sl_dist
+    valid = np.isfinite(mpp) & np.isfinite(fee) & np.isfinite(c_r) & (sl_dist > 0)
+    c_r = np.where(valid, c_r, np.nan)
+    c_cash = np.where(valid, c_cash, np.nan)
+    ok = valid & (c_r <= float(cfg.max_cost_r))
+    out["c_R"] = c_r
+    out["c_R_cash"] = c_cash
+    out["cost_ok"] = ok
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -85,6 +142,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     daily_dirs = [Path(p) for p in args.daily_dir] or list(DEFAULT_DAILY)
     lake = load_daily_lake(daily_dirs)
+    families = _load_families(args.families_config)
+    cost_model = CostModel()
+    sec2asset = dict(zip(front["secid"].astype(str), front["asset"].astype(str)))
     trade_days = pd.to_datetime(front["day"]).dt.normalize().unique()
     side = SIDES[args.side]
 
@@ -103,8 +163,12 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 if len(df):
                     frames.append(df)
-        return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
-            columns=["day", "y", "r_multiple", "contract_id", "h"])
+        if not frames:
+            return pd.DataFrame(
+                columns=["day", "y", "r_multiple", "contract_id", "h",
+                         "c_R", "c_R_cash", "cost_ok"])
+        return _attach_costs(pd.concat(frames, ignore_index=True),
+                             sec2asset, families, cost_model)
 
     report = run_sweep(
         label_fn, sweep_cfg, trade_days=trade_days,
@@ -129,7 +193,10 @@ def main(argv: list[str] | None = None) -> int:
                                   sweep_cfg.target_event_max],
             "min_b_net": sweep_cfg.min_b_net,
             "min_coverage": sweep_cfg.min_coverage,
-            "evaluated_on": "train+val (test masked out)",
+            "min_cost_ok_share": sweep_cfg.min_cost_ok_share,
+            "cost_model": "full CostModel c_R (cash+slippage), c_R<=0.10",
+            "families_config": str(args.families_config),
+            "evaluated_on": "train+val cost-ok rows (test masked out)",
         },
     }
     out_json = reports_dir / f"label-sweep-{run_id}.json"
@@ -143,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
             f"- event_rate={b.event_rate:.4f} (target "
             f"{sweep_cfg.target_event_min:.2f}..{sweep_cfg.target_event_max:.2f})",
             f"- b_net={b.b_net:.4f} (>= {sweep_cfg.min_b_net}), ev_net={b.ev_net:.4f}",
+            f"- cost_ok_share={b.cost_ok_share:.3f} (>= {sweep_cfg.min_cost_ok_share}), "
+            f"c_R_median={b.c_R_median:.4f}, n_cost_ok={b.n_cost_ok}",
             f"- coverage(train+val)={b.coverage}",
             f"- year stability (max-min)={b.year_stability:.4f}",
             "",
@@ -170,6 +239,9 @@ def _fmt_record(r, full: bool = False) -> dict:
         "b_net": round(r.b_net, 6), "coverage": r.coverage,
         "event_rate": round(r.event_rate, 6), "ev_net": round(r.ev_net, 6),
         "eligible": r.eligible,
+        "cost_ok_share": round(float(r.cost_ok_share), 6),
+        "n_cost_ok": int(r.n_cost_ok),
+        "c_R_median": round(float(r.c_R_median), 6),
     }
     if full:
         base.update({

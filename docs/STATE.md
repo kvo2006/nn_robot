@@ -71,7 +71,13 @@
   - [x] Спека [front-universe.md](architecture/front-universe.md) + `configs/universe_v2.yaml` (16 семейств, реальные secid-префиксы).
   - [x] `src/nn_robot/data/front_v2.py` (roll max-OI/fallback volume, неделя экспирации, `days_to_expiry`, `is_gap`, coverage 1m) + `scripts/build_front_universe.py` + `tests/test_front_v2.py` (10 passed); полный pytest **457 passed**.
   - [x] Прогон на v1-лейке `RUN-20261130-201034-60f3316`: **13 152 front-строки, 7 семейств** (Si/RI/BR/GD/SR/GZ/CR), 274 контракта, 35 gap-дней; **покрытие 1m 151/320 (47%) ≥0.95** — половина front-контрактов без 1m.
-  - [ ] **Скоуп T2:** daily+1m для 9 недостающих семейств (SV, EU, AF, LK, PT, PD, MMI, NA, SF) + 1m для front-контрактов без свечей → пересборка T1 на полном лейке (QA-гейты §2.4).
+  - [x] **T1 на полном лейке `RUN-20261201-062645-b199927`:** daily = v1 + v2 (later-wins) → **28 843 front-строки / 16 семейств / 523 контракта / 80 gap-дней (0.28%)**, coverage pairs **624/624** (100% с ≥1 1m-днём), диапазон 2019-01-10…2026-11-30, config_hash `42dd7f1a…`.
+- [x] **Фаза 2 (V2), T2 (ISS-ингест для front-universe) — реальный прогон + QA завершены на `wip/phase2-v2`:**
+  - [x] `src/nn_robot/data/ingest_v2.py` (6 стейджей: resolve/daily/specs/front/candles/qa) + `scripts/ingest_front.py` + `configs/ingest_v2.yaml` + `tests/test_ingest_v2.py`.
+  - [x] Прогон `RUN-20261130-214437-b199927`: resolve **1404** кандидата, daily **768** контрактов (9 семейств вне v1), candles **523/523** (7 488 чанков, 0 ошибок), specs 63/759 `metadata_not_served` (исторические не в listing, expiry из daily).
+  - [x] **QA PASS с задокументированными исключениями:** crosscheck ISS↔T-Invest **5/5 ok** (max diff 0.00%, n_common 2 964–6 052 мин; фикс декода Quotation `{units,nano}`); duplicate_begin **0** (фикс чтения canonical `1m.parquet`); ohlc_violations **4** (дефектная минута ISS 2022-04-27 10:27 у GZM2/SFM2/SRU2/SiM2 — не пайплайн); coverage 1m <0.95 — **28 пар** (MA-семья near-illiquid → liquidity-гейт; H2-2022 = halt торгов 2022-02-28…03-23 — рыночный факт; PTU2 — тонкая ликвидность).
+  - [x] Детерминизм подтверждён; полный pytest **506 passed exit 0** (с регрессионными тестами на оба QA-фикса и object-day concat).
+  - [x] **T3 завершён (ADR-0015):** cost-aware sweep `sweep-ext-20261201-2` (12 комбо; `c_R≤0.10`, cost_ok≥0.70, rate 9–15%, b_net≥1.9, H≤7) → **ровно 1 eligible: k_sl=1.5, k_tp=3.0, H=7** (rate 10.25%, b_net 1.937, EV +0.0103R, cost_ok 72.3%). Frozen labels `RUN-20261201-112000-b4cbe99`: 523 контракта, **23 890 меток, y_rate 10.9%, timeout 53.4%**; train 15 799/1 800, val 3 827/403, **test 3 898/362** (2025-10-03…2026-11-11). 1.25 отклонён (`c_R>0.10`, EV<0), H8 — capacity. Следующий шаг — E1 GBDT.
 
 ## 3. Проверенные факты
 
@@ -104,7 +110,7 @@
 
 1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **шаг 8 (features/dataset + baseline-модели) реализован, NO_GO** — см. §2 и ADR-0013.
 2. **Модели:** обучены logit и XGB-GPU (F1/v1 long), оба NO_GO (precision 1.6–1.8% на val, test без событий); purged CV работает; **нейросети не запускаются** до снятия блокера test/сплита.
-3. **Диагноз v1 (ADR-0013) → решение V2 (ADR-0014):** test без событий и row-count сплит были следствием снимка tradable-6 и минутных меток. V2: rolling front 2019–2026 (15–20 инструментов), одно решение в день, time-based split, sweep барьеров на train/val. Это **рабочий путь к G7**, а не блокер. Первые шаги — T1–T3 (§5).
+3. **Диагноз v1 (ADR-0013) → решение V2 (ADR-0014):** test без событий и row-count сплит были следствием снимка tradable-6 и минутных меток. V2: rolling front 2019–2026 (16 инструментов), одно решение в день, time-based split, sweep барьеров на train/val. Это **рабочий путь к G7**, а не блокер. **T1/T2 закрыты** (front 28 843/16 семейств, ISS QA PASS с задокументированными исключениями; см. §2); **T3 в работе** (default-метки 25 978/1.82%, sweep на train/val).
 4. **Данные:** MOEX ISS отдаёт `value=0` для 1m-фьючерсов → `vwap_dev_d0` полностью NaN (logit отбрасывает, XGB игнорирует), `vwap_dev_na` константа; исправление — новый feature set v2/другой источник.
 5. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
 6. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
@@ -143,8 +149,8 @@
 6. ✅ ~~Реализовать cost/slippage model (комиссии, сборы, GO, 0.4% риск) и golden-тест на Si~~ — **готово** (ADR-0010, `backtest/{costs,sizing}.py`, 314 passed, golden Si совпадает с планом §2.3; VER-20261130-005 6/6 PASS, merged в main).
 7. ✅ ~~Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test~~ — **готово** (движок + always_long/momentum/random-контроль + метрики/стресс/отчёты; golden §9 совпал; VER-20261130-006 6/6 PASS, merged в main; GBDT → шаг 8).
 8. ✅ ~~Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009)~~ — **готово на `wip/phase2-baselines`, NO_GO**: F1/v1 (2 495 422), logit+XGB-GPU, daily-порог, интеграция с движком, отчёты, model cards, EXP-20261130-001; pytest **447 passed**.
-9. ✅ ~~**T1 (V2):** `scripts/build_front_universe.py` + `configs/universe_v2.yaml` → front-календарь 2019–2026 по 12 базовым инструментам (OI/volume), отчёт покрытия 1m по контрактам/годам~~ — **готово (первый прогон `RUN-20261130-201034-60f3316`, 7 семейств из 16 в v1-лейке; 47% пар «контракт-год» с покрытием ≥0.95)**; скоуп daily+1m для 9 недостающих семейств → T2.
-10. **T2–T3 (V2):** ingest 1m/daily/specs для front-контрактов (ISS + T-Invest history-data fallback/turnover), QA-гейты; затем `labels_daily` + sweep `k_sl/k_tp/H` на train/val (цель 8–15% событий) и freeze меток. После этого — E1 GBDT → E2 TCN → E3 Transformer → E4/E5/E6. Детали и недельный план — `PROJECT_PLAN_V2.md`.
+9. ✅ ~~**T1 (V2):** `scripts/build_front_universe.py` + `configs/universe_v2.yaml` → front-календарь 2019–2026 по 12 базовым инструментам (OI/volume), отчёт покрытия 1m по контрактам/годам~~ — **готово (полный лейк `RUN-20261201-062645-b199927`: 28 843 front-строки / 16 семейств / 523 контракта; первый прогон на v1 — 7 семейств, 47% пар)**.
+10. **T2–T3 (V2):** ~~ingest 1m/daily/specs (ISS + T-Invest fallback), QA-гейты~~ — **готово (`RUN-20261130-214437-b199927`, QA PASS с исключениями)**; ~~sweep + freeze меток~~ — **готово (ADR-0015, frozen 1.5/3.0/H7, `RUN-20261201-112000-b4cbe99`, 23 890 меток, test 3 898/362)**. **Следующий шаг — E1 GBDT** на frozen labels (пакет: features F2 + purged WFCV), затем E2 TCN → E3 Transformer → E4/E5/E6. Детали — `PROJECT_PLAN_V2.md`.
 
 ## 6. Принятые решения
 
@@ -162,6 +168,7 @@
 - [ADR-0012](decisions/ADR-0012-baselines-step8.md) — обучение на полной популяции; test не трогается на шаге 8.
 - [ADR-0013](decisions/ADR-0013-test-segment-infeasible.md) — test без событий + row-count сплит → диагноз v1; расширение истории/rolling front + time-based split (**предложено**).
 - [ADR-0014](decisions/ADR-0014-plan-v2-rolling-universe-daily-labels.md) — **действующий план V2:** rolling front 2019–2026, дневные метки, time-based split, ансамбль E1–E6 (**принято**).
+- [ADR-0015](decisions/ADR-0015-cost-aware-barriers-freeze.md) — **frozen барьеры 1.5/3.0/H7** по cost-aware sweep; 1.25 отклонён (`c_R>0.10`), H8 — capacity (**принято**).
 
 ## 7. Ссылки
 

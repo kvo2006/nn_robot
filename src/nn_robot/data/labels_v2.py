@@ -139,19 +139,23 @@ class SweepConfig(BaseModel):
     """
 
     k_sl_min: float = Field(default=1.5, gt=0.0)
-    k_sl_max: float = Field(default=2.5, gt=0.0)
-    k_sl_step: float = Field(default=0.5, gt=0.0)
-    k_tp_min: float = Field(default=1.5, gt=0.0)
-    k_tp_max: float = Field(default=3.0, gt=0.0)
-    k_tp_step: float = Field(default=0.5, gt=0.0)
-    h_min: int = Field(default=1, ge=1)
-    h_max: int = Field(default=5, ge=1)
-    target_event_min: float = Field(default=0.08, ge=0.0, le=1.0)
+    k_sl_max: float = Field(default=1.75, gt=0.0)
+    k_sl_step: float = Field(default=0.25, gt=0.0)
+    k_tp_min: float = Field(default=2.75, gt=0.0)
+    k_tp_max: float = Field(default=3.25, gt=0.0)
+    k_tp_step: float = Field(default=0.25, gt=0.0)
+    h_min: int = Field(default=6, ge=1)
+    h_max: int = Field(default=7, ge=1)
+    target_event_min: float = Field(default=0.09, ge=0.0, le=1.0)
     target_event_max: float = Field(default=0.15, ge=0.0, le=1.0)
-    min_b_net: float = Field(default=1.7, gt=0.0)
+    min_b_net: float = Field(default=1.9, gt=0.0)
     cost_r_estimate: float = Field(default=0.05, ge=0.0)
     min_coverage: int = Field(default=10, ge=1)
     min_year_samples: int = Field(default=5, ge=1)
+    #: Доля train+val решений, проходящих фактический cost-фильтр ``c_R <= max_cost_r``.
+    #: Если в labels есть ``cost_ok``/``c_R``/``c_R_cash`` (cost-aware sweep), метрики
+    #: считаются только по cost-ok строкам, а ``b_net = k_tp/k_sl - median(c_R)``.
+    min_cost_ok_share: float = Field(default=0.70, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def _validate(self) -> "SweepConfig":
@@ -676,12 +680,15 @@ class SweepRecord:
     h: int
     b_net: float
     coverage: int  # labeled decisions on train+val
-    event_rate: float  # y=1 share on train+val daily candidates
-    ev_net: float  # mean r_multiple (net of slippage) - cost_r_estimate
+    event_rate: float  # y=1 share on cost-ok train+val daily candidates
+    ev_net: float  # mean net R (r_multiple - c_R_cash - cost estimate fallback)
     year_min: float
     year_max: float
     year_stability: float
     eligible: bool
+    cost_ok_share: float = 1.0  # share passing c_R <= max_cost_r
+    n_cost_ok: int = 0          # cost-ok decisions on train+val
+    c_R_median: float = 0.0     # median full cost in R (0 when cost columns absent)
 
 
 @dataclass(frozen=True)
@@ -729,18 +736,43 @@ def run_sweep(
         trm, vam, _ = split.masks(df["day"], purge_days=pur, embargo_days=embargo_days)
         sub = df[trm | vam]
         n = int(len(sub))
-        event_rate = float(sub["y"].mean()) if n else 0.0
-        if n and "r_multiple" in sub.columns:
-            rmean = float(sub["r_multiple"].mean())
+
+        # Cost-aware branch (T3 cost audit): labels may carry ``cost_ok``/``c_R``/
+        # ``c_R_cash`` from the script. Metrics are then measured only on rows
+        # that pass the engine's c_R <= max_cost_r filter, and b uses the actual
+        # median c_R -- otherwise the linear plan estimate is used (legacy tests).
+        if n and "cost_ok" in sub.columns:
+            ok = sub["cost_ok"].astype(bool).to_numpy()
+            cost_ok_share = float(ok.mean())
+            eval_df = sub.loc[ok]
         else:
+            cost_ok_share = 1.0 if n else 0.0
+            eval_df = sub
+        n_eval = int(len(eval_df))
+        event_rate = float(eval_df["y"].mean()) if n_eval else 0.0
+
+        if n_eval and "r_multiple" in eval_df.columns:
+            if "c_R_cash" in eval_df.columns:
+                ev_net = float((eval_df["r_multiple"] - eval_df["c_R_cash"]).mean())
+            else:
+                ev_net = float(eval_df["r_multiple"].mean()) - sweep.cost_r_estimate
+        elif n_eval:
             rmean = float(event_rate * (k_tp / k_sl) - (1.0 - event_rate))
-        ev_net = rmean - sweep.cost_r_estimate
-        b_net = linear_b_net(k_sl, k_tp, sweep.cost_r_estimate)
+            ev_net = rmean - sweep.cost_r_estimate
+        else:
+            ev_net = 0.0
+
+        if n_eval and "c_R" in eval_df.columns:
+            c_R_median = float(eval_df["c_R"].median())
+            b_net = k_tp / k_sl - c_R_median
+        else:
+            c_R_median = 0.0
+            b_net = linear_b_net(k_sl, k_tp, sweep.cost_r_estimate)
 
         year_min = year_max = year_stability = np.nan
-        if n:
-            yr = sub["day"].dt.year
-            grouped = sub.assign(_yr=yr)
+        if n_eval:
+            yr = eval_df["day"].dt.year
+            grouped = eval_df.assign(_yr=yr)
             sizes = grouped.groupby("_yr").size()
             keep = sizes[sizes >= sweep.min_year_samples].index
             if len(keep):
@@ -753,12 +785,16 @@ def run_sweep(
             sweep.target_event_min <= event_rate <= sweep.target_event_max
             and b_net >= sweep.min_b_net
             and n >= sweep.min_coverage
+            and n_eval >= sweep.min_coverage
+            and cost_ok_share >= sweep.min_cost_ok_share
         )
         records.append(SweepRecord(
             k_sl=k_sl, k_tp=k_tp, h=h, b_net=b_net,
             coverage=n, event_rate=event_rate, ev_net=ev_net,
             year_min=year_min, year_max=year_max, year_stability=year_stability,
             eligible=eligible,
+            cost_ok_share=cost_ok_share, n_cost_ok=n_eval,
+            c_R_median=c_R_median,
         ))
 
     eligible = [r for r in records if r.eligible]

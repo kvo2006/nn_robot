@@ -16,5 +16,6 @@
 | [ADR-0012](ADR-0012-baselines-step8.md) | Обучающая популяция шага 8; test не трогается | принято |
 | [ADR-0013](ADR-0013-test-segment-infeasible.md) | Test без событий и row-count сплит — блокер G7; расширить историю/перейти на time-based split | предложено |
 | [ADR-0014](ADR-0014-plan-v2-rolling-universe-daily-labels.md) | План V2: rolling front 2019–2026, дневные метки, time-based split, ансамбль E1–E6 | принято |
+| [ADR-0015](ADR-0015-cost-aware-barriers-freeze.md) | Cost-aware выбор барьеров: frozen 1.5/3.0/H7; 1.25 отклонён по c_R, H8 — по capacity | принято |
 
 Новое решение — по шаблону `docs/templates/adr.md`. Решения не удаляются; изменённые помечаются «заменено» со ссылкой.

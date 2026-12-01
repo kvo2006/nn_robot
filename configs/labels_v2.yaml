@@ -4,9 +4,9 @@
 # Менять пороговые значения — только через ADR.
 
 labels_v2:
-  k_sl: 2.0                      # SL = entry * (1 - side*k_sl*ATR_pct(D-1))
-  k_tp: 3.4                      # TP = entry * (1 + side*k_tp*ATR_pct(D-1))
-  h_trading_days: 3              # вертикальный барьер H (стартовое; тюнинг на train/val)
+  k_sl: 1.5                      # FROZEN (ADR-0015, cost-aware sweep): 1.5/3.0/H7
+  k_tp: 3.0
+  h_trading_days: 7
   atr_period: 14                 # Wilder (RMA) по дневным барам, строго <= D-1 (PIT)
   entry_slippage_bps: 2          # entry = next open * (1 + side*entry_slippage_bps/1e4)
   gap_slippage_bps: 10           # гэп через SL: fill по open со сдвигом
@@ -17,19 +17,31 @@ labels_v2:
   embargo_days: 5                # первые 5 торговых дней сегмента после границы исключаются
   timeout_is_loss: true          # таймаут => y=0, но is_timeout=True (отдельный класс/вес)
 
-sweep:
+sweep:                           # ADR-0015: extended search + cost-aware rule + risk buffers
   k_sl_min: 1.5
-  k_sl_max: 2.5
-  k_sl_step: 0.5
-  k_tp_min: 1.5
-  k_tp_max: 3.0
-  k_tp_step: 0.5
-  h_min: 1
-  h_max: 5
+  k_sl_max: 1.75
+  k_sl_step: 0.25
+  k_tp_min: 2.75
+  k_tp_max: 3.25
+  k_tp_step: 0.25
+  h_min: 6
+  h_max: 7                       # H>7 отклонён: экспозиция >3 позиций при 8–10 сделках/мес
   h_step: 1
-  target_event_min: 0.08         # целевая событийность 8–15% на дневных кандидатах (§3)
+  target_event_min: 0.09         # буфер над минимумом 8% (план §3): mid-band
   target_event_max: 0.15
-  min_b_net: 1.7                 # b = k_tp/k_sl после издержек >= 1.7 (план §1/§2)
-  cost_r_estimate: 0.05          # linear-приближение round-trip cost в единицах R
+  min_b_net: 1.9                 # буфер над 1.7: E_net при p=0.7 остаётся >0.75R
+  cost_r_estimate: 0.05          # fallback, если в labels нет c_R/c_R_cash/cost_ok
+  min_cost_ok_share: 0.70        # >=70% train+val решений должны проходить c_R <= 0.10
   min_coverage: 10               # мин. число train+val решений для eligibility
   min_year_samples: 5            # мин. решений в году для стабильности по годам
+
+freeze:                          # ADR-0015, выбрано на train/val (test не использовался)
+  k_sl: 1.5
+  k_tp: 3.0
+  h_trading_days: 7
+  event_rate_cost_ok: 0.1025
+  b_net_cost: 1.93
+  ev_net_cost: 0.0103
+  cost_ok_share: 0.723
+  reason: "k_sl=1.25 отклонён (c_R>0.10 у ~40% решений, EV<0); H=8 отклонён (экспозиция >3 позиций)"
+

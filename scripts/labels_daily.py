@@ -160,7 +160,29 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:
+        summary = {"run_id": run_id, "side": args.side,
+                   "contracts": len(entries), "samples_total": 0}
         logger.warning("no labels produced; nothing written")
+
+    # run.json (RULES §10): no RNG -> seed=None; every field lives in the artifact dir.
+    run_doc = {
+        "run_id": run_id,
+        "side": args.side,
+        "git_sha": repo_git_sha(),
+        "config_hash": hashlib.sha256(
+            Path(args.config).read_bytes()).hexdigest() if Path(args.config).exists() else None,
+        "config": config.model_dump(),
+        "created_utc": manifest["created_utc"],
+        "seed": None,  # deterministic labeling, no randomness
+        "artifacts": {
+            "manifest": str(processed_root / "manifest.json"),
+            "run_json": str(processed_root / "run.json"),
+        },
+        "summary": summary,
+    }
+    (processed_root / "run.json").write_text(
+        json.dumps(run_doc, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
     return 0
 
 

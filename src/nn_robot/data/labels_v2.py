@@ -620,6 +620,48 @@ def day_axis_split(
     )
 
 
+def split_summary(
+    config: LabelsV2Config,
+    trade_days: Any,
+    labels: pd.DataFrame,
+) -> dict:
+    """Machine-readable 70/15/15 split summary for ``run.json`` (acceptance).
+
+    Pure bookkeeping: masks the labeled rows with the same purge/embargo the
+    pipeline applies (``purge = H``/``purge_horizon``, ``embargo_days``). It does
+    NOT touch label bytes and is not a labeling/parameter choice (test is only
+    reported, never selected on).
+    """
+    split = day_axis_split(
+        pd.to_datetime(np.asarray(trade_days)).normalize(),
+        train_fraction=float(config.split_fractions[0]),
+        validation_fraction=float(config.split_fractions[1]),
+        test_fraction=float(config.split_fractions[2]),
+    )
+    purge_days = (
+        config.h_trading_days if config.purge_horizon == "H"
+        else int(config.purge_horizon)
+    )
+    trm, vam, tem = split.masks(
+        labels["day"], purge_days=purge_days, embargo_days=config.embargo_days)
+    return {
+        "n_days_total": len(split.trade_days),
+        "n_days_train": split.n_train,
+        "n_days_val": split.n_val,
+        "n_days_test": split.n_test,
+        "boundary_train_val": str(pd.Timestamp(split.boundary_train_val).date()),
+        "boundary_val_test": str(pd.Timestamp(split.boundary_val_test).date()),
+        "purge_days": purge_days,
+        "embargo_days": config.embargo_days,
+        "rows_train": int(trm.sum()),
+        "rows_val": int(vam.sum()),
+        "rows_test": int(tem.sum()),
+        "y_train": int(labels.loc[trm, "y"].sum()),
+        "y_val": int(labels.loc[vam, "y"].sum()),
+        "y_test": int(labels.loc[tem, "y"].sum()),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Sweep (train+val only)
 # ---------------------------------------------------------------------------

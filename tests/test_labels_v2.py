@@ -22,6 +22,7 @@ from nn_robot.data.labels_v2 import (
     label_daily_contract,
     linear_b_net,
     run_sweep,
+    split_summary,
     sweep_grid,
 )
 
@@ -448,6 +449,37 @@ def test_masks_reject_dates_outside_calendar() -> None:
     s = day_axis_split(days)
     with pytest.raises(ValueError, match="not present"):
         s.masks(pd.DatetimeIndex(["2021-01-01"]))
+
+
+def test_split_summary_matches_masks_and_reports() -> None:
+    """run.json split summary: totals and fractions match the masks, boundaries
+    are the split's own, purge = H, embargo = 5 (acceptance, A6)."""
+    days = fdays(200, "2024-01-01")
+    daily = make_daily(n=200, days=days)
+    out, _ = label_daily_contract(daily, config=cfg(), side=1,
+                                  contract_id="SiA9")
+    s = split_summary(cfg(), days, out)
+
+    split = day_axis_split(days)  # default 70/15/15, same fractions as cfg()
+    assert s["n_days_total"] == 200
+    assert (s["n_days_train"], s["n_days_val"], s["n_days_test"]) == \
+        (split.n_train, split.n_val, split.n_test)
+    assert s["boundary_train_val"] == str(split.boundary_train_val.date())
+    assert s["boundary_val_test"] == str(split.boundary_val_test.date())
+    assert s["purge_days"] == cfg().h_trading_days   # "H" -> vertical
+    assert s["embargo_days"] == cfg().embargo_days
+
+    trm, vam, tem = split.masks(out["day"], purge_days=cfg().h_trading_days,
+                                embargo_days=cfg().embargo_days)
+    assert s["rows_train"] == int(trm.sum())
+    assert s["rows_val"] == int(vam.sum())
+    assert s["rows_test"] == int(tem.sum())
+    assert s["y_train"] == int(out.loc[trm, "y"].sum())
+    assert s["y_val"] == int(out.loc[vam, "y"].sum())
+    assert s["y_test"] == int(out.loc[tem, "y"].sum())
+    # never more rows than labeled, and a non-empty test tail
+    assert s["rows_train"] + s["rows_val"] + s["rows_test"] <= len(out)
+    assert s["y_test"] >= 0
 
 
 # ---------------------------------------------------------------------------

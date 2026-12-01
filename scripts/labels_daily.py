@@ -33,6 +33,7 @@ from nn_robot.data.labels_v2 import (
     LabelsV2Config,
     event_rate_table,
     label_daily_contract,
+    split_summary,
 )
 from nn_robot.data.transport import repo_git_sha, sha256_file, write_manifest
 
@@ -174,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
         "config": config.model_dump(),
         "created_utc": manifest["created_utc"],
         "seed": None,  # deterministic labeling, no randomness
+        "split": split_summary(config, front["day"], all_df) if frames else None,
         "artifacts": {
             "manifest": str(processed_root / "manifest.json"),
             "run_json": str(processed_root / "run.json"),

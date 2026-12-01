@@ -78,6 +78,7 @@
   - [x] **QA PASS с задокументированными исключениями:** crosscheck ISS↔T-Invest **5/5 ok** (max diff 0.00%, n_common 2 964–6 052 мин; фикс декода Quotation `{units,nano}`); duplicate_begin **0** (фикс чтения canonical `1m.parquet`); ohlc_violations **4** (дефектная минута ISS 2022-04-27 10:27 у GZM2/SFM2/SRU2/SiM2 — не пайплайн); coverage 1m <0.95 — **28 пар** (MA-семья near-illiquid → liquidity-гейт; H2-2022 = halt торгов 2022-02-28…03-23 — рыночный факт; PTU2 — тонкая ликвидность).
   - [x] Детерминизм подтверждён; полный pytest **506 passed exit 0** (с регрессионными тестами на оба QA-фикса и object-day concat).
   - [x] **T3 завершён (ADR-0015):** cost-aware sweep `sweep-ext-20261201-2` (12 комбо; `c_R≤0.10`, cost_ok≥0.70, rate 9–15%, b_net≥1.9, H≤7) → **ровно 1 eligible: k_sl=1.5, k_tp=3.0, H=7** (rate 10.25%, b_net 1.937, EV +0.0103R, cost_ok 72.3%). Frozen labels `RUN-20261201-112000-b4cbe99`: 523 контракта, **23 890 меток, y_rate 10.9%, timeout 53.4%**; train 15 799/1 800, val 3 827/403, **test 3 898/362** (2025-10-03…2026-11-11). 1.25 отклонён (`c_R>0.10`, EV<0), H8 — capacity. Следующий шаг — E1 GBDT.
+  - [x] **VER-20261201-008 (T1–T3) ЗАКРЫТ 6/6 PASS, merged в main:** A1 репро с нуля (T1 parquet байт-идентичен, **519/519** labels sha256 == manifest, sweep best 1.5/3.0/H7); A2 code-review (6 LOW, `_attach_costs`⇄`CostModel.breakdown` 1-в-1); A3 утечки (0 пересечений сплита, 0 необъяснимых roll, 0 меток на NaN-бар); A4 статистика (сплит 1400/299/299 дней, мощность test 113–141 сделок ≥100; MED: +0.0103R в пределах шума — z=1.22); A5 red-team (2 MED); A6 приёмка. Правки: `split_summary` в run.json frozen (split-сводка **rows 15 799/3 827/3 898, y 1 800/403/362**, границы 2024-07-26/2025-09-26, purge=H7, embargo=5; parquet байт-идентичны — 0 sha mismatch); pytest **508 passed exit 0**.
 
 ## 3. Проверенные факты
 
@@ -103,6 +104,7 @@
 | ISS TLS | с CA-bundle HTTPS 200 (без bundle — ошибка цепочки) | verified probe |
 | ISS история | минутные свечи с 2019 на проверенных контрактах, пагинация `start` | ISS candles/history |
 | Si-12.26 | цена 82 525 ₽, ГО 12 631,31 ₽, шаг 1 ₽, сбор 3,81 ₽/контракт | ISS securities |
+| Frozen labels V2 | `RUN-20261201-112000-b4cbe99`, 1.5/3.0/H7 (ADR-0015), 23 890 меток, test 3 898/362 (2025-10-03…2026-11-11); split в run.json | `data/processed/labels_v2/.../run.json` |
 
 ## 4. Открытые вопросы / блокеры
 
@@ -110,7 +112,7 @@
 
 1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **шаг 8 (features/dataset + baseline-модели) реализован, NO_GO** — см. §2 и ADR-0013.
 2. **Модели:** обучены logit и XGB-GPU (F1/v1 long), оба NO_GO (precision 1.6–1.8% на val, test без событий); purged CV работает; **нейросети не запускаются** до снятия блокера test/сплита.
-3. **Диагноз v1 (ADR-0013) → решение V2 (ADR-0014):** test без событий и row-count сплит были следствием снимка tradable-6 и минутных меток. V2: rolling front 2019–2026 (16 инструментов), одно решение в день, time-based split, sweep барьеров на train/val. Это **рабочий путь к G7**, а не блокер. **T1/T2 закрыты** (front 28 843/16 семейств, ISS QA PASS с задокументированными исключениями; см. §2); **T3 в работе** (default-метки 25 978/1.82%, sweep на train/val).
+3. **Диагноз v1 (ADR-0013) → решение V2 (ADR-0014):** test без событий и row-count сплит были следствием снимка tradable-6 и минутных меток. V2: rolling front 2019–2026 (16 инструментов), одно решение в день, time-based split, sweep барьеров на train/val. Это **рабочий путь к G7**, а не блокер. **T1/T2/T3 закрыты** (front 28 843/16 семейств, ISS QA PASS с документированными исключениями, frozen labels 1.5/3.0/H7; VER-20261201-008 **6/6 PASS, merged в main**; см. §2).
 4. **Данные:** MOEX ISS отдаёт `value=0` для 1m-фьючерсов → `vwap_dev_d0` полностью NaN (logit отбрасывает, XGB игнорирует), `vwap_dev_na` константа; исправление — новый feature set v2/другой источник.
 5. **Комиссии:** подтвердить, включены ли биржевые сборы в брокерскую комиссию (сбор за контракт 3,81 ₽ зафиксирован, но агрегация с комиссией брокера не проверена).
 6. **Налоги:** НДФЛ с финансового результата; включить в net-цель после консультации.
@@ -123,6 +125,13 @@
 - **always_long без side-фильтра** (baselines.py:128; engine.py:403) — корректно только для long-паркетов; для смешанных side нужен фильтр.
 - **max_concurrent не срабатывает никогда** (real count=0): 3 кластера + one_per_cluster структурно дают ≤3 позиции.
 - **cash_multiplier(engine)×cost_sensitivity(stress)=4×** достижимо программно; через CLI/YAML недостижимо (`from_yaml` не читает cash_multiplier, pinned=1.0) — добавить assert в cost_sensitivity при необходимости.
+
+### Медиум V2 T1–T3 (трекер E1, найдены A5 red-team, не блокируют merge)
+
+- **MED6 cost_ok под стрессом:** gate cost_ok≥0.70 (ADR-0015) держит base case 0.72307, но при slippage×1.2 / fee×1.1 → **0.665 < 0.70** — выбранное комбо 1.5/3.0/H7 в заявленных stress-допусках перестаёт быть eligible (25.7% строк c_R>0.10: GD/SF/Si/EU/NA). До E1: пересчитать/задокументировать чувствительность порога или зафиксировать его как stress-sensitive (не закрыт в движке — stress ×1.5/×2 уже есть).
+- **MED8 корреляция/селективность:** ~251 решений/мес и ~28 TP/мес без фильтра; крос-корреляция TP: CR-Si 0.73, EU-Si 0.70, CR-EU 0.67, NA-SF 0.51; ≥3 TP/день — 397 дней (20%). Для лимита ≤10 сделок/мес нужна селективность ≤4%; лимиты 3 позиции + 1/кластер гасят FX-тройку. Учесть на E1 (порог/отбор, correlation-cluster в модели).
+- **1m-coverage-гейт в F2:** coverage_1m ≥0.95 у 596/624 пар; 28 исключений (MMI 0.34–0.82 почти теряют 1m-признаки — 595 меток MMI, halt-пары, PTU2). Ликвидность/coverage-гейт для 1m-признаков — явный вход F2.
+- **LOW A5:** 465/28 763 битых daily-баров (1.6%, из них 460 all-NaN placeholder-строк в лейке) — метки их не читают; 293 метки (1.2%) имеют окно через no-data-день контракта — соответствует рынку; завести в daily-QA фильтр all-NaN placeholder-строк.
 
 ### Открытые LOW data-адаптеров (трекер cycle-1, не блокируют)
 
@@ -150,7 +159,7 @@
 7. ✅ ~~Реализовать event-driven backtest + baseline (always-long, momentum, GBDT); критерий pass = point >= 0.70 и Wilson LB >= 0.60, >= 100 сделок test~~ — **готово** (движок + always_long/momentum/random-контроль + метрики/стресс/отчёты; golden §9 совпал; VER-20261130-006 6/6 PASS, merged в main; GBDT → шаг 8).
 8. ✅ ~~Обучить baseline-модели на GPU, purged CV; feature-сборка датасета (liquidity-гейт ADR-0009)~~ — **готово на `wip/phase2-baselines`, NO_GO**: F1/v1 (2 495 422), logit+XGB-GPU, daily-порог, интеграция с движком, отчёты, model cards, EXP-20261130-001; pytest **447 passed**.
 9. ✅ ~~**T1 (V2):** `scripts/build_front_universe.py` + `configs/universe_v2.yaml` → front-календарь 2019–2026 по 12 базовым инструментам (OI/volume), отчёт покрытия 1m по контрактам/годам~~ — **готово (полный лейк `RUN-20261201-062645-b199927`: 28 843 front-строки / 16 семейств / 523 контракта; первый прогон на v1 — 7 семейств, 47% пар)**.
-10. **T2–T3 (V2):** ~~ingest 1m/daily/specs (ISS + T-Invest fallback), QA-гейты~~ — **готово (`RUN-20261130-214437-b199927`, QA PASS с исключениями)**; ~~sweep + freeze меток~~ — **готово (ADR-0015, frozen 1.5/3.0/H7, `RUN-20261201-112000-b4cbe99`, 23 890 меток, test 3 898/362)**. **Следующий шаг — E1 GBDT** на frozen labels (пакет: features F2 + purged WFCV), затем E2 TCN → E3 Transformer → E4/E5/E6. Детали — `PROJECT_PLAN_V2.md`.
+10. **T2–T3 (V2):** ~~ingest 1m/daily/specs (ISS + T-Invest fallback), QA-гейты~~ — **готово (`RUN-20261130-214437-b199927`, QA PASS с исключениями)**; ~~sweep + freeze меток~~ — **готово (ADR-0015, frozen 1.5/3.0/H7, `RUN-20261201-112000-b4cbe99`, 23 890 меток, test 3 898/362)**; verification [VER-20261201-008](verification/VER-20261201-008-T1T3-v2-data-and-labels.md) **6/6 PASS + merged в main**. **Следующий шаг — E1 GBDT** на frozen labels (пакет: features F2 + purged WFCV; вводные MED A5 — §4: cost_ok-чувствительность, 1m-coverage-гейт в F2, селективность ≤4%), затем E2 TCN → E3 Transformer → E4/E5/E6. Детали — `PROJECT_PLAN_V2.md`.
 
 ## 6. Принятые решения
 

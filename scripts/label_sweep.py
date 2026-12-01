@@ -32,6 +32,7 @@ from nn_robot.data.ingest import make_run_id
 from nn_robot.data.labels_v2 import (
     LabelsV2Config,
     SweepConfig,
+    label_daily_contract,
     run_sweep,
 )
 from nn_robot.data.transport import repo_git_sha
@@ -42,6 +43,11 @@ DEFAULT_CONFIG = Path("configs/labels_v2.yaml")
 DEFAULT_PROCESSED = Path("data/processed/labels_v2")
 DEFAULT_REPORTS = Path("reports")
 SIDES = {"long": 1, "short": -1}
+# full merged daily lake: frozen v1 + V2 ingest (later wins per SECID)
+DEFAULT_DAILY = [
+    Path("data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"),
+    Path("data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"),
+]
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -50,7 +56,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--front", required=True)
-    parser.add_argument("--daily-dir", required=True)
+    parser.add_argument("--daily-dir", action="append", default=[],
+                        help="daily lake root(s); repeatable, later wins")
     parser.add_argument("--side", default="long", choices=sorted(SIDES))
     parser.add_argument("--processed-dir", default=None, type=Path)
     parser.add_argument("--reports-dir", default=None, type=Path)
@@ -76,7 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     if not len(front):
         logger.error("front calendar is empty: %s", args.front)
         return 2
-    lake = load_daily_lake([args.daily_dir])
+    daily_dirs = [Path(p) for p in args.daily_dir] or list(DEFAULT_DAILY)
+    lake = load_daily_lake(daily_dirs)
     trade_days = pd.to_datetime(front["day"]).dt.normalize().unique()
     side = SIDES[args.side]
 

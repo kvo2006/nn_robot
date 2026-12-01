@@ -81,7 +81,7 @@ _MONTH_CODE_TO_N: dict[str, int] = {
 }
 
 # Interval string understood by the T-Invest MarketDataService candles endpoint.
-TINKOFF_1MIN = "1min"
+TINKOFF_1MIN = "1"  # REST enum CANDLE_INTERVAL_1_MIN; "1min" is not valid for the REST API
 
 STAGES: tuple[str, ...] = (
     "resolve", "daily", "specs", "front", "candles", "qa",
@@ -145,6 +145,28 @@ class IngestV2Config(BaseModel):
 # ---------------------------------------------------------------------------
 # Pure helpers
 # ---------------------------------------------------------------------------
+
+
+def _quotation_to_float(value: Any) -> float | None:
+    """Decode a T-Invest REST Quotation (``{"units", "nano"}``) to a float.
+
+    ``get_candles`` returns OHLC as Quotation objects; a raw dict would make
+    ``pd.to_numeric`` yield NaN and silently disable the ISS<->T-Invest
+    comparison. Plain numeric values pass through unchanged.
+    """
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        try:
+            units = float(value.get("units", 0))
+            nano = float(value.get("nano", 0))
+        except (TypeError, ValueError):
+            return None
+        return units + nano / 1_000_000_000.0
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _secid_ymd(secid: str) -> tuple[int, int] | None:
@@ -831,14 +853,28 @@ class IngestV2Run:
                 cand = root / secid
             if not cand.is_dir():
                 continue
-            df = None
-            for parquet in sorted(cand.rglob("*.parquet")):
+            # Read the canonical consolidated 1m.parquet when present. The
+            # monthly chunks mirror the same minutes, so concatenating both
+            # would count every `begin` twice and produce false duplicates.
+            # Fall back to monthly chunks only if the canonical file is
+            # missing/unreadable.
+            df: pd.DataFrame | None = None
+            one = cand / "1m.parquet"
+            if one.is_file():
                 try:
-                    frame = pd.read_parquet(parquet)
-                except Exception:  # noqa: BLE001 - skip unreadable chunks
-                    continue
-                df = frame if df is None else pd.concat([df, frame],
-                                                        ignore_index=True)
+                    df = pd.read_parquet(one)
+                except Exception:  # noqa: BLE001 - unreadable canonical file
+                    df = None
+            if df is None:
+                for parquet in sorted(cand.rglob("*.parquet")):
+                    if parquet.name == "1m.parquet":
+                        continue
+                    try:
+                        frame = pd.read_parquet(parquet)
+                    except Exception:  # noqa: BLE001 - skip unreadable chunks
+                        continue
+                    df = frame if df is None else pd.concat(
+                        [df, frame], ignore_index=True)
             if df is None or not len(df):
                 continue
             df = df.dropna(subset=["begin"]).copy()
@@ -886,9 +922,19 @@ class IngestV2Run:
         sample: list[str] = []
         if len(front):
             sub = front.dropna(subset=["secid"])
-            secids = sorted(set(sub["secid"].astype(str).tolist()))
+            # Sample the CURRENT front contracts first (most recent calendar
+            # day, stable order): T-Invest /Futures lists only live instruments,
+            # so expired historical contracts have no figi to compare against.
+            order: list[str] = []
+            seen: set[str] = set()
+            for _, row in sub.sort_values(
+                    ["day", "secid"], ascending=[False, True]).iterrows():
+                s = str(row["secid"])
+                if s not in seen:
+                    seen.add(s)
+                    order.append(s)
             sample = [
-                s for s in secids
+                s for s in order
                 if any((Path(d) / s).is_dir() or
                        (Path(d) / "candles" / s).is_dir()
                        for d in candle_dirs)
@@ -898,13 +944,16 @@ class IngestV2Run:
             self._plan("qa", f"cross-check {len(sample)} contracts via "
                        "T-Invest REST (get_candles)")
             return pd.DataFrame(columns=["secid", "status"])
-        if not sample or self._tinkoff is None:
-            for secid in sample:
-                rows.append({"secid": secid, "status": "no_tinkoff_client"})
+        if not sample:
             return pd.DataFrame(rows)
         try:
+            # Lazy init: a token may still be available from the environment
+            # even though the client was not injected at construction.
             futures = self._get_tinkoff().get_instruments_futures()
         except Exception as exc:  # noqa: BLE001 - per-stage isolation
+            for secid in sample:
+                rows.append({"secid": secid, "status": "no_tinkoff_client",
+                             "n_common": 0})
             self.failed.append({"secid": "tinkoff", "stage": "qa_crosscheck",
                                 "error": f"{type(exc).__name__}: {exc}"})
             return pd.DataFrame(rows)
@@ -936,8 +985,19 @@ class IngestV2Run:
             end_ts = iss["begin"].max()
             from_utc = end_ts - timedelta(days=int(cfg.days_per_sample))
             try:
-                tink = self._get_tinkoff().get_candles(
-                    figi, TINKOFF_1MIN, from_utc, end_ts)
+                # T-Invest caps a 1-minute GetCandles request to 1 day of
+                # data; slice the window into daily chunks and concatenate.
+                frames: list[pd.DataFrame] = []
+                cursor = from_utc
+                while cursor <= end_ts:
+                    piece = self._get_tinkoff().get_candles(
+                        figi, TINKOFF_1MIN, cursor,
+                        min(cursor + timedelta(days=1), end_ts))
+                    if piece is not None and len(piece):
+                        frames.append(piece)
+                    cursor += timedelta(days=1)
+                tink = (pd.concat(frames, ignore_index=True) if frames
+                        else pd.DataFrame())
             except Exception as exc:  # noqa: BLE001 - per-sample isolation
                 rows.append({"secid": secid, "status": "tinkoff_error",
                              "error": f"{type(exc).__name__}: {exc}"})
@@ -947,6 +1007,9 @@ class IngestV2Run:
                 continue
             tink = tink.dropna(subset=["time"]).copy()
             tink["time"] = pd.to_datetime(tink["time"], utc=True)
+            if "close" in tink.columns:
+                # T-Invest REST returns Quotation objects -> numeric float.
+                tink["close"] = tink["close"].map(_quotation_to_float)
             iss_m = iss[["begin", "close"]].copy()
             iss_m["begin"] = iss_m["begin"].dt.floor("min")
             tink_m = tink[["time", "close"]].copy()
@@ -977,8 +1040,13 @@ class IngestV2Run:
 
     def stage_qa(self, stop_on_error: bool = False) -> dict[str, Any]:
         """Coverage / OHLC / cross-check for the V2 front+candle lakes."""
-        candle_dirs = [d for d in (self._v1_candles_dirs() +
-                                   [self._candles_root()]) if d.is_dir()]
+        # OHLC/cross-check validate the freshly written V2 candle lake; the
+        # frozen v1 lake was independently QA'd in cycle-2 (VER-20261128-003).
+        # Coverage still scans both lakes so front days present only in v1 are
+        # counted for the (contract, year) coverage ratio.
+        cov_dirs = [d for d in (self._v1_candles_dirs() +
+                                [self._candles_root()]) if d.is_dir()]
+        candle_dirs = [d for d in [self._candles_root()] if d.is_dir()]
         if self.dry_run:
             try:
                 front = self._load_front_calendar()
@@ -991,7 +1059,7 @@ class IngestV2Run:
         qa_dir = self._qa_dir()
 
         qa_dir.mkdir(parents=True, exist_ok=True)
-        cov = coverage_report(front, candle_dirs,
+        cov = coverage_report(front, cov_dirs,
                               trading_calendar=front["day"]) \
             if len(front) else pd.DataFrame(columns=[
                 "secid", "year", "front_days", "days_with_1m", "coverage"])

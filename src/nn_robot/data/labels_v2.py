@@ -469,6 +469,9 @@ def event_rate_table(labels: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(
             columns=["contract_id", "month", "n", "n_tp", "event_rate"])
     df = labels.copy()
+    # day may degrade to object when empty frames were concatenated; coerce.
+    df["day"] = pd.to_datetime(df["day"], errors="coerce").dt.normalize()
+    df = df.dropna(subset=["day"])
     df["month"] = df["day"].dt.to_period("M")
     tbl = (
         df.groupby(["contract_id", "month"], sort=True)

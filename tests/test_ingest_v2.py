@@ -482,3 +482,69 @@ def test_run_writes_v2_run_json(tmp_path):
     doc = json.loads((run._v2_root() / "run.json").read_text(encoding="utf-8"))
     assert doc["run_id"] == "RUN-test-1234567"
     assert "candidates.parquet" in doc
+
+
+def test_quotation_to_float_decodes_rest_quotation():
+    """T-Invest REST candles carry OHLC as {units, nano}; the cross-check must
+    decode them to floats instead of letting pd.to_numeric(close) -> NaN."""
+    from nn_robot.data.ingest_v2 import _quotation_to_float
+    assert _quotation_to_float({"units": "3686", "nano": 200000000}) == 3686.2
+    assert _quotation_to_float({"units": 5, "nano": 500000000}) == 5.5
+    assert _quotation_to_float({"units": "-3", "nano": 0}) == -3.0
+    assert _quotation_to_float({"units": "1", "nano": "y"}) is None  # invalid nano
+    assert _quotation_to_float(12.5) == 12.5
+    assert _quotation_to_float("7") == 7.0
+    assert _quotation_to_float(None) is None
+    assert _quotation_to_float({"units": "x"}) is None
+    assert _quotation_to_float({"units": "x", "nano": 1}) is None
+
+
+def test_ohlc_invariants_no_false_duplicate_with_canonical_mirror(tmp_path):
+    """A contract whose canonical 1m.parquet is mirrored by monthly chunks must
+    NOT be flagged duplicate_begin: the QA read is scoped to the canonical file
+    (the monthly files hold the same minutes)."""
+    candles_root = (tmp_path / "data" / "raw" / "moex_iss_v2"
+                    / "RUN-test-1234567" / "candles")
+    candle_dir = candles_root / "SVZ9"
+    candle_dir.mkdir(parents=True, exist_ok=True)
+    rows = [
+        ["2019-01-02 10:00:00", 1.0, 1.1, 0.9, 1.05, 1, 1000.0],
+        ["2019-01-02 10:01:00", 1.05, 1.15, 0.95, 1.10, 2, 1000.0],
+        ["2019-01-03 10:00:00", 1.10, 1.20, 1.00, 1.15, 3, 1000.0],
+        ["2019-01-03 10:01:00", 1.15, 1.25, 1.05, 1.20, 4, 1000.0],
+        ["2019-01-04 10:00:00", 1.20, 1.30, 1.10, 1.25, 5, 1000.0],
+    ]
+    df = pd.DataFrame(rows, columns=CANDLE_COLUMNS)
+    df["begin"] = pd.to_datetime(df["begin"], utc=True)
+    df.to_parquet(candle_dir / "1m.parquet", index=False)               # canonical
+    df.to_parquet(candle_dir / "20190101-20190131.parquet", index=False)  # mirror
+    config = _config(tmp_path, daily_families=["SV"])
+    run = _run(config, tmp_path, iss_client=StubV2Iss(listing_specs={}))
+    viols = run._ohlc_invariants("SVZ9", [candles_root])
+    assert viols == []
+
+
+def test_ohlc_invariants_uses_canonical_even_when_mirror_has_extra(tmp_path):
+    """When the canonical 1m.parquet is clean but a stale monthly chunk adds a
+    bogus minute, the QA read (canonical only) stays clean -- the canonical file
+    is the single source of truth for the consolidated series."""
+    candles_root = (tmp_path / "data" / "raw" / "moex_iss_v2"
+                    / "RUN-test-1234567" / "candles")
+    candle_dir = candles_root / "SVZ9"
+    candle_dir.mkdir(parents=True, exist_ok=True)
+    rows = [
+        ["2019-01-02 10:00:00", 1.0, 1.1, 0.9, 1.05, 1, 1000.0],
+        ["2019-01-02 10:01:00", 1.05, 1.15, 0.95, 1.10, 2, 1000.0],
+        ["2019-01-03 10:00:00", 1.10, 1.20, 1.00, 1.15, 3, 1000.0],
+        ["2019-01-03 10:01:00", 1.15, 1.25, 1.05, 1.20, 4, 1000.0],
+        ["2019-01-04 10:00:00", 1.20, 1.30, 1.10, 1.25, 5, 1000.0],
+    ]
+    df = pd.DataFrame(rows, columns=CANDLE_COLUMNS)
+    df["begin"] = pd.to_datetime(df["begin"], utc=True)
+    df.to_parquet(candle_dir / "1m.parquet", index=False)
+    bad = df.iloc[[0]].copy()
+    bad.to_parquet(candle_dir / "stale_mirror.parquet", index=False)
+    config = _config(tmp_path, daily_families=["SV"])
+    run = _run(config, tmp_path, iss_client=StubV2Iss(listing_specs={}))
+    viols = run._ohlc_invariants("SVZ9", [candles_root])
+    assert viols == []

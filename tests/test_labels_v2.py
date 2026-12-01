@@ -568,3 +568,24 @@ def test_event_rate_table_monthly() -> None:
     assert tbl["n_tp"].sum() == int(lab["y"].sum())
     # rate in [0, 1]
     assert (tbl["event_rate"] >= 0).all() and (tbl["event_rate"] <= 1).all()
+
+
+def test_event_rate_table_tolerates_object_day_from_concat() -> None:
+    """Empty (len-0) frames leave ``day`` as object; concat of object+datetime
+    degenerates the column. event_rate_table must coerce instead of crashing."""
+    days = fdays(30, "2026-11-02")
+    lab = pd.DataFrame({
+        "day": [pd.Timestamp(d).normalize() for d in days],
+        "y": [1, 0] * 15,
+        "contract_id": ["SiA9"] * len(days),
+    })
+    lab["day"] = lab["day"].astype(object)  # emulate the pandas-3.0 concat bug
+    tbl = event_rate_table(lab)
+    assert tbl["n"].sum() == len(lab)
+    assert tbl["n_tp"].sum() == 15
+    # NaT rows (errors) are dropped, not counted
+    lab2 = lab.copy()
+    lab2["day"] = lab2["day"].astype("object")
+    lab2.loc[0, "day"] = None
+    tbl2 = event_rate_table(lab2)
+    assert tbl2["n"].sum() == len(lab2) - 1

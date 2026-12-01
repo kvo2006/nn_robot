@@ -42,6 +42,11 @@ SIDES = {"long": 1, "short": -1}
 DEFAULT_CONFIG = Path("configs/labels_v2.yaml")
 DEFAULT_PROCESSED = Path("data/processed/labels_v2")
 DEFAULT_REPORTS = Path("reports")
+# full merged daily lake: frozen v1 + V2 ingest (later wins per SECID)
+DEFAULT_DAILY = [
+    Path("data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"),
+    Path("data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"),
+]
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -52,8 +57,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--front", required=True,
                         help="front_calendar.parquet produced by build_front_universe.py")
-    parser.add_argument("--daily-dir", required=True,
-                        help="daily lake root: <root>/<SECID>.parquet")
+    parser.add_argument("--daily-dir", action="append", default=[],
+                        help="daily lake root(s); repeatable, later wins")
     parser.add_argument("--side", default="long", choices=sorted(SIDES))
     parser.add_argument("--processed-dir", default=None, type=Path)
     parser.add_argument("--reports-dir", default=None, type=Path)
@@ -78,7 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     if not len(front):
         logger.error("front calendar is empty: %s", args.front)
         return 2
-    lake = load_daily_lake([args.daily_dir])
+    daily_dirs = [Path(p) for p in args.daily_dir] or list(DEFAULT_DAILY)
+    lake = load_daily_lake(daily_dirs)
     if not lake:
         logger.error("daily lake empty: %s", args.daily_dir)
         return 2
@@ -107,7 +113,8 @@ def main(argv: list[str] | None = None) -> int:
                 "y_rate": float(df["y"].mean()) if len(df) else None,
             }
             entries.append(entry)
-            frames.append(df)
+            if len(df):
+                frames.append(df)
             logger.info("%s: labeled=%d atr_na=%d roll=%d y-rate=%s",
                         secid, meta["n_labeled"], meta["n_excluded_atr"],
                         meta["n_excluded_roll"], entry["y_rate"])
@@ -126,7 +133,9 @@ def main(argv: list[str] | None = None) -> int:
         min_ts=min((f["day"].min() for f in frames if len(f)), default=None),
         max_ts=max((f["day"].max() for f in frames if len(f)), default=None),
         sha256=hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
-        schema_version="2.0", git_sha=repo_git_sha(), **manifest,
+        schema_version="2.0", git_sha=repo_git_sha(),
+        overwrite=True,  # deterministic relabel with the same run_id is valid (A1 rerun)
+        **manifest,
     )
 
     if frames:

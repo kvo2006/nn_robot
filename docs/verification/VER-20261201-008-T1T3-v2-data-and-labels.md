@@ -5,7 +5,7 @@
   `configs/{universe_v2,ingest_v2,labels_v2}.yaml`), данные (T1 front-календарь,
   T2 ISS-лейк + QA, T3 labels_v2 + sweep k/k/H) — этап T1–T3 по `docs/PROJECT_PLAN_V2.md`
   (ADR-0014), ветка `wip/phase2-v2`.
-- **Git SHA:** `b4cbe99` (плюс финальные правки после sweep/freeze — фиксируется в записях)
+- **Git SHA:** `4737143` (freeze 1.5/3.0/H7) → финальные правки (split_summary, docs, verification) — `126ead2` (вся серия T1–T3: `e98054e..126ead2`)
 - **Автор (не проверяет):** opencode (оркестратор) — автор артефактов
 - **Оркестратор:** opencode + владелец (kvo2006)
 - **Критерии приёмки:**

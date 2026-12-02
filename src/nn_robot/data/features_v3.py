@@ -38,9 +38,10 @@ never changes the value at ``D`` (covered by the PIT tests).
 """
 from __future__ import annotations
 
+import math
 from datetime import date
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -52,6 +53,13 @@ from nn_robot.data.front_v2 import UniverseV2Config, family_of_secid
 # parents[0]=data, [1]=nn_robot, [2]=src, [3]=<project root>.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_FEATURES_V3_YAML = PROJECT_ROOT / "configs" / "features_v3.yaml"
+DEFAULT_MICROSTRUCTURE_V3_YAML = PROJECT_ROOT / "configs" / "microstructure_v3.yaml"
+
+# Number of nanoseconds in a civil UTC day.
+_DAY_NS = 86_400 * 10**9
+# Barndorff-Nielsen & Shephard bipower constant: mu1 = E|Z| = sqrt(2/pi), so the
+# BV estimator multiplies the adjacent-absolute return sum by mu1^-2 = pi/2.
+_BIPOWER_CONST = math.pi / 2.0
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +81,30 @@ CARRY_FRAME_COLUMNS: list[str] = [
     "roll_yield_ann", "cal_spread", "dte_norm_spread", "basis_slope",
     "carry_z_252", "carry_na",
 ]
+
+# --- M block (B2, microstructure 1m) --------------------------------------------
+# The 12 raw per-day microstructure metrics computed from a contract's 1m bars in
+# the PIT window ``[day 00:00 UTC, day 16:05 UTC)`` (bar begin < decision_ts).
+# Column order below is the schema order (determinism).
+MICRO_RAW_COLUMNS: list[str] = [
+    "rv_1m", "bv_1m", "jump_share",
+    "signed_volume_imbalance", "vwap_dev", "close_loc",
+    "amihud_intraday", "volume_share_last_hour", "open_range_break",
+    "bars_above_vwap_share", "max_abs_ret_z", "time_to_first_1pct_move",
+]
+# Trailing moving averages (PIT: window strictly before the decision day).
+MICRO_MA_WINDOWS: list[int] = [5, 10, 21]
+
+# Final label-aligned M table written by the CLI (identity + raw + MAs + flag).
+M_V3_SCHEMA: list[str] = (
+    ["contract_id", "day"]
+    + MICRO_RAW_COLUMNS
+    + [f"{c}_ma{w}" for c in MICRO_RAW_COLUMNS for w in MICRO_MA_WINDOWS]
+    + ["micro_na"]
+)
+
+# Per-(contract, day) intermediate raw frame (not the final table).
+MICRO_DAY_COLUMNS: list[str] = ["day", "n_bars", *MICRO_RAW_COLUMNS]
 
 _DAILY_REQUIRED = ("TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "OPENPOSITION")
 
@@ -119,6 +151,51 @@ class CarryV3Config(BaseModel):
         if not isinstance(raw, dict) or "features_v3" not in raw:
             raise ValueError(f"{cfg_path}: expected a top-level 'features_v3' key")
         return cls.model_validate(raw["features_v3"])
+
+
+class MicrostructureV3Config(BaseModel):
+    """Microstructure 1m block config (``configs/microstructure_v3.yaml``).
+
+    Paths live in the same section but are only used by the CLI; the pure module
+    reads the numeric knobs. Defaults mirror the committed config so a bare
+    :class:`MicrostructureV3Config` is a valid test config.
+    """
+
+    feature_set: str = "F3"
+    version: str = "M/v1"
+    block: str = "M"
+    # decision time (UTC) of the label rows -- bars with ``begin`` at this
+    # instant are NOT yet closed and are excluded (PIT, strict <).
+    decision_utc_time: str = "16:05"
+    # a day with fewer bars (begin < decision) is "thin" -> raw NaN + micro_na
+    min_bars_for_features: int = Field(default=30, ge=2)
+    # "last hour" length for volume_share_last_hour (minutes before decision)
+    last_hour_minutes: int = Field(default=60, ge=1)
+    # open range = first open_range_first_bars bars of the day window
+    open_range_first_bars: int = Field(default=30, ge=1)
+    # time_to_first_1pct_move threshold on |cumret from open|
+    pct_move: float = Field(default=0.01, gt=0.0)
+    # max_abs_ret_z: share of |r| > z_threshold * sigma
+    z_threshold: float = Field(default=3.0, gt=0.0)
+    # trailing moving averages (PIT: window strictly before the decision day)
+    ma_windows: list[int] = Field(default_factory=lambda: [5, 10, 21])
+    # input paths (used by scripts/features_v3.py only)
+    labels_dir: str = ""
+    candles_roots: list[str] = Field(default_factory=list)
+    out_root: str = "data/processed/features_v3"
+    reports_root: str = "reports"
+
+    @classmethod
+    def from_yaml(cls, path: Path | str | None = None) -> "MicrostructureV3Config":
+        """Load the ``microstructure_v3`` section of configs/microstructure_v3.yaml."""
+        import yaml
+
+        cfg_path = Path(path) if path is not None else DEFAULT_MICROSTRUCTURE_V3_YAML
+        raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict) or "microstructure_v3" not in raw:
+            raise ValueError(
+                f"{cfg_path}: expected a top-level 'microstructure_v3' key")
+        return cls.model_validate(raw["microstructure_v3"])
 
 
 # ---------------------------------------------------------------------------
@@ -460,11 +537,350 @@ def coverage_report(
     return pd.concat([g, total], ignore_index=True)
 
 
+# ---------------------------------------------------------------------------
+# M block (B2) -- microstructure 1m features
+# ---------------------------------------------------------------------------
+
+
+def _utc_hhmm_ns(hhmm: str) -> int:
+    """Offset in ns from UTC midnight of a ``"HH:MM"`` wall-clock string."""
+    try:
+        hour, minute = (int(x) for x in hhmm.split(":"))
+    except (ValueError, AttributeError) as exc:  # pragma: no cover - config error
+        raise ValueError(f"decision_utc_time must be 'HH:MM', got {hhmm!r}") from exc
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        raise ValueError(f"decision_utc_time out of range: {hhmm!r}")
+    return (hour * 60 + minute) * 60 * 10**9
+
+
+def micro_features_from_window(
+    open_b: Sequence[float],
+    high_b: Sequence[float],
+    low_b: Sequence[float],
+    close_b: Sequence[float],
+    volume_b: Sequence[float],
+    begin_off_ns: Sequence[int],
+    cfg: MicrostructureV3Config | None = None,
+) -> dict[str, float]:
+    """The 12 raw M metrics of one day's 1m window.
+
+    ``open_b/high_b/low_b/close_b/volume_b`` : OHLCV of the day's bars **with
+    ``begin`` strictly before the decision** (the caller is responsible for the
+    PIT slice); ``begin_off_ns`` : per-bar offset from the day's UTC midnight
+    (used for the ``volume_share_last_hour`` window). Arrays are the aligned,
+    begin-sorted window of day D; order is preserved (bar 0 = first bar).
+
+    Formulas (documented in ``configs/microstructure_v3.yaml``)::
+
+        r_t       = ln(close_t/close_{t-1})    # log returns on bars 1..n-1
+        rv_1m     = sum r_t^2
+        bv_1m     = (pi/2) * sum |r_t|*|r_{t-1}|   # BNS bipower, mu1=sqrt(2/pi)
+        jump_share = (rv - bv) / rv               # NaN on rv<=0; can be < 0
+        signed_volume_imbalance = sum(s_t*vol_t)/sum(vol_t)   # tick rule
+        vwap_dev  = close_last / vwap - 1         # vwap over the whole window
+        close_loc = clip((close_last - low_min)/(high_max - low_min), 0, 1)
+        amihud_intraday = mean(|r_t|/vol_t)       # ISS value=0 -> VOLUME-based
+        volume_share_last_hour = vol[last hour] / vol[window]
+        open_range_break = (close_last - mid_OR)/(high_OR - low_OR)
+        bars_above_vwap_share = mean(close_t > vwap)
+        max_abs_ret_z = mean(|r| > 3*sigma_r)     # heavy-tail/jump frequency
+        time_to_first_1pct_move = minute of first |close/open_0 - 1| >= 1%
+
+    Returns a dict of ``MICRO_RAW_COLUMNS``; a day with fewer than
+    ``min_bars_for_features`` bars yields all-NaN (the caller raises the
+    ``micro_na`` flag). Pure -- no I/O, no RNG.
+    """
+    cfg = cfg if cfg is not None else MicrostructureV3Config()
+    nan = float("nan")
+    out = {c: nan for c in MICRO_RAW_COLUMNS}
+    o = np.asarray(open_b, dtype=float)
+    h = np.asarray(high_b, dtype=float)
+    l = np.asarray(low_b, dtype=float)
+    c = np.asarray(close_b, dtype=float)
+    v = np.asarray(volume_b, dtype=float)
+    boff = np.asarray(begin_off_ns, dtype=np.int64)
+    n = len(c)
+    if n < int(cfg.min_bars_for_features) or len(h) != n or len(l) != n \
+            or len(o) != n or len(v) != n or len(boff) != n:
+        return out
+
+    # ---- log returns on bars 1..n-1 ----------------------------------------
+    with np.errstate(divide="ignore", invalid="ignore"):
+        logc = np.where(c > 0.0, np.log(np.where(c > 0.0, c, np.nan)), np.nan)
+    r = np.diff(logc)
+    rf = np.isfinite(r)
+
+    if rf.any():
+        rv = float(np.sum(r[rf] ** 2))
+        out["rv_1m"] = rv
+        # bipower over adjacent finite return pairs
+        pair_fin = rf[:-1] & rf[1:]
+        if pair_fin.any():
+            bv = _BIPOWER_CONST * float(
+                np.sum(np.abs(r[:-1][pair_fin]) * np.abs(r[1:][pair_fin])))
+            out["bv_1m"] = float(bv)
+            if rv != 0.0:
+                out["jump_share"] = float((rv - bv) / rv)
+
+    # ---- signed volume imbalance (tick rule, volume-weighted) ----------------
+    dc = np.diff(c)                              # len n-1
+    sig = np.sign(dc)
+    nz = np.flatnonzero(sig)
+    if len(nz):
+        pos = np.searchsorted(nz, np.arange(n - 1), side="right") - 1
+        carry = np.where(pos >= 0, sig[nz[np.clip(pos, 0, len(nz) - 1)]], 0.0)
+    else:
+        carry = np.zeros(max(n - 1, 0), dtype=float)
+    num = float(np.sum(carry * v[1:]))
+    den = float(np.sum(v[1:]))
+    if math.isfinite(num) and math.isfinite(den) and den != 0.0:
+        out["signed_volume_imbalance"] = float(np.clip(num / den, -1.0, 1.0))
+
+    # ---- vwap + vwap_dev + bars_above_vwap_share ------------------------------
+    vs = float(np.sum(v))
+    if math.isfinite(vs) and vs != 0.0:
+        typ = (h + l + c) / 3.0
+        vwap = float(np.sum(typ * v)) / vs
+        if math.isfinite(vwap) and vwap > 0.0:
+            out["vwap_dev"] = float(c[-1] / vwap - 1.0)
+        out["bars_above_vwap_share"] = float(np.mean(
+            np.isfinite(c) & (c > vwap))) if np.isfinite(c).any() else nan
+
+    # ---- close_loc -------------------------------------------------------------
+    hi = float(np.nanmax(h)); lo = float(np.nanmin(l))
+    rng = hi - lo
+    if math.isfinite(rng) and rng > 0.0 and np.isfinite(c[-1]):
+        out["close_loc"] = float(np.clip((float(c[-1]) - lo) / rng, 0.0, 1.0))
+
+    # ---- amihud intraday: mean(|r_t| / vol_t) over bars with vol > 0 -----------
+    if rf.any() and n - 1:
+        vv = v[1:]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            ami = np.abs(r) / np.where(vv > 0.0, vv, np.nan)
+        fin = rf & (vv > 0.0) & np.isfinite(ami)
+        if fin.any():
+            out["amihud_intraday"] = float(np.mean(ami[fin]))
+
+    # ---- volume_share_last_hour -------------------------------------------------
+    decide_off = _utc_hhmm_ns(cfg.decision_utc_time)
+    last_start = decide_off - int(cfg.last_hour_minutes) * 60 * 10**9
+    in_last = boff >= last_start
+    vol_all = float(np.sum(v))
+    vol_last = float(np.sum(v[in_last]))
+    if math.isfinite(vol_all) and math.isfinite(vol_last) and vol_all != 0.0:
+        out["volume_share_last_hour"] = float(vol_last / vol_all)
+
+    # ---- open_range_break -------------------------------------------------------
+    k = min(int(cfg.open_range_first_bars), n)
+    if k >= 1:
+        oh = float(np.nanmax(h[:k])); ol = float(np.nanmin(l[:k]))
+        orng = oh - ol
+        if math.isfinite(orng) and orng > 0.0 and np.isfinite(c[-1]):
+            out["open_range_break"] = float(
+                (float(c[-1]) - (oh + ol) / 2.0) / orng)
+
+    # ---- max_abs_ret_z (share of |r| > z_threshold * sigma_r) -------------------
+    r_fin = r[rf]
+    m = len(r_fin)
+    if m >= 2:
+        sd = float(np.std(r_fin, ddof=1))
+        if math.isfinite(sd) and sd > 0.0:
+            out["max_abs_ret_z"] = float(np.mean(
+                np.abs(r_fin) > float(cfg.z_threshold) * sd))
+
+    # ---- time_to_first_1pct_move ------------------------------------------------
+    if n and math.isfinite(float(o[0])) and o[0] > 0.0:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            cum = c / o[0] - 1.0
+        reached = np.flatnonzero(np.isfinite(cum)
+                                 & (np.abs(cum) >= float(cfg.pct_move)))
+        if len(reached):
+            out["time_to_first_1pct_move"] = float(reached[0])
+    return out
+
+
+def per_day_micro_frame(
+    bars: pd.DataFrame | None,
+    cfg: MicrostructureV3Config | None = None,
+) -> pd.DataFrame:
+    """One row per (contract trading day with enough 1m data), raw M metrics.
+
+    ``bars`` : the contract's 1m bars with ``begin`` (tz-aware UTC) and OHLCV.
+    A day = the bar's UTC civil date; its window is the bars with ``begin`` in
+    ``[day 00:00 UTC, day + decision_utc_time)`` (strictly before the decision).
+    Only days with ``>= min_bars_for_features`` bars enter the frame (no-bars
+    and thin days are missing rows; the caller maps them to NaN + ``micro_na``).
+
+    Columns: :data:`MICRO_DAY_COLUMNS` (``day`` naive UTC, ``n_bars``, raw M
+    features), sorted by day. Deterministic (no RNG; stable sorts).
+    """
+    cfg = cfg if cfg is not None else MicrostructureV3Config()
+    empty = pd.DataFrame(columns=MICRO_DAY_COLUMNS)
+    if bars is None or len(bars) == 0:
+        return empty
+    required = ("begin", "open", "high", "low", "close", "volume")
+    missing = [col for col in required if col not in bars.columns]
+    if missing:
+        raise ValueError(f"bars missing required columns {missing}")
+
+    b = bars.copy()
+    begin = pd.to_datetime(b["begin"], errors="coerce", utc=True)
+    keep = (~begin.isna()).to_numpy()
+    if not bool(keep.any()):
+        return empty
+    begin = begin[keep].dt.tz_convert(None)
+    b = b.loc[keep]
+    ns = begin.astype("datetime64[ns]").to_numpy(dtype="datetime64[ns]").view("int64")
+    order = np.argsort(ns, kind="stable")
+    ns = ns[order]
+    o = pd.to_numeric(b["open"], errors="coerce").to_numpy(dtype=float)[order]
+    h = pd.to_numeric(b["high"], errors="coerce").to_numpy(dtype=float)[order]
+    l = pd.to_numeric(b["low"], errors="coerce").to_numpy(dtype=float)[order]
+    c = pd.to_numeric(b["close"], errors="coerce").to_numpy(dtype=float)[order]
+    v = pd.to_numeric(b["volume"], errors="coerce").to_numpy(dtype=float)[order]
+
+    day_ns = (ns // _DAY_NS) * _DAY_NS
+    unique_days = np.unique(day_ns)  # sorted, deterministic
+    decide_off = _utc_hhmm_ns(cfg.decision_utc_time)
+    min_bars = int(cfg.min_bars_for_features)
+    records: list[dict[str, Any]] = []
+    for d in unique_days:
+        lo = int(np.searchsorted(ns, d, side="left"))
+        hi = int(np.searchsorted(ns, d + decide_off, side="left"))
+        if hi - lo < min_bars:
+            continue
+        feats = micro_features_from_window(
+            o[lo:hi], h[lo:hi], l[lo:hi], c[lo:hi], v[lo:hi],
+            ns[lo:hi] - d, cfg)
+        rec: dict[str, Any] = {
+            "day": pd.Timestamp(d, unit="ns").normalize(),
+            "n_bars": int(hi - lo),
+        }
+        rec.update(feats)
+        records.append(rec)
+    if not records:
+        return empty
+    out = pd.DataFrame(records)
+    return out[MICRO_DAY_COLUMNS].sort_values("day").reset_index(drop=True)
+
+
+def _rolling_prev_mean(values: Sequence[float], w: int) -> np.ndarray:
+    """Trailing observable-window mean, one position past the end included.
+
+    ``out[k]`` for ``k`` in ``0..n`` = mean of the observable (finite) values in
+    ``values[k-w:k]`` (the ``w`` rows ending just before ``k``), or NaN when
+    fewer than ``w`` observables lie in that window (NaN entries are skipped).
+    Length ``n + 1`` so an insertion index of ``n`` (a decision day after the
+    frame's last day) still yields the last-w-days mean. Deterministic.
+    """
+    v = np.asarray(values, dtype=float)
+    n = len(v)
+    out = np.full(n + 1, np.nan, dtype=np.float64)
+    if n == 0 or w <= 0:
+        return out
+    fin = np.isfinite(v)
+    ccount = np.concatenate([[0], np.cumsum(fin)])
+    csum = np.concatenate([[0.0], np.cumsum(np.where(fin, v, 0.0))])
+    ks = np.arange(w, n + 1)
+    cnt = ccount[ks] - ccount[ks - w]
+    ok = cnt >= w
+    if ok.any():
+        sums = csum[ks] - csum[ks - w]
+        out[ks[ok]] = sums[ok] / cnt[ok].astype(float)
+    return out
+
+
+def attach_micro_to_labels(
+    labels: pd.DataFrame,
+    day_frame: pd.DataFrame,
+    cfg: MicrostructureV3Config | None = None,
+) -> pd.DataFrame:
+    """Align the M block to ``labels`` rows of one contract (no drops).
+
+    For each decision day ``D``: raw M metrics are read **from day D's own 1m
+    window** (bars with ``begin < 16:05 UTC`` of D) via the frame row at exactly
+    ``D``; moving averages are computed over the contract's trading days with
+    intraday data **strictly before D** (``_rolling_prev_mean``, min_periods =
+    ``w``). A day with no/too-few bars is not in ``day_frame`` -> raw NaN +
+    ``micro_na=True`` (the row is never dropped). Output schema
+    :data:`M_V3_SCHEMA`; rows == len(labels).
+    """
+    cfg = cfg if cfg is not None else MicrostructureV3Config()
+    if "day" not in labels.columns or "contract_id" not in labels.columns:
+        raise ValueError("labels must have 'day' and 'contract_id' columns")
+    missing = [col for col in MICRO_RAW_COLUMNS if col not in day_frame.columns]
+    if len(day_frame) and missing:
+        raise ValueError(f"day_frame missing column(s) {missing}")
+
+    n = len(labels)
+    day_v = (pd.to_datetime(labels["day"], errors="coerce").dt.normalize()
+             .astype("datetime64[ns]").to_numpy())
+    out = pd.DataFrame(index=np.arange(n))
+    out["contract_id"] = labels["contract_id"].astype(str).to_numpy()
+    out["day"] = day_v
+
+    if len(day_frame) == 0:
+        for col in MICRO_RAW_COLUMNS:
+            out[col] = np.full(n, np.nan, dtype=np.float64)
+            for w in MICRO_MA_WINDOWS:
+                out[f"{col}_ma{w}"] = np.full(n, np.nan, dtype=np.float64)
+        out["micro_na"] = np.ones(n, dtype=bool)
+        return out[M_V3_SCHEMA].reset_index(drop=True)
+
+    fdays = day_frame["day"].astype("datetime64[ns]").to_numpy()
+    day_i = day_v.astype("int64")
+    j = np.searchsorted(fdays.astype("int64"), day_i, side="left")
+    in_frame = (j < len(fdays)) & (fdays[np.clip(j, 0, len(fdays) - 1)] == day_v)
+
+    for col in MICRO_RAW_COLUMNS:
+        vals = day_frame[col].to_numpy(dtype=float)
+        raw = np.where(in_frame, vals[np.clip(j, 0, len(fdays) - 1)], np.nan)
+        out[col] = raw
+        for w in MICRO_MA_WINDOWS:
+            prev = _rolling_prev_mean(vals, int(w))
+            out[f"{col}_ma{w}"] = prev[j]
+    out["micro_na"] = ~in_frame
+    return out[M_V3_SCHEMA].reset_index(drop=True)
+
+
+def micro_coverage_report(
+    mtable: pd.DataFrame,
+    family_of: Mapping[str, str],
+) -> pd.DataFrame:
+    """Per-family M-block coverage over the label rows.
+
+    Coverage per family = share of that family's rows where ``micro_na == False``
+    (the day-D 1m window had enough bars), i.e. the raw M features exist; a
+    TOTAL row over all rows is appended. Columns:
+    ``asset, n_rows, n_covered, coverage``.
+    """
+    if not isinstance(mtable, pd.DataFrame) or len(mtable) == 0:
+        return pd.DataFrame(columns=["asset", "n_rows", "n_covered", "coverage"])
+    rows = mtable.copy()
+    rows["asset"] = rows["contract_id"].map(family_of).fillna("UNKNOWN")
+    g = rows.groupby("asset", sort=True).agg(
+        n_rows=("day", "size"),
+        n_covered=("micro_na", lambda s: int((~s).sum())),
+    ).reset_index()
+    ok_cov = g["n_rows"] > 0
+    g["coverage"] = np.where(ok_cov, g["n_covered"] / g["n_rows"], np.nan)
+    total = pd.DataFrame([{
+        "asset": "TOTAL", "n_rows": int(len(rows)),
+        "n_covered": int((~rows["micro_na"]).sum()),
+        "coverage": float((~rows["micro_na"]).mean()) if len(rows) else np.nan,
+    }])
+    return pd.concat([g, total], ignore_index=True)
+
+
 __all__ = [
     "PROJECT_ROOT", "DEFAULT_FEATURES_V3_YAML",
+    "DEFAULT_MICROSTRUCTURE_V3_YAML",
     "C_V3_SCHEMA", "CARRY_FRAME_COLUMNS",
-    "CarryV3Config",
+    "MICRO_RAW_COLUMNS", "MICRO_MA_WINDOWS", "M_V3_SCHEMA", "MICRO_DAY_COLUMNS",
+    "CarryV3Config", "MicrostructureV3Config",
     "_normalize_daily", "expiry_of_contract",
     "family_carry_frame", "cross_sectional_rank", "build_rank_frame",
     "attach_carry_to_labels", "build_all_family_frames", "coverage_report",
+    "micro_features_from_window", "per_day_micro_frame",
+    "_rolling_prev_mean", "attach_micro_to_labels", "micro_coverage_report",
 ]

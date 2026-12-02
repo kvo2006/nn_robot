@@ -19,5 +19,6 @@
 | [ADR-0015](ADR-0015-cost-aware-barriers-freeze.md) | Cost-aware выбор барьеров: frozen 1.5/3.0/H7; 1.25 отклонён по c_R, H8 — по capacity | принято |
 | [ADR-0016](ADR-0016-f2-e1-features-scope.md) | E1: F2/v1 daily-first feature set + протокол обучения; G4 — отдельной версией F2/v1b | принято |
 | [ADR-0017](ADR-0017-edge-screen-gate-and-kpi-tiers.md) | Edge-гейт перед обучением (IC/EV-экран) + приёмка v2: EV/DD вместо `hit ≥ 0.70`, 0.70/9 % — west | предложено |
+| [ADR-0018](ADR-0018-commission-base-margin.md) | База комиссии = ГО (0.04 % от ГО, факт), а не стоимость контракта; калибровка слиппеджа; пересмотр frozen-барьеров | предложено |
 
 Новое решение — по шаблону `docs/templates/adr.md`. Решения не удаляются; изменённые помечаются «заменено» со ссылкой.

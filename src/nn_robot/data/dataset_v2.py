@@ -39,6 +39,7 @@ import pandas as pd
 from nn_robot.data.features_v2 import (
     FEATURE_V2_NAMES,
     FLAG_COLUMNS_V2,
+    G4_COLUMNS,
     GATE_COLUMNS_V2,
     FeatureV2Config,
 )
@@ -57,11 +58,44 @@ DATASET_V2_SCHEMA: list[str] = [
     *FLAG_COLUMNS_V2,
 ]
 
+# F2/v1b dataset schema (ADR-0016): same identity/labels/first features, G4
+# inserted before ``cluster``, ``intraday_na`` inside the flag block. Used only
+# when the input carries G4 columns (or ``config.include_intraday``).
+DATASET_V2_SCHEMA_V2B: list[str] = [
+    "contract_id", "day", "decision_ts", "side", "y", "r_multiple", "barrier",
+    "is_timeout", "is_gap_sl",
+    "segment", "au", "cls_w",
+    *FEATURE_V2_NAMES,
+    *G4_COLUMNS,
+    "cluster",
+    *FLAG_COLUMNS_V2,
+    "intraday_na",
+]
+
+
+def dataset_schema_v2(
+    config: FeatureV2Config | None = None,
+    columns: Sequence[str] | None = None,
+) -> list[str]:
+    """The served dataset schema for this run (v1 vs v1b).
+
+    Resolved from ``config.include_intraday`` first, then from the presence of
+    G4 columns in ``columns``. v1 stays byte-identical when intraday is off.
+    """
+    if config is not None and bool(getattr(config, "include_intraday", False)):
+        return list(DATASET_V2_SCHEMA_V2B)
+    if columns is not None and any(c in columns for c in G4_COLUMNS):
+        return list(DATASET_V2_SCHEMA_V2B)
+    return list(DATASET_V2_SCHEMA)
+
+
 # Network-free re-export used by scripts/tests.
 __all__ = [
     "DATASET_V2_SCHEMA",
+    "DATASET_V2_SCHEMA_V2B",
     "FEATURE_V2_NAMES",
     "FLAG_COLUMNS_V2",
+    "dataset_schema_v2",
     "assemble_dataset",
     "apply_liquidity_gate",
     "segment_stats",
@@ -144,12 +178,13 @@ def assemble_dataset(
         out.loc[tr, "au"] = average_uniqueness(au_src)
         out.loc[tr, "cls_w"] = class_weights(labels_full.loc[tr, "y"])
 
-    missing = [c for c in DATASET_V2_SCHEMA if c not in out.columns]
+    schema = dataset_schema_v2(config=cfg, columns=out.columns)
+    missing = [c for c in schema if c not in out.columns]
     if missing:
         raise ValueError(f"assembled frame missing schema columns {missing}")
     # keep the PIT gate column (n_daily_closed) available to the gate; it is
     # dropped from the served frame by apply_liquidity_gate.
-    kept_order = [c for c in DATASET_V2_SCHEMA if c in out.columns] + \
+    kept_order = [c for c in schema if c in out.columns] + \
                  [c for c in GATE_COLUMNS_V2 if c in out.columns]
     return out[kept_order].reset_index(drop=True)
 
@@ -233,12 +268,13 @@ def apply_liquidity_gate(
     stats["drop_fraction"] = float(n_drop / n_in) if n_in else 0.0
 
     kept_all = df.loc[~drop].copy()
-    missing = [c for c in DATASET_V2_SCHEMA if c not in kept_all.columns]
+    schema = dataset_schema_v2(columns=kept_all.columns)
+    missing = [c for c in schema if c not in kept_all.columns]
     if missing:
         raise ValueError(f"kept frame missing schema columns {missing}")
-    kept = kept_all[[c for c in DATASET_V2_SCHEMA if c in kept_all.columns] +
+    kept = kept_all[[c for c in schema if c in kept_all.columns] +
                     [c for c in kept_all.columns
-                     if c not in DATASET_V2_SCHEMA and c not in GATE_COLUMNS_V2]]
+                     if c not in schema and c not in GATE_COLUMNS_V2]]
     kept = kept.reset_index(drop=True)
     if seg is not None:
         stats["by_reason"]["purged_by_gate_overlap"] = int(

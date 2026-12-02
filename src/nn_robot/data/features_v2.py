@@ -1,17 +1,21 @@
-"""F2/v1 point-in-time tabular features for the daily-decision store (features-v2.md).
-
-One decision per ``(contract_id, trading day)``; decision_ts = 16:05 UTC of day D.
-Every function in this module is *pure* -- no I/O, no network, no RNG. The only
-loaders live in ``scripts/features_v2.py``. Features are computed vectorized on
-the whole contract (no per-row Python loops), per RULES §4 / spec §1-§2.
+"""F2/v1 (+ additive F2/v1b) point-in-time tabular features (features-v2.md,
+f2-v1b-intraday.md). One decision per ``(contract_id, trading day)``;
+decision_ts = 16:05 UTC of day D. Every function in this module is *pure* -- no
+I/O, no network, no RNG. The only loaders live in ``scripts/features_v2.py``.
+Features are computed vectorized on the whole contract (no per-row Python
+loops), per RULES §4 / spec §1-§2.
 
 Point-in-time contract (spec §1, §4):
 - ``D`` = label decision day (``labels.day``, normalized UTC midnight);
 - **daily**: only rows ``TRADEDATE <= D-1`` (last completed trading day strictly
   before ``D``); the **open** of day ``D`` is used for ``gap_d0`` and nothing
   else from day ``D`` is read (never ``CLOSE[D]``/``HIGH[D]``/``LOW[D]``);
-- **intraday (G4)**: NOT included in F2/v1 (``include_intraday=false``); enabling
-  it raises ``NotImplementedError`` with a hint (G4 is F2/v1b, ADR-0016);
+- **intraday (G4, F2/v1b)**: enabled by ``include_intraday=true`` (ADR-0016).
+  Uses the contract's 1m bars strictly before ``decision_ts`` of day D (never
+  ``>= decision_ts``, so no evening leakage), normalized by the *daily*
+  ``OPEN[D]`` (the same value ``gap_d0`` uses); a ``(secid, year)`` coverage
+  gate plus a per-day minute threshold gate derived 1m signals; rows are NOT
+  dropped -- a failed gate yields NaN + ``intraday_na`` (population preserved);
 - **front metadata**: ``days_to_expiry``/``is_roll_window`` are calendar-knowledge
   of day ``D`` (spec §1.4) and read at ``D``; ``front_switch_lag1`` reads the
   *family* front calendar strictly at ``D-1`` (PIT). ``oi/volume`` of day ``D``
@@ -41,7 +45,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -101,6 +105,29 @@ FLAG_COLUMNS_V2: list[str] = ["volume_z_na", "oi_z_na", "vol_atr_na", "cross_na"
 # PIT gate auxiliaries (consumed by dataset_v2.apply_liquidity_gate).
 GATE_COLUMNS_V2: list[str] = ["n_daily_closed"]
 
+# ---------------------------------------------------------------------------
+# G4 intraday (1m) features -- additive F2/v1b (ADR-0016, f2-v1b-intraday.md
+# section 2). Seven numeric signals per label row (decision day D) from the
+# contract's 1m bars strictly before decision_ts of D. ``intraday_na`` marks
+# rows where the intraday basis is unusable (coverage-gate fail / fewer than
+# ``min_intraday_minutes`` bars / no bars at all); such rows are kept with
+# NaN (population preserved), never dropped.
+# ---------------------------------------------------------------------------
+G4_COLUMNS: list[str] = [
+    "intraday_ret",
+    "intraday_realized_vol",
+    "intraday_range",
+    "intraday_vol_sum",
+    "intraday_close_loc",
+    "intraday_vwap_dev",
+    "intraday_count",
+]
+
+# v1b numeric feature names = v1 names (frozen, byte-identical) + G4 appended.
+FEATURE_V2B_NAMES: list[str] = [*FEATURE_V2_NAMES, *G4_COLUMNS]
+# v1b missingness flags = the 4 v1 flags + ``intraday_na``.
+FLAG_COLUMNS_V2B: list[str] = [*FLAG_COLUMNS_V2, "intraday_na"]
+
 # Final fixed per-contract feature schema (spec §5 minus segment/au/cls_w,
 # which dataset_v2 adds). Order is part of the contract.
 FEATURES_V2_SCHEMA: list[str] = [
@@ -109,6 +136,20 @@ FEATURES_V2_SCHEMA: list[str] = [
     *FEATURE_V2_NAMES,
     "cluster",
     *FLAG_COLUMNS_V2,
+    *GATE_COLUMNS_V2,
+]
+
+# v1b per-contract feature schema (spec section 3.1): identity/labels, G1..G3,
+# G4, ``cluster``, the 4 v1 flags + ``intraday_na``, then the gate column.
+# G4 sits *before* ``cluster``; ``intraday_na`` sits inside the flag block.
+FEATURES_V2B_SCHEMA: list[str] = [
+    "contract_id", "day", "decision_ts", "side", "y", "r_multiple", "barrier",
+    "is_timeout", "is_gap_sl",
+    *FEATURE_V2_NAMES,
+    *G4_COLUMNS,
+    "cluster",
+    *FLAG_COLUMNS_V2,
+    "intraday_na",
     *GATE_COLUMNS_V2,
 ]
 
@@ -135,6 +176,9 @@ class FeatureV2Config(BaseModel):
     corr_window: int = Field(default=21, ge=1)
     min_daily_days: int = Field(default=30, ge=0)
     coverage_min: float = Field(default=0.95, gt=0.0, le=1.0)
+    # 1m coverage/day-minute gate for G4 (F2/v1b): fewer than this many
+    # completed intraday bars on decision day D -> G4-derived = NaN + flag.
+    min_intraday_minutes: int = Field(default=30, ge=0)
     decision_utc_time: str = "16:05"
     split_fractions: list[float] = Field(default_factory=lambda: [0.70, 0.15, 0.15])
     purge_days: int = Field(default=7, ge=0)
@@ -170,13 +214,35 @@ class FeatureV2Config(BaseModel):
         return cls.model_validate(raw["features_v2"])
 
     def check_intraday_flag(self) -> None:
-        """fail-fast when G4/intraday is requested in a non-intraday version."""
-        if self.include_intraday:
-            raise NotImplementedError(
-                "G4 intraday features are NOT part of this F2 version "
-                "(ADR-0016). Set include_intraday=false; G4 ships as a separate "
-                "additive version without changing boundaries/labels."
-            )
+        """G4/intraday is implemented in F2/v1b (ADR-0016); this is a no-op.
+
+        Kept as an interface hook: the CLI and :func:`build_features_for_contract`
+        decide G4 purely by ``include_intraday`` (false => byte-identical v1).
+        """
+
+
+# ---------------------------------------------------------------------------
+# Schema selectors (v1 set at ``include_intraday=false`` -> byte-identical v1
+# repeat; v1b set at true; defaults mirror the committed configs)
+# ---------------------------------------------------------------------------
+
+
+def features_schema(cfg: FeatureV2Config | None = None) -> list[str]:
+    """Per-contract feature schema; v1 set for ``include_intraday=false``."""
+    c = cfg if cfg is not None else FeatureV2Config()
+    return list(FEATURES_V2B_SCHEMA) if c.include_intraday else list(FEATURES_V2_SCHEMA)
+
+
+def feature_names(cfg: FeatureV2Config | None = None) -> list[str]:
+    """Numeric feature names (v1 frozen; v1b appends the 7 G4 columns)."""
+    c = cfg if cfg is not None else FeatureV2Config()
+    return list(FEATURE_V2B_NAMES) if c.include_intraday else list(FEATURE_V2_NAMES)
+
+
+def flag_columns(cfg: FeatureV2Config | None = None) -> list[str]:
+    """Missingness flag names (4 v1 flags; v1b adds ``intraday_na``)."""
+    c = cfg if cfg is not None else FeatureV2Config()
+    return list(FLAG_COLUMNS_V2B) if c.include_intraday else list(FLAG_COLUMNS_V2)
 
 
 # ---------------------------------------------------------------------------
@@ -471,6 +537,127 @@ def _check_atr_qc(vol_atr: np.ndarray, atr_pct: np.ndarray, contract_id: str,
     return n_exp
 
 
+def build_intraday_features(
+    bars: pd.DataFrame | None,
+    label_days: pd.Series | Sequence[Any],
+    decision_ts: pd.Series | Sequence[Any],
+    coverage_ok: Sequence[bool],
+    cfg: FeatureV2Config | None = None,
+    open_day: Sequence[float] | None = None,
+) -> dict[str, np.ndarray]:
+    """G4 (1m) features per label row from a contract's intraday bars (§2).
+
+    Parameters
+    ----------
+    bars : the contract's 1m bars with ``begin`` (tz-aware UTC), ``open``,
+        ``high``, ``low``, ``close``, ``volume`` (only those columns are read).
+        ``None`` or empty -> every row all-NaN + ``intraday_na=True``.
+    label_days : per-label-row decision day, normalized UTC (naive).
+    decision_ts : per-label-row decision timestamp (16:05 UTC of day D),
+        tz-aware UTC.
+    coverage_ok : per-row bool -- the (secid, year) 1m coverage gate
+        (``coverage >= cfg.coverage_min``), computed by the CLI.
+    cfg : :class:`FeatureV2Config`; ``min_intraday_minutes`` is the per-day
+        minute threshold.
+    open_day : per-label-row daily ``OPEN[D]`` -- the §2 normalization base
+        (the same value ``gap_d0`` uses; PIT, known long before decision).
+        Required; ``OPEN[D] <= 0`` -> ``intraday_ret``/``intraday_range`` NaN.
+
+    Returns a dict mapping the 7 ``G4_COLUMNS`` float64 arrays + ``intraday_na``
+    (bool) to the label rows.
+
+    PIT (spec §1, §2): only bars with ``begin < decision_ts`` of day D are used
+    (a bar with ``begin == decision_ts`` is not yet closed); the day allocation
+    uses the bar's UTC date. Coverage-gate / minute-threshold failures produce
+    NaN rather than a drop; ``intraday_count`` is preserved whenever bars exist.
+    Pure -- no I/O, no RNG.
+    """
+    if cfg is None:
+        cfg = FeatureV2Config()
+    min_minutes = int(cfg.min_intraday_minutes)
+    nlab = len(list(label_days))
+    out = {c: np.full(nlab, np.nan, dtype=np.float64) for c in G4_COLUMNS}
+    na = np.ones(nlab, dtype=bool)
+    cov = np.asarray(list(coverage_ok), dtype=bool)
+    if len(cov) != nlab:
+        raise ValueError("coverage_ok must align with the label rows")
+    if open_day is None:
+        raise ValueError(
+            "build_intraday_features needs open_day (the daily OPEN[D] used by gap_d0)")
+    opn = np.asarray(open_day, dtype=float)
+    if len(opn) != nlab:
+        raise ValueError("open_day must align with the label rows")
+
+    day_ns = pd.to_datetime(pd.Series(list(label_days)), errors="coerce",
+                            utc=True).dt.tz_convert(None).astype(
+        "datetime64[ns]").to_numpy(dtype="datetime64[ns]").view("int64")
+    dec_ns = pd.to_datetime(pd.Series(list(decision_ts)), errors="coerce",
+                            utc=True).dt.tz_convert(None).astype(
+        "datetime64[ns]").to_numpy(dtype="datetime64[ns]").view("int64")
+
+    if bars is None or len(bars) == 0:
+        return {**out, "intraday_na": na}
+    required = ("begin", "open", "high", "low", "close", "volume")
+    missing = [c for c in required if c not in bars.columns]
+    if missing:
+        raise ValueError(f"bars missing required columns {missing}")
+
+    b = bars.copy()
+    keep = ~pd.isna(b["begin"])
+    b = b.loc[keep]
+    if len(b) == 0:
+        return {**out, "intraday_na": na}
+    begin_ns = b["begin"].dt.tz_convert(None).astype(
+        "datetime64[ns]").to_numpy(dtype="datetime64[ns]").view("int64")
+    order = np.argsort(begin_ns, kind="stable")
+    sb = begin_ns[order]
+    open_b = pd.to_numeric(b["open"], errors="coerce").to_numpy(dtype=float)[order]
+    high_b = pd.to_numeric(b["high"], errors="coerce").to_numpy(dtype=float)[order]
+    low_b = pd.to_numeric(b["low"], errors="coerce").to_numpy(dtype=float)[order]
+    close_b = pd.to_numeric(b["close"], errors="coerce").to_numpy(dtype=float)[order]
+    vol_b = pd.to_numeric(b["volume"], errors="coerce").to_numpy(dtype=float)[order]
+    typ = (high_b + low_b + close_b) / 3.0
+
+    for i in range(nlab):
+        lo = int(np.searchsorted(sb, int(day_ns[i]), side="left"))
+        hi = int(np.searchsorted(sb, int(dec_ns[i]), side="left"))
+        if hi <= lo:  # no bars at all on day D before the decision -> all NaN
+            continue
+        n = hi - lo
+        c = close_b[lo:hi]
+        h = high_b[lo:hi]
+        l = low_b[lo:hi]
+        v = vol_b[lo:hi]
+        t = typ[lo:hi]
+        out["intraday_count"][i] = float(n)
+        if not (cov[i] and n >= min_minutes):
+            continue  # gate/minute-threshold fail: count preserved, rest NaN
+        na[i] = False
+        op = opn[i]
+        last_close = c[-1]
+        if op > 0.0 and last_close > 0.0:
+            out["intraday_ret"][i] = float(math.log(last_close / op))
+        if n >= 2:
+            log_close = np.where(c > 0.0, np.log(np.where(c > 0.0, c, np.nan)), np.nan)
+            d = np.diff(log_close)
+            m = np.isfinite(d)
+            if m.any():
+                out["intraday_realized_vol"][i] = float(np.sqrt(float(np.sum(d[m] ** 2))))
+        if op > 0.0:
+            out["intraday_range"][i] = float((float(h.max()) - float(l.min())) / op)
+        vs = float(v.sum())
+        out["intraday_vol_sum"][i] = vs if np.isfinite(vs) else float("nan")
+        rng = float(h.max()) - float(l.min())
+        if np.isfinite(rng) and rng != 0.0:
+            loc = (last_close - float(l.min())) / rng
+            out["intraday_close_loc"][i] = float(np.clip(loc, 0.0, 1.0))
+        if vs != 0.0 and np.isfinite(vs):
+            vwap = float(np.sum(t * v) / vs)
+            if np.isfinite(vwap) and vwap > 0.0:
+                out["intraday_vwap_dev"][i] = last_close / vwap - 1.0
+    return {**out, "intraday_na": na}
+
+
 def build_features_for_contract(
     daily: pd.DataFrame,
     labels: pd.DataFrame,
@@ -478,6 +665,9 @@ def build_features_for_contract(
     family: Mapping[str, Any],
     cross: dict[str, Any] | None,
     cfg: FeatureV2Config | None = None,
+    *,
+    intraday: pd.DataFrame | None = None,
+    coverage_ok: Sequence[bool] | None = None,
 ) -> pd.DataFrame:
     """Point-in-time F2 features for every label row of one contract (spec §1-§2).
 
@@ -497,14 +687,22 @@ def build_features_for_contract(
         ``None``. Built by the CLI from the front calendar + daily lake.
     cfg : optional :class:`FeatureV2Config`; defaults mirror
         ``configs/features_v2.yaml`` with no I/O.
+    intraday : optional contract 1m bars (``begin`` tz-aware UTC + OHLCV);
+        **required** when ``cfg.include_intraday`` is true (G4 build) -- else
+        ignored and the output is byte-identical to F2/v1.
+    coverage_ok : optional per-label-row bool of the (secid, year) 1m coverage
+        gate; required together with ``intraday``.
 
-    Returns :data:`FEATURES_V2_SCHEMA`-ordered frame aligned to ``labels`` rows.
+    Returns :data:`FEATURES_V2_SCHEMA` (v1) or :data:`FEATURES_V2B_SCHEMA`
+    (v1b) ordered frame aligned to ``labels`` rows.
 
     PIT guarantees (spec §1): all daily features read ``<= D-1`` (looked up at
     the D-1 position); ``gap_d0 = OPEN[D]/CLOSE[D-1]-1`` is the only day-D daily
     field; front ``days_to_expiry``/``is_roll_window`` read the day-D calendar
     knowledge; ``front_switch_lag1`` reads the family calendar at ``D-1``;
-    cross-asset features read the D-1 row of the front-close series.
+    cross-asset features read the D-1 row of the front-close series. For G4,
+    only 1m bars with ``begin < decision_ts`` of D are read and ``OPEN[D]`` is
+    the normalization base (same as ``gap_d0``).
     """
     if cfg is None:
         cfg = FeatureV2Config()
@@ -563,8 +761,12 @@ def build_features_for_contract(
         feats[col] = take_daily(col)
 
     gap = np.full(nlab, np.nan, dtype=float)
+    # MED-2 guard: an OPEN==0 row (dirty feed) is NOT a valid base -- a bare
+    # ``0/close-1`` would quietly produce -1.0. Real data has 0 such rows
+    # (identical to CLOSE==0, dropped upstream), but a broken synthetic feed is
+    # guarded to NaN.
     ok_gap = ok_prev & np.isfinite(close_prev) & (close_prev != 0.0) \
-        & np.isfinite(open_day)
+        & np.isfinite(open_day) & (open_day > 0.0)
     if ok_gap.any():
         gap[ok_gap] = open_day[ok_gap] / close_prev[ok_gap] - 1.0
     feats["gap_d0"] = gap
@@ -663,6 +865,23 @@ def build_features_for_contract(
             cross_na = np.any(~np.isfinite(stack), axis=1)
     feats["cross_na"] = cross_na
 
+    # ---- G4 intraday (F2/v1b; ignored for byte-identical v1) ------------------
+    # ``intraday=None`` is tolerated (== no 1m bars at all: every G4 field is
+    # NaN + ``intraday_na=True``, spec section 2 rule 6); the CLI only passes a
+    # frame when the file exists (missing file = SystemExit there).
+    decision_ts_utc = pd.to_datetime(labels["decision_ts"], errors="coerce", utc=True)
+    g4_feats: dict[str, np.ndarray] | None = None
+    if cfg.include_intraday:
+        if coverage_ok is None or len(list(coverage_ok)) != nlab:
+            raise ValueError(
+                f"{contract_id}: include_intraday=true needs coverage_ok aligned "
+                f"to {nlab} label rows"
+            )
+        g4_feats = build_intraday_features(
+            bars=intraday, label_days=day_v, decision_ts=decision_ts_utc,
+            coverage_ok=coverage_ok, cfg=cfg, open_day=open_day,
+        )
+
     # ---- flags ---------------------------------------------------------------
     feats["volume_z_na"] = ~np.isfinite(feats["volume_z"])
     feats["oi_z_na"] = ~np.isfinite(feats["oi_z"])
@@ -673,7 +892,7 @@ def build_features_for_contract(
     out = pd.DataFrame(index=range(nlab))
     out["contract_id"] = labels["contract_id"].astype(str).to_numpy()
     out["day"] = day_v
-    out["decision_ts"] = pd.to_datetime(labels["decision_ts"], errors="coerce", utc=True)
+    out["decision_ts"] = decision_ts_utc.to_numpy()
     out["side"] = labels["side"].to_numpy()
     out["y"] = labels["y"].to_numpy()
     out["r_multiple"] = pd.to_numeric(labels["r_multiple"], errors="coerce").to_numpy(dtype=float)
@@ -681,16 +900,26 @@ def build_features_for_contract(
     out["is_timeout"] = labels["is_timeout"].astype(bool).to_numpy()
     out["is_gap_sl"] = labels["is_gap_sl"].astype(bool).to_numpy()
     cluster = str(family["cluster"])
-    for col in FEATURE_V2_NAMES:
-        vals = feats[col]
+    for col in feature_names(cfg):
+        if col in G4_COLUMNS:
+            vals = g4_feats[col] if g4_feats is not None else None
+            if vals is None:
+                raise ValueError(f"{contract_id}: G4 feature {col!r} missing")
+        else:
+            vals = feats[col]
         if not np.issubdtype(np.asarray(vals).dtype, np.number):
             raise TypeError(f"feature {col!r} is not numeric: dtype={np.asarray(vals).dtype}")
         out[col] = np.where(np.isfinite(np.asarray(vals, dtype=float))
                             | np.isnan(np.asarray(vals, dtype=float)),
                             np.asarray(vals, dtype=float), np.nan).astype("float64")
     out["cluster"] = np.full(nlab, cluster, dtype=object)
-    for col in FLAG_COLUMNS_V2:
-        out[col] = feats[col].astype(bool)
+    for col in flag_columns(cfg):
+        if col in G4_COLUMNS or col == "intraday_na":
+            if g4_feats is None:
+                raise ValueError(f"{contract_id}: flag {col!r} missing for intraday")
+            out[col] = g4_feats[col].astype(bool)
+        else:
+            out[col] = feats[col].astype(bool)
     out["n_daily_closed"] = feats["n_daily_closed"].astype(np.int64)
 
     # life checks
@@ -699,7 +928,7 @@ def build_features_for_contract(
     if not out["decision_ts"].notna().all():
         raise ValueError(f"{contract_id}: decision_ts contains NaT")
 
-    return out[FEATURES_V2_SCHEMA].reset_index(drop=True)
+    return out[features_schema(cfg)].reset_index(drop=True)
 
 
 def _daily_columns(cfg: FeatureV2Config) -> list[str]:
@@ -709,8 +938,12 @@ def _daily_columns(cfg: FeatureV2Config) -> list[str]:
 
 __all__ = [
     "PROJECT_ROOT", "DEFAULT_FEATURES_V2_YAML",
-    "FEATURES_V2_SCHEMA", "FEATURE_V2_NAMES", "FLAG_COLUMNS_V2",
+    "FEATURES_V2_SCHEMA", "FEATURES_V2B_SCHEMA",
+    "FEATURE_V2_NAMES", "FEATURE_V2B_NAMES",
+    "FLAG_COLUMNS_V2", "FLAG_COLUMNS_V2B", "G4_COLUMNS",
     "GATE_COLUMNS_V2", "G3_COLUMNS", "CROSS_LOOKBACKS",
     "FeatureV2Config",
+    "features_schema", "feature_names", "flag_columns",
     "build_features_for_contract", "build_cross_asset_series",
+    "build_intraday_features",
 ]

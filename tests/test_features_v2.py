@@ -174,12 +174,13 @@ def test_schema_fixed_no_duplicates():
 
 
 def test_g4_off_raises():
+    # G4 is implemented in F2/v1b (ADR-0016): include_intraday=true no longer
+    # raises; it requires coverage_ok aligned to the rows (else hard ValueError).
     cfg = _cfg(include_intraday=True)
-    with pytest.raises(NotImplementedError):
-        cfg.check_intraday_flag()
+    cfg.check_intraday_flag()  # no-op (interface hook kept)
     daily = make_daily()
     labels = make_labels(daily, _label_days(70, 60))
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError):  # no coverage_ok for the G4 build
         build_features_for_contract(daily, labels, _front_slice(daily),
                                     _FAMILY_SI, None, cfg=cfg)
 

@@ -60,7 +60,13 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field
 
-from nn_robot.data.features_v2 import FEATURE_V2_NAMES, FLAG_COLUMNS_V2
+from nn_robot.data.features_v2 import (
+    FEATURE_V2_NAMES,
+    FEATURE_V2B_NAMES,
+    FLAG_COLUMNS_V2,
+    FLAG_COLUMNS_V2B,
+    G4_COLUMNS,
+)
 from nn_robot.data.weights import average_uniqueness, class_weights
 from nn_robot.models.baselines import (
     CalibrationConfig,
@@ -122,6 +128,10 @@ class WfCvV2Config(BaseModel):
     purge_trading_days: int = 7         # = H frozen (1.5/3.0/H7)
     embargo_trading_days: int = 5       # same as frozen split
     min_train_fraction: float = 0.30    # MED-4 (audit B): skip degenerate folds
+    # v1b repeat (spec f2-v1b-intraday.md section 3.4): assert the number of
+    # actually *used* WFCV folds; 0 disables (backwards-compatible default kept
+    # for the v1 config/tests). v1b sets 6 (n_folds=7 -> expect >= 6 used).
+    require_used_folds: int = 0
 
 
 class BaselinesV2Config(BaseModel):
@@ -143,6 +153,10 @@ class TrainGbdtConfig(BaseModel):
     walk_forward: WfCvV2Config = Field(default_factory=WfCvV2Config)
     baselines: BaselinesV2Config = Field(default_factory=BaselinesV2Config)
     recompute_weights: bool = True
+    # MED-4 (f2-v1b spec section 3.4): PIT-safe winsor of ``gap_d0`` to
+    # ``[-gap_winsor, +gap_winsor]`` applied once to every segment before fitting
+    # (guards the 17 outlier rows up to 21.9% on halt-reopen days). None/0 = off.
+    gap_winsor: float | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -171,19 +185,30 @@ META_EXCLUDED_V2: frozenset[str] = frozenset({
     # cost columns attached by the CLI/attach_costs_v2:
     "c_R", "c_R_cash", "cost_ok",
 })
-#: The one canonical feature column order fed to every model (40 + cluster + 4).
+#: The one canonical feature column order fed to every model for F2/v1
+#: (40 + cluster + 4 flags = 45).
 FEATURE_V2_CONTRACT: list[str] = [*FEATURE_V2_NAMES, "cluster", *FLAG_COLUMNS_V2]
+#: F2/v1b contract (f2-v1b-intraday.md section 3.4): v1 names + 7 G4 columns +
+#: ``cluster`` + 4 v1 flags + ``intraday_na`` = 53.
+FEATURE_V2B_CONTRACT: list[str] = [
+    *FEATURE_V2B_NAMES, "cluster", *FLAG_COLUMNS_V2B,
+]
 
 
 def feature_cols(dataset: pd.DataFrame | None = None) -> list[str]:
-    """The exact feature column list for a model.
+    """The exact feature column list for a model (v1 or v1b contract).
 
-    Returns ``FEATURE_V2_NAMES + [cluster] + FLAG_COLUMNS_V2`` (45 columns).
-    When ``dataset`` is given it is validated: every feature column must be
-    present, and no excluded label/meta column may appear in the feature list
-    (by construction). Fails fast otherwise (A4 MED1).
+    When ``dataset`` is ``None`` the v1 45-column contract is returned. With a
+    dataset carrying G4 (``intraday_na``/any ``G4_COLUMNS``) the v1b 53-column
+    contract is returned; otherwise the v1 contract. Either way the list is
+    validated: every feature column must be present and none of the excluded
+    label/meta columns may appear in the feature list (A4-MED1 / M4). Fails
+    fast otherwise.
     """
-    cols = list(FEATURE_V2_CONTRACT)
+    v1b = dataset is not None and (
+        "intraday_na" in dataset.columns
+        or any(c in dataset.columns for c in G4_COLUMNS))
+    cols = list(FEATURE_V2B_CONTRACT) if v1b else list(FEATURE_V2_CONTRACT)
     if dataset is None:
         return cols
     missing = [c for c in cols if c not in dataset.columns]
@@ -193,6 +218,88 @@ def feature_cols(dataset: pd.DataFrame | None = None) -> list[str]:
     if leak:
         raise ValueError(f"feature contract must not include label/meta columns: {leak}")
     return cols
+
+
+def _drop_all_bad(
+    dataset: pd.DataFrame,
+    feats: list[str],
+    train_mask: np.ndarray,
+    warning: Any | None = None,
+) -> tuple[pd.DataFrame, list[str], list[str]]:
+    """M3 (A5-10, f2-v1b spec 3.4): drop columns that are all-NaN **or**
+    all-Inf on the train subset (XGBoost fails on all-Inf; an all-NaN/train
+    column carries no signal anyway).
+
+    The same column set is removed for val/test too (they share the fitted
+    feature list), so the drop is uniform across segments. A warning is issued
+    listing the dropped names. ``dataset`` is not mutated (a copy is returned).
+    """
+    train_mask = np.asarray(train_mask, dtype=bool)
+    tr = dataset.loc[train_mask]
+    dropped: list[str] = []
+    keep: list[str] = []
+    for c in feats:
+        # categorical/object columns (e.g. ``cluster``) are never candidates
+        if c not in tr.columns:
+            keep.append(c)
+            continue
+        dtype = tr[c].dtype
+        if not (pd.api.types.is_numeric_dtype(dtype)
+                or pd.api.types.is_bool_dtype(dtype)):
+            keep.append(c)
+            continue
+        vals = pd.to_numeric(tr[c], errors="coerce").to_numpy(dtype=float)
+        if len(vals) == 0:
+            dropped.append(c)
+            continue
+        finite = np.isfinite(vals)
+        if int(finite.sum()) == 0:
+            dropped.append(c)
+            continue
+        if np.all(np.abs(vals[finite]) == np.inf):
+            dropped.append(c)
+            continue
+        keep.append(c)
+    if dropped:
+        msg = (f"M3: dropping {len(dropped)} all-bad feature column(s) on train "
+               f"(all-NaN/all-Inf): {dropped}")
+        if warning is not None:
+            warning(msg)
+        out = dataset.drop(columns=dropped)
+    else:
+        out = dataset
+    return out, keep, dropped
+
+
+def winsorize_gap_d0(
+    dataset: pd.DataFrame, limit: float | None,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """MED-4: clip ``gap_d0`` to ``[-limit, +limit]`` once, every segment.
+
+    PIT-safe (``gap_d0`` is a known feature; clipping is monotone and uses no
+    future information). Returns a copy (the input is not mutated) and a small
+    stats dict (limit, n_clipped, max_before/after). ``None``/``0`` disables.
+    """
+    stats = {"limit": None, "n_clipped": 0, "enabled": False,
+             "max_abs_before": float("nan"), "max_abs_after": float("nan")}
+    if limit is None or float(limit) <= 0.0 or "gap_d0" not in dataset.columns:
+        max_abs = np.nanmax(np.abs(pd.to_numeric(
+            dataset["gap_d0"], errors="coerce").to_numpy(dtype=float))) \
+            if "gap_d0" in dataset.columns else float("nan")
+        if np.isfinite(max_abs):
+            stats["max_abs_before"] = float(max_abs)
+            stats["max_abs_after"] = float(max_abs)
+        return dataset.copy(), stats
+    out = dataset.copy()
+    g = pd.to_numeric(out["gap_d0"], errors="coerce").to_numpy(dtype=float)
+    stats["max_abs_before"] = float(np.nanmax(np.abs(g))) if np.isfinite(g).any() else float("nan")
+    clipped = np.isfinite(g) & (np.abs(g) > float(limit))
+    n_clip = int(clipped.sum())
+    out["gap_d0"] = np.clip(g, -float(limit), float(limit))
+    if np.isfinite(g).any():
+        stats["max_abs_after"] = float(np.nanmax(np.abs(out["gap_d0"].to_numpy(dtype=float))))
+    stats.update({"limit": float(limit), "n_clipped": n_clip, "enabled": n_clip > 0})
+    return out, stats
 
 
 def sample_weight_v2(dataset: pd.DataFrame, train_mask: np.ndarray) -> np.ndarray:
@@ -1270,6 +1377,11 @@ def train_gbdt(
 
     feats = feature_cols(dataset)
     dataset = dataset.reset_index(drop=True)
+    # M4 (A5-12): the fitted features must never include target/meta columns.
+    leak4 = [c for c in META_EXCLUDED_V2 if c in feats]
+    if leak4:
+        raise ValueError(f"M4: feature input leaks label/meta columns: {leak4}")
+
     dataset, cost_stats = attach_costs_v2(
         dataset, sec2asset, families, cost_model, daily_turnover)
 
@@ -1279,6 +1391,22 @@ def train_gbdt(
     te_mask = seg == "test"
     if not tr_mask.any() or not va_mask.any():
         raise ValueError("train_gbdt needs non-empty train and val segments")
+
+    # MED-4 (f2-v1b spec 3.4): winsor gap_d0 once, every segment, PIT-safe.
+    dataset, gap_stats = winsorize_gap_d0(dataset, cfg.gap_winsor)
+    if gap_stats["n_clipped"]:
+        logger = __import__("logging").getLogger("gbdt_v2")
+        logger.warning("MED-4 gap_d0 winsor: clipped %d rows to [-%s, %s] "
+                       "(max|gap| before=%.4f)", gap_stats["n_clipped"],
+                       gap_stats["limit"], gap_stats["limit"],
+                       gap_stats["max_abs_before"])
+    # M3 (A5-10): drop all-bad (all-NaN/all-Inf on train) columns, uniformly
+    # for every segment; XGBoost fails on all-Inf, all-NaN carries no signal.
+    dataset, feats, dropped_m3 = _drop_all_bad(dataset, list(feats), tr_mask,
+                                               warning=lambda m: (
+                                                   __import__("logging")
+                                                   .getLogger("gbdt_v2").warning("%s", m)))
+    m3_info = {"n_dropped": len(dropped_m3), "dropped": dropped_m3}
 
     # --- honest EV inputs (MED-1): E[r|1]/E[r|0] from labels, train+val -------
     yy_all = pd.to_numeric(dataset["y"], errors="coerce").to_numpy(dtype=np.int64)
@@ -1312,6 +1440,19 @@ def train_gbdt(
         pp = fit_info["preprocessor"]
         oof, folds = wfcv_v2(dataset, cfg, "xgb", feats)
 
+    # f2-v1b spec 3.4: assert the number of actually-used WFCV folds (>=6 for
+    # the v1b repeat; config-gated so the v1 config/tests stay unchanged).
+    n_used_folds = int(sum(1 for f in folds if f.get("used")))
+    if cfg.walk_forward.require_used_folds and \
+            n_used_folds < int(cfg.walk_forward.require_used_folds):
+        raise ValueError(
+            f"WFCV used_folds={n_used_folds} < required "
+            f"{cfg.walk_forward.require_used_folds} "
+            f"(n_folds={cfg.walk_forward.folds}, "
+            f"min_train_fraction={cfg.walk_forward.min_train_fraction}); "
+            "lower min_train_fraction (>=0.05) and rerun"
+        )
+
     # --- calibrate on OOF train ----------------------------------------------
     oof_y = pd.to_numeric(train["y"], errors="coerce").to_numpy(dtype=np.int64)
     finite = np.isfinite(oof)
@@ -1321,6 +1462,7 @@ def train_gbdt(
     cal_info["oof_coverage"] = float(finite.mean())
     cal_info["n_oof"] = int(finite.sum())
     cal_info["fit_info"] = fit_info.get("determinism", {})
+    cal_info["preprocessing"] = {"gap_d0_winsor": gap_stats, "m3_drop": m3_info}
 
     # --- apply calibrated model to train/val/test ----------------------------
     all_probs = predict_proba_v2(model, pp, dataset, feats)
@@ -1451,7 +1593,8 @@ __all__ = [
     "XgbV2Config", "LogitV2Config", "ThresholdV2Config", "WfCvV2Config",
     "BaselinesV2Config", "TrainGbdtConfig",
     # schema / weights / costs
-    "META_EXCLUDED_V2", "FEATURE_V2_CONTRACT", "feature_cols",
+    "META_EXCLUDED_V2", "FEATURE_V2_CONTRACT", "FEATURE_V2B_CONTRACT",
+    "feature_cols", "winsorize_gap_d0",
     "sample_weight_v2", "recompute_sample_weights", "attach_costs_v2",
     "DEFAULT_DAILY_TURNOVER_RUB", "conditional_returns", "ev_score",
     # CV / fit

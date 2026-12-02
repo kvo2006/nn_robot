@@ -1,0 +1,49 @@
+# F2/v1b — G4 intraday (1m) feature store (повтор E1-протокола, ADR-0016)
+# Дата: 2026-12-01
+# Спека: docs/architecture/f2-v1b-intraday.md (+ features-v2.md для G1/G2/G3)
+# Входы (frozen, read-only): labels RUN-20261201-112000-b4cbe99, front RUN-20261201-062645-b199927,
+#   daily-лейк merged v1+v2, 1m-лейк RUN-20261130-214437-b199927, contract_families.yaml
+# Отличие от configs/features_v2.yaml: version=F2/v1b, include_intraday=true, min_intraday_minutes=30.
+
+features_v2:
+  # версия feature store (v1b = аддитивно G1..G3 + G4 intraday; v1 остаётся frozen)
+  version: "F2/v1b"
+  include_intraday: true        # G4 активен за 1m-coverage-гейтом
+
+  # daily окна (торговые дни) — идентично v1
+  daily_lookbacks: [1, 2, 5, 10, 21]
+  atr_period: 14
+  z_window: 21
+  corr_window: 21
+
+  # гейты (PIT, не зависят от сегмента)
+  min_daily_days: 30            # как в v1 (population граница)
+
+  # 1m-гейт для G4
+  coverage_min: 0.95            # (secid, year) из qa/coverage.parquet
+  min_intraday_minutes: 30      # мин. баров дня D до решения для доверительных G4
+
+  # окно решения (UTC) — совпадает с labels_v2 (decision_ts 16:05 UTC)
+  decision_utc_time: "16:05"
+
+  # сплит (совпадает с labels v2 run.json)
+  split_fractions: [0.70, 0.15, 0.15]
+  purge_days: 7                 # = H frozen (1.5/3.0/H7)
+  embargo_days: 5
+
+  # веса
+  cls_weight_method: "balanced"
+
+  # входные пути (относительные, от корня проекта)
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  front_calendar: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  coverage_path: "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/qa/coverage.parquet"
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  contract_families: "configs/contract_families.yaml"
+  out_root: "data/processed/features_v2"
+  reports_root: "reports"

@@ -40,19 +40,17 @@ import pandas as pd
 import yaml
 
 from nn_robot.data.dataset_v2 import (
-    DATASET_V2_SCHEMA,
-    FEATURE_V2_NAMES,
-    FLAG_COLUMNS_V2,
     apply_liquidity_gate,
     assemble_dataset,
+    dataset_schema_v2,
     segment_stats,
 )
 from nn_robot.data.features_v2 import (
     DEFAULT_FEATURES_V2_YAML,
-    FEATURES_V2_SCHEMA,
     FeatureV2Config,
     build_cross_asset_series,
     build_features_for_contract,
+    feature_names,
 )
 from nn_robot.data.front_v2 import (
     UniverseV2Config,
@@ -133,6 +131,28 @@ def _load_family_meta() -> dict[str, dict]:
     return out
 
 
+def _load_intraday(secid: str, roots) -> pd.DataFrame:
+    """The contract's canonical 1m bars ``<root>/<secid>/1m.parquet``.
+
+    Later roots win (like ``load_daily_lake``): the config lists the v1 lake
+    before the canonical *v2* 1m-лейк, so the **last** root holding the file is
+    authoritative (the v2 file is the QA-passed canonical source). A contract
+    with label rows and no 1m file in ANY root is a hard error (SystemExit).
+    """
+    found: Path | None = None
+    for root in roots:
+        p = Path(root) / str(secid) / "1m.parquet"
+        if p.is_file():
+            found = p  # later (higher-priority) root shadows earlier ones
+    if found is None:
+        raise SystemExit(f"{secid}: no <secid>/1m.parquet in candles_roots "
+                         f"({[str(Path(r)) for r in roots]})")
+    df = pd.read_parquet(found, columns=["begin", "open", "high", "low",
+                                         "close", "volume"])
+    logger.info("%-8s intraday bars: %s (%d rows)", secid, found, len(df))
+    return df
+
+
 def _make_front_close(front_cal: pd.DataFrame, lake: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Wide per-asset front-close series (index=front day, cols=assets).
 
@@ -173,6 +193,17 @@ def main(argv: list[str] | None = None) -> int:
     front_cal_path = Path(cfg.front_calendar)
     if not front_cal_path.exists():
         raise SystemExit(f"front_calendar not found: {front_cal_path}")
+
+    # ---- G4 (secid, year) 1m-coverage gate ------------------------------------
+    coverage: dict[tuple[str, int], float] = {}
+    if cfg.include_intraday:
+        cov_path = Path(cfg.coverage_path)
+        if not cov_path.exists():
+            raise SystemExit(f"coverage_path not found: {cov_path} (required for G4)")
+        for row in pd.read_parquet(cov_path).itertuples():
+            coverage[(str(row.secid), int(row.year))] = float(row.coverage)
+        logger.info("1m coverage pairs: %d (coverage_min=%.2f)",
+                    len(coverage), float(cfg.coverage_min))
 
     # ---- inputs -------------------------------------------------------------
     expected_split = _load_label_split(labels_dir)
@@ -262,8 +293,18 @@ def main(argv: list[str] | None = None) -> int:
                        .set_index("day").sort_index())
         labels_c = pd.read_parquet(f)
         cross = {"g3": g3_by_asset[asset], "asset": asset}
+        intraday_df = None
+        coverage_ok = None
+        if cfg.include_intraday:
+            years = pd.DatetimeIndex(pd.to_datetime(labels_c["day"], errors="coerce")
+                                     ).year.to_numpy()
+            coverage_ok = np.asarray(
+                [coverage.get((secid, int(y)), 0.0) >= float(cfg.coverage_min)
+                 for y in years], dtype=bool)
+            intraday_df = _load_intraday(secid, cfg.candles_roots)
         feats = build_features_for_contract(
-            daily, labels_c, front_slice, family, cross, cfg=cfg)
+            daily, labels_c, front_slice, family, cross, cfg=cfg,
+            intraday=intraday_df, coverage_ok=coverage_ok)
         feature_dfs[secid] = feats
         labels_list.append(labels_c)
         entries.append({"secid": secid, "asset": asset,
@@ -286,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     # ---- write per-contract parquets -----------------------------------------
+    out_schema = dataset_schema_v2(config=cfg, columns=kept.columns)
     # out_root = <features-root>/F2/v1  (cfg.out_root already names the root;
     # cfg.version already carries the "F2/v1" path segment -> do NOT append
     # cfg.feature_set again or the path duplicates to .../F2/F2/v1).
@@ -304,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
         entry["n_dropped"] = entry["n_input"] - int(len(df))
         entry["n_kept"] = int(len(df))
         out_path = out_root / f"{secid}.parquet"
-        df[DATASET_V2_SCHEMA].to_parquet(out_path, index=False)
+        df[out_schema].to_parquet(out_path, index=False)
         entry["sha256"] = _sha256(out_path)
         parquet_sha[str(secid)] = entry["sha256"]
         n_written += 1
@@ -330,6 +372,9 @@ def main(argv: list[str] | None = None) -> int:
         "labels_artifact": cfg.labels_dir,
         "front_artifact": cfg.front_calendar,
         "daily_dirs": list(cfg.daily_dirs),
+        "min_intraday_minutes": int(cfg.min_intraday_minutes),
+        "coverage_min": float(cfg.coverage_min),
+        "candles_roots": list(cfg.candles_roots),
         "git_sha": git_sha,
         "config_sha256": config_sha,
         "code_sha256": code_hashes,
@@ -349,9 +394,9 @@ def main(argv: list[str] | None = None) -> int:
         },
         "drop_stats": drop_stats,
         "segment_stats": {"pre_gate": pre_gate, "post_gate": post_gate},
-        "schema": DATASET_V2_SCHEMA,
-        "feature_list": FEATURE_V2_NAMES,
-        "n_features": len(FEATURE_V2_NAMES),
+        "schema": out_schema,
+        "feature_list": feature_names(cfg),
+        "n_features": len(feature_names(cfg)),
     }
     (out_root / "run.json").write_text(
         json.dumps(run_doc, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -361,7 +406,10 @@ def main(argv: list[str] | None = None) -> int:
                     "totals": run_doc["totals"]},
                    ensure_ascii=False, indent=2), encoding="utf-8")
 
-    report_path = PROJECT_ROOT / cfg.reports_root / "features-F2-v1.json"
+    # report name is version-derived: "F2/v1" -> features-F2-v1.json (unchanged),
+    # "F2/v1b" -> features-F2-v1b.json (does not overwrite the v1 report).
+    report_path = PROJECT_ROOT / cfg.reports_root / (
+        f"features-{cfg.version.replace('/', '-')}.json")
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
         json.dumps({
@@ -385,8 +433,8 @@ def main(argv: list[str] | None = None) -> int:
                 "n_parquet_sha": len(parquet_sha),
                 "parquet_sha256": parquet_sha,
             },
-            "schema": DATASET_V2_SCHEMA,
-            "n_features": len(FEATURE_V2_NAMES),
+            "schema": out_schema,
+            "n_features": len(feature_names(cfg)),
             "created_utc": meta["created_utc"],
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 

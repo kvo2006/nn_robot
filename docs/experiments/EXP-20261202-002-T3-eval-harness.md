@@ -44,8 +44,9 @@ WFCV PR-AUC — по OOF raw-пробаблам. План §6 E1 требует 
     cost-ok), `random@k` (5 сидов 11/17/23/29/31 → mean±σ), baseline `E1 xgb` —
     сама модель (= precision@k).
   - CLI: `--pred/--segment(val|test)/--run-id/--out/--score(п_raw)/--yaml`,
-    пишет `reports/eval/eval-<run>-<seg>.{json,md}` с `pred_sha256`, `config_hash`,
-    `n_rows_by_segment`, `git_sha`; test-отчёт помечен «report-only power-check».
+    пишет `reports/eval-RUN-<id>-<seg>.{json,md}` (прямые файлы в корне отчётов,
+    по конвенции репозитория **reports/*.{json,md} коммитятся**) с `pred_sha256`,
+    `config_hash`, `n_rows_by_segment`, `git_sha`; test-отчёт помечен «report-only power-check».
 - `tests/test_eval_harness.py` (14): контракт схемы/типов, ранги в день,
   cost-фильтр, лимиты (кластер+holding, max_positions), границы метрик,
   `k = round(0.025·N)`, 5 сидов, кривая, `score_col` threading, CLI smoke (json+md+config_hash).
@@ -119,5 +120,5 @@ NO_GO, n=97, множественные сравнения, RULES §9); фина
 .\scripts\run.ps1 -m pytest tests\test_eval_harness.py -q
 ```
 
-Артефакты: `reports/eval/eval-RUN-20261202-t3val-xgb-val.{json,md}`,
-`reports/eval/eval-RUN-20261202-t3test-xgb-test.{json,md}`.
+Артефакты: `reports/eval-RUN-20261202-t3val-xgb-val.{json,md}`,
+`reports/eval-RUN-20261202-t3test-xgb-test.{json,md}`.

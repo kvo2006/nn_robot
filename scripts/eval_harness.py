@@ -386,7 +386,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="segment to evaluate (test = report-only, no selection)")
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--out", default=None, type=Path,
-                        help="output dir for reports (default reports/eval)")
+                        help="output dir for reports (default REPORTS_ROOT, direct files)")
     parser.add_argument("--selectivity", default=DEFAULT_SELECTIVITY, type=float)
     parser.add_argument("--cost-r-max", default=DEFAULT_COST_R_MAX, type=float)
     parser.add_argument("--holding", default=DEFAULT_HOLDING, type=int)
@@ -441,7 +441,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         s: int((df["segment"] == s).sum()) for s in ("train", "val", "test")}
 
     run_id = args.run_id or make_run_id()
-    out_dir = args.out or (ROOT / "reports" / "eval")
+    out_dir = args.out or (ROOT / "reports")
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / f"eval-{run_id}-{args.segment}.json"
     md_path = out_dir / f"eval-{run_id}-{args.segment}.md"

@@ -1,0 +1,72 @@
+# F3/v1 feature store — объединение всех замороженных блоков в одну таблицу
+# Дата: 2026-12-02
+# Спека: docs/research/PLAN-20261202-max-extraction.md §7 P4
+# Входы (frozen, read-only):
+#   labels  RUN-20261201-112000-b4cbe99/long  (23 890 строк, ADR-0015)
+#   G-блок  по as-of пайплайну configs/features_v2_v1b_asof.yaml (align-to-labels,
+#           без liquidity-гейта: все 23 890 строк, гэпы → NaN + *_na + g_na)
+#   C/M/X/R/E  data/processed/features_v3/<block>/v1/*.parquet (+ manifest
+#           acceptance.model_columns для X/R/E)
+# Выход: data/processed/features_v3/F3/v1/f3.parquet + manifest/run/report
+
+# Секция G-блока — идентична features_v2_v1b_asof.yaml (as_of_trailing coverage)
+features_v2:
+  version: "F2/v1b-asof"
+  include_intraday: true
+
+  daily_lookbacks: [1, 2, 5, 10, 21]
+  atr_period: 14
+  z_window: 21
+  corr_window: 21
+  min_daily_days: 30            # НЕ применяется в F3 (align-to-labels); сохранён для справки
+
+  coverage_min: 0.95
+  coverage_mode: "as_of_trailing"
+  coverage_trailing_days: 168
+  min_intraday_minutes: 30
+  decision_utc_time: "16:05"
+
+  split_fractions: [0.70, 0.15, 0.15]
+  purge_days: 7
+  embargo_days: 5
+  cls_weight_method: "balanced"
+
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  front_calendar: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  coverage_path: "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/qa/coverage.parquet"
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  contract_families: "configs/contract_families.yaml"
+  out_root: "data/processed/features_v2"
+  reports_root: "reports"
+
+# Секция сборки F3
+f3:
+  feature_set: "F3"
+  version: "F3/v1"
+  labels_artifact: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  # замороженный G-store для сверки align-режима (value-check, read-only)
+  frozen_g_store: "data/processed/features_v2/F2/v1b-asof"
+  # корень, где лежат блоки C/M/X/R/E (и куда пишется F3/<version>)
+  block_root: "data/processed/features_v3"
+  out_root: "data/processed/features_v3"
+  reports_root: "reports"
+
+  blocks:
+    C: "data/processed/features_v3/C/v1/carry.parquet"
+    M: "data/processed/features_v3/M/v1/micro.parquet"
+    X: "data/processed/features_v3/X/v1/x.parquet"
+    R: "data/processed/features_v3/R/v1/r.parquet"
+    E: "data/processed/features_v3/E/v1/e.parquet"
+  # съём покрытия X/R/E из исходных *на-флагов блоков (в F3 служат только model_columns)
+  block_coverage_flags:
+    G: "g_na"
+    C: "carry_na"
+    M: "micro_na"
+    X: "x_na"
+    R: "r_calendar_na"
+    E: "e_na"

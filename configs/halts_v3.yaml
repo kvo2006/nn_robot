@@ -1,0 +1,25 @@
+# A4 — флаги халтов и аукционных минут (PLAN-20261202 §3 A4, §8 P2).
+# Версия: H/v1. Входы (frozen, read-only): labels RUN-20261201-112000-b4cbe99,
+#   v3 daily-лейк A5, 1m-лейк (v1+v2) — только скан, без пересборки.
+# Порождающий артефакт: halts.parquet (метки-выровненный, is_halt) + скан
+#   аукционов (0 строк с ценой аукционной минуты).
+# ISS 1m НЕ содержит аукционных баров (измерено: 0 баров с volume==0) ->
+#   auction_minutes=0 по умолчанию; маска готова к timetable-включению флипом.
+
+halts_v3:
+  feature_set: "F3"
+  version: "H/v1"
+  block: "H"
+
+  # --- окно аукциона (UTC): бары с begin в [day+start, day+start+N мин) ------
+  auction_utc_start: "06:00"
+  auction_minutes: 0                     # 0 = аукцион уже исключён в ISS
+
+  # --- входные пути (только CLI) ---------------------------------------------
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  daily_dir: "data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily"
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  out_root: "data/processed/halts_v3"
+  reports_root: "reports"

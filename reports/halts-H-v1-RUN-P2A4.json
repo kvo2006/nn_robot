@@ -1,0 +1,72 @@
+{
+  "run_id": "RUN-P2A4",
+  "feature_set": "F3",
+  "version": "H/v1",
+  "block": "H",
+  "git_sha": "7644aeb53cd6a2b5cf8400d675aa2d49fb82c910",
+  "config_sha256": "0e58af0e2cca7b82efd81320e764adcf356ef40c52f7a908c6c258f2d0948ada",
+  "code_sha256": {
+    "scripts/a4_halts.py": "2376812e223346df2017ef0f92e67025a53ea9b7573ab97e71342ad4635a9144",
+    "src/nn_robot/data/halts_v3.py": "8136ecf31b3d4ac6bebfa000d98e71ce0bd8314924ca7a8e71f57e0a12c30f28"
+  },
+  "created_utc": "2026-12-02T18:08:37+00:00",
+  "totals": {
+    "n_labels": 23890,
+    "n_contracts": 519,
+    "n_halt_rows": 0,
+    "halt_ratio": 0.0
+  },
+  "by_year": [
+    {
+      "year": 2019,
+      "n": 2415,
+      "is_halt": 0
+    },
+    {
+      "year": 2020,
+      "n": 2530,
+      "is_halt": 0
+    },
+    {
+      "year": 2021,
+      "n": 2719,
+      "is_halt": 0
+    },
+    {
+      "year": 2022,
+      "n": 3013,
+      "is_halt": 0
+    },
+    {
+      "year": 2023,
+      "n": 3328,
+      "is_halt": 0
+    },
+    {
+      "year": 2024,
+      "n": 3385,
+      "is_halt": 0
+    },
+    {
+      "year": 2025,
+      "n": 3463,
+      "is_halt": 0
+    },
+    {
+      "year": 2026,
+      "n": 3037,
+      "is_halt": 0
+    }
+  ],
+  "auction": {
+    "contracts_with_1m": 519,
+    "candle_files_read": 519,
+    "bars_1m": 29192728,
+    "bars_volume_le0": 0,
+    "bars_auction_window": 0,
+    "auction_price_rows": 0,
+    "auction_utc_start": "06:00",
+    "auction_minutes": 0
+  },
+  "halts_sha256": "95ba94183b9df2bdda2cb0297e2549c065cbee2717af2082defded3142627b9e"
+}

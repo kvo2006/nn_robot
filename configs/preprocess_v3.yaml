@@ -1,0 +1,25 @@
+# A6 — предобработка для НС (PLAN-20261202 §3 A6, §8 P2).
+# Версия: PP3/v1. Модуль src/nn_robot/data/preprocess_v3.py: winsor по train-
+#   квантилям (0.1/99.9) -> rank-gauss (эмпирическая CDF train -> N(0,1)),
+#   NaN-маска как отдельный вход (<c>__na), кластерные эмбеддинги вместо
+#   one-hot (cluster_id = целочисленный индекс в embedding-таблицу модели).
+# Все параметры — только из train; val/test не влияют. Байт-детерминизм +
+#   инвариант порядка внутри дня (трансформация пос-ячеечная).
+# CLI: scripts/preprocess_v3.py --train-parquet <F3-фрейм> [--cluster-col family].
+
+preprocess_v3:
+  feature_set: "F3"
+  version: "PP3/v1"
+  block: "PP3"
+
+  # --- параметры преобразования ----------------------------------------------
+  winsor_low_pct: 0.1
+  winsor_high_pct: 99.9
+  rank_gauss_eps: 1.0e-6
+  na_fill: 0.0                          # gauss-значение для NaN (нейтраль)
+
+  # --- входы/выходы (только CLI) ---------------------------------------------
+  features_dir: "data/processed/features_v3"   # будущий F3 (пока не построен)
+  train_parquet: ""                            # фрейм для fit (train)
+  out_root: "data/processed/preprocess_v3"
+  reports_root: "reports"

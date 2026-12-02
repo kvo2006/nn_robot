@@ -1,0 +1,33 @@
+# A3 — PIT-фильтр ликвидности (PLAN-20261202 §3 A3, §8 P2).
+# Версия: L/v1. Входы (frozen, read-only): labels RUN-20261201-112000-b4cbe99
+#   (23 890 строк), v3 daily-лейк A5 (RUN-20261202-114407-209a008,
+#   NUMTRADES/OPENPOSITIONVALUE). Порождающий артефакт: liquidity.parquet
+#   (метки-выровненный) + drop_stats в run.json/manifest.
+# Пороги — из строки плана A3 (абсолютные); НЕ silent-изменять: измеренный на
+#   реальном лейке годовой разброс «доля выживших по годам» ≈ 16 п.п. (> 5 п.п.)
+#   из-за нестационарности оборота (2022-структурный разрыв + секулярный рост
+#   2019→2026). Это documented finding для владельца (ADR-класс), а не подгонка.
+
+liquidity_v3:
+  feature_set: "F3"
+  version: "L/v1"
+  block: "L"
+
+  # --- окно и пороги (as-of D-1; 20 завершённых торговых дней строго до D) ---
+  turnover_window: 20
+  min_median_turnover: 50000000.0   # медианный дневной оборот RUB (VOLUME*CLOSE)
+  min_median_numtrades: 500.0       # медианное число сделок в день
+  amihud_quantile: 0.75             # Amihud=|ret|/turnover, верхний квартиль -> drop
+  amihud_reference: "train"         # квартиль только по train-строкам (как A6)
+
+  # --- приемка P2 (PLAN §8 P2): выживаемость по годам ± п.п. ------------------
+  stability_tolerance_pp: 5.0
+
+  # --- входные пути (только CLI) ---------------------------------------------
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  daily_dir: "data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily"
+  front_calendar_path: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  purge_days: 7
+  embargo_days: 5
+  out_root: "data/processed/liquidity_v3"
+  reports_root: "reports"

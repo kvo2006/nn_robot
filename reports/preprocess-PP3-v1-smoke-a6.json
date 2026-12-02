@@ -1,0 +1,30 @@
+{
+  "run_id": "smoke-a6",
+  "feature_set": "F3",
+  "version": "PP3/v1",
+  "block": "PP3",
+  "git_sha": "7644aeb53cd6a2b5cf8400d675aa2d49fb82c910",
+  "config_sha256": "60a4432cc957cfd4f4ebcd5782905fcb63434f6a992e635cc9a1777e36c9ee28",
+  "code_sha256": {
+    "scripts/preprocess_v3.py": "9b019f37e6faac5adf516931f2d08db6edb5aa70369b3ce692fdf021d534c72e",
+    "src/nn_robot/data/preprocess_v3.py": "96655c44bb9469ed03bcca63f04fc4749c148614252b6fbd675eec1f89220690"
+  },
+  "created_utc": "2026-12-02T18:09:09+00:00",
+  "feature_cols": [
+    "ret_21",
+    "carry_0",
+    "ami_vwap"
+  ],
+  "totals": {
+    "train_rows": 500,
+    "n_features": 3,
+    "cluster_col": "family",
+    "n_clusters": 5,
+    "winsor_low_pct": 0.1,
+    "winsor_high_pct": 99.9,
+    "rank_gauss_eps": 1e-06,
+    "na_fill": 0.0
+  },
+  "params_npz_sha256": "d415a6f4c02115caea9622bca1a597438270318dfb4fd4f864980a28f0a2a1f0",
+  "params_json_sha256": "f977d1639ac1bf073ff6d239cf3c6d1e8a7fe0f4c0657b9e6ca6d3d106a63fbb"
+}

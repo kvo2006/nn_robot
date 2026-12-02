@@ -1,0 +1,123 @@
+{
+  "run_id": "RUN-P2A3b",
+  "feature_set": "F3",
+  "version": "L/v1",
+  "block": "L",
+  "git_sha": "7644aeb53cd6a2b5cf8400d675aa2d49fb82c910",
+  "config_sha256": "ac1d6b45f2bd5076bcbbef9fcca3014795fff8b32965f82a050ba5fd9eea95f1",
+  "code_sha256": {
+    "scripts/a3_liquidity.py": "aa40faae44d9a5fb90dd4d8c7c27e5b73237ed105e0635b001020a67344cdb80",
+    "src/nn_robot/data/liquidity_v3.py": "90089b00b759f7bcca27c6cadbbc30f3c3360c489cb7807f7a360b88804ee2cd"
+  },
+  "created_utc": "2026-12-02T18:10:06+00:00",
+  "totals": {
+    "n_labels": 23890,
+    "n_kept": 13829,
+    "n_dropped": 10061,
+    "kept_ratio": 0.5789,
+    "year_spread_pp": 16.97,
+    "stability_ok": false
+  },
+  "gates": {
+    "turnover_window": 20,
+    "min_median_turnover": 50000000.0,
+    "min_median_numtrades": 500.0,
+    "amihud_quantile": 0.75,
+    "amihud_reference": "train",
+    "amihud_cutoff_train": 3.5667273099642815e-09,
+    "stability_tolerance_pp": 5.0
+  },
+  "drop_stats": {
+    "population": 23890,
+    "kept": 13829,
+    "dropped": 10061,
+    "by_year": [
+      {
+        "year": 2019,
+        "n": 2415,
+        "kept": 1287,
+        "dropped": 1128,
+        "keep_ratio": 0.5329
+      },
+      {
+        "year": 2020,
+        "n": 2530,
+        "kept": 1537,
+        "dropped": 993,
+        "keep_ratio": 0.6075
+      },
+      {
+        "year": 2021,
+        "n": 2719,
+        "kept": 1725,
+        "dropped": 994,
+        "keep_ratio": 0.6344
+      },
+      {
+        "year": 2022,
+        "n": 3013,
+        "kept": 1487,
+        "dropped": 1526,
+        "keep_ratio": 0.4935
+      },
+      {
+        "year": 2023,
+        "n": 3328,
+        "kept": 1720,
+        "dropped": 1608,
+        "keep_ratio": 0.5168
+      },
+      {
+        "year": 2024,
+        "n": 3385,
+        "kept": 1883,
+        "dropped": 1502,
+        "keep_ratio": 0.5563
+      },
+      {
+        "year": 2025,
+        "n": 3463,
+        "kept": 2176,
+        "dropped": 1287,
+        "keep_ratio": 0.6284
+      },
+      {
+        "year": 2026,
+        "n": 3037,
+        "kept": 2014,
+        "dropped": 1023,
+        "keep_ratio": 0.6632
+      }
+    ],
+    "by_segment": {
+      "train": {
+        "n": 15799,
+        "kept": 8738,
+        "dropped": 7061,
+        "keep_ratio": 0.5531
+      },
+      "val": {
+        "n": 3827,
+        "kept": 2270,
+        "dropped": 1557,
+        "keep_ratio": 0.5932
+      },
+      "test": {
+        "n": 3898,
+        "kept": 2619,
+        "dropped": 1279,
+        "keep_ratio": 0.6719
+      },
+      "excluded": {
+        "n": 366,
+        "kept": 202,
+        "dropped": 164,
+        "keep_ratio": 0.5519
+      }
+    },
+    "year_spread_pp": 16.97,
+    "stability_ok": false,
+    "stability_tolerance_pp": 5.0
+  },
+  "liquidity_sha256": "b49d705833cbdbd6c7dd460fa4739991ddf9c41fdf54bd56765b1f7399fab4c3"
+}

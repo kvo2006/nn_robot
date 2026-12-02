@@ -1,0 +1,118 @@
+# D1 tree-based learners on the F3/v1 feature store — конфиг обучения (PLAN-20261202 §7 P5)
+# Вход — feature store F3/v1 (data/processed/features_v3/F3/v1/f3.parquet, 23 890 × 155,
+#   135 фич; run.json schema = полный манифест колонок; split frozen 15 799/3 827/3 898).
+# Модели: xgb_ranker (XGBoost rank:pairwise, группа = день решения — тот же within-day
+#   ранг, который ест судья eval_harness) и lgbm (LightGBM binary, детерминированный,
+#   опциональный focal объектив). Список фич — из манифеста F3 (run.json schema + блоки
+#   C/M/X/R/E), НЕ хардкод. test не читается для селекции (только power-check).
+
+train_d1:
+  seed: 7
+
+  # --- контракт фич (A4 MED1; никогда не фичи: served + CLI-колонки labels/costs) ---
+  feature_meta_excluded:                          # никогда не фичи (из served F3-паркета)
+    - contract_id
+    - day
+    - decision_ts
+    - side
+    - y
+    - r_multiple
+    - barrier
+    - is_timeout
+    - is_gap_sl
+    - segment
+    - au
+    - cls_w
+    - n_daily_closed
+    - t1_ts
+    - t1_day
+    - entry
+    - sl
+    - c_R
+    - c_R_cash
+    - cost_ok
+  feature_categorical_extra: ["cluster"]         # + *_na флага (G/C/M покрытие) по суффиксу
+  rank_group_by: "day"                            # группа rank:pairwise = day решения
+
+  # --- MED-4: винзоризация gap_d0 на [-0.10, +0.10] (PIT-безопасно, все сегменты) ---
+  gap_winsor: 0.10
+
+  # --- веса (MED-3: пересчёт на отгейтченном train) ---
+  recompute_weights: true                         # au/cls_w из labels по [decision_ts, t1_ts]
+
+  # --- purged WFCV (train-дни; n_folds=7, assert used_folds>=6) ---
+  walk_forward:
+    folds: 7                                      # >= 6 (expanding по торговым дням train)
+    purge_trading_days: 7                         # = H frozen (1.5/3.0/H7)
+    embargo_trading_days: 5
+    min_train_fraction: 0.10                      # v1b-семантика MED-4
+    require_used_folds: 6                         # assert использованных фолдов >= 6
+
+  # --- XGBoost within-day ranker ---
+  xgb_ranker:
+    device: "cuda"                                # fail-fast: нет CUDA -> RuntimeError (RULES 6)
+    n_estimators: 800
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 5.0
+    reg_lambda: 1.0
+    gamma: 0.0
+    eval_metric: "ndcg"                           # ранжирование within-day (судья T3)
+    early_stopping: true
+    early_stopping_eval_frac: 0.15                # последние ~15% дней train (inner, не val/test)
+    early_stopping_rounds: 50
+    deterministic_histogram: true
+    monotone_columns:                             # по имени колонки (dict)
+      carry_rank: 1                               # P(y=1) ↑ с carry_rank (carry/term structure)
+    categorical_cols: ["cluster"]
+
+  # --- LightGBM binary (детерминированный; focal — опционально через объектив) ---
+  lgbm:
+    n_estimators: 800
+    learning_rate: 0.05
+    num_leaves: 31
+    min_data_in_leaf: 20
+    feature_fraction: 0.8
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    scale_pos_weight: null                        # None -> авто-баланс n_neg/n_pos на train
+    focal_alpha: null                             # оба None -> стандартный binary (не focal)
+    focal_gamma: null
+    early_stopping: true
+    early_stopping_eval_frac: 0.15
+    early_stopping_rounds: 50
+    monotone_columns:
+      carry_rank: 1
+    categorical_cols: ["cluster"]
+
+  # --- калибровка (A4 MED2: ECE по сегментам) ---
+  calibration:
+    method: "isotonic"                            # platt fallback при малом n_pos
+    min_pos_isotonic: 30
+
+  # --- порог на val (каждая строка = решение; density из val) ---
+  threshold:
+    target_trades_per_month: [6, 10]              # лимит <= 10 сделок/мес
+    min_precision: 0.70                           # hit >= 0.70
+    max_selectivity: 0.0250                       # MED-3 v1b-семантика
+    cost_r_max: 0.10                              # фильтр издержек (ADR-0015)
+    cost_ok_on_final: true                        # cost_ok/median c_R на ИТОГОВОМ наборе
+    ev_conditional_returns: true                  # EV = p*E[r|1] - (1-p)*|E[r|0]| - c_median
+    ev_min_p_rule: false
+
+  # --- сравнения ---
+  baselines:
+    always_long: true
+    random_seeds: [11, 17, 23, 29, 31]            # 5 сидов
+    random_population: "val"                      # только val (test не трогать)
+
+  # --- входные пути (frozen, read-only) ---
+  f3_dir: "data/processed/features_v3/F3/v1"
+  front_artifact: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  families_config: "configs/contract_families.yaml"
+  cost_config: "configs/backtest.yaml"            # блок costs (ADR-0010); отсуствие — дефолты
+  out_root: "data/processed/models_v3"
+  version: "E1r/v1"
+  reports_root: "reports"

@@ -1,0 +1,113 @@
+{
+  "run_id": "RUN-20261202-151000-c3",
+  "feature_set": "F3",
+  "version": "C/v1",
+  "block": "C",
+  "labels_artifact": "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long",
+  "daily_dirs": [
+    "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b",
+    "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  ],
+  "git_sha": "9c6a5b24639ba27ecbf8881396383b22dcf96a71",
+  "config_sha256": "2260a8e284ed2d260c23699532798a684c56b80ed126bc9bd675462c927778b2",
+  "code_sha256": {
+    "scripts/features_v3.py": "146adf6b59a07a0bc735d22c55fff64b7598e63afae845cfd7de48bd76f901fb",
+    "src/nn_robot/data/features_v3.py": "ebd0a5111aec6fbc98fb88a6999d7b2a76e6340f7132a3476b3af76746402948"
+  },
+  "created_utc": "2026-12-02T12:22:35+00:00",
+  "totals": {
+    "n_labels": 23890,
+    "n_rows": 23890,
+    "n_covered": 22677,
+    "coverage_total": 0.9492256174131436,
+    "n_families": 16
+  },
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 1713,
+      "n_covered": 1572,
+      "coverage": 0.9176882661996497
+    },
+    "BR": {
+      "n_rows": 1228,
+      "n_covered": 1223,
+      "coverage": 0.995928338762215
+    },
+    "CR": {
+      "n_rows": 1003,
+      "n_covered": 966,
+      "coverage": 0.963110667996012
+    },
+    "EU": {
+      "n_rows": 1736,
+      "n_covered": 1699,
+      "coverage": 0.9786866359447005
+    },
+    "GD": {
+      "n_rows": 1731,
+      "n_covered": 1696,
+      "coverage": 0.9797804737146159
+    },
+    "GZ": {
+      "n_rows": 1712,
+      "n_covered": 1671,
+      "coverage": 0.9760514018691588
+    },
+    "LK": {
+      "n_rows": 1713,
+      "n_covered": 1610,
+      "coverage": 0.939871570344425
+    },
+    "MMI": {
+      "n_rows": 595,
+      "n_covered": 209,
+      "coverage": 0.35126050420168065
+    },
+    "NA": {
+      "n_rows": 923,
+      "n_covered": 887,
+      "coverage": 0.9609967497291441
+    },
+    "PD": {
+      "n_rows": 1727,
+      "n_covered": 1575,
+      "coverage": 0.9119861030689056
+    },
+    "PT": {
+      "n_rows": 1717,
+      "n_covered": 1668,
+      "coverage": 0.9714618520675598
+    },
+    "RI": {
+      "n_rows": 1712,
+      "n_covered": 1676,
+      "coverage": 0.9789719626168224
+    },
+    "SF": {
+      "n_rows": 1205,
+      "n_covered": 1169,
+      "coverage": 0.9701244813278008
+    },
+    "SR": {
+      "n_rows": 1712,
+      "n_covered": 1665,
+      "coverage": 0.9725467289719626
+    },
+    "SV": {
+      "n_rows": 1727,
+      "n_covered": 1691,
+      "coverage": 0.979154603358425
+    },
+    "Si": {
+      "n_rows": 1736,
+      "n_covered": 1700,
+      "coverage": 0.9792626728110599
+    },
+    "TOTAL": {
+      "n_rows": 23890,
+      "n_covered": 22677,
+      "coverage": 0.9492256174131436
+    }
+  },
+  "carry_sha256": "76ab0e50b26d766fb5a12fc1e9cabba40d693021fef979fdc93b2dfc35fbd6a8"
+}

@@ -1,0 +1,57 @@
+# F3/v1 — carry/term-structure feature block (B1, PLAN-20261202 §3 B1, §8 T2).
+# Спека: docs/research/PLAN-20261202-max-extraction.md §3 B1.
+# Входы (read-only, frozen): labels RUN-20261201-112000-b4cbe99, daily-лейк merged
+# v1 (RUN-20261128-211210-3fe426b) + v2 (RUN-20261130-214437-b199927, later-wins).
+
+features_v3:
+  feature_set: "F3"
+  version: "C/v1"
+  block: "C"
+
+  # --- глубина кривой --------------------------------------------------------
+  # front / next / third = 1-й / 2-й / 3-й контракты семьи по убыванию OPENPOSITION
+  # (ти-брейк: лексикографически меньший SECID), OI берётся за завершённый день
+  # <= D-1 (OI дня D не используется). next считается при >= min_contracts_for_next.
+  n_contracts: 3
+  min_contracts_for_next: 2
+
+  # --- z-score дневного roll yield -------------------------------------------
+  # Окно по завершённым торговым дням семьи; неполное окно (min_periods) -> NaN
+  # (стиль features_v2: окно считается строго полным).
+  z_window: 252
+  z_min_periods: 252
+
+  # --- годовое приведение ----------------------------------------------------
+  # roll_yield_ann = ln(F_next / F_front) * days_per_year / dte_front
+  # dte_front — календарные дни от дня-ссылки до последнего торгового дня front.
+  days_per_year: 365
+
+  # --- carry_rank (кросс-секция) ---------------------------------------------
+  # Ранг 0..1 по семьям с валидным roll_yield_ann за день: (rank-1)/(n_valid-1)
+  # (method='average'); NaN, если в день < min_cross_families семей с данными.
+  min_cross_families: 2
+
+  # --- формулы блока C (B1) ---------------------------------------------------
+  # На завершённый торговый день t (данные дня t):
+  #   front/next/third  = ранг 1/2/3 по (OPENPOSITION desc, SECID asc), данные t
+  #   F_x               = CLOSE контракта x на день t
+  #   dte_front         = (expiry[front].last_tradeday - t).days      # календарные
+  #   roll_yield_ann    = ln(F_next/F_front) * days_per_year / dte_front
+  #   cal_spread        = F_next/F_front - 1
+  #   dte_norm_spread   = cal_spread / dte_front
+  #   basis_slope       = (F_third - F_front) / (F_next - F_front)    # на ценах,
+  #                     нормированных на front (эквивалент F3-F1 / F2-F1)
+  #   carry_z_252       = (roll_yield_ann - mean)/std за последние z_window дней,
+  #                     min_periods=z_window, std ddof=1; валиден при std>0
+  #   carry_rank        = кросс-секционный ранг roll_yield_ann по семьям 0..1
+  #   нет next / F не конечны / dte<=0 -> C-фичи NaN + carry_na=True (строка НЕ
+  #   дропается). Скоринг на день D берёт строку семьи с днём < D (последний
+  #   завершённый день): данные <= D-1, PIT.
+
+  # --- входные пути (относительно корня; использует только CLI features_v3.py)
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  out_root: "data/processed/features_v3"
+  reports_root: "reports"

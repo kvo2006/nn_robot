@@ -3,7 +3,7 @@
 - **Статус:** passed (приёмка T0 3/3; это tooling-пакет, не гипотеза)
 - **Автор/оркестратор:** opencode (kvo2006)
 - **Дата:** 2026-12-02
-- **Git SHA:** <filled at commit> (ветка `wip/t0-predictions`)
+- **Git SHA:** `e9bd204` (ветка `wip/t0-predictions`, запушена в origin)
 - **Конфиг:** `configs/train_gbdt_v1b.yaml` (E1/v1b, folds=7, max_selectivity 0.0250)
 - **Данные (манифест):** frozen F2/v1b `data/processed/features_v2/F2/v1b/manifest.json`
   (manifest_sha `93ba57979e99…`, 515/515 parquet, 23 128 строк)

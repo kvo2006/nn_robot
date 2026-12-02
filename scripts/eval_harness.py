@@ -340,8 +340,9 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
         f"-> limits (<=1 cluster / <=3 pos / H={m.get('holding')}) -> "
         f"k=round({m.get('selectivity')}·N)",
     ]
-    lines.append("- **report-only power-check**: test is read once, never used "
-                 "for selection or tuning (RULES §3, PLAN §6 E5).")
+    if seg == "test":
+        lines.append("- **report-only power-check**: test is read once, never used "
+                     "for selection or tuning (RULES §3, PLAN §6 E5).")
     lines += [
         "",
         "| metric | value |",

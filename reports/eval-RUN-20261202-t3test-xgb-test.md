@@ -1,7 +1,7 @@
 # eval — RUN-20261202-t3test-xgb (segment test)
 
 - pred: `data\processed\models_v2\E1\v1b\xgb\RUN-20261202-135500-t0pred\predictions.parquet` sha256 `510588b2e1da69b5…`
-- git_sha: `9c6a5b2`; judge: rank-within-day -> c_R<=0.1 -> limits (<=1 cluster / <=3 pos / H=7) -> k=round(0.025·N)
+- git_sha: `3339536`; judge: rank-within-day -> c_R<=0.1 -> limits (<=1 cluster / <=3 pos / H=7) -> k=round(0.025·N)
 - **report-only power-check**: test is read once, never used for selection or tuning (RULES §3, PLAN §6 E5).
 
 | metric | value |

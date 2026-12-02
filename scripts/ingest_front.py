@@ -37,8 +37,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help=f"comma-separated stages "
                              f"(allowed: {', '.join(STAGES)}; default: all)")
     parser.add_argument("--out", default=DEFAULT_OUT,
-                        help=f"data root; v2 lake written under "
-                             f"<out>/raw/{'moex_iss_v2'}/<run_id> (default: {DEFAULT_OUT})")
+                        help=f"data root; lake written under "
+                             f"<out>/raw/<lake>/<run_id> (default: {DEFAULT_OUT})")
+    parser.add_argument("--lake", default=None,
+                        help="lake directory name under <out>/raw/ "
+                             "(default: config 'lake', moex_iss_v2; the T1/A5 "
+                             "daily re-ingest uses --lake moex_iss_v3)")
+    parser.add_argument("--daily-families", default=None,
+                        help="comma-separated families for the daily stage "
+                             "(default: config 'daily_families'; empty string "
+                             "= all families -> full daily re-ingest)")
     parser.add_argument("--run-id", default=None,
                         help="RUN-YYYYMMDD-HHMMSS-<sha7>; auto-generated when omitted")
     parser.add_argument("--dry-run", action="store_true",
@@ -81,6 +89,13 @@ def main(argv: list[str] | None = None) -> int:
             update={"max_contracts_candles": int(args.limit_candles)})
     if args.reuse_daily is not None:
         config = config.model_copy(update={"reuse_daily": args.reuse_daily})
+    if args.lake is not None:
+        config = config.model_copy(update={"lake": args.lake})
+    if args.daily_families is not None:
+        families = ([f.strip() for f in args.daily_families.split(",")
+                     if f.strip()]
+                    if args.daily_families else [])
+        config = config.model_copy(update={"daily_families": families})
 
     run_id = args.run_id or make_run_id()
     run = IngestV2Run(

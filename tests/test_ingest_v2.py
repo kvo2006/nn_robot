@@ -17,15 +17,19 @@ import pytest
 import yaml
 
 from nn_robot.data.ingest_v2 import (
+    DAILY_EXTRA_COLUMNS,
     IngestV2Config,
     IngestV2Run,
+    daily_columns_qa,
     _secid_ymd,
+    _to_daily_columns,
 )
 from nn_robot.data.front_v2 import (  # noqa: F401  (реэкспорт для тестов)
     UniverseV2Config,
 )
 from nn_robot.data.ingest import CANDLE_COLUMNS, DAILY_COLUMNS
-from nn_robot.data.transport import PermanentError
+from nn_robot.data.moex_iss import DAILY_HISTORY_COLUMNS
+from nn_robot.data.transport import PermanentError, sha256_file
 
 # ---------------------------------------------------------------------------
 # Mock clients
@@ -548,3 +552,143 @@ def test_ohlc_invariants_uses_canonical_even_when_mirror_has_extra(tmp_path):
     run = _run(config, tmp_path, iss_client=StubV2Iss(listing_specs={}))
     viols = run._ohlc_invariants("SVZ9", [candles_root])
     assert viols == []
+
+
+# ---------------------------------------------------------------------------
+# T1/A5: enriched daily columns (SETTLEPRICE/WAPRICE/NUMTRADES/
+# OPENPOSITIONVALUE) + v3 lake + daily-columns QA thresholds
+# ---------------------------------------------------------------------------
+
+
+def test_to_daily_columns_pads_missing_enriched_columns():
+    frame = pd.DataFrame({"TRADEDATE": pd.to_datetime(["2026-01-05"]),
+                          "CLOSE": [100.0]})
+    out = _to_daily_columns(frame)
+    assert list(out.columns) == DAILY_HISTORY_COLUMNS
+    assert out["SETTLEPRICE"].isna().all()
+    assert out["OPENPOSITIONVALUE"].isna().all()
+    assert out["CLOSE"].iloc[0] == 100.0
+
+
+def test_stage_daily_writes_enriched_columns_under_v3_lake(tmp_path):
+    # The stub returns the 7-column core only; the daily stage must still write
+    # the full enriched schema (enriched columns NaN) into the moex_iss_v3 lake.
+    daily = {"SVF9": {2019: 5}, "SVZ9": {2019: 5}}
+    iss = StubV2Iss(listing_specs={}, daily_rows=daily)
+    config = _config(tmp_path, lake="moex_iss_v3", daily_families=["SV"])
+    run = _run(config, tmp_path, iss_client=iss)
+    run.stage_resolve()
+    run.stage_daily()
+    assert run.config.lake == "moex_iss_v3"
+    assert "moex_iss_v3" in str(run._v2_root())
+    frame = pd.read_parquet(run._daily_root() / "SVF9.parquet")
+    assert list(frame.columns) == DAILY_HISTORY_COLUMNS
+    for col in DAILY_EXTRA_COLUMNS:
+        assert frame[col].isna().all()
+    # per-parquet manifest + daily-dir manifest index
+    assert (run._daily_root() / "manifest.json").exists()
+    manifest = json.loads(
+        (run._daily_root() / "SVF9.manifest.json").read_text(encoding="utf-8"))
+    assert manifest["dataset"] == "daily_history_v2"
+    assert manifest["params"]["lake"] == "moex_iss_v3"
+
+
+def test_stage_daily_byte_identical_across_runs(tmp_path):
+    """Two fresh v3 runs over the same ISS data must produce byte-identical
+    daily parquet (the T1 determinism acceptance at the data level). Uses two
+    run-ids inside one data root - each run writes its own run dir."""
+    daily = {"SVF9": {2019: 40}, "SVZ9": {2019: 30}}
+    base = _config(tmp_path, lake="moex_iss_v3", daily_families=["SV"])
+    run_a = _run(base, tmp_path, iss_client=StubV2Iss(listing_specs={},
+                                                      daily_rows=daily),
+                 run_id="RUN-a-0000001")
+    run_a.stage_resolve()
+    run_a.stage_daily()
+    run_b = _run(base, tmp_path,
+                 iss_client=StubV2Iss(listing_specs={}, daily_rows=daily),
+                 run_id="RUN-b-0000002")
+    run_b.stage_resolve()
+    run_b.stage_daily()
+    for secid in ("SVF9", "SVZ9"):
+        assert sha256_file(run_a._daily_root() / f"{secid}.parquet") == \
+            sha256_file(run_b._daily_root() / f"{secid}.parquet")
+
+
+def test_daily_columns_qa_full_pass(tmp_path):
+    daily_dir = tmp_path / "daily"
+    daily_dir.mkdir(parents=True, exist_ok=True)
+    for secid in ("SVF9", "SVZ9", "SVH0"):
+        rows = [[f"2029-01-{d:02d}", 100.0, 110.0, 90.0, 105.0,
+                 10, 5000, 105.0, 104.0, 12, 5_000_000.0]
+                for d in range(1, 4)]
+        pd.DataFrame(rows, columns=DAILY_HISTORY_COLUMNS).to_parquet(
+            daily_dir / f"{secid}.parquet", index=False)
+    result = daily_columns_qa(daily_dir)
+    assert result["contracts"] == 3
+    assert result["pass"] is True
+    for col in DAILY_EXTRA_COLUMNS:
+        assert result["columns"][col]["presence"] == 1.0
+        assert result["columns"][col]["nan_frac"] == 0.0
+        assert result["columns"][col]["nan_frac_traded"] == 0.0
+
+
+def test_daily_columns_qa_passes_when_nan_only_on_zero_volume(tmp_path):
+    """WAPRICE is NaN exactly on no-trade days (VOLUME==0) in real ISS data;
+    that is a market fact, not a pipeline gap -> the trading-day NaN gate (the
+    actual QA metric) must still pass while overall NaN is high."""
+    daily_dir = tmp_path / "daily"
+    daily_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for d in range(1, 21):
+        # even days: traded (VOLUME=10, WAP present); odd days: no trades,
+        # WAPRICE NaN and OPENPOSITIONVALUE NaN (as ISS hands back on no-trade)
+        if d % 2:
+            rows.append([f"2029-01-{d:02d}", 100.0, 110.0, 90.0, 105.0,
+                         0, 5000, 105.0, None, 0, None])
+        else:
+            rows.append([f"2029-01-{d:02d}", 100.0, 110.0, 90.0, 105.0,
+                         10, 5000, 105.0, 104.0, 12, 5_000_000.0])
+    pd.DataFrame(rows, columns=DAILY_HISTORY_COLUMNS).to_parquet(
+        daily_dir / "SVF9.parquet", index=False)
+    result = daily_columns_qa(daily_dir)
+    assert result["pass"] is True
+    wap = result["columns"]["WAPRICE"]
+    assert wap["nan_frac"] == 0.5          # overall: half the rows are no-trade
+    assert wap["nan_frac_traded"] == 0.0   # gate: nothing unexplained on trades
+
+
+def test_daily_columns_qa_fails_on_missing_column(tmp_path):
+    daily_dir = tmp_path / "daily"
+    daily_dir.mkdir(parents=True, exist_ok=True)
+    base = pd.DataFrame({
+        "TRADEDATE": pd.to_datetime(["2029-01-05"]),
+        "OPEN": [100.0], "HIGH": [110.0], "LOW": [90.0], "CLOSE": [105.0],
+        "VOLUME": [10], "OPENPOSITION": [5000],
+        "SETTLEPRICE": [105.0], "WAPRICE": [104.0],
+        "NUMTRADES": [12], "OPENPOSITIONVALUE": [5_000_000.0],
+    })
+    base.to_parquet(daily_dir / "SVF9.parquet", index=False)
+    # SVZ9 lacks SETTLEPRICE entirely and WAPRICE is fully NaN
+    svz = base.copy().drop(columns=["SETTLEPRICE"])
+    svz["WAPRICE"] = float("nan")
+    svz.to_parquet(daily_dir / "SVZ9.parquet", index=False)
+    result = daily_columns_qa(daily_dir, contracts_min=1.0, nan_max=0.01)
+    assert result["pass"] is False
+    assert result["columns"]["SETTLEPRICE"]["presence"] == 0.5
+    assert result["columns"]["WAPRICE"]["nan_frac"] == 0.5
+    # default thresholds (>=99% contracts / <=1% NaN) also fail SETTLEPRICE
+    assert daily_columns_qa(daily_dir)["columns"]["SETTLEPRICE"]["pass"] is False
+
+
+def test_daily_columns_qa_fails_on_nan_threshold(tmp_path):
+    daily_dir = tmp_path / "daily"
+    daily_dir.mkdir(parents=True, exist_ok=True)
+    rows = [[f"2029-01-{d:02d}", 100.0, 110.0, 90.0, 105.0,
+             10, 5000, 105.0 if d % 20 else None, 104.0, 12, 5_000_000.0]
+            for d in range(1, 101)]
+    pd.DataFrame(rows, columns=DAILY_HISTORY_COLUMNS).to_parquet(
+        daily_dir / "SVF9.parquet", index=False)
+    result = daily_columns_qa(daily_dir)
+    assert result["columns"]["SETTLEPRICE"]["pass"] is False
+    assert result["columns"]["SETTLEPRICE"]["nan_frac"] == 0.05
+    assert result["pass"] is False

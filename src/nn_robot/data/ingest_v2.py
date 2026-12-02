@@ -44,12 +44,12 @@ from pydantic import BaseModel, Field
 
 from nn_robot.data.ingest import (
     CANDLE_COLUMNS,
-    DAILY_COLUMNS,
     MONTH_CODES,
     make_run_id,
     month_windows,
     write_manifest_json,
 )
+from nn_robot.data.moex_iss import DAILY_HISTORY_COLUMNS
 from nn_robot.data.front_v2 import (
     MONTH_CODES as _V2_MONTH_CODES,
     UniverseV2Config,
@@ -106,6 +106,10 @@ class IngestV2Config(BaseModel):
     """Parameters of a V2 ingest run (configs/ingest_v2.yaml)."""
 
     universe_config: str = "configs/universe_v2.yaml"
+    # Output lake directory name under ``<data_root>/raw/`` (``moex_iss_v2`` by
+    # default; the T1/A5 daily re-ingest uses ``moex_iss_v3``). Changed runs
+    # write to a NEW root and never touch the frozen v1/v2 lakes on disk.
+    lake: str = Field(default="moex_iss_v2")
     years: list[int] = Field(
         min_length=1, default_factory=lambda: list(range(2019, 2027)))
     v1_daily_dirs: list[str] = Field(default_factory=list)
@@ -226,6 +230,127 @@ def _clean_frame(df: pd.DataFrame, columns: list[str],
     return out
 
 
+def _to_daily_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalize a daily frame to the full :data:`DAILY_HISTORY_COLUMNS` schema.
+
+    Any column the ISS response omitted for a contract is padded with NaN and
+    reordered into the canonical sequence, so every ``daily/<SECID>.parquet``
+    of a re-ingest carries the enriched columns (T1/A5).
+    """
+    out = df.copy()
+    for col in DAILY_HISTORY_COLUMNS:
+        if col not in out.columns:
+            out[col] = float("nan")
+    return out.reindex(columns=DAILY_HISTORY_COLUMNS)
+
+
+# Enriched daily columns added by the T1/A5 re-ingest to the 7-column core.
+DAILY_EXTRA_COLUMNS: list[str] = [
+    "SETTLEPRICE", "WAPRICE", "NUMTRADES", "OPENPOSITIONVALUE",
+]
+# T1 acceptance thresholds: each enriched column is present in >=99% of the
+# daily parquet files and its row-weighted NaN share is <=1%.
+DAILY_QA_CONTRACTS_MIN: float = 0.99
+DAILY_QA_NAN_MAX: float = 0.01
+
+
+def daily_columns_qa(
+    daily_dir: Path | str,
+    *,
+    contracts_min: float = DAILY_QA_CONTRACTS_MIN,
+    nan_max: float = DAILY_QA_NAN_MAX,
+) -> dict[str, Any]:
+    """QA the enriched daily columns of one daily lake RUN (T1/A5).
+
+    Scans ``daily_dir/*.parquet`` (per-SECID files; the ``manifest.json`` index
+    is not a data file), and for each column of :data:`DAILY_EXTRA_COLUMNS`
+    computes the fraction of contracts where the column is present and the
+    row-weighted fraction of NaN cells. The **gate NaN metric is the NaN share
+    on trading rows only** (``VOLUME > 0``): ISS serves ``WAPRICE`` as null on
+    days with no trades, so overall NaN on zero-volume days is a market-data
+    fact, not a pipeline gap (v3 re-ingest: WAPRICE overall 14.7% NaN, 100% on
+    zero-volume rows, 0% on trading rows). A contract without the column counts
+    as fully NaN. Returns a dict with per-column stats plus ``pass`` =
+    presence >= ``contracts_min`` and nan_frac_traded <= ``nan_max`` for every
+    enriched column; ``nan_frac`` (overall) stays as a raw diagnostic. Read-only
+    and deterministic.
+    """
+    daily_dir = Path(daily_dir)
+    files = sorted(p for p in daily_dir.glob("*.parquet"))
+    stats: dict[str, dict[str, int]] = {
+        col: {"contracts": 0, "contracts_with_col": 0,
+              "n_total": 0, "n_nan": 0,
+              "n_traded": 0, "n_nan_traded": 0}
+        for col in DAILY_EXTRA_COLUMNS
+    }
+    read_errors: list[str] = []
+    for path in files:
+        try:
+            df = pd.read_parquet(path)
+        except Exception as exc:  # noqa: BLE001 - per-file isolation
+            read_errors.append(f"{path.name}: {type(exc).__name__}")
+            continue
+        n = int(len(df))
+        if n == 0:
+            continue
+        traded = (pd.to_numeric(df["VOLUME"], errors="coerce").fillna(0) > 0)
+        n_traded = int(traded.sum())
+        for col in DAILY_EXTRA_COLUMNS:
+            st = stats[col]
+            st["contracts"] += 1
+            st["contracts_with_col"] += int(col in df.columns)
+            st["n_total"] += n
+            st["n_traded"] += n_traded
+            if col in df.columns:
+                s = pd.to_numeric(df[col], errors="coerce")
+                st["n_nan"] += int(s.isna().sum())
+                st["n_nan_traded"] += int(s.isna()[traded].sum())
+            else:
+                st["n_nan"] += n  # missing column == fully NaN
+                st["n_nan_traded"] += n_traded
+    columns: dict[str, Any] = {}
+    ok = True
+    for col in DAILY_EXTRA_COLUMNS:
+        st = stats[col]
+        presence = (st["contracts_with_col"] / st["contracts"]
+                    if st["contracts"] else 0.0)
+        nan_frac = (st["n_nan"] / st["n_total"] if st["n_total"] else 0.0)
+        nan_frac_traded = (st["n_nan_traded"] / st["n_traded"]
+                           if st["n_traded"] else 0.0)
+        col_ok = bool(presence >= contracts_min and nan_frac_traded <= nan_max)
+        ok = ok and col_ok
+        columns[col] = {
+            "contracts": st["contracts"],
+            "contracts_with_col": st["contracts_with_col"],
+            "presence": round(presence, 6),
+            "n_total": st["n_total"],
+            "n_nan": st["n_nan"],
+            "nan_frac": round(nan_frac, 6),
+            "n_traded": st["n_traded"],
+            "n_nan_traded": st["n_nan_traded"],
+            "nan_frac_traded": round(nan_frac_traded, 6),
+            "pass": col_ok,
+        }
+    total_n = sum(st["n_total"] for st in stats.values())
+    total_nan = sum(st["n_nan"] for st in stats.values())
+    total_traded = sum(st["n_traded"] for st in stats.values())
+    total_nan_traded = sum(st["n_nan_traded"] for st in stats.values())
+    return {
+        "daily_dir": str(daily_dir),
+        "contracts": len(files),
+        "rows_total": total_n,
+        "contracts_min": contracts_min,
+        "nan_max": nan_max,
+        "nan_frac_all": round(total_nan / total_n, 6) if total_n else 0.0,
+        "rows_traded": total_traded,
+        "nan_frac_all_traded": (round(total_nan_traded / total_traded, 6)
+                                if total_traded else 0.0),
+        "read_errors": sorted(read_errors),
+        "columns": columns,
+        "pass": ok,
+    }
+
+
 def _iso_utc(value: Any) -> str | None:
     if value is None:
         return None
@@ -297,7 +422,7 @@ class IngestV2Run:
     # -- paths ---------------------------------------------------------------
 
     def _v2_root(self) -> Path:
-        return self.data_root / "raw" / V2_LAKE / self.run_id
+        return self.data_root / "raw" / self.config.lake / self.run_id
 
     def _securities_dir(self) -> Path:
         return self._v2_root() / "securities"
@@ -446,7 +571,7 @@ class IngestV2Run:
             year_parquet = parts / f"{year}.parquet"
             if year_parquet.exists():
                 if year_parquet.stat().st_size == 0:
-                    frames.append(pd.DataFrame(columns=DAILY_COLUMNS))
+                    frames.append(pd.DataFrame(columns=DAILY_HISTORY_COLUMNS))
                 else:
                     frames.append(pd.read_parquet(year_parquet))
                 continue
@@ -460,19 +585,22 @@ class IngestV2Run:
             frames.append(frame)
             self.counters["daily_year_fetched"] += 1
         combined_df = (pd.concat(frames, ignore_index=True)
-                       if frames else pd.DataFrame(columns=DAILY_COLUMNS))
+                       if frames else pd.DataFrame(columns=DAILY_HISTORY_COLUMNS))
         if not combined_df.empty:
             combined_df = (combined_df
                            .drop_duplicates(subset="TRADEDATE")
                            .sort_values("TRADEDATE")
                            .reset_index(drop=True))
+        # T1/A5: pad to the enriched schema so every parquet carries
+        # SETTLEPRICE/WAPRICE/NUMTRADES/OPENPOSITIONVALUE (NaN where absent).
+        combined_df = _to_daily_columns(combined_df)
         daily_root.mkdir(parents=True, exist_ok=True)
         combined_df.to_parquet(combined, index=False)
         digest = sha256_file(combined)
         write_manifest_json(
             daily_root / f"{secid}.manifest.json",
             source="moex_iss", dataset="daily_history_v2",
-            params={"secid": secid, "years": years},
+            params={"secid": secid, "years": years, "lake": self.config.lake},
             rows=len(combined_df),
             min_ts=combined_df["TRADEDATE"].min() if len(combined_df) else None,
             max_ts=combined_df["TRADEDATE"].max() if len(combined_df) else None,
@@ -482,6 +610,28 @@ class IngestV2Run:
         self._log("daily_ok", stage="daily", secid=secid, years=years,
                   rows=len(combined_df))
         return True
+
+    def _write_daily_manifest(self) -> Path:
+        """Per-parquet SHA256 + row-count index at ``daily/manifest.json``."""
+        root = self._daily_root()
+        target = root / "manifest.json"
+        entries: list[dict[str, Any]] = []
+        for path in sorted(root.glob("*.parquet")):
+            try:
+                rows = int(len(pd.read_parquet(path)))
+            except Exception:  # noqa: BLE001 - unreadable single file
+                rows = 0
+            entries.append({"secid": path.stem, "rows": rows,
+                            "sha256": sha256_file(path)})
+        target.write_text(
+            json.dumps({
+                "artifact": f"{self.config.lake}_daily",
+                "run_id": self.run_id,
+                "git_sha": repo_git_sha(),
+                "contracts": len(entries),
+                "files": entries,
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+        return target
 
     def stage_daily(self, stop_on_error: bool = False) -> dict[str, Any]:
         """Daily history for the NEW families (others are reused from v1)."""
@@ -511,6 +661,7 @@ class IngestV2Run:
                            & set(self.config.years))
             if self._fetch_daily_secid(str(secid), years, stop_on_error):
                 ok += 1
+        self._write_daily_manifest()
         return {"stage": "daily", "handled": ok, "total": len(secids),
                 "skipped": int(self.counters["daily_skipped"])}
 
@@ -1117,7 +1268,8 @@ class IngestV2Run:
         root.mkdir(parents=True, exist_ok=True)
         doc: dict[str, Any] = {
             "run_id": self.run_id,
-            "artifact": "moex_iss_v2_ingest",
+            "artifact": f"{self.config.lake}_ingest",
+            "lake": self.config.lake,
             "git_sha": repo_git_sha(),
             "config_raw": self.config.model_dump(mode="json"),
             "config_hash": hashlib.sha256(
@@ -1133,6 +1285,9 @@ class IngestV2Run:
             if path.is_file():
                 doc[name] = {"sha256": sha256_file(path), "rows":
                              int(pd.read_parquet(path).shape[0])}
+        daily_manifest = self._daily_root() / "manifest.json"
+        if daily_manifest.is_file():
+            doc["daily"] = {"manifest.json": sha256_file(daily_manifest)}
         target = root / "run.json"
         target.write_text(json.dumps(doc, ensure_ascii=False, indent=2,
                                      default=str), encoding="utf-8")
@@ -1190,7 +1345,12 @@ __all__ = [
     "CrosscheckConfig",
     "IngestV2Config",
     "IngestV2Run",
+    "DAILY_EXTRA_COLUMNS",
+    "DAILY_QA_CONTRACTS_MIN",
+    "DAILY_QA_NAN_MAX",
+    "daily_columns_qa",
     "_secid_ymd",
     "_is_perpetual_style",
     "_family_for_listing",
+    "_to_daily_columns",
 ]

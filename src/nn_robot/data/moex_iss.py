@@ -15,6 +15,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from nn_robot.data.transport import (
@@ -45,6 +46,16 @@ _DEFAULTS: dict[str, Any] = {
 }
 
 SCHEMA_VERSION = "1.0"
+
+# Daily history columns (PLAN-20261202 §8 T1/A5): the 7-column core
+# (TRADEDATE/O/H/L/C/VOLUME/OPENPOSITION) enriched with SETTLEPRICE, WAPRICE,
+# NUMTRADES and OPENPOSITIONVALUE for the daily pressure / liquidity features.
+# ISS serves these for FORTS futures; a contract/year that lacks one of the
+# fields gets NaN in that column (normalized in ``get_daily_history``).
+DAILY_HISTORY_COLUMNS = [
+    "TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "OPENPOSITION",
+    "SETTLEPRICE", "WAPRICE", "NUMTRADES", "OPENPOSITIONVALUE",
+]
 
 # Defaults mirror data_sources.yaml §7 (timezone_session / timezone_storage).
 _DEFAULT_TIMEZONE_SESSION = "Europe/Moscow"
@@ -410,14 +421,19 @@ class MoexIssClient:
     def get_daily_history(
         self, secid: str, year: int, *, write_manifest: Path | None = None
     ) -> pd.DataFrame:
-        """Daily history (TRADEDATE, O/H/L/C, VOLUME, OPENPOSITION=OI).
+        """Daily history (TRADEDATE, O/H/L/C, VOLUME, OPENPOSITION=OI,
+        SETTLEPRICE, WAPRICE, NUMTRADES, OPENPOSITIONVALUE).
 
-        Paginates by month chunks (12 requests + ISS start-pagination).
+        Paginates by month chunks (12 requests + ISS start-pagination). The
+        returned frame is normalized back up to :data:`DAILY_HISTORY_COLUMNS`.
+        A contract/year that ISS serves without one of the fields yields NaN in
+        that column (never an exception from a missing column; QA accounts for
+        the gaps).
         """
         import calendar
 
         secid = self._validate_secid(secid)
-        columns = ["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "OPENPOSITION"]
+        columns = DAILY_HISTORY_COLUMNS
         self._refuse_existing_manifest(write_manifest)
         frames: list[pd.DataFrame] = []
         for month in range(1, 13):
@@ -438,6 +454,12 @@ class MoexIssClient:
         if not df.empty:
             df["TRADEDATE"] = pd.to_datetime(df["TRADEDATE"])
             df = df.drop_duplicates(subset=["TRADEDATE"]).sort_values("TRADEDATE")
+        # T1/A5: pad any column ISS omitted with NaN and enforce canonical order
+        # so every returned frame carries the full DAILY_HISTORY_COLUMNS schema.
+        for col in columns:
+            if col not in df.columns:
+                df[col] = np.nan
+        df = df.reindex(columns=columns).reset_index(drop=True)
         if write_manifest is not None:
             digest = hashlib.sha256(df.to_csv(index=False).encode("utf-8")).hexdigest()
             write_manifest_file(
@@ -469,4 +491,4 @@ class MoexIssClient:
             return None
 
 
-__all__ = ["MoexIssClient"]
+__all__ = ["DAILY_HISTORY_COLUMNS", "MoexIssClient"]

@@ -1,0 +1,37 @@
+# Конфигурация V3 daily-ре-ингеста (PLAN-20261202, пакет T1/A5).
+# Цель: полный daily-лейк 16 семейств с расширенными колонками
+# SETTLEPRICE/WAPRICE/NUMTRADES/OPENPOSITIONVALUE в новый root `moex_iss_v3`
+# (frozen v1/v2 лейки не трогаются — читаются только как вход front-календаря,
+# но для daily-стейджа здесь не переиспользуются).
+# Пути — относительные к корню проекта; секретов и абсолютных путей нет.
+universe_config: configs/universe_v2.yaml
+years: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+
+# Имя каталога лейка под <data_root>/raw/. v3 = новый root; НЕ v2.
+lake: moex_iss_v3
+
+# V3 daily-ре-ингест самодостаточен: v1/v2 daily не переиспользуются в daily
+# (этот лейк качается с нуля с полными колонками). front/candles/qa в этом
+# конфиге не запускаются (пакет T1 = только resolve + daily).
+v1_daily_dirs: []
+v1_candles_dirs: []
+reuse_daily: false
+
+# Пустой список = ВСЕ семейства -> полный daily-ре-ингест всех кандидатов грида
+# (16/16 семейств; бывшие v1-семейства Si/RI/BR/GD/SR/GZ/CR тоже качаются).
+daily_families: []
+
+chunk_by: month
+split_on_page_limit: true
+
+# QA-гейт: минимальное покрытие 1m по (front-контракт, год). Здесь не
+# используется (этот конфиг — только daily); оставлен для совместимости.
+coverage_min: 0.95
+
+max_candidates_daily: null
+max_contracts_candles: null
+
+crosscheck:
+  sample_size: 5
+  days_per_sample: 5
+  max_diff_pct: 0.05

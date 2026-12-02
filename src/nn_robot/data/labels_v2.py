@@ -203,19 +203,18 @@ def _day_ts(day: Any, hm: str) -> pd.Timestamp:
 
 
 def _normalize_daily(daily: pd.DataFrame) -> pd.DataFrame:
-    """Trading-day bars: numeric OHLC, drop NaN/zero-close rows, sort by date."""
-    if not isinstance(daily, pd.DataFrame):
-        raise ValueError("daily must be a pandas DataFrame")
-    for col in _DAILY_REQUIRED:
-        if col not in daily.columns:
-            raise ValueError(f"daily must have a {col!r} column")
-    df = daily.copy()
-    df["TRADEDATE"] = pd.to_datetime(df["TRADEDATE"], errors="coerce")
-    for col in ("OPEN", "HIGH", "LOW", "CLOSE"):
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-    df = df.dropna(subset=["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE"])
-    df = df[df["CLOSE"] != 0]
-    return df.sort_values("TRADEDATE").reset_index(drop=True)
+    """Trading-day bars: numeric OHLC, drop NaN/zero-close rows, sort by date.
+
+    Delegates to the shared :func:`daily_common.normalize_daily` (one cleaning
+    path for labels and features, RULES §7 / MED-1 F2): dup ``TRADEDATE`` ->
+    keep first, all-NaN placeholder rows -> drop, ``OPEN==0`` rows kept numeric
+    (the features ``gap_d0`` site guards them to NaN). On the frozen daily lake
+    those branches are no-ops (0 dups / 0 OPEN==0-with-CLOSE!=0), so the relabel
+    is byte-identical to the frozen ``RUN-20261201-112000-b4cbe99`` (warm-up).
+    """
+    from nn_robot.data.daily_common import normalize_daily
+
+    return normalize_daily(daily)
 
 
 def _build_front_index(

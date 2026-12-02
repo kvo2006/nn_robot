@@ -45,7 +45,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Literal, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -176,6 +176,14 @@ class FeatureV2Config(BaseModel):
     corr_window: int = Field(default=21, ge=1)
     min_daily_days: int = Field(default=30, ge=0)
     coverage_min: float = Field(default=0.95, gt=0.0, le=1.0)
+    # 1m coverage gate scope (MED-2 A3 fix, VER-20261201-011). ``legacy`` (default)
+    # reproduces F2/v1b byte-identically: coverage of the whole (secid, year) from
+    # qa/coverage.parquet. ``as_of_trailing`` is the PIT gate: per decision day D
+    # the share of the contract's own front days in the trailing window
+    # ``(D-coverage_trailing_days, D)`` (exclusive D) that have >=1 1m bar with
+    # ``begin < decision_utc_time``; an empty window (first front day) passes.
+    coverage_mode: Literal["legacy", "as_of_trailing"] = "legacy"
+    coverage_trailing_days: int = Field(default=168, ge=1, le=3650)
     # 1m coverage/day-minute gate for G4 (F2/v1b): fewer than this many
     # completed intraday bars on decision day D -> G4-derived = NaN + flag.
     min_intraday_minutes: int = Field(default=30, ge=0)
@@ -253,26 +261,17 @@ def flag_columns(cfg: FeatureV2Config | None = None) -> list[str]:
 def _normalize_daily(daily: pd.DataFrame) -> pd.DataFrame:
     """Trading-day bars: numeric OHLC, drop NaN/zero-close rows, drop dupes.
 
-    Matches the labeler's normalization (labels_v2._normalize_daily /
-    labels._daily_bars) so ``vol_atr`` is exactly comparable to the carried
-    ``atr_pct``. VOLUME/OPENPOSITION are passed through NaN-safe.
+    Matches the labeler's normalization (``daily_common.normalize_daily`` /
+    ``labels_v2._normalize_daily``) so ``vol_atr`` is exactly comparable to the
+    carried ``atr_pct``. Shared cleaning (MED-1 F2): dup ``TRADEDATE`` keep
+    first, all-NaN placeholder rows drop, ``OPEN==0`` rows kept numeric (the
+    ``gap_d0``/intraday sites guard them to NaN, never a silent -1); OHLC
+    invariants are enforced only via ``enforce_invariants=True`` (strict QA, 0
+    rows on the frozen lake); ``VOLUME``/``OPENPOSITION`` pass NaN-safe.
     """
-    if not isinstance(daily, pd.DataFrame):
-        raise TypeError(f"daily must be a pandas DataFrame, got {type(daily)!r}")
-    for col in _DAILY_REQUIRED:
-        if col not in daily.columns:
-            raise ValueError(f"daily must have a {col!r} column")
-    df = daily.copy()
-    df["TRADEDATE"] = pd.to_datetime(df["TRADEDATE"], errors="coerce").dt.normalize()
-    for col in _DAILY_REQUIRED[1:]:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-    for col in ("VOLUME", "OPENPOSITION"):
-        if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce")
-    df = df.dropna(subset=["TRADEDATE", "OPEN", "HIGH", "LOW", "CLOSE"])
-    df = df[df["CLOSE"] != 0]
-    df = df.drop_duplicates(subset=["TRADEDATE"])
-    return df.sort_values("TRADEDATE").reset_index(drop=True)
+    from nn_robot.data.daily_common import normalize_daily
+
+    return normalize_daily(daily)
 
 
 def _shifted_log_ratio(log_close: np.ndarray, k: int) -> np.ndarray:
@@ -535,6 +534,82 @@ def _check_atr_qc(vol_atr: np.ndarray, atr_pct: np.ndarray, contract_id: str,
             f"has finite atr_pct but the lake's vol_atr is NaN (row {bad})"
         )
     return n_exp
+
+
+def _decision_cutoff(hm: str) -> pd.Timedelta:
+    """''HH:MM'' (UTC) -> Timedelta since midnight (bar cutoff for day D)."""
+    hour_s, minute_s = str(hm).split(":")
+    return pd.Timedelta(hours=int(hour_s), minutes=int(minute_s))
+
+
+def as_of_trailing_coverage_ok(
+    label_days: Sequence[Any],
+    front_days: np.ndarray,
+    bars: pd.DataFrame | None,
+    window: int,
+    coverage_min: float = 0.95,
+    decision_utc_time: str = "16:05",
+) -> np.ndarray:
+    """Per-decision-day as-of 1m-coverage gate (``coverage_mode=as_of_trailing``).
+
+    For every decision day ``D`` the coverage is the share of the contract's own
+    front days in the trailing window ``(D-window, D)`` -- i.e. the up-to
+    ``window`` most recent *completed* front days strictly before ``D`` -- that
+    have at least one 1m bar with ``begin < decision_utc_time`` on that day. An
+    empty window (the contract's first front day) is not penalized: the gate
+    passes, because the legacy full-year gate also has no basis to fail a
+    contract at its tenure start.
+
+    Point-in-time guarantees (the MED-2 A3 fix, VER-20261201-011):
+    - only bars with ``begin < decision_utc_time`` of UTC days ``<= D-1`` ever
+      contribute to the decision for ``D`` (bars of day ``D`` or later, and bars
+      at/after the cutoff of day ``D-1``, are out);
+    - the denominator window ends *strictly before* ``D``, so no future day can
+      inflate the gate.
+
+    Pure function: no I/O, no RNG.
+    """
+    window = int(window)
+    cutoff = _decision_cutoff(decision_utc_time)
+    front = np.asarray(front_days, dtype="datetime64[ns]").reshape(-1)
+    if front.ndim != 1 or len(front) == 0:
+        raise ValueError("front_days must be a non-empty 1-D datetime64 array")
+    if not np.issubdtype(front.dtype, np.datetime64):
+        raise ValueError("front_days must be datetime64")
+    order = np.argsort(front, kind="stable")
+    front = front[order]
+
+    # presence: UTC dates with >=1 bar begin < cutoff (strictly before 16:05).
+    present: set = set()
+    if bars is not None and len(bars) > 0:
+        b = bars["begin"]
+        idx = pd.DatetimeIndex(pd.to_datetime(b, errors="coerce", utc=True).dropna())
+        if len(idx):
+            daypart = idx - idx.normalize()
+            keep = daypart < cutoff
+            present = set(pd.DatetimeIndex(idx[keep].tz_convert(None)).normalize().date)
+
+    days = pd.DatetimeIndex(pd.to_datetime(list(label_days), errors="coerce"))
+    if days.tz is not None:
+        days = days.tz_localize(None)
+    days = days.normalize()
+    days_ns = days.to_numpy(dtype="datetime64[ns]")
+    pos = np.searchsorted(front, days_ns, side="left")
+    lo = np.maximum(0, pos - window)
+    n = pos - lo
+    out = np.empty(len(days_ns), dtype=bool)
+    for i in range(len(days_ns)):
+        if n[i] == 0:
+            out[i] = True  # no completed front days yet (first front day)
+            continue
+        win = front[lo[i]:pos[i]]
+        wd = {d.date() for d in pd.DatetimeIndex(win)}
+        if not wd:
+            out[i] = True
+            continue
+        covered = float(len(wd & present)) / float(len(wd))
+        out[i] = covered >= float(coverage_min)
+    return out
 
 
 def build_intraday_features(
@@ -945,5 +1020,5 @@ __all__ = [
     "FeatureV2Config",
     "features_schema", "feature_names", "flag_columns",
     "build_features_for_contract", "build_cross_asset_series",
-    "build_intraday_features",
+    "build_intraday_features", "as_of_trailing_coverage_ok",
 ]

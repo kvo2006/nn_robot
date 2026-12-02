@@ -48,6 +48,7 @@ from nn_robot.data.dataset_v2 import (
 from nn_robot.data.features_v2 import (
     DEFAULT_FEATURES_V2_YAML,
     FeatureV2Config,
+    as_of_trailing_coverage_ok,
     build_cross_asset_series,
     build_features_for_contract,
     feature_names,
@@ -194,16 +195,23 @@ def main(argv: list[str] | None = None) -> int:
     if not front_cal_path.exists():
         raise SystemExit(f"front_calendar not found: {front_cal_path}")
 
-    # ---- G4 (secid, year) 1m-coverage gate ------------------------------------
+    # ---- G4 1m-coverage gate --------------------------------------------------
+    # ``legacy`` reads the frozen qa/coverage.parquet full-year (secid, year)
+    # coverage (byte-identical F2/v1b). ``as_of_trailing`` is PIT (per decision
+    # day D over the contract's own completed front days D-W..D-1 with bars
+    # begin < decision_utc_time): no coverage.parquet read, no lookahead.
     coverage: dict[tuple[str, int], float] = {}
-    if cfg.include_intraday:
+    if cfg.include_intraday and cfg.coverage_mode == "legacy":
         cov_path = Path(cfg.coverage_path)
         if not cov_path.exists():
-            raise SystemExit(f"coverage_path not found: {cov_path} (required for G4)")
+            raise SystemExit(f"coverage_path not found: {cov_path} (required for G4 legacy)")
         for row in pd.read_parquet(cov_path).itertuples():
             coverage[(str(row.secid), int(row.year))] = float(row.coverage)
-        logger.info("1m coverage pairs: %d (coverage_min=%.2f)",
+        logger.info("1m coverage pairs: %d (coverage_min=%.2f, mode=legacy)",
                     len(coverage), float(cfg.coverage_min))
+    elif cfg.include_intraday and cfg.coverage_mode == "as_of_trailing":
+        logger.info("coverage gate: mode=as_of_trailing window=%d cutoff=%s",
+                    int(cfg.coverage_trailing_days), cfg.decision_utc_time)
 
     # ---- inputs -------------------------------------------------------------
     expected_split = _load_label_split(labels_dir)
@@ -269,6 +277,13 @@ def main(argv: list[str] | None = None) -> int:
     label_files = sorted(labels_dir.glob("*.parquet"), key=lambda p: p.stem)
     if not label_files:
         raise SystemExit(f"no label parquets in {labels_dir}")
+    # contract's own front days (as-of coverage window denominator; PIT)
+    _fc = front_cal.dropna(subset=["secid"])
+    front_days_by_secid: dict[str, np.ndarray] = {}
+    for _sid, _g in _fc.groupby("secid"):
+        front_days_by_secid[str(_sid)] = np.sort(
+            pd.to_datetime(_g["day"], errors="coerce").dt.normalize()
+            .to_numpy(dtype="datetime64[ns]"))
     feature_dfs: dict[str, pd.DataFrame] = {}
     labels_list: list[pd.DataFrame] = []
     entries: list[dict] = []
@@ -296,12 +311,24 @@ def main(argv: list[str] | None = None) -> int:
         intraday_df = None
         coverage_ok = None
         if cfg.include_intraday:
-            years = pd.DatetimeIndex(pd.to_datetime(labels_c["day"], errors="coerce")
-                                     ).year.to_numpy()
-            coverage_ok = np.asarray(
-                [coverage.get((secid, int(y)), 0.0) >= float(cfg.coverage_min)
-                 for y in years], dtype=bool)
             intraday_df = _load_intraday(secid, cfg.candles_roots)
+            if cfg.coverage_mode == "legacy":
+                years = pd.DatetimeIndex(pd.to_datetime(labels_c["day"], errors="coerce")
+                                         ).year.to_numpy()
+                coverage_ok = np.asarray(
+                    [coverage.get((secid, int(y)), 0.0) >= float(cfg.coverage_min)
+                     for y in years], dtype=bool)
+            else:
+                fd = front_days_by_secid.get(secid)
+                if fd is None or len(fd) == 0:
+                    raise SystemExit(
+                        f"{secid}: no front days in the front calendar "
+                        f"(as_of_trailing gate needs the contract's front days)")
+                coverage_ok = as_of_trailing_coverage_ok(
+                    labels_c["day"], fd, intraday_df,
+                    window=int(cfg.coverage_trailing_days),
+                    coverage_min=float(cfg.coverage_min),
+                    decision_utc_time=cfg.decision_utc_time)
         feats = build_features_for_contract(
             daily, labels_c, front_slice, family, cross, cfg=cfg,
             intraday=intraday_df, coverage_ok=coverage_ok)
@@ -374,6 +401,8 @@ def main(argv: list[str] | None = None) -> int:
         "daily_dirs": list(cfg.daily_dirs),
         "min_intraday_minutes": int(cfg.min_intraday_minutes),
         "coverage_min": float(cfg.coverage_min),
+        "coverage_mode": str(cfg.coverage_mode),
+        "coverage_trailing_days": int(cfg.coverage_trailing_days),
         "candles_roots": list(cfg.candles_roots),
         "git_sha": git_sha,
         "config_sha256": config_sha,

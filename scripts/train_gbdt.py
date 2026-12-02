@@ -319,6 +319,14 @@ def main(argv: list[str] | None = None) -> int:
 
         artifacts = _save_model(res.model, res.preprocessor, res.calibrator,
                                 out_dir, kind)
+        # T0 (PLAN-20261202): persist the per-row predictions contract so the
+        # metric judge (scripts/eval_harness.py) can rank/cost/filter without
+        # refitting. Val/test are scored exactly once inside train_gbdt.
+        if res.predictions is None:
+            raise RuntimeError("train_gbdt did not return a predictions frame")
+        pred_path = out_dir / "predictions.parquet"
+        res.predictions.to_parquet(pred_path, index=False)
+        artifacts["predictions.parquet"] = _file_sha256(pred_path)
         thr = res.threshold_result
         fit_result = {
             "model_kind": kind,
@@ -332,6 +340,20 @@ def main(argv: list[str] | None = None) -> int:
             "val_baselines": res.val_baselines,
             "test_power": res.test_power,
             "segment_metrics": res.segment_metrics,
+            "predictions": {
+                "file": "predictions.parquet",
+                "schema": res.predictions.columns.tolist(),
+                "n_rows": int(len(res.predictions)),
+                "n_rows_by_segment": {
+                    s: int((res.predictions["segment"] == s).sum())
+                    for s in ("train", "val", "test")
+                },
+                "sha256": artifacts["predictions.parquet"],
+                "p_calibrated_range": [
+                    float(res.predictions["p_calibrated"].min()),
+                    float(res.predictions["p_calibrated"].max()),
+                ],
+            },
             "oof": res.oof,
             "weights": res.weights,
             "cost_stats": res.cost_stats,

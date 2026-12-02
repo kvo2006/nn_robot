@@ -442,6 +442,61 @@ def cfg_test_random_seeds() -> list[int]:
 
 
 # ---------------------------------------------------------------------------
+# T0 predictions contract (PLAN-20261202): predictions.parquet schema/alignment
+# ---------------------------------------------------------------------------
+
+
+def test_prediction_frame_pure_contract(dataset: pd.DataFrame) -> None:
+    """prediction_frame returns exactly PREDICTIONS_SCHEMA_V2, order-stable."""
+    ds = dataset.copy()
+    ds["c_R"] = np.linspace(0.05, 0.15, len(ds))
+    n = len(ds)
+    p_raw = np.linspace(0.01, 0.9, n)
+    cal = np.clip(p_raw * 1.1, 0.0, 1.0)
+    out = gv2.prediction_frame(ds, p_raw, cal)
+    assert out.columns.tolist() == list(gv2.PREDICTIONS_SCHEMA_V2)
+    assert len(out) == n
+    assert out["p_calibrated"].between(0.0, 1.0).all()
+    assert out["p_raw"].min() == pytest.approx(0.01)
+    assert (out["contract_id"].astype(str).to_numpy() ==
+            ds["contract_id"].astype(str).to_numpy()).all()
+    assert np.array_equal(out["y"].to_numpy(),
+                          ds["y"].to_numpy(dtype=np.int64))
+    assert (out["cluster"].astype(str).to_numpy() ==
+            ds["cluster"].astype(str).to_numpy()).all()
+    with pytest.raises(ValueError):
+        gv2.prediction_frame(ds, p_raw[: n - 1], cal)
+
+
+def test_train_logit_predictions_contract(
+        cpu_result: gv2.FitResultV2, dataset: pd.DataFrame) -> None:
+    """End-to-end: predictions align with the input and cover every segment."""
+    res = cpu_result
+    assert res.predictions is not None
+    assert res.predictions.columns.tolist() == list(gv2.PREDICTIONS_SCHEMA_V2)
+    assert len(res.predictions) == len(dataset)
+    p = res.predictions["p_calibrated"].to_numpy(dtype=float)
+    assert np.isfinite(p).all()
+    assert p.min() >= 0.0 and p.max() <= 1.0
+    for seg in ("train", "val", "test"):
+        assert int((res.predictions["segment"] == seg).sum()) == \
+            int((dataset["segment"] == seg).sum())
+    # live labels copied across (y/r_multiple/c_R), p_raw keeps model output
+    assert np.array_equal(res.predictions["y"].to_numpy(),
+                          dataset["y"].to_numpy(dtype=np.int64))
+    assert res.predictions["r_multiple"].notna().sum() > 0
+    assert res.predictions["c_R"].notna().sum() > 0
+    # c_R contract: costs are positive, finite, and (ADR-0015) the cost-ok
+    # population keeps c_R <= max_cost_r = 0.10
+    finite_cr = res.predictions["c_R"].dropna()
+    assert (finite_cr > 0.0).all()
+    if len(finite_cr):
+        ok_share = float((finite_cr <= 0.10).mean())
+        assert ok_share > 0.0
+        assert finite_cr[finite_cr <= 0.10].max() <= 0.10 + 1e-9
+
+
+# ---------------------------------------------------------------------------
 # XGBoost: fail-fast + real CUDA determinism (skipped without GPU)
 # ---------------------------------------------------------------------------
 

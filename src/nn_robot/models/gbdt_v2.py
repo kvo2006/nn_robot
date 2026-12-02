@@ -386,6 +386,61 @@ def _arr_sha_prefix(arr: np.ndarray) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Predictions contract (PLAN-20261202 package T0; consumed by
+# scripts/eval_harness.py as the metric-judge input)
+# ---------------------------------------------------------------------------
+
+#: Canonical columns of ``predictions.parquet`` written next to a model.
+#: ``p_calibrated`` is used by the judge as the ranking score, ``p_raw`` is the
+#: uncalibrated model probability, ``r_multiple``/``c_R`` let the judge compute
+#: an honest ``EV_net`` (MED-1 definition) on the selected set, ``cluster`` is
+#: needed for the ``<= 1 position per cluster`` limit of the E1 pipeline.
+PREDICTIONS_SCHEMA_V2: list[str] = [
+    "contract_id", "day", "segment",
+    "p_calibrated", "p_raw",
+    "y", "r_multiple", "c_R", "cluster",
+]
+
+
+def prediction_frame(
+    dataset: pd.DataFrame,
+    p_raw: Sequence[float],
+    p_calibrated: Sequence[float],
+) -> pd.DataFrame:
+    """Build the T0 ``predictions.parquet`` frame aligned to ``dataset`` rows.
+
+    ``dataset`` must be the (already joined, cost-attached) frame used by
+    :func:`train_gbdt`; ``p_raw``/``p_calibrated`` are the model / calibrated
+    probabilities over exactly those rows (validation/test are scored once,
+    never refit). Column order is exactly :data:`PREDICTIONS_SCHEMA_V2`.
+    Pure: no mutation, deterministic.
+    """
+    pred = pd.to_numeric(pd.Series(p_raw), errors="coerce").to_numpy(dtype=float)
+    cal = pd.to_numeric(pd.Series(p_calibrated), errors="coerce").to_numpy(dtype=float)
+    if len(pred) != len(dataset) or len(cal) != len(dataset):
+        raise ValueError(
+            f"prediction_frame lengths ({len(pred)}, {len(cal)}) must equal "
+            f"dataset rows ({len(dataset)})")
+    missing = set(PREDICTIONS_SCHEMA_V2) - {"p_raw", "p_calibrated"} - set(dataset.columns)
+    if missing:
+        raise ValueError(
+            f"prediction_frame needs dataset columns {sorted(missing)} "
+            "(costs must be attached, labels joined)")
+    out = pd.DataFrame({
+        "contract_id": dataset["contract_id"],
+        "day": dataset["day"],
+        "segment": dataset["segment"],
+        "p_calibrated": cal,
+        "p_raw": pred,
+        "y": pd.to_numeric(dataset["y"], errors="coerce").to_numpy(dtype=np.int64),
+        "r_multiple": pd.to_numeric(dataset["r_multiple"], errors="coerce").to_numpy(dtype=float),
+        "c_R": pd.to_numeric(dataset["c_R"], errors="coerce").to_numpy(dtype=float),
+        "cluster": dataset["cluster"],
+    })
+    return out.reset_index(drop=True)[PREDICTIONS_SCHEMA_V2]
+
+
+# ---------------------------------------------------------------------------
 # Cost filter (exact mirror of scripts/label_sweep.py::_attach_costs)
 # ---------------------------------------------------------------------------
 
@@ -1362,6 +1417,11 @@ class FitResultV2:
     seed: int
     run_time_sec: float
     config: dict[str, Any]
+    #: T0 contract: ``(contract_id, day, segment, p_calibrated, p_raw, y,
+    #: r_multiple, c_R, cluster)`` over every (joined) dataset row -- val/test
+    #: scored exactly once, never refit. Added by :func:`train_gbdt`, used by
+    #: the CLI to write ``predictions.parquet`` (script/eval_harness input).
+    predictions: pd.DataFrame | None = None
 
 
 def train_gbdt(
@@ -1482,6 +1542,8 @@ def train_gbdt(
     all_probs = predict_proba_v2(model, pp, dataset, feats)
     cal_probs = np.asarray(cal.predict(all_probs), dtype=float)
     segment_metrics = segment_calibration(dataset, cal_probs)
+    # T0: persist the per-row predictions contract (val/test scored once).
+    pred_frame = prediction_frame(dataset, all_probs, cal_probs)
 
     val_y = yy_all[va_mask]
     val_cal = cal_probs[va_mask]
@@ -1599,6 +1661,7 @@ def train_gbdt(
         weights=weights_info, cost_stats=cost_stats,
         conditional_returns=cr_stats, seed=int(cfg.seed),
         run_time_sec=run_time, config=cfg.model_dump(),
+        predictions=pred_frame,
     )
 
 
@@ -1611,6 +1674,7 @@ __all__ = [
     "feature_cols", "winsorize_gap_d0",
     "sample_weight_v2", "recompute_sample_weights", "attach_costs_v2",
     "DEFAULT_DAILY_TURNOVER_RUB", "conditional_returns", "ev_score",
+    "PREDICTIONS_SCHEMA_V2", "prediction_frame",
     # CV / fit
     "wf_cv_folds_v2", "wfcv_v2", "cuda_available_xgb", "fit_gbdt",
     "fit_logit_v2", "predict_xgb", "predict_logit_v2", "predict_proba_v2",

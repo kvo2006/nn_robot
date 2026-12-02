@@ -1,0 +1,38 @@
+# F3/v1 — cross-section & regimes block (B3, PLAN-20261202 §3 B3, §8 P3).
+# Версия: X/v1. Спека: docs/research/PLAN-20261202-max-extraction.md §3 B3.
+# Входы (frozen, read-only): labels RUN-20261201-112000-b4cbe99 (23 890 строк);
+#   merged daily lake v1 (RUN-20261128-211210-3fe426b) + v2 (RUN-20261130-214437-b199927,
+#   later-wins) — через front_v2.load_daily_lake; carry-фреймы пересчитываются
+#   тем же кодом, что и блок C (features_v3.CarryV3Config).
+# PIT: строка семьи/режима на день t использует данные <= t; решение в день D
+#   берёт последний завершённый день t < D. Все окна — по завершённым торговым
+#   дням, включительно с t (как carry_z_252 блока C).
+
+xsection_v3:
+  feature_set: "F3"
+  version: "X/v1"
+  block: "X"
+
+  # --- окна (торговые дни семьи) --------------------------------------------
+  # vol/beta/leadlag/rank/jack — trailing ret_window дней (min_periods =
+  # min_obs_in_window); rank_ret_21/jack_ret_21 — кросс-секция в пределах дня.
+  ret_window: 21
+  trend_window: 60          # imoex_trend_60 = суммарная доходность рынка за 60 дней
+  vol_percentile_window: 252
+  eig_window: 21            # собственные числа корреляционной матрицы за 21 день
+
+  min_obs_in_window: 10     # минимум наблюдений в окне для vol/beta/corr/eig
+  min_families_for_regime: 2
+
+  # --- макро (P1-ready; источника в проекте НЕТ) -----------------------------
+  # key_rate/key_rate_chg_3m/ofz10y/ofz_slope: внешние публичные ряды не
+  # ингестируются (запрет сети). Колонки X_MACRO_COLUMNS = NaN + x_macro_na=True;
+  # наполнение — отдельная P1-задача (configs/calendar_v3.yaml + внешний источник).
+
+  # --- входные пути (относительно корня; использует только CLI features_v3.py)
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  out_root: "data/processed/features_v3"
+  reports_root: "reports"

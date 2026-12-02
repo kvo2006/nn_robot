@@ -1,0 +1,34 @@
+# F3/v1 — target distance-to-barrier block (B5, PLAN-20261202 §3 B5, §8 P3).
+# Версия: E/v1. Спека: docs/research/PLAN-20261202-max-extraction.md §3 B5 (v2!
+#   формулы через sigma_ref*sqrt(H), R-единицы — НЕ константы k/sqrt(H), §12 Re-check).
+# Входы (frozen, read-only): labels RUN-20261201-112000-b4cbe99 (23 890 строк;
+#   entry/sl/atr_pct/k_sl/k_tp/h берутся из строки метки — барьеры 1.5/3.0/H7,
+#   ADR-0015); daily lake v1+v2 (Parkinson sigma контракта); M/v1 micro.parquet
+#   (rv_1m_ma21 — 21-дневное среднее RV_1m за дни < D, PIT); costs.yaml +
+#   contract_families.yaml (mpp/fee/go_ratio; база комиссии = ГО, ADR-0018).
+
+target_distance_v3:
+  feature_set: "F3"
+  version: "E/v1"
+  block: "E"
+
+  # --- окно сигма -----------------------------------------------------------
+  # parkinson_sigma = sqrt((1/(4 ln2)) * mean(ln(H/L)^2)) по последним
+  # parkinson_window завершённым дням контракта со TRADEDATE < D (PIT).
+  parkinson_window: 21
+
+  # --- c_R (издержки в долях риска, ADR-0010/0018) ---------------------------
+  # daily_turnover_rub — дневной оборот счёта для тира комиссии; совпадает с
+  # дефолтом attach_costs_v2 (tier-1 5М, 0.040%), как в E1/свипе T3.
+  # go_ratio/ГО берутся из contract_families.yaml (база = ГО).
+  daily_turnover_rub: 5000000
+
+  # --- входные пути (относительно корня; использует только CLI features_v3.py)
+  labels_dir: "data/processed/labels_v2/RUN-20261201-112000-b4cbe99/long"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+  micro_parquet: "data/processed/features_v3/M/v1/micro.parquet"
+  families_config: "configs/contract_families.yaml"
+  out_root: "data/processed/features_v3"
+  reports_root: "reports"

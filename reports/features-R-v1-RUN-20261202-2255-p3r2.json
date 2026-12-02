@@ -1,0 +1,238 @@
+{
+  "run_id": "RUN-20261202-2255-p3r2",
+  "feature_set": "F3",
+  "version": "R/v1",
+  "block": "R",
+  "git_sha": "e78b0f326d0e9e3afa2657335dd7abcdbc0ec5de",
+  "config_sha256": "2b05e312b164c77a2e58a9b2ef886fedb9b4bbf53200ae16d6db1bcdf56e5e56",
+  "code_sha256": {
+    "scripts/features_v3.py": "354726f8966ec1150a3eec631dcc377fd237daaef66ede448c63d3686178e001",
+    "src/nn_robot/data/features_v3.py": "c0d9f3d60a418b949e6eb0b46dc3360183532d22e7f1a403623989486d143457"
+  },
+  "created_utc": "2026-12-02T19:56:39+00:00",
+  "totals": {
+    "n_labels": 23890,
+    "n_rows": 23890,
+    "n_covered": 23890,
+    "coverage_total": 1.0,
+    "n_families": 16
+  },
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 1713,
+      "n_covered": 1713,
+      "coverage": 1.0
+    },
+    "BR": {
+      "n_rows": 1228,
+      "n_covered": 1228,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 1003,
+      "n_covered": 1003,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1736,
+      "n_covered": 1736,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 1731,
+      "n_covered": 1731,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 1712,
+      "n_covered": 1712,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 1713,
+      "n_covered": 1713,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 595,
+      "n_covered": 595,
+      "coverage": 1.0
+    },
+    "NA": {
+      "n_rows": 923,
+      "n_covered": 923,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 1727,
+      "n_covered": 1727,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1717,
+      "n_covered": 1717,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 1712,
+      "n_covered": 1712,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 1205,
+      "n_covered": 1205,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 1712,
+      "n_covered": 1712,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 1727,
+      "n_covered": 1727,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1736,
+      "n_covered": 1736,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 23890,
+      "n_covered": 23890,
+      "coverage": 1.0
+    }
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "r_days_to_expiry",
+    "r_days_to_expiry_trading",
+    "r_is_roll_week",
+    "r_is_month_end",
+    "r_is_quarter_end",
+    "r_days_to_month_end",
+    "r_month",
+    "r_index_div_season",
+    "r_cbr_meeting_days_to",
+    "r_cbr_meeting",
+    "r_calendar_na"
+  ],
+  "r_sha256": "255cc64d9716139c353e26886d648f705cbf4a771b28e2ad9874ca401e740046",
+  "acceptance_stats": [
+    {
+      "column": "r_days_to_expiry",
+      "n_finite": 23890,
+      "variance": 667.7090254149014,
+      "corr_day": -0.03183544260583317,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_days_to_expiry_trading",
+      "n_finite": 23890,
+      "variance": 323.0288946232392,
+      "corr_day": -0.015252712869395361,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_is_roll_week",
+      "n_finite": 23890,
+      "variance": 0.0,
+      "corr_day": NaN,
+      "gate": "fail",
+      "reason": "constant",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_is_month_end",
+      "n_finite": 23890,
+      "variance": 0.047970634558665966,
+      "corr_day": -0.00022520614609204624,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_is_quarter_end",
+      "n_finite": 23890,
+      "variance": 0.018078534569897154,
+      "corr_day": -1.679328369519479e-05,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_days_to_month_end",
+      "n_finite": 23890,
+      "variance": 37.61807515119616,
+      "corr_day": 0.009255060866301302,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_month",
+      "n_finite": 23890,
+      "variance": 11.347118938990818,
+      "corr_day": 0.06535175822355847,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_index_div_season",
+      "n_finite": 23890,
+      "variance": 0.11152504826695399,
+      "corr_day": -0.05265428312716298,
+      "gate": "pass",
+      "reason": "",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_cbr_meeting_days_to",
+      "n_finite": 0,
+      "variance": NaN,
+      "corr_day": NaN,
+      "gate": "fail",
+      "reason": "no_data",
+      "collinear_with_c_R": false
+    },
+    {
+      "column": "r_cbr_meeting",
+      "n_finite": 23890,
+      "variance": 0.0,
+      "corr_day": NaN,
+      "gate": "fail",
+      "reason": "constant",
+      "collinear_with_c_R": false
+    }
+  ],
+  "model_columns": [
+    "r_days_to_expiry",
+    "r_days_to_expiry_trading",
+    "r_is_month_end",
+    "r_is_quarter_end",
+    "r_days_to_month_end",
+    "r_month",
+    "r_index_div_season"
+  ],
+  "acceptance_pass": false,
+  "model_ready": true,
+  "gate_summary": {
+    "total": 10,
+    "pass": 7,
+    "fail": 3,
+    "by_reason": {
+      "time_trend": 0,
+      "constant": 2,
+      "no_data": 1
+    }
+  },
+  "future": "No time-trend features in R; r_is_roll_week is structurally constant on the front label population (roll ~5 trading days before expiry) and r_cbr_meeting* are P1 (empty config) -- keep raw for ablation, exclude from model_columns.",
+  "calendar_na_share": 1.0
+}

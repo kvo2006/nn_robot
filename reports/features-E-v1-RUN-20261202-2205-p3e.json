@@ -1,0 +1,193 @@
+{
+  "run_id": "RUN-20261202-2205-p3e",
+  "feature_set": "F3",
+  "version": "E/v1",
+  "block": "E",
+  "git_sha": "e78b0f326d0e9e3afa2657335dd7abcdbc0ec5de",
+  "config_sha256": "bc1797c01c899b5a715de0bff18abb11d4881aab1870969d67321208a7e219ac",
+  "code_sha256": {
+    "scripts/features_v3.py": "a935cfd4e8deec8c1e2cf39fd14eb959ff7d434aba26881e1ae0477f18e73c4a",
+    "src/nn_robot/data/features_v3.py": "553ca888790986fb3999046a63960996e334d1f7134d196e1577fb2059af5d20"
+  },
+  "created_utc": "2026-12-02T19:02:31+00:00",
+  "totals": {
+    "n_labels": 23890,
+    "n_rows": 23890,
+    "n_covered": 23153,
+    "coverage_total": 0.9691502720803683,
+    "n_families": 16
+  },
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 1713,
+      "n_covered": 1680,
+      "coverage": 0.9807355516637478
+    },
+    "BR": {
+      "n_rows": 1228,
+      "n_covered": 1224,
+      "coverage": 0.996742671009772
+    },
+    "CR": {
+      "n_rows": 1003,
+      "n_covered": 995,
+      "coverage": 0.9920239282153539
+    },
+    "EU": {
+      "n_rows": 1736,
+      "n_covered": 1729,
+      "coverage": 0.9959677419354839
+    },
+    "GD": {
+      "n_rows": 1731,
+      "n_covered": 1724,
+      "coverage": 0.9959560947429231
+    },
+    "GZ": {
+      "n_rows": 1712,
+      "n_covered": 1705,
+      "coverage": 0.9959112149532711
+    },
+    "LK": {
+      "n_rows": 1713,
+      "n_covered": 1703,
+      "coverage": 0.9941622883829538
+    },
+    "MMI": {
+      "n_rows": 595,
+      "n_covered": 136,
+      "coverage": 0.22857142857142856
+    },
+    "NA": {
+      "n_rows": 923,
+      "n_covered": 916,
+      "coverage": 0.9924160346695557
+    },
+    "PD": {
+      "n_rows": 1727,
+      "n_covered": 1655,
+      "coverage": 0.95830920671685
+    },
+    "PT": {
+      "n_rows": 1717,
+      "n_covered": 1629,
+      "coverage": 0.9487478159580663
+    },
+    "RI": {
+      "n_rows": 1712,
+      "n_covered": 1705,
+      "coverage": 0.9959112149532711
+    },
+    "SF": {
+      "n_rows": 1205,
+      "n_covered": 1198,
+      "coverage": 0.9941908713692946
+    },
+    "SR": {
+      "n_rows": 1712,
+      "n_covered": 1705,
+      "coverage": 0.9959112149532711
+    },
+    "SV": {
+      "n_rows": 1727,
+      "n_covered": 1720,
+      "coverage": 0.9959467284308049
+    },
+    "Si": {
+      "n_rows": 1736,
+      "n_covered": 1729,
+      "coverage": 0.9959677419354839
+    },
+    "TOTAL": {
+      "n_rows": 23890,
+      "n_covered": 23153,
+      "coverage": 0.9691502720803683
+    }
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "e_sigma_ref_park",
+    "e_sigma_ref_rv",
+    "e_expected_park",
+    "e_expected_rv",
+    "e_tp_over_exp_park",
+    "e_tp_over_exp_rv",
+    "e_sl_over_exp_park",
+    "e_sl_over_exp_rv",
+    "e_edge_room_R",
+    "e_cost_share",
+    "e_c_R",
+    "e_na"
+  ],
+  "e_sha256": "22c55ec0b045b31fb8ac93b0e96ac81a8cf489c3871c29ae1193d6e80969741a",
+  "acceptance_stats": [
+    {
+      "column": "e_sigma_ref_park",
+      "n_finite": 22953,
+      "variance": 8.62291582329177e-05,
+      "corr_day": 0.015902721166039906
+    },
+    {
+      "column": "e_sigma_ref_rv",
+      "n_finite": 22355,
+      "variance": 0.00022983350470908998,
+      "corr_day": -0.05814857269378434
+    },
+    {
+      "column": "e_expected_park",
+      "n_finite": 22953,
+      "variance": 0.000603604107630424,
+      "corr_day": 0.015902721166039874
+    },
+    {
+      "column": "e_expected_rv",
+      "n_finite": 22355,
+      "variance": 0.0016088345329636302,
+      "corr_day": -0.05814857269378435
+    },
+    {
+      "column": "e_tp_over_exp_park",
+      "n_finite": 22953,
+      "variance": 0.035775293510155126,
+      "corr_day": 0.043751899508518606
+    },
+    {
+      "column": "e_tp_over_exp_rv",
+      "n_finite": 22355,
+      "variance": 0.10716968965714428,
+      "corr_day": 0.22957165742080238
+    },
+    {
+      "column": "e_sl_over_exp_park",
+      "n_finite": 22953,
+      "variance": 0.008943823377538782,
+      "corr_day": 0.043751899508518606
+    },
+    {
+      "column": "e_sl_over_exp_rv",
+      "n_finite": 22355,
+      "variance": 0.02679242241428607,
+      "corr_day": 0.22957165742080238
+    },
+    {
+      "column": "e_edge_room_R",
+      "n_finite": 23890,
+      "variance": 0.0008579071606068822,
+      "corr_day": 0.13744531688695694
+    },
+    {
+      "column": "e_cost_share",
+      "n_finite": 23890,
+      "variance": 0.00021447679015172054,
+      "corr_day": -0.13744531688695696
+    },
+    {
+      "column": "e_c_R",
+      "n_finite": 23890,
+      "variance": 0.0008579071606068822,
+      "corr_day": -0.13744531688695696
+    }
+  ],
+  "acceptance_pass": false
+}

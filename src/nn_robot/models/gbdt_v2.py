@@ -398,6 +398,7 @@ def attach_costs_v2(
     families: dict[str, tuple[float, float]],
     cost_model: Any,
     daily_turnover: float = DEFAULT_DAILY_TURNOVER_RUB,
+    go_ratios: dict[str, float] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Attach ``c_R``/``c_R_cash``/``cost_ok`` (engine filter) to label rows.
 
@@ -406,6 +407,9 @@ def attach_costs_v2(
     must be present (labels join). Mirrors the T3 sweep vectorisation so the
     ``cost_ok`` share is defined identically (ADR-0015 base case). Pure: a copy
     is returned, no mutation.
+
+    Commission base follows ``commission_basis`` (ADR-0018): ``margin`` uses
+    ``go_ratios`` (family -> ГО/notional); slippage stays notional-based.
     """
     if len(dataset) == 0:
         return dataset.copy(), {"n": 0, "n_cost_ok": 0, "cost_ok_share": 0.0,
@@ -429,11 +433,20 @@ def attach_costs_v2(
     cfg = cost_model.config
     tier = float(cost_model.tier_pct(float(daily_turnover))) / 100.0
     slip_bps = float(cfg.entry_bps + cfg.stop_market_bps)
-    cash = 2.0 * (notional * tier + fee)
+    base = notional
+    if cfg.commission_basis == "margin":
+        if not go_ratios:
+            raise ValueError(
+                "commission_basis='margin' needs go_ratios (family -> ГО/notional)")
+        gr = assets.map(lambda a: go_ratios.get(a, float("nan"))).astype(float).to_numpy()
+        base = notional * gr
+    cash = 2.0 * (base * tier + fee)
     c_r = (cash + notional * slip_bps / 10000.0) / sl_dist
     c_r_cash = cash / sl_dist
     valid = (np.isfinite(mpp) & np.isfinite(fee) & np.isfinite(c_r)
              & (sl_dist > 0))
+    if cfg.commission_basis == "margin":
+        valid = valid & np.isfinite(base)
     c_r = np.where(valid, c_r, np.nan)
     c_r_cash = np.where(valid, c_r_cash, np.nan)
     ok = valid & (c_r <= float(cfg.max_cost_r))
@@ -1361,6 +1374,7 @@ def train_gbdt(
     cost_model: Any,
     daily_turnover: float = DEFAULT_DAILY_TURNOVER_RUB,
     n_candidates_per_month_est: float | None = None,
+    go_ratios: dict[str, float] | None = None,
 ) -> FitResultV2:
     """Train + calibrate + threshold one E1 baseline on train/val (never test).
 
@@ -1383,7 +1397,7 @@ def train_gbdt(
         raise ValueError(f"M4: feature input leaks label/meta columns: {leak4}")
 
     dataset, cost_stats = attach_costs_v2(
-        dataset, sec2asset, families, cost_model, daily_turnover)
+        dataset, sec2asset, families, cost_model, daily_turnover, go_ratios)
 
     seg = dataset["segment"].astype(str).to_numpy()
     tr_mask = seg == "train"

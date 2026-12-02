@@ -142,6 +142,13 @@ def load_families(path: Path) -> dict[str, tuple[float, float]]:
     return {str(k): (float(v["mpp"]), float(v["fee"])) for k, v in fam.items()}
 
 
+def load_go_ratios(path: Path) -> dict[str, float]:
+    """family -> ГО/нотионал (ADR-0018; needed when commission_basis is margin)."""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    fam = raw.get("families") or {}
+    return {str(k): float(v.get("go_ratio", float("nan"))) for k, v in fam.items()}
+
+
 def _save_model(model, pp: dict, calibrator, out_dir: Path, kind: str
                 ) -> dict[str, str]:
     artifacts: dict[str, str] = {}
@@ -288,9 +295,11 @@ def main(argv: list[str] | None = None) -> int:
 
     sec2asset = load_sec2asset(front)
     families = load_families(fam_path)
+    go_ratios = load_go_ratios(fam_path)
     cost_model = CostModel(CostsConfig.from_yaml())   # project costs.yaml + risk
-    logger.info("cost: c_R filter vs max_cost_r=%.4f, tier1=%.3f%%",
-                cost_model.config.max_cost_r, cost_model.tier_pct(5_000_000))
+    logger.info("cost: c_R filter vs max_cost_r=%.4f, tier1=%.3f%%, commission_basis=%s",
+                cost_model.config.max_cost_r, cost_model.tier_pct(5_000_000),
+                cost_model.config.commission_basis)
 
     code_sha = _sha256_bytes(b"".join(_file_sha256(p).encode() for p in MODULES_CODE))
     config_sha = _file_sha256(cfg_path)
@@ -305,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         started = datetime.now(timezone.utc)
         res = gv2.train_gbdt(
             f2, cfg, model_kind=kind, sec2asset=sec2asset, families=families,
-            cost_model=cost_model)
+            cost_model=cost_model, go_ratios=go_ratios)
         elapsed = datetime.now(timezone.utc) - started
 
         artifacts = _save_model(res.model, res.preprocessor, res.calibrator,

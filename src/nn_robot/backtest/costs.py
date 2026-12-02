@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -83,6 +84,14 @@ class CostsConfig(BaseModel):
     tier_3_pct: float = Field(default=0.025, ge=0.0)   # turnover > 10M
     additional_list_pct: float = Field(default=0.080, ge=0.0)  # additional list, any turnover
 
+    # Commission basis (ADR-0018): T-Invest charges the futures commission from
+    # the **initial margin (ГО)**, not from the contract notional. Verified on
+    # real operations: 6.03/6.50/6.66/6.71 RUB per BR contract per side =
+    # 0.0400% of ГО at 0.0087% of notional. ``notional`` is kept as the legacy
+    # default so frozen artifacts (labels V2, E1 reports) stay reproducible;
+    # production/swops must enable ``margin`` explicitly.
+    commission_basis: Literal["notional", "margin"] = "notional"
+
     # Exchange fee: MOEX ISS ``BUYSELLFEE`` (RUB/contract/side). The actual
     # per-contract value is a per-instrument input passed explicitly to
     # CostModel (SiZ6 = 3.81); the model does not ingest the lake.
@@ -138,6 +147,7 @@ class CostsConfig(BaseModel):
             tier_2_pct=tiers[1]["pct"],
             tier_3_pct=tiers[2]["pct"],
             additional_list_pct=fut["additional_list_pct"],
+            commission_basis=str(fut.get("commission_basis", "notional")),
             exchange_fee_source=raw["exchange"]["fee_source"],
             exchange_fee_column=raw["exchange"]["column"],
             include_exchange_in_backtest=raw["exchange"]["include_in_backtest"],
@@ -206,15 +216,29 @@ class CostModel:
         notional_per_contract: float,
         daily_turnover_rub: float,
         additional_list: bool = False,
+        margin_per_contract: float | None = None,
     ) -> float:
         """Broker commission, RUB per contract per side (cost-model.md section 3).
 
         Additional-list instruments always pay ``additional_list_pct`` (0.080%)
         regardless of the daily-turnover tier.
+
+        Base (ADR-0018): ``commission_basis="margin"`` charges the percentage
+        from the initial margin (ГО) — that is what T-Invest actually deducts;
+        ``"notional"`` keeps the legacy behaviour for reproducible artifacts.
         """
         pct = self.config.additional_list_pct if additional_list else self.tier_pct(daily_turnover_rub)
-        _require_positive("notional_per_contract", notional_per_contract)
-        return notional_per_contract * pct / 100.0
+        if self.config.commission_basis == "margin":
+            if margin_per_contract is None:
+                raise ValueError(
+                    "commission_basis='margin' requires margin_per_contract (ГО, RUB)"
+                )
+            _require_positive("margin_per_contract", margin_per_contract)
+            base = float(margin_per_contract)
+        else:
+            _require_positive("notional_per_contract", notional_per_contract)
+            base = float(notional_per_contract)
+        return base * pct / 100.0
 
     def exchange_side_rub(self, buy_sell_fee: float, contracts: int) -> float:
         """Exchange fee, RUB per side for ``contracts`` contracts (BUYSELLFEE)."""
@@ -237,20 +261,25 @@ class CostModel:
         sl_distance_rub: float,
         contracts: int = 1,
         additional_list: bool = False,
+        margin_per_contract: float | None = None,
     ) -> CostBreakdown:
         """Full cost breakdown per cost-model.md sections 3--4.
 
         ``notional``       -- notional RUB per contract;
         ``daily_turnover`` -- account daily turnover RUB (broker tier);
         ``buy_sell_fee``   -- BUYSELLFEE RUB per contract per side;
-        ``sl_distance_rub``-- SL distance, RUB per contract.
+        ``sl_distance_rub``-- SL distance, RUB per contract;
+        ``margin_per_contract`` -- ГО (initial margin) RUB per contract; required
+                           when ``commission_basis="margin"`` (ADR-0018).
         """
         cfg = self.config
         _require_positive("notional", notional)
         _require_positive("sl_distance_rub", sl_distance_rub)
         _require_nonnegative("buy_sell_fee", buy_sell_fee)
         _require_contracts(contracts)
-        commission_round = 2.0 * self.commission_side_rub(notional, daily_turnover, additional_list) * contracts
+        commission_round = 2.0 * self.commission_side_rub(
+            notional, daily_turnover, additional_list, margin_per_contract
+        ) * contracts
         exchange_round = 2.0 * self.exchange_side_rub(buy_sell_fee, contracts)
         cash_round = commission_round + exchange_round
         slippage_round = self.slippage_round_rub(notional, contracts)

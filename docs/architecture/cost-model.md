@@ -20,6 +20,7 @@
 ## 2. Параметры (`configs/costs.yaml`, `configs/risk.yaml`)
 
 - Комиссия брокера, за сторону, по дневному обороту: `0.040%` ≤ 5 млн ₽ / `0.030%` ≤ 10 млн ₽ / `0.025%` > 10 млн ₽; **дополнительный список** — `0.080%` (независимо от тира).
+- **База комиссии (ADR-0018, 2026-12-02): `commission_basis: margin`** — процент берётся от **ГО** (initial margin), а не от стоимости контракта. Факт по истории операций: BR-7.26 — 6.03/6.50/6.66/6.71 ₽ за контракт за сторону = `0.0400%` от ГО (16.4–18.6 тыс. ₽ при нотионале 69–77 тыс. ₽). `commission_basis: notional` оставлен для воспроизведения фрозен-артефактов (labels V2, отчёты E1 до 2026-12-02). ГО задаётся либо явно (`margin_per_contract`, движок — из `configs/contracts.yaml::go`), либо как `notional * go_ratio` семейства (`configs/contract_families.yaml`).
 - Биржевой сбор: `BUYSELLFEE` `₽/контракт/сторона` (SiZ6 = 3.81).
 - Слиппедж: entry `2` bps, stop-market `10` bps (гэп-модель: open + gap_slip), tp-limit `0` bps; стресс-множитель `2.0`.
 - Риск: `risk_per_trade_pct=0.40`, `margin_utilization_max_pct=35`, `min_go_buffer_x=2.5`, `max_cost_r=0.10`.
@@ -28,7 +29,7 @@
 ## 3. Формулы (за сторону, если не сказано иное; `contracts` по умолчанию 1)
 
 ```text
-commission_side   = notional_per_contract * tier_pct / 100          # by daily_turnover; additional_list → 0.080%
+commission_side   = base_per_contract * tier_pct / 100          # base = notional (legacy) | ГО (ADR-0018); additional_list → 0.080%
 exchange_side     = BUYSELLFEE * contracts                          # ₽ за сторону
 slippage_round    = notional_per_contract * contracts * (entry_bps + stop_bps) / 10000   # tp = 0
 total_cash_round  = 2 * commission_side * contracts + 2 * exchange_side

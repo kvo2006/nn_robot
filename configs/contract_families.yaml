@@ -2,20 +2,24 @@
 # Источник: текущие спецификации V2 (ISS, 2026-11-30): STEPPRICE/MINSTEP, BUYSELLFEE.
 # Исторические спецификации ISS не отдаёт для экспирированных контрактов, поэтому
 # множитель/сбор family берутся как константа семейства (проверяется QA на T2).
+# go_ratio = ГО / нотионал (ADR-0018): калибровка 2026-12-02 по front-контрактам —
+# ГО из T-Invest InstrumentsService (initialMarginOnBuy) / (последняя цена × mpp).
+# Используется только при commission_basis=margin; ГО меняется с волатильностью,
+# константа семейства — задокументированное приближение (±30 %).
 families:
-  Si:  {mpp: 1.0,       fee: 3.88}
-  RI:  {mpp: 1.645464,  fee: 9.81}
-  BR:  {mpp: 822.732,   fee: 9.88}
-  GD:  {mpp: 82.2732,   fee: 40.24}
-  SV:  {mpp: 822.732,   fee: 4.89}
-  SR:  {mpp: 1.0,       fee: 5.98}
-  GZ:  {mpp: 1.0,       fee: 2.14}
-  EU:  {mpp: 1.0,       fee: 4.17}
-  AF:  {mpp: 1.0,       fee: 0.71}
-  LK:  {mpp: 1.0,       fee: 11.22}
-  PT:  {mpp: 82.2732,   fee: 14.31}
-  PD:  {mpp: 82.273,    fee: 10.02}
-  CR:  {mpp: 1000.0,    fee: 0.59}
-  MMI: {mpp: 1.0,       fee: 0.29}
-  NA:  {mpp: 0.82273,   fee: 4.35}
-  SF:  {mpp: 82.273,    fee: 11.83}
+  Si:  {mpp: 1.0,       fee: 3.88,  go_ratio: 0.1507}
+  RI:  {mpp: 1.645464,  fee: 9.81,  go_ratio: 0.1434}
+  BR:  {mpp: 822.732,   fee: 9.88,  go_ratio: 0.2148}
+  GD:  {mpp: 82.2732,   fee: 40.24, go_ratio: 0.0645}
+  SV:  {mpp: 822.732,   fee: 4.89,  go_ratio: 0.1378}
+  SR:  {mpp: 1.0,       fee: 5.98,  go_ratio: 0.1651}
+  GZ:  {mpp: 1.0,       fee: 2.14,  go_ratio: 0.1478}
+  EU:  {mpp: 1.0,       fee: 4.17,  go_ratio: 0.1507}   # нет front-данных: прокси Si
+  AF:  {mpp: 1.0,       fee: 0.71,  go_ratio: 0.2133}
+  LK:  {mpp: 1.0,       fee: 11.22, go_ratio: 0.1784}
+  PT:  {mpp: 82.2732,   fee: 14.31, go_ratio: 0.1103}
+  PD:  {mpp: 82.273,    fee: 10.02, go_ratio: 0.1609}
+  CR:  {mpp: 1000.0,    fee: 0.59,  go_ratio: 0.0826}
+  MMI: {mpp: 1.0,       fee: 0.29,  go_ratio: 0.0948}
+  NA:  {mpp: 0.82273,   fee: 4.35,  go_ratio: 0.0932}
+  SF:  {mpp: 82.273,    fee: 11.83, go_ratio: 0.0820}

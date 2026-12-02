@@ -701,16 +701,20 @@ def cost_model_b_net(
     cost_model: Any, k_sl: float, k_tp: float,
     *, notional: float, daily_turnover: float, buy_sell_fee: float,
     sl_distance_rub: float, additional_list: bool = False,
+    margin_per_contract: float | None = None,
 ) -> float:
     """``b`` net of costs via :class:`nn_robot.backtest.costs.CostModel`.
 
     Uses the full breakdown's ``c_R`` (cash + slippage) as the cost fraction of
     the SL distance. Optional; the sweep itself runs on the linear estimate.
+    ``margin_per_contract`` is required when ``commission_basis="margin"``
+    (ADR-0018: T-Invest charges the commission from ГО, not from notional).
     """
     bd = cost_model.breakdown(
         notional=notional, daily_turnover=daily_turnover,
         buy_sell_fee=buy_sell_fee, sl_distance_rub=sl_distance_rub,
         contracts=1, additional_list=additional_list,
+        margin_per_contract=margin_per_contract,
     )
     return k_tp / k_sl - float(bd.c_R)
 

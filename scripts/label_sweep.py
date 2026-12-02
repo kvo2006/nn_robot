@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from nn_robot.backtest.costs import CostModel
+from nn_robot.backtest.costs import CostModel, CostsConfig
 from nn_robot.data.front_v2 import load_daily_lake
 from nn_robot.data.ingest import make_run_id
 from nn_robot.data.labels_v2 import (
@@ -67,6 +67,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--daily-dir", action="append", default=[],
                         help="daily lake root(s); repeatable, later wins")
     parser.add_argument("--side", default="long", choices=sorted(SIDES))
+    parser.add_argument("--commission-basis", default=None, choices=["notional", "margin"],
+                        help="override broker commission base (ADR-0018); default — из costs.yaml")
     parser.add_argument("--processed-dir", default=None, type=Path)
     parser.add_argument("--reports-dir", default=None, type=Path)
     parser.add_argument("--verbose", action="store_true")
@@ -82,14 +84,25 @@ def _load_families(path: str | Path) -> dict[str, tuple[float, float]]:
             for k, v in raw["families"].items()}
 
 
+def _load_go_ratios(path: str | Path) -> dict[str, float]:
+    """family -> ГО/нотионал (ADR-0018, needed when commission basis is margin)."""
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return {str(k): float(v.get("go_ratio", float("nan")))
+            for k, v in raw["families"].items()}
+
+
 def _attach_costs(df: pd.DataFrame, sec2asset: dict[str, str],
                   families: dict[str, tuple[float, float]],
-                  cost_model: CostModel) -> pd.DataFrame:
+                  cost_model: CostModel,
+                  go_ratios: dict[str, float] | None = None) -> pd.DataFrame:
     """Attach ``c_R``/``c_R_cash``/``cost_ok`` (engine filter) to label rows.
 
     Historical ISS specs are unavailable for expired contracts, so the family
     multiplier/fee (configs/contract_families.yaml) is used as a documented
     approximation; the final serving check uses per-contract specs.
+
+    Commission base follows ``commission_basis`` (ADR-0018): ``margin`` uses
+    ``go_ratio`` (ГО/notional), ``notional`` is the legacy behaviour.
     """
     if not len(df):
         return df
@@ -104,15 +117,24 @@ def _attach_costs(df: pd.DataFrame, sec2asset: dict[str, str],
 
     # Exact vectorised mirror of CostModel.breakdown for contracts=1,
     # additional_list=False, daily_turnover at tier-1:
-    #   cash = 2*(notional*tier_pct/100 + fee); slippage = notional*(entry+stop)bps/1e4
+    #   base = notional | notional*go_ratio   (commission_basis)
+    #   cash = 2*(base*tier_pct/100 + fee); slippage stays notional-based
     #   c_R = (cash + slippage) / sl_distance; rule_ok = c_R <= max_cost_r
     cfg = cost_model.config
     tier = cost_model.tier_pct(DEFAULT_DAILY_TURNOVER) / 100.0
     slip_bps = cfg.entry_bps + cfg.stop_market_bps
-    cash = 2.0 * (notional * tier + fee)
+    base = notional
+    if cfg.commission_basis == "margin":
+        if not go_ratios:
+            raise ValueError("commission_basis='margin' needs go_ratios (family -> ГО/notional)")
+        gr = assets.map(lambda a: go_ratios.get(a, float("nan"))).astype(float)
+        base = notional * gr
+    cash = 2.0 * (base * tier + fee)
     c_r = (cash + notional * slip_bps / 10000.0) / sl_dist
     c_cash = cash / sl_dist
     valid = np.isfinite(mpp) & np.isfinite(fee) & np.isfinite(c_r) & (sl_dist > 0)
+    if cfg.commission_basis == "margin":
+        valid = valid & np.isfinite(base)
     c_r = np.where(valid, c_r, np.nan)
     c_cash = np.where(valid, c_cash, np.nan)
     ok = valid & (c_r <= float(cfg.max_cost_r))
@@ -143,7 +165,12 @@ def main(argv: list[str] | None = None) -> int:
     daily_dirs = [Path(p) for p in args.daily_dir] or list(DEFAULT_DAILY)
     lake = load_daily_lake(daily_dirs)
     families = _load_families(args.families_config)
-    cost_model = CostModel()
+    go_ratios = _load_go_ratios(args.families_config)
+    cost_model = CostModel(CostsConfig.from_yaml())
+    if args.commission_basis:
+        cost_model = CostModel(cost_model.config.model_copy(
+            update={"commission_basis": args.commission_basis}))
+    logger.info("commission_basis=%s", cost_model.config.commission_basis)
     sec2asset = dict(zip(front["secid"].astype(str), front["asset"].astype(str)))
     trade_days = pd.to_datetime(front["day"]).dt.normalize().unique()
     side = SIDES[args.side]
@@ -168,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
                 columns=["day", "y", "r_multiple", "contract_id", "h",
                          "c_R", "c_R_cash", "cost_ok"])
         return _attach_costs(pd.concat(frames, ignore_index=True),
-                             sec2asset, families, cost_model)
+                             sec2asset, families, cost_model, go_ratios)
 
     report = run_sweep(
         label_fn, sweep_cfg, trade_days=trade_days,

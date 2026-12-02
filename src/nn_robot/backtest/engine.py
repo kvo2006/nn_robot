@@ -379,6 +379,8 @@ class BacktestEngine:
                 sl_distance_rub=sl_distance_rub,
                 contracts=contracts,
                 additional_list=bool(meta["additional_list"]),
+                # ADR-0018: commission base = ГО when commission_basis="margin".
+                margin_per_contract=float(meta.get("go") or 0.0) or None,
             )
             if not breakdown.rule_ok:
                 skips.append((t0, secid, REASON_SKIP_COST_RULE_OK))

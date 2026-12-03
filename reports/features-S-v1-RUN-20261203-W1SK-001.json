@@ -1,0 +1,137 @@
+{
+  "run_id": "RUN-20261203-W1SK-001",
+  "version": "S/v1",
+  "block": "S",
+  "side": "long",
+  "git_sha": "a1fc11a",
+  "config_sha256": "4a78144320745317b3f4b7f1a792b965ecfcdaf0d29569526ff275afdd16e5aa",
+  "code_sha256": {
+    "scripts/build_s_k.py": "00219c3db79e94a0386aa09b0d7421cfcf2e781817c75c1e32155015eb55df3e",
+    "src/nn_robot/data/features_v4.py": "eb7426ab342b4c1acbe34ab2cfb68b01b239793a73e9f8dbdb7aaadb74399686"
+  },
+  "created_utc": "2026-12-03T00:00:00+00:00",
+  "totals": {
+    "n_labels": 12940,
+    "n_rows": 12940,
+    "n_covered": 12940,
+    "coverage_total": 1.0,
+    "n_families": 15
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "s_settle_dev_f1",
+    "s_settle_dev_z_f1",
+    "s_settle_ret_f1",
+    "s_oi_flow_f1",
+    "s_oi_flow_z_f1",
+    "s_oi_flow_f2",
+    "s_oi_flow_f3",
+    "s_oi_hhi",
+    "s_front_share",
+    "s_wap_dev_f1",
+    "s_ntrades_rel_f1",
+    "s_opv_ret_f1",
+    "s_roll_pressure",
+    "s_roll_pressure_z"
+  ],
+  "parquet_sha256": "27da53ea7c2d6bccf09ef8d8bd85e6fc23a67ecfcc582b0a7a33fdb6bde7e054",
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 243,
+      "coverage": 1.0
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 1027,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 12940,
+      "coverage": 1.0
+    }
+  },
+  "feature_finite_share": {
+    "s_settle_dev_f1": 1.0,
+    "s_settle_dev_z_f1": 0.9938948995363215,
+    "s_settle_ret_f1": 1.0,
+    "s_oi_flow_f1": 0.9997681607418857,
+    "s_oi_flow_z_f1": 0.9901854714064915,
+    "s_oi_flow_f2": 0.9455177743431221,
+    "s_oi_flow_f3": 0.7102009273570324,
+    "s_oi_hhi": 1.0,
+    "s_front_share": 0.9997681607418857,
+    "s_wap_dev_f1": 1.0,
+    "s_ntrades_rel_f1": 0.9938948995363215,
+    "s_opv_ret_f1": 0.9997681607418857,
+    "s_roll_pressure": 0.9564142194744977,
+    "s_roll_pressure_z": 0.9032457496136013
+  }
+}

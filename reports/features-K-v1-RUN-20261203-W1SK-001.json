@@ -1,0 +1,131 @@
+{
+  "run_id": "RUN-20261203-W1SK-001",
+  "version": "K/v1",
+  "block": "K",
+  "side": "long",
+  "git_sha": "a1fc11a",
+  "config_sha256": "4a78144320745317b3f4b7f1a792b965ecfcdaf0d29569526ff275afdd16e5aa",
+  "code_sha256": {
+    "scripts/build_s_k.py": "00219c3db79e94a0386aa09b0d7421cfcf2e781817c75c1e32155015eb55df3e",
+    "src/nn_robot/data/features_v4.py": "eb7426ab342b4c1acbe34ab2cfb68b01b239793a73e9f8dbdb7aaadb74399686"
+  },
+  "created_utc": "2026-12-03T00:00:00+00:00",
+  "totals": {
+    "n_labels": 12940,
+    "n_rows": 12940,
+    "n_covered": 12937,
+    "coverage_total": 0.9997681607418857,
+    "n_families": 15
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "k_mid_oiw_rel",
+    "k_mid_oiw_ret",
+    "k_curvature",
+    "k_curvature_4",
+    "k_roll_yield_f3",
+    "k_roll_yield_f4",
+    "k_basis_3",
+    "k_basis_4",
+    "k_steepness_4",
+    "k_far_basis_z",
+    "k_36_oi_ratio"
+  ],
+  "parquet_sha256": "e75574a4c54008e9120e3cefbeca16ba4c9cf8ebde7fb860530e03b287be7ee6",
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 240,
+      "coverage": 0.9876543209876543
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 1027,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 12937,
+      "coverage": 0.9997681607418857
+    }
+  },
+  "feature_finite_share": {
+    "k_mid_oiw_rel": 0.9997681607418857,
+    "k_mid_oiw_ret": 0.9995363214837713,
+    "k_curvature": 0.7491499227202473,
+    "k_curvature_4": 0.5095826893353941,
+    "k_roll_yield_f3": 0.7465224111282844,
+    "k_roll_yield_f4": 0.5080370942812983,
+    "k_basis_3": 0.7491499227202473,
+    "k_basis_4": 0.5095826893353941,
+    "k_steepness_4": 0.5089644513137558,
+    "k_far_basis_z": 0.27998454404945905,
+    "k_36_oi_ratio": 0.5045595054095827
+  }
+}

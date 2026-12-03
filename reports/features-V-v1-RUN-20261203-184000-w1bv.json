@@ -1,0 +1,173 @@
+{
+  "run_id": "RUN-20261203-184000-w1bv",
+  "version": "V/v1",
+  "block": "V",
+  "git_sha": "a1fc11a",
+  "code_sha256": {
+    "scripts/build_b_v.py": "dab3f9e05390941891b98073a6b8fb2ca875e2aa9e588a2af12aee64e31126ad",
+    "src/nn_robot/data/w1_bv.py": "694746f8f057840074d88827b5feb00d9a67d07dad5dc8a3e96a5c993ea2defb"
+  },
+  "created_utc": "2026-12-03T18:40:00+00:00",
+  "symbols_yahoo": {
+    "brn": "BZ=F",
+    "gld": "GC=F",
+    "slv": "SI=F",
+    "ng": "NG=F",
+    "plt": "PL=F",
+    "spx": "^GSPC",
+    "ndx": "^NDX",
+    "eurusd": "EURUSD=X"
+  },
+  "totals": {
+    "n_grid": 12940,
+    "n_rows": 12940,
+    "n_covered": 12940,
+    "coverage_total": 1.0,
+    "n_families": 15
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "v_brn_ret_1",
+    "v_brn_ret_5",
+    "v_brn_ret_21",
+    "v_gld_ret_1",
+    "v_gld_ret_5",
+    "v_gld_ret_21",
+    "v_slv_ret_1",
+    "v_slv_ret_5",
+    "v_slv_ret_21",
+    "v_ng_ret_1",
+    "v_ng_ret_5",
+    "v_ng_ret_21",
+    "v_plt_ret_1",
+    "v_plt_ret_5",
+    "v_plt_ret_21",
+    "v_spx_ret_1",
+    "v_spx_ret_5",
+    "v_spx_ret_21",
+    "v_ndx_ret_1",
+    "v_ndx_ret_5",
+    "v_ndx_ret_21",
+    "v_eurusd_ret_1",
+    "v_eurusd_ret_5",
+    "v_eurusd_ret_21",
+    "v_commodity_21",
+    "v_equity_21",
+    "v_risk_off_21",
+    "v_growth_21"
+  ],
+  "parquet_sha256": "148a2442fa1eda395eaa4376d480d45622346e42267a533f5061b0eaa5de7bb3",
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 243,
+      "coverage": 1.0
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 1027,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 12940,
+      "coverage": 1.0
+    }
+  },
+  "feature_finite_share": {
+    "v_brn_ret_1": 1.0,
+    "v_brn_ret_5": 1.0,
+    "v_brn_ret_21": 0.99544,
+    "v_gld_ret_1": 1.0,
+    "v_gld_ret_5": 1.0,
+    "v_gld_ret_21": 0.99544,
+    "v_slv_ret_1": 1.0,
+    "v_slv_ret_5": 1.0,
+    "v_slv_ret_21": 0.99544,
+    "v_ng_ret_1": 1.0,
+    "v_ng_ret_5": 1.0,
+    "v_ng_ret_21": 0.99544,
+    "v_plt_ret_1": 1.0,
+    "v_plt_ret_5": 1.0,
+    "v_plt_ret_21": 0.99544,
+    "v_spx_ret_1": 1.0,
+    "v_spx_ret_5": 1.0,
+    "v_spx_ret_21": 0.99544,
+    "v_ndx_ret_1": 1.0,
+    "v_ndx_ret_5": 1.0,
+    "v_ndx_ret_21": 0.99544,
+    "v_eurusd_ret_1": 1.0,
+    "v_eurusd_ret_5": 1.0,
+    "v_eurusd_ret_21": 0.9966,
+    "v_commodity_21": 0.99544,
+    "v_equity_21": 0.99544,
+    "v_risk_off_21": 0.99544,
+    "v_growth_21": 0.99544
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "run_id": "RUN-20261203-184000-w1bv",
+    "git_sha": "a1fc11a",
+    "raw_root": "data/raw/w1_venue/RUN-20261203-184000-w1bv",
+    "created_utc": "2026-12-03T18:40:00+00:00"
+  },
+  "status": [
+    {
+      "key": "brn",
+      "rows": 1994,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "eurusd",
+      "rows": 2061,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "gld",
+      "rows": 1994,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "ndx",
+      "rows": 1991,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "ng",
+      "rows": 1994,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "plt",
+      "rows": 1993,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "slv",
+      "rows": 1993,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "spx",
+      "rows": 1991,
+      "first": "2018-12-31",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    }
+  ],
+  "note": "stooq.com/q/d/l/ (specified channel): BLOCKED in this environment -- the JS proof-of-work is solvable, but the data endpoint then returns 0 bytes for futures and 'Access denied'/HTTP 429 for indices/FX. Used the Yahoo Finance v8 chart API as a documented proxy for the same 8 instruments."
+}

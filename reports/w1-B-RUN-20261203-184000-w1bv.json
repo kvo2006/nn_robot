@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "run_id": "RUN-20261203-184000-w1bv",
+    "git_sha": "a1fc11a",
+    "raw_root": "data/raw/w1_basis/RUN-20261203-184000-w1bv",
+    "created_utc": "2026-12-03T18:40:00+00:00"
+  },
+  "status": [
+    {
+      "key": "cny",
+      "rows": 2004,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "eur",
+      "rows": 1375,
+      "first": "2019-01-03",
+      "last": "2024-06-11",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "gazp",
+      "rows": 1987,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "imoex",
+      "rows": 2005,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "lkoh",
+      "rows": 1987,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "rgbi",
+      "rows": 2042,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "rgbitr",
+      "rows": 2042,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "sber",
+      "rows": 1987,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    },
+    {
+      "key": "usd",
+      "rows": 1577,
+      "first": "2019-01-03",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0,
+      "source": ""
+    }
+  ],
+  "note": "B block raw: MOEX ISS daily closes. Stocks SBER/GAZP/LKOH (TQBR history), FX USD000UTSTOM/CNYRUB_TOM/EUR_RUB__TOM (selt CETS history), indices IMOEX/RGBI/RGBITR (SNDX daily candles, interval=24). PIT: a decision at D consumes only closes <= D-1. Families with no reference (BR/GD/SV/PT/PD/AF/NA/SF) intentionally have NaN b_basis_* columns."
+}

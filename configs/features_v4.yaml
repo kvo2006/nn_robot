@@ -1,0 +1,67 @@
+# F4/v1 — W1 blocks S_* (settlement/OI-flow) and K_* (curve 3rd/4th).
+# План: docs/research/PLAN-20261203-goal-recovery.md W1 (T-20261203-07/08).
+# Входы (read-only, frozen не трогаем): labels RUN-20261203-W02lab-1 (ADR-0020
+# geометрия 1.0/1.65/H30), daily-лейк merged v1 + v2 + v3 (later-wins; v3 —
+# полные 11 колонок DAILY_HISTORY_COLUMNS). CLI: scripts/build_s_k.py.
+# Скоринг на день D берёт строку семьи с днём < D (последний завершённый день):
+# данные <= D-1, PIT (та же семантика, что у блока C).
+
+features_v4:
+  feature_set: "F4"
+  version: "S/K v1"
+  block: "S|K"
+
+  # --- глубина кривой --------------------------------------------------------
+  # front/next/3rd/4th = ранг 1..4 по (OPENPOSITION desc, SECID asc) за
+  # завершённый день t; OI дня t+1 не используется (PIT). Дальние ранги без
+  # контракта -> NaN по их фичам (строка НЕ дропается).
+  n_contracts: 4
+
+  # --- z-score / относительные окна ------------------------------------------
+  # Окно по завершённым торговым дням семьи; неполное окно -> NaN
+  # (стиль features_v2/features_v3: строго полное окно, min_periods=window).
+  ma_window: 21
+
+  # --- годовое приведение ----------------------------------------------------
+  days_per_year: 365
+
+  # --- формулы блока S (settlement / OI-flow за кривой) ----------------------
+  # На завершённый торговый день t: F_r/OI_r/ST_r/W_r/NT_r/OPV_r = CLOSE/
+  # OPENPOSITION/SETTLEPRICE/WAPRICE/NUMTRADES/OPENPOSITIONVALUE ранга r,
+  # dte = календарные дни t -> front expiry, oi_tot = sum_r OI_r.
+  #   s_settle_dev_f1   = ST_0/F_0 - 1                     (late-session pressure)
+  #   s_settle_dev_z_f1 = z21(s_settle_dev_f1)
+  #   s_settle_ret_f1   = ST_0(t)/ST_0(t-1) - 1
+  #   s_oi_flow_f1/f2/f3= OI_r(t)/OI_r(t-1) - 1
+  #   s_oi_flow_z_f1    = z21(s_oi_flow_f1)
+  #   s_oi_hhi          = sum_r (OI_r/oi_tot)^2           (концентрация OI)
+  #   s_front_share     = OI_0/oi_tot
+  #   s_wap_dev_f1      = W_0/F_0 - 1                      (VWAP vs close)
+  #   s_ntrades_rel_f1  = NT_0/mean21(NT_0) - 1
+  #   s_opv_ret_f1      = OPV_0(t)/OPV_0(t-1) - 1          (деньги-под-риском)
+  #   s_roll_pressure   = (OI_1 - OI_0)/OI_0               (roll из front)
+  #   s_roll_pressure_z = z21(s_roll_pressure)
+
+  # --- формулы блока K (3rd/4th контракт кривой + кривизна/OIW) --------------
+  #   oiw_mid           = sum_r OI_r*F_r / oi_tot          (OI-взвеш. середина)
+  #   k_mid_oiw_rel     = oiw_mid/F_0 - 1
+  #   k_mid_oiw_ret     = oiw_mid(t)/oiw_mid(t-1) - 1
+  #   k_curvature       = (F_0 - 2 F_1 + F_2)/F_0
+  #   k_curvature_4     = (F_0 - F_1 - F_2 + F_3)/F_0
+  #   k_roll_yield_f3   = ln(F_2/F_0) * 365/dte
+  #   k_roll_yield_f4   = ln(F_3/F_0) * 365/dte
+  #   k_basis_3         = F_2/F_0 - 1
+  #   k_basis_4         = F_3/F_0 - 1
+  #   k_steepness_4     = (F_3 - F_0)/(F_1 - F_0)
+  #   k_far_basis_z     = z21(k_basis_4)
+  #   k_36_oi_ratio     = OI_2/OI_3
+  # Пропуски -> NaN, дроп строк нет.
+
+  # --- входные пути (относительно корня; использует только CLI build_s_k.py)
+  labels_dir: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+    - "data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily"
+  out_root: "data/processed/features_v4"
+  reports_root: "reports"

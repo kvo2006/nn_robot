@@ -1,0 +1,173 @@
+{
+  "run_id": "RUN-20261203-184000-w1bv",
+  "version": "B/v1",
+  "block": "B",
+  "git_sha": "a1fc11a",
+  "code_sha256": {
+    "scripts/build_b_v.py": "dab3f9e05390941891b98073a6b8fb2ca875e2aa9e588a2af12aee64e31126ad",
+    "src/nn_robot/data/w1_bv.py": "694746f8f057840074d88827b5feb00d9a67d07dad5dc8a3e96a5c993ea2defb"
+  },
+  "created_utc": "2026-12-03T18:40:00+00:00",
+  "basis_family_ref": {
+    "Si": "usd",
+    "CR": "cny",
+    "EU": "eur",
+    "SR": "sber",
+    "GZ": "gazp",
+    "LK": "lkoh",
+    "RI": "imoex",
+    "MMI": "imoex"
+  },
+  "totals": {
+    "n_grid": 12940,
+    "n_rows": 12940,
+    "n_covered": 6166,
+    "coverage_total": 0.47650695517774344,
+    "n_families": 15
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "b_sber_ret_1",
+    "b_sber_ret_5",
+    "b_sber_ret_21",
+    "b_gazp_ret_1",
+    "b_gazp_ret_5",
+    "b_gazp_ret_21",
+    "b_lkoh_ret_1",
+    "b_lkoh_ret_5",
+    "b_lkoh_ret_21",
+    "b_imoex_ret_1",
+    "b_imoex_ret_5",
+    "b_imoex_ret_21",
+    "b_usd_ret_1",
+    "b_usd_ret_5",
+    "b_usd_ret_21",
+    "b_cny_ret_1",
+    "b_cny_ret_5",
+    "b_cny_ret_21",
+    "b_eur_ret_1",
+    "b_eur_ret_5",
+    "b_eur_ret_21",
+    "b_rgbi_ret_21",
+    "b_rgbitr_ret_21",
+    "b_basis_log",
+    "b_basis_dm_21",
+    "b_basis_rd_1",
+    "b_basis_rd_5",
+    "b_basis_rd_21"
+  ],
+  "parquet_sha256": "5a2583f395eba9869fa501e13c4cb10cbe9e8f439460b12fe6746610254e2fb1",
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 678,
+      "coverage": 0.678
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 974,
+      "coverage": 0.9979508196721312
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 975,
+      "coverage": 0.9979529170931423
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 242,
+      "coverage": 0.9958847736625515
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 975,
+      "coverage": 0.9989754098360656
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 974,
+      "coverage": 0.9979508196721312
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 768,
+      "coverage": 0.768
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 6166,
+      "coverage": 0.47650695517774344
+    }
+  },
+  "feature_finite_share": {
+    "b_sber_ret_1": 1.0,
+    "b_sber_ret_5": 1.0,
+    "b_sber_ret_21": 0.99544,
+    "b_gazp_ret_1": 1.0,
+    "b_gazp_ret_5": 1.0,
+    "b_gazp_ret_21": 0.99544,
+    "b_lkoh_ret_1": 1.0,
+    "b_lkoh_ret_5": 1.0,
+    "b_lkoh_ret_21": 0.99544,
+    "b_imoex_ret_1": 1.0,
+    "b_imoex_ret_5": 1.0,
+    "b_imoex_ret_21": 0.99544,
+    "b_usd_ret_1": 1.0,
+    "b_usd_ret_5": 1.0,
+    "b_usd_ret_21": 0.99544,
+    "b_cny_ret_1": 1.0,
+    "b_cny_ret_5": 1.0,
+    "b_cny_ret_21": 0.99544,
+    "b_eur_ret_1": 1.0,
+    "b_eur_ret_5": 1.0,
+    "b_eur_ret_21": 0.99544,
+    "b_rgbi_ret_21": 0.99544,
+    "b_rgbitr_ret_21": 0.99544,
+    "b_basis_log": 0.476507,
+    "b_basis_dm_21": 0.46306,
+    "b_basis_rd_1": 0.473957,
+    "b_basis_rd_5": 0.473957,
+    "b_basis_rd_21": 0.468547
+  }
+}

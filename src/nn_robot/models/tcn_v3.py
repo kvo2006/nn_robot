@@ -684,8 +684,14 @@ def fit_tcn_model(
     t_dur = torch.from_numpy(np.ascontiguousarray(tgts.dur_bin)).to(device)
     t_ev = torch.from_numpy(np.ascontiguousarray(tgts.event)).to(device)
     w_all = torch.from_numpy(np.ascontiguousarray(weights.astype(np.float64))).to(device)
-    w_fit = w_all[fit_idx]
-    w_fit = w_fit / w_fit.mean().clamp_min(1e-12)
+    # NOTE(P6-FIX): fit rows' GLOBAL indices (chunk slices of `fit_idx`) can exceed
+    # len(fit_idx) on real data (train rows scattered across contracts), so `w_fit`
+    # must stay full-length to be indexed by global indices. Normalizing by the
+    # fit-subset mean keeps the same relative scale as before (identical values for
+    # every row, so smoke/determinism are preserved) and fixes the CUDA
+    # device-side assert (out-of-bounds index) that fired on the real F3 run.
+    w_scale = w_all[fit_idx].mean().clamp_min(1e-12)
+    w_fit = w_all / w_scale
     pw = torch.tensor(float(pos_w), device=device)
 
     batches = _fixed_batches(fit_idx, int(cfg.batch_size))

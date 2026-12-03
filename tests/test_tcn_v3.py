@@ -379,6 +379,47 @@ def test_different_seeds_give_different_probs(dataset: pd.DataFrame,
     assert not np.allclose(pa[0], pa[1], atol=0.0)
 
 
+def test_fit_weight_index_scattered_train_indices() -> None:
+    """P6-FIX regression: sample weights are indexed by GLOBAL row indices, so
+    the weight tensor must stay full-length. On the real F3 layout train rows are
+    scattered across contracts and global indices exceed len(fit_idx): the old
+    ``w_fit = w_all[fit_idx]; w_fit[chunk]`` raised IndexError (CPU) / CUDA
+    device-side assert (GPU). Rebuild a frame where train rows start after a large
+    non-train prefix, then a full fit must complete.
+    """
+    df = synthetic_tcn_frame(n_train_days=40, n_val_days=8, n_test_days=8,
+                             n_families=3)
+    cfg = _cpu_cfg(folds=3, seeds=(1,))
+    feats = tcn.feature_columns_v3(df, extra=())
+    pp = tcn.fit_sequence_preprocessor(df, feats, cfg.cat_column, cfg.window)
+    X, cat_ids = tcn.build_sequences(df, pp)
+    tgts = TcnTargets(
+        y=pd.to_numeric(df["y"]).to_numpy(dtype=np.int64),
+        r=pd.to_numeric(df["r_multiple"]).to_numpy(dtype=np.float64),
+        barrier_id=np.array([barrier_id_map(cfg.barrier_classes)[b] for b in
+                             df["barrier"].astype(str)]),
+        dur_bin=np.zeros(len(df), dtype=np.int64),
+        event=df["barrier"].astype(str).ne("time").to_numpy())
+    # Scatter train rows AFTER a large non-train prefix so global train indices
+    # exceed the number of train rows (real-F3 contract-major layout).
+    df2 = df.copy()
+    cids = sorted(df2["contract_id"].astype(str).unique())
+    prefix = cids[:1]                       # first contract(s) -> not train
+    df2.loc[df2["contract_id"].astype(str).isin(prefix), "segment"] = "val"
+    tr2 = df2["segment"].astype(str) == "train"
+    fit_idx = np.flatnonzero(tr2.to_numpy())
+    assert len(fit_idx) > 0
+    assert int(fit_idx.max()) >= len(fit_idx), (
+        "test precondition: train global indices must exceed len(fit_idx)")
+    w2 = gv2.sample_weight_v2(df2, tr2.to_numpy())
+    m, info = fit_tcn_model(df2, pp, X, cat_ids, tgts, cfg, seed=9,
+                            device="cpu", row_mask=tr2.to_numpy(), weights=w2)
+    p = predict_tcn(m, X, cat_ids, cfg, "cpu")
+    assert np.isfinite(p).all()
+    assert isinstance(info["state_dict_sha256"], str) and len(info["state_dict_sha256"]) == 64
+
+
+
 # ---------------------------------------------------------------------------
 # Top-level result: T0 prediction contract, costs, within-day ranking, guards
 # ---------------------------------------------------------------------------

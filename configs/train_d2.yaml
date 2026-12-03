@@ -1,0 +1,114 @@
+# D2 TCN on the F3/v1 feature store — конфиг обучения (PLAN-20261202 §5 D2 / §7 P6)
+# Вход — feature store F3/v1 (data/processed/features_v3/F3/v1/f3.parquet, 23 890 × 155,
+#   135 фич; split frozen 15 799/3 827/3 898). Паспорт модуля: src/nn_robot/models/tcn_v3.py.
+# Список фич — из манифеста F3 (run.json schema), НЕ хардкод. test не читается для
+# селекции (только power-check). Артефакты: data/processed/models_v3/E2tcn/<version>/<RUN>/.
+
+train_d2:
+  # --- sequence builder (per-contract last W decision days, PIT) ---
+  window: 90                                # W: последние < решающих дней контракта
+  cat_column: "cluster"
+
+  # --- архитектура (params < 2M, assert) ---
+  d_model: 128
+  blocks: 7                                 # dilated causal blocks 6–8 (2*dilation)
+  kernel: 3
+  dropout: 0.15
+
+  # --- обучение ---
+  max_epochs: 30
+  lr: 0.001
+  weight_decay: 0.00001
+  batch_size: 256
+  early_stopping_rounds: 5                   # inner (последние eval_frac дней train)
+  early_stopping_eval_frac: 0.15             # никогда не val/test
+
+  # --- железо / детерминизм ---
+  device: "cuda"                             # fail-fast: нет CUDA -> RuntimeError (RULES 6)
+  amp_bf16: true                             # bf16 AMP (GPU); fp32 на CPU (smoke/tests)
+  use_deterministic_algorithms: true         # seed + 1 thread + fixed batch order
+
+  # --- ансамбль ---
+  seeds: [7, 11, 15, 19, 23]                 # 5 seeds -> mean p + p_std
+
+  # --- multi-task heads ---
+  y_pos_weight: null                         # None -> n_neg/n_pos на train по сиду
+  huber_delta: 1.0
+  barrier_classes: ["sl", "time", "tp"]      # CE-3 (порядок frozen labels)
+  hazard_bins: 8                             # дискретный time-to-barrier (hazard)
+  use_sample_weights: true                   # au*cls_w в loss фита (train-only)
+  head_weights: {}                           # все головы с весом 1.0 по умолчанию
+
+  # --- контракт фич (никогда не фичи: served + CLI-колонки labels/costs) ---
+  # D1-паралист + tp/fill_price/k_sl/k_tp/h (в raw F3-schema, вне META_EXCLUDED_V2 —
+  # tp/fill_price = барьер цели/цена, k_*/h = константы конфига; признаками не бывают).
+  feature_meta_excluded:
+    - contract_id
+    - day
+    - decision_ts
+    - side
+    - tp
+    - fill_price
+    - k_sl
+    - k_tp
+    - h
+    - y
+    - r_multiple
+    - barrier
+    - is_timeout
+    - is_gap_sl
+    - segment
+    - au
+    - cls_w
+    - n_daily_closed
+    - t1_ts
+    - t1_day
+    - entry
+    - sl
+    - c_R
+    - c_R_cash
+    - cost_ok
+  include_na_flags: true                     # + *_na флага (G/C/M/X/R/E покрытие) по суффиксу
+
+  # --- weights/EV ---
+  # (au/cls_w берутся из F3 store; пересчёта на отгейтченном train нет — TCN
+  #  нормализует последовательности медианой/std по train, выбросы-константы не так
+  #  чувствительны как у деревьев; MED-3 E1 отражён в WFCV + EV-statistics)
+
+  # --- purged WFCV (train-дни; n_folds=7, assert used_folds>=6) ---
+  walk_forward:
+    folds: 7
+    purge_trading_days: 7                    # = H frozen (1.5/3.0/H7)
+    embargo_trading_days: 5
+    min_train_fraction: 0.10                 # v1b-семантика MED-4
+    require_used_folds: 6                    # assert использованных фолдов >= 6 (per seed)
+
+  # --- калибровка (A4 MED2: ECE по сегментам) ---
+  calibration:
+    method: "isotonic"
+    min_pos_isotonic: 30
+
+  # --- порог на val (каждая строка = решение; density из val) ---
+  threshold:
+    target_trades_per_month: [6, 10]         # лимит <= 10 сделок/мес
+    min_precision: 0.70                      # hit >= 0.70 (цель владельца)
+    max_selectivity: 0.0250                  # MED-3 v1b-семантика
+    cost_r_max: 0.10                         # фильтр издержек (ADR-0015 / ADR-0018 ГО)
+    cost_ok_on_final: true                   # cost_ok/median c_R на ИТОГОВОМ наборе
+    ev_conditional_returns: true             # EV = p*E[r|1] - (1-p)*|E[r|0]| - c_median
+    ev_min_p_rule: false
+
+  # --- сравнения ---
+  baselines:
+    always_long: true
+    random_seeds: [11, 17, 23, 29, 31]       # 5 сидов
+    random_population: "val"                 # только val (test не трогать)
+
+  # --- входные пути (frozen, read-only) ---
+  f3_dir: "data/processed/features_v3/F3/v1"
+  front_artifact: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  families_config: "configs/contract_families.yaml"
+  cost_config: "configs/backtest.yaml"       # блок costs (ADR-0010); отсутствие — дефолты
+  out_root: "data/processed/models_v3"
+  version: "E2tcn/v1"
+  reports_root: "reports"

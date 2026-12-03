@@ -19,6 +19,11 @@ script ``.tmp/pbo_cpcv.py``; NOTE-20261203-P9-NO-GO.md section 4):
   ``n_splits_cv=0`` to reproduce exactly; a positive ``n_splits_cv`` bounds the
   CSCV work by sampling that many distinct pairs (deterministic, seeded) when
   the pair space is larger (divergence from P9-B documented here).
+  **Enumeration safeguard:** full enumeration is only allowed while
+  ``C(t, floor(t/2)) <= _MAX_FULL_ENUM_PAIRS``; otherwise ``n_splits_cv=0``
+  raises instead of materializing an astronomical list (regression: 2026-12-04
+  ``_complementary_pairs`` built ``list(combinations(range(299),149))`` ~ 4e88
+  tuples -> 150+ GiB -> machine hang). Large pair spaces must always be sampled.
   *Deflated PBO* -- the same CSCV statistic under a permutation null that
   permutes strategy labels within each fold (P9-B ``perm_null_emax``): we report
   the null mean/std, a z-score and ``p = P(PBO_null <= PBO_obs)``.
@@ -192,22 +197,87 @@ def _cscv_from_U(M: np.ndarray, U: np.ndarray, k: int) -> dict[str, Any]:
     }
 
 
+#: Hard cap for full (exhaustive) enumeration of complementary pairs. Above it
+#: we refuse to materialize ``C(t, floor(t/2))`` tuples -- passing
+#: ``n_splits_cv=0`` (or ``>= total``) would otherwise blow up combinatorially
+#: (incident 2026-12-04: t=299 -> C(299,149) ~ 4e88 tuples, >150 GiB, machine
+#: hang). Large pair spaces are always *sampled*, never enumerated.
+_MAX_FULL_ENUM_PAIRS = 1_000_000
+
+
+def _combination_at_rank(n: int, k: int, rank: int) -> tuple[int, ...]:
+    """The ``rank``-th ``k``-combination of ``range(n)`` in lexicographic order.
+
+    O(k) memory, no enumeration. ``rank`` in ``[0, C(n, k))``; produces exactly
+    the ordering of ``itertools.combinations(range(n), k)``, so sampled pairs
+    are identical to indexing a full (small) enumeration list -- deterministic
+    and comparable.
+    """
+    if not 0 <= rank < math.comb(n, k):
+        raise ValueError(f"rank {rank} out of [0, C({n},{k}))")
+    result: list[int] = []
+    prev = -1
+    for i in range(k):
+        c = prev + 1
+        while True:
+            cnt = math.comb(n - c - 1, k - i - 1)
+            if rank < cnt:
+                break
+            rank -= cnt
+            c += 1
+        result.append(c)
+        prev = c
+    return tuple(result)
+
+
+def _sample_ranks(total: int, n: int, rng: np.random.Generator) -> list[int]:
+    """Sample ``n`` distinct integer ranks in ``[0, total)`` deterministically.
+
+    Never materializes ``total`` (which may be astronomically large): draws
+    uniform doubles in ``[0, 1)`` and maps them onto the rank axis. For any
+    realistic ``total`` (>= C(1e6, 2)) sampled ranks are distinct with
+    probability ~1; a bounded guard handles a residual collision instead of
+    looping unboundedly.
+    """
+    if n <= 0:
+        return []
+    ranks: set[int] = set()
+    need = int(n)
+    guard = 0
+    while need > 0:
+        guard += 1
+        if guard > 10_000:
+            raise RuntimeError(
+                f"could not sample {n} distinct ranks in [0, {total})")
+        u = rng.random(need)
+        ranks.update(int(u[i] * total) for i in range(need))
+        need = int(n) - len(ranks)
+    return sorted(ranks)
+
+
 def _complementary_pairs(
     t: int, n_splits_cv: int, rng: np.random.Generator
 ) -> tuple[list[tuple[int, ...]], bool]:
     """Complementary pair list ``C( t, floor(t/2) )``.
 
-    ``n_splits_cv <= 0`` or ``>= total`` -> full enumeration (P9-B exact);
-    otherwise sample ``n_splits_cv`` distinct pairs deterministically.
+    ``n_splits_cv <= 0`` or ``>= total`` -> full enumeration (P9-B exact) when
+    the pair space is enumerable (``<= _MAX_FULL_ENUM_PAIRS``); otherwise
+    *raises* (fail-fast) rather than materializing an astronomical list. A
+    positive ``n_splits_cv < total`` samples that many distinct pairs
+    deterministically using the same (lexicographic) ordering as full
+    enumeration, so numbers stay comparable.
     """
     k = t // 2
-    combos = list(combinations(range(t), k))
-    total = len(combos)
+    total = math.comb(t, k)                 # cheap big-int; no materialization
     if n_splits_cv <= 0 or n_splits_cv >= total:
-        return combos, True
-    idx = rng.choice(total, size=int(n_splits_cv), replace=False)
-    idx = np.sort(idx)
-    return [combos[i] for i in idx], False
+        if total > _MAX_FULL_ENUM_PAIRS:
+            raise ValueError(
+                f"full enumeration of C({t}, {k}) = {total} complementary "
+                f"pairs is not feasible (cap {_MAX_FULL_ENUM_PAIRS}); pass a "
+                f"positive n_splits_cv < {total} to sample deterministically")
+        return list(combinations(range(t), k)), True
+    idx = _sample_ranks(int(total), int(n_splits_cv), rng)
+    return [_combination_at_rank(t, k, int(r)) for r in idx], False
 
 
 def pboc_cscv(

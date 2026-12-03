@@ -7,6 +7,7 @@ no GPU, no frozen artifacts).
 """
 from __future__ import annotations
 
+import itertools
 import json
 import math
 from pathlib import Path
@@ -238,6 +239,37 @@ def test_pboc_cscv_validation():
         sb.pboc_cscv(np.zeros((3, 7)), n_splits_cv=-1)
     with pytest.raises(ValueError):
         sb.pboc_cscv(np.zeros((3, 7)), n_trials=0)
+
+
+def test_pboc_cscv_full_enum_huge_t_raises_fast():
+    # Regression for the 2026-12-04 OOM incident: t=299 -> C(299,149) ~ 4e88
+    # pairs; n_splits_cv=0 must fail fast, never materialize the combination
+    # list (C(40,20) ~ 1.38e11 already exceeds the enumeration cap).
+    with pytest.raises(ValueError, match="not feasible"):
+        sb.pboc_cscv(np.zeros((2, 40)), n_splits_cv=0, n_trials=16, seed=1)
+
+
+def test_pboc_cscv_large_t_samples_without_enumeration():
+    # t=300 -> C(300,150) ~ 9e88 pairs: sampling must be cheap, exact and
+    # memory-safe (no list(combinations) anywhere near this size).
+    rng = np.random.default_rng(7)
+    M = rng.normal(0.0, 1.0, (3, 300))
+    r = sb.pboc_cscv(M, n_splits_cv=6, n_trials=16, seed=11)
+    assert r["n_pairs"] == 6
+    assert r["full_enumeration"] is False
+    assert 0.0 <= r["PBO_le_0.5"] <= 1.0
+    assert 0.0 <= r["frac_rank_reversal"] <= 1.0
+    assert r["deflated_pbo"]["n_trials"] == 16
+
+
+def test_combination_at_rank_matches_enumeration():
+    # unranking reproduces itertools.combinations lexicographic ordering exactly
+    n, k = 9, 4                                   # C(9, 4) == 126, enumerable
+    enum = list(itertools.combinations(range(n), k))
+    for r_i in (0, 1, 42, 77, 125):
+        assert sb._combination_at_rank(n, k, r_i) == enum[r_i]
+    with pytest.raises(ValueError):
+        sb._combination_at_rank(n, k, 126)        # out of range
 
 
 # ---------------------------------------------------------------------------

@@ -441,7 +441,18 @@ def main(argv: list[str] | None = None) -> int:
                   "(TQBR history), FX USD000UTSTOM/CNYRUB_TOM/EUR_RUB__TOM "
                   "(selt CETS history), indices IMOEX/RGBI/RGBITR (SNDX daily "
                   "candles, interval=24). PIT: a decision at D consumes only "
-                  "closes <= D-1.")
+                  "closes <= D-1 (as-of the last published day). Coverage caveat "
+                  "(verified on ISS, indexed here): the FX history block serves "
+                  "real closes for USD/RUB and EUR/RUB TOM only up to "
+                  "2024-06-11 (CLOSE=0/empty afterwards; USD000UTSTOM reappears "
+                  "in 2026) - both `history` and `candles` endpoints confirmed; "
+                  "CNYRUB_TOM is complete through 2026-12-01. Semantics during "
+                  "a data hole: b_basis_* become NaN (same-day front/ref match "
+                  "fails), while day-level spot-return columns keep the last "
+                  "published as-of value (stale carry-forward, e.g. EUR over "
+                  "2025). No data is fabricated or proxied for B. Families with "
+                  "no MOEX spot reference (BR/GD/SV/PT/PD/AF/NA/SF) "
+                  "intentionally have NaN b_basis_* columns.")
         (raw_dir / "manifest.json").write_text(json.dumps({
             "run_id": run_id, "git_sha": repo_git_sha(),
             "created_utc": _run_timestamp(run_id),
@@ -511,8 +522,7 @@ def main(argv: list[str] | None = None) -> int:
         meta_b = {"run_id": run_id, "git_sha": repo_git_sha(),
                   "raw_root": f"data/raw/w1_basis/{run_id}",
                   "created_utc": _run_timestamp(run_id)}
-        note_b = (b_note + " Families with no reference (BR/GD/SV/PT/PD/AF/"
-                  "NA/SF) intentionally have NaN b_basis_* columns.")
+        note_b = b_note
         b_raw = {"meta": meta_b, "status": b_status_rows, "note": note_b}
         (args.reports_root / f"w1-B-{run_id}.json").write_text(
             json.dumps(b_raw, ensure_ascii=False, indent=2), encoding="utf-8")

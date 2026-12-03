@@ -2,9 +2,9 @@
   "run_id": "RUN-20261203-184000-w1bv",
   "version": "B/v1",
   "block": "B",
-  "git_sha": "a1fc11a",
+  "git_sha": "df7fccc",
   "code_sha256": {
-    "scripts/build_b_v.py": "dab3f9e05390941891b98073a6b8fb2ca875e2aa9e588a2af12aee64e31126ad",
+    "scripts/build_b_v.py": "f54a1889b7211542795e0fd7eca224c28b919d8bddc5a115c320a0d1eaa54368",
     "src/nn_robot/data/w1_bv.py": "694746f8f057840074d88827b5feb00d9a67d07dad5dc8a3e96a5c993ea2defb"
   },
   "created_utc": "2026-12-03T18:40:00+00:00",

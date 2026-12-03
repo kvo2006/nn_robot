@@ -35,6 +35,15 @@ from nn_robot.backtest.metrics import (
     wilson_lower_bound,
 )
 from nn_robot.backtest.reports import build_report_json, render_markdown
+from nn_robot.backtest.selection_bias import (
+    deflated_aupr,
+    deflated_sharpe,
+    normal_cdf,
+    normal_ppf,
+    pboc_cscv,
+    selection_lift_audit,
+    zbar,
+)
 from nn_robot.backtest.stress import cost_sensitivity
 
 __version__ = "0.2.0"
@@ -57,6 +66,14 @@ __all__ = [
     "segment_metrics",
     "wilson_lower_bound",
     "cost_sensitivity",
+    # W4 - selection-bias / multiple-comparison audit
+    "normal_cdf",
+    "normal_ppf",
+    "zbar",
+    "pboc_cscv",
+    "deflated_sharpe",
+    "deflated_aupr",
+    "selection_lift_audit",
     "select_daily_candidates",
     "always_long_mask",
     "momentum_mask",

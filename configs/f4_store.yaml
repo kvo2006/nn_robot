@@ -1,0 +1,42 @@
+# F4/v1 feature store — W2 TCN-вход (PLAN-20261203-goal-recovery §W2, trial T-12)
+# Дата: 2026-12-03
+# Спека: docs/research/PLAN-20261203-goal-recovery.md §W2 (блоки G/C + S/K/B/V + X/R/E,
+#        side как канал; лейбл-метаданные и M_* НЕ подаются)
+# Входы (frozen, read-only):
+#   labels long   RUN-20261203-W02lab-1/long   (12 940 строк, ADR-0020 1.0/1.65/H30)
+#   labels short  RUN-20261203-W03lab-short/short (12 940 строк)
+#   F3 store      data/processed/features_v3/F3/v1/f3.parquet  (G/C/X/R/E колонки)
+#   S/K/B/V       data/processed/features_v4/<block>/v1/<block>.parquet (+ manifest)
+#   front_cal     data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet
+#                 (ось сплита — 1998 торговых дней, как у labels_v2.day_axis_split)
+# Выход: data/processed/features_v4/F4/v1/f4.parquet + manifest/run/report
+# Соглашения: f4.parquet байт-детерминирован (2 прогона → один SHA256);
+#   side: 0=long, 1=short; hazard = time-to-barrier dur_bin (8 бинов, как
+#   nn_robot.models.tcn_v3.time_to_barrier_targets); purge=30/embargo=5 записываются
+#   (НЕ применяются — стор хранит полную популяцию 2×12 940).
+
+f4:
+  feature_set: "F4"
+  version: "F4/v1"
+  labels_long: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+  labels_short: "data/processed/labels_v2/RUN-20261203-W03lab-short/short"
+  # F3/v1 store — источник G/C и X/R/E model_columns (по выбранным колонкам)
+  f3_store: "data/processed/features_v3/F3/v1/f3.parquet"
+  # корень блоков C/M/X/R/E — для манифестов X/R/E (acceptance.model_columns)
+  block_root: "data/processed/features_v3"
+  # front-календарь — торговая ось сплита (НЕ метки; у меток 1211 дней)
+  front_calendar: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  # W1-блоки F4 (B/V содержат NaN для семейств без spot-референса — сохраняются)
+  blocks:
+    S: "data/processed/features_v4/S/v1/s.parquet"
+    K: "data/processed/features_v4/K/v1/k.parquet"
+    B: "data/processed/features_v4/B/v1/b.parquet"
+    V: "data/processed/features_v4/V/v1/v.parquet"
+  out_root: "data/processed/features_v4"
+  reports_root: "reports"
+  # split record (labels_v2.yaml: purge_horizon=H → 30, embargo 5)
+  purge_days: 30
+  embargo_days: 5
+  hazard_bins: 8
+  # порог покрытия F3 (доля отсутствующих label-grid строк > порога → BLOCKED)
+  f3_coverage_tolerance: 0.001

@@ -1,0 +1,31 @@
+# Forward order-book/tape collection (ADR-0022, docs/runbooks/forward-collect.md).
+# Window 18:45-18:58 MSK (решение 18:55 ± буфер), фронтовые контракты 16 семейств.
+# Секретов и абсолютных путей нет; токен — только из env.
+forward_collect:
+  # Сборное окно (MSK, фиксированный UTC+3).
+  window_start_msk: "18:45"
+  window_end_msk: "18:58"
+  # Минимальный шаг между раундами, c. Реальный шаг = max(interval, бюджетный)
+  # — бюджет котировок (max_quotes_min) обычно повышает шаг (см. runbook §5).
+  interval_seconds: 2.0
+  # Anti-sync дрёжный шум поверх эффективного шага (0 = детерминированный график).
+  jitter_seconds: 0.25
+  # Глубины стакана на один снапшот.
+  depths: [10, 20, 50]
+  # Лимит API котировок/мин: GetOrderBook + GetLastTrades (T-Invest, 300/мин).
+  max_quotes_min: 300
+  # QA: минимум различных моментальных снапшотов на (семейство, глубина).
+  min_snapshots_per_family: 3
+  # GetLastTrades: лимит строк на запрос (короткие интервалы — одной страницы хватает).
+  trades_limit: 1000
+  retention_days: 180
+  retry: { attempts: 4, base_delay_s: 0.5, max_delay_s: 8.0 }
+  qa:
+    # Пустая лента семейства — FAIL (на квазиликвидных день — cм. runbook §6).
+    require_trades: true
+    # Минимальная доля раундов, где глубины 10/20/50 одного раунда совпали по
+    # первым уровням (стакан может измениться между тремя запросами подряд).
+    depth_consistency_min_fraction: 0.5
+    timestamp_slack_s: 1.0
+  # Список семейств; пусто = все семейства configs/universe_v2.yaml (16).
+  families: []

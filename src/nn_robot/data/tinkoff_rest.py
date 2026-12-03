@@ -331,5 +331,51 @@ class TinkoffRestClient:
         )
         return dict(resp or {})
 
+    def get_orderbook_md(self, figi: str, depth: int = 50) -> dict[str, Any]:
+        """Order-book snapshot on the market-data (quotes, 300/min) bucket.
+
+        Identical payload to :meth:`get_orderbook` but routed through the
+        ``candles``/quotes limiter so forward order-book collection (ADR-0022)
+        shares the 300 quotes/min budget instead of consuming the 100/min
+        order-placement bucket. Read-only; never submits orders.
+        """
+        resp = self._request(
+            "POST", "MarketDataService/GetOrderBook",
+            body={"figi": figi, "depth": int(depth)},
+            limiter=self._limiters["candles"],
+        )
+        return dict(resp or {})
+
+    def get_last_trades(
+        self, figi: str, from_utc: datetime, to_utc: datetime, limit: int = 1000
+    ) -> pd.DataFrame:
+        """Last-trades tape for ``[from_utc, to_utc]`` (market-data bucket).
+
+        Read-only; mirrors ``get_candles``' tz guard and parsing (ADR-0022
+        forward tape). ``time`` is parsed to tz-aware UTC. ``limit`` caps the
+        per-request row count (forward collection polls short intervals, so a
+        single page suffices; pagination beyond that is not implied here).
+        """
+        for name, value in (("from_utc", from_utc), ("to_utc", to_utc)):
+            if not isinstance(value, datetime) or value.tzinfo is None:
+                raise TypeError("from_utc/to_utc must be timezone-aware UTC")
+        if int(limit) <= 0:
+            raise ValueError("limit must be > 0")
+        resp = self._request(
+            "POST", "MarketDataService/GetLastTrades",
+            body={
+                "figi": figi,
+                "from": from_utc.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "to": to_utc.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "limit": int(limit),
+            },
+            limiter=self._limiters["candles"],
+        )
+        trades = list((resp or {}).get("trades", []))
+        df = pd.DataFrame(trades)
+        if not df.empty and "time" in df.columns:
+            df["time"] = pd.to_datetime(df["time"], utc=True)
+        return df
+
 
 __all__ = ["TinkoffRestClient"]

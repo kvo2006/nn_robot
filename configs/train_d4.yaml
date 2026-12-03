@@ -1,0 +1,71 @@
+# D4/D5 constrained ensemble stack (PLAN-20261202 §5 D4/D5, §7 P8).
+# Вход — frozen F3/v1 (f3.parquet, 23 890 × 155) + 3 frozen base predictions:
+#   D1 xgb_ranker RUN-20261203-P5D1C, D2 TCN RUN-20261203-P6D2, D3 attn RUN-20261203-P7D3
+#   (p_raw каждого — либо маржа, либо ≈[0.9999,1.0] дегенератив), и PIT-приоры
+#   из F3 (carry_rank / mkt_trend_60 / x_vol_percentile_252).
+# Стек: constrained logit (веса на симплексе, non-negative, сумма 1), свой
+#   purged WFCV по train-дням (OOF) → isotonic на кластер (фолбэк глобал) →
+#   D5: split-conformal abstention + EV-порог (select_threshold_v2) + veto.
+# test не читается для селекции (только power-check). Дубли лимитов судьи T3
+#   (<=10 сделок/мес, <=3 поз., <=1 на кластер, c_R<=0.10, H=7) — см. threshold.
+
+train_d4:
+  seed: 7
+  stack_input_mode: "rank"            # rank (default) | raw | mix (within-day pct)
+  loss: "brier"                       # brier (convex combo, default) | logit (sigmoid) — simplex-constraint
+  base_model_keys: ["tree", "tcn", "attn"]
+
+  # PIT-приоры из F3-стора (ни один не читает день D / OI дня D; as-of D-1)
+  prior_cols:
+    carry: "carry_rank"               # терминальная структура, within-day ранг семейств
+    trend: "mkt_trend_60"             # 60-дн. рын. тренд (X-блок, as-of)
+    regime: "x_vol_percentile_252"    # режим волатильности (G-блок, as-of)
+  cluster_col: "cluster"
+
+  # --- свой purged WFCV стека по train-дням (как D1/D2/D3) ---
+  walk_forward:
+    folds: 7
+    purge_trading_days: 7             # = H frozen (1.5/3.0/H7)
+    embargo_trading_days: 5
+    min_train_fraction: 0.10
+    require_used_folds: 6             # assert использованных фолдов >= 6
+
+  # --- isotonic на кластер, фолбэк глобал; ECE<0.05 цель ---
+  calibration:
+    method: "isotonic"
+    min_pos_isotonic: 30
+
+  # --- D5 split-conformal abstention ---
+  conformal:
+    alpha: 0.10                       # уровень 1-alpha (торговать при score <= q)
+    score: "1_minus_p"                # 1_minus_p (decision-time) | abs_diff (только conformal-set)
+    fit_frac: 0.5                     # доля OOF-train дней на фит калибровки; остаток — conformal-set
+
+  # --- EV-условие: reuse select_threshold_v2 (лимиты судьи T3 продублированы) ---
+  threshold:
+    target_trades_per_month: [6, 10]  # лимит <= 10 сделок/мес
+    min_precision: 0.70               # hit >= 0.70 (цель владельца)
+    max_selectivity: 0.0250           # MED-3 v1b-семантика
+    cost_r_max: 0.10                  # c_R <= 0.10 (ADR-0015 / ADR-0018 ГО)
+    cost_ok_on_final: true
+    ev_conditional_returns: true
+    ev_min_p_rule: true               # true: порог = break-even p_min (EV-условие D5); false: threshold
+
+  # --- D5 veto: не торговать, если carry И trend приоры в нижнем терциле ---
+  veto:
+    enabled: true
+    tercile_q: 0.3333333333333333     # bottom-tercile приора (train-q33)
+
+  # --- сравнения (val, test не трогать) ---
+  baselines:
+    always_long: true
+    random_seeds: [11, 17, 23, 29, 31]
+
+  # --- входные пути (frozen, read-only) ---
+  f3_dir: "data/processed/features_v3/F3/v1"
+  front_artifact: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  families_config: "configs/contract_families.yaml"
+  cost_config: "configs/backtest.yaml"     # блок costs (ADR-0010); отсутствие — дефолты
+  out_root: "data/processed/models_v3"
+  version: "E4ens/v1"
+  reports_root: "reports"

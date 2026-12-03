@@ -1,0 +1,64 @@
+{
+  "run_id": "smoke-w2-cpu",
+  "model": "tcn",
+  "version": "W2tcn/smoke",
+  "smoke": true,
+  "git_sha": "31f43e78e4679656a21ea6b45cf4f916ce9c2b87",
+  "config_sha256": "57e2541a26494060faba36c7e0616480510343425b391f8119e990dbfea04c70",
+  "code_sha256": "30511f4ffcc832c471c77cf4623c7babe3ad236b027264a68300326c89988ed5",
+  "mode": "real-F4 slice / CPU / 1 training step",
+  "n_contracts": 5,
+  "n_rows": 296,
+  "split": {
+    "train": 176,
+    "val": 24,
+    "test": 96
+  },
+  "n_features": 160,
+  "adapter": {
+    "n_f4_rows": 25880,
+    "bijection": {
+      "n_f4_rows": 25880,
+      "n_label_rows": 25880,
+      "unmatched_f4": 0,
+      "unmatched_labels": 0,
+      "multi_match": 0,
+      "target_mismatches": 0
+    },
+    "features_sha256": "facd85626f7a"
+  },
+  "training": {
+    "window": 12,
+    "d_model": 16,
+    "blocks": 2,
+    "max_epochs": 1,
+    "seed": 7,
+    "device": "cpu",
+    "state_dict_sha256": "061d90ab8f8a335d092fee3b6153cf0081d6431476e8eecd96a5d5cb59dfb0ef",
+    "params": 4413,
+    "p_range": [
+      0.37113964557647705,
+      0.8933591246604919
+    ],
+    "X_bytes": 2273280,
+    "tracemalloc_peak_under_2G": true,
+    "cuda_allocated_bytes": 0,
+    "cuda_used": false,
+    "cost_stats": {
+      "n": 296,
+      "n_cost_ok": 276,
+      "cost_ok_share": 0.9324324324324325,
+      "c_R_median": 0.05820141364417958,
+      "c_R_mean": 0.06422209483901727,
+      "c_R_cash_median": 0.013340275573065585
+    }
+  },
+  "determinism": {
+    "run_id_fixed": "smoke-w2-cpu",
+    "started_utc_fixed": "2026-12-04T00:00:00+00:00",
+    "smoke_predictions_sha256": "4d9101030affde8fab37157864dcd5835a2360dbab5907ece64dc2849fb25b06",
+    "note": "two runs must be byte-identical: same run_id + fixed clock + seeded single-thread CPU fit"
+  },
+  "started_utc": "2026-12-04T00:00:00+00:00",
+  "elapsed_sec": 0.0
+}

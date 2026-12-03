@@ -4,7 +4,7 @@
 
 - **Дата:** 2026-12-03
 - **Действующий план:** **[PROJECT_PLAN_V2](PROJECT_PLAN_V2.md)** (ADR-0014): rolling front-контракты 2019–2026, **одно решение в день**, time-based split, затем ансамбль E1–E6. Старый `PROJECT_PLAN.md` действует в части целей/риска/gates.
-- **Фаза:** 2 → **P9-закрытие (2026-12-03)**: PLAN-20261202 (P0–P9, D1–D4 на F3) **завершён честным NO_GO** — ни один кандидат не выходит из шума (лучший prec@96 0.1458, LB 0.089 ≪ 0.60), **P10 (test) отменён по stop-rule §9, test не сожжён** (VER-20261203-003 **6/6 PASS**, [NOTE-20261203-P9](research/NOTE-20261203-P9-NO-GO.md)). Вклад блоков: M вредит, X≈0, R+E +0.010; PBO 0.057–0.086 / deflated незначимы; красный факт — дневной top-1%/день 0.19 vs perm-null 0.105±0.018 (слабое ядро), но протокольный потолок forced-k = 0.333. **Следующий цикл — NOTE-P9 §6; решение владельца по ADR-0017 (edge-гейт/приёмка v2) обязательно; ADR-0018/0019 — к согласованию; E2/E3 не запускать, test не читать.**
+- **Фаза:** 2 → **P9-закрытие (2026-12-03)**: PLAN-20261202 (P0–P9, D1–D4 на F3) **завершён честным NO_GO** — ни один кандидат не выходит из шума (лучший prec@96 0.1458, LB 0.089 ≪ 0.60), **P10 (test) отменён по stop-rule §9, test не сожжён** (VER-20261203-003 **6/6 PASS**, [NOTE-20261203-P9](research/NOTE-20261203-P9-NO-GO.md)). Вклад блоков: M вредит, X≈0, R+E +0.010; PBO 0.057–0.086 / deflated незначимы; красный факт — дневной top-1%/день 0.19 vs perm-null 0.105±0.018 (слабое ядро), но протокольный потолок forced-k = 0.333. **Следующий цикл — NOTE-P9 §6; ADR-0017 amend принят 2026-12-03 (судья threshold/`c_R_cash`, edge-гейт в lift-единицах); ADR-0019 — вариант 3; ADR-0020/0021/0022 приняты; действующий план — [PLAN-20261203-goal-recovery](research/PLAN-20261203-goal-recovery.md). E2/E3 на старом F3 не запускать, test не читать.**
 - **Модель:** v1-бейзлайны logit/XGB обучены (NO_GO, MDL-20261130-001/002) — остаются как воспроизводимый baseline. E1-GBDT (V2, MDL-20261201-003/004) — честный NO_GO, заморожен. **Повтор E1 на F2/v1b (G4 intraday, MDL-20261201-005/006) — тоже честный NO_GO** (1m до 16:05 даёт слабый, но статистически реальный ранжирующий сигнал — PR-AUC значимо > shuffle-null, однако lift vs v1 незначим и precision ≈ base/random → операционной точности нет). Нейросети (TCN/Transformer/ensemble) **не запускаются до нового сигнального feature set** (не форсировать; кандидаты — label-барьеры/горизонт через ADR, классификатор-вторично, микроструктура).
 - **Живая торговля:** запрещена
 - **Владелец:** пользователь (kvo2006), исполнитель — opencode + субагенты
@@ -157,6 +157,20 @@
    **протокольный потолок forced-k = 0.333** делает гейт 0.70 недостижимым без
    no-trade/порогового протокола; MED-1 (EV судьи `c_R` → `c_R_cash`) — в трекер.
    Следующий цикл — по NOTE-P9 §6.
+   **Разрешение 2026-12-03 (измерено, не предположено):** блокер разложен на три
+   причины с числами — (1) протокол `forced-k` (потолок 0.333; частота считалась по
+   доле строк: `k=96` на val = 6.7 сделки/мес), (2) **геометрия метки** (frozen
+   1.5/3.0/H7 → база 0.109, timeout 0.534, требуемый lift 6.31x), (3) исчерпанная
+   информация (устойчивый lift 1.34x, хвост 1.81x). Приняты
+   [ADR-0020](decisions/ADR-0020-label-geometry-refreeze.md) (геометрия 1.0/1.65/H30:
+   база **0.379**, lift **1.85x**, `EV@0.70 = +0.806R` → 9.7 %/квартал),
+   [ADR-0017 amend](decisions/ADR-0017-edge-screen-gate-and-kpi-tiers.md) (судья
+   threshold, `c_R_cash`, lift-единицы), [ADR-0021](decisions/ADR-0021-short-side-and-cross-section.md)
+   (short+кросс-секция), [ADR-0022](decisions/ADR-0022-forward-microstructure-collection.md)
+   (forward-сбор), [ADR-0019](decisions/ADR-0019-liquidity-filter-nonstationarity.md)
+   (вариант 3); план — [PLAN-20261203-goal-recovery](research/PLAN-20261203-goal-recovery.md),
+   проверка — [VER-20261203-004](verification/VER-20261203-004-geometry-refreeze.md)
+   (PENDING 3×2). **Цель не менялась.**
 
 1. **Бэктест-пайплайн:** triple-barrier + meta-label + weights + split, cost/slippage model и event-driven backtest **закрыты** (VER-20261130-004/005/006 — 6/6 PASS каждая, merged, эталон 2 575 146 меток, `backtest/{costs,sizing,engine,broker_sim,fills,metrics,stress,reports,baselines}` в репо); **шаг 8 (features/dataset + baseline-модели) реализован, NO_GO** — см. §2 и ADR-0013.
 2. **Модели:** logit и XGB-GPU на **F2/v1 (E1)** — оба NO_GO (precision ≈ base/random, PR-AUC 0.116/0.121, EV<0; MDL-20261201-003/004). **Повтор E1 на F2/v1b (G4 intraday, MDL-20261201-005/006) — тоже NO_GO** (WFCV PR-AUC 0.1344±0.0380 / 0.1435±0.0336 — **слабый, но статистически реальный ранжирующий сигнал**: значимо > shuffle-null p≈0.02, однако lift vs v1 незначим z=0.73 и val precision 0.1003 ≈ base 0.1065 ≈ random 0.1047±0.0014 → операционной точности нет; EV −0.0245R; determinism verified=True; EXP-20261201-003). **Вывод: daily+1m-агрегаты до 16:05 (F2/v1 и v1b) не дают 0.70-селекцию при sel≤2.5% — GBDT/logit без операционного сигнала.** E2 TCN/E3 Transformer **не запускать до нового сигнального feature set** (не форсировать). Трекер v1b: MED-2 coverage-гейт as-of-D (A3), MED6/MED8 — в будущие итерации.
@@ -261,7 +275,15 @@
 17. ✅ **PLAN-20261202 (P0–P9, D1–D4) закрыт — P10 (test) ОТМЕНЁН по stop-rule §9** (кандидата prec@10/мес ≥ 0.70 на val нет, лучший 0.1458). **test не запускать/не сжигать.** Итог фазы + следующий цикл — [NOTE-20261203-P9-NO-GO](research/NOTE-20261203-P9-NO-GO.md) §5а/§6; verification [VER-20261203-003](verification/VER-20261203-003-P9-D1-D4-NO-GO.md) 6/6 PASS; merge в main (fast-forward, после коммита закрытия).
 
 
+18. ✅ **2026-12-03 — новый цикл принят (цель не менялась): [PLAN-20261203-goal-recovery](research/PLAN-20261203-goal-recovery.md), ADR-0020/0021/0022, ADR-0017 amend, ADR-0019 вариант 3, [VER-20261203-004](verification/VER-20261203-004-geometry-refreeze.md) PENDING (3×2).**
+    - **Корень стены измерен, а не предположен:** frozen-метка 1.5/3.0/H7 даёт базу `p(y=1)=0.1091` при **timeout 0.5344** → требуемый lift до `hit 0.70` = **6.31x**, при наблюдённом максимуме **1.81x** (P9). Причина — геометрия, а не рынок.
+    - **Независимый пере-счёт `scripts/recheck_geometry.py`:** репликатор барьеров воспроизводит канонический лейблер **точно** (0 расхождений по `y/barrier/r_multiple`, база 0.109125, timeout 0.534366), зеркало издержек совпадает с `CostModel.breakdown` (`max|Δc_R|=0`). 74 комбо пере-считаны (quick 8 / corridor 48 / final 18), отчёты `reports/recheck-geometry-RECHECK-*.{json,md}`.
+    - **Найденный коридор (ADR-0020):** `k_sl=1.00, k_tp=1.65, H=30` → база **0.379** (train+val, cost_ok), timeout 0.013, hold 5.8 дн, `c_R` 0.065, **b_net 1.585**, **EV@0.70 = +0.806R → 9.7 %/квартал**, cost_ok 0.67, throughput 10.9 сделок/мес. Требуемый lift падает **6.31x → 1.85x** (2022 — 2.33x, база 0.300). Ёмкость test: до 145 сделок ≥ 100.
+    - **Наблюдённый устойчивый lift остаётся 1.34x** (prec@6.7 сделки/мес 0.1458; при 10/мес был бы ниже), хвост 1.81x → **разрыв ~1.4x** — это предмет W1 (новые данные: `S_*` settle/OI-flow из v3, `K_*` кривая, `B_*` базис к споту/ставкам, `V_*` кросс-венью) и W2 (TCN+meta+conformal). W3 (forward-сбор стакана/ленты, ADR-0022) стартует параллельно — единственный не дозакачиваемый источник.
+    - **Исправлены дефекты протокола:** `forced-k` потолок 0.333, EV на `c_R` вместо `c_R_cash` (MED-1), частота считалась по доле строк (`k=96` на val = **6.7 сделки/мес**, а не 10), per-seed предсказания не сохранялись (MED-3), `N_trials` не регистрировались (`docs/experiments/TRIALS.md`).
+
 ## 6. Принятые решения
+
 
 - [ADR-0001](decisions/ADR-0001-data-sources.md) — T-Invest для исполнения, ISS + T-Invest для истории, HTTP fallback для ISS.
 - [ADR-0002](decisions/ADR-0002-labeling.md) — triple-barrier + meta-labeling; 70% = P(TP раньше SL).
@@ -279,9 +301,12 @@
 - [ADR-0014](decisions/ADR-0014-plan-v2-rolling-universe-daily-labels.md) — **действующий план V2:** rolling front 2019–2026, дневные метки, time-based split, ансамбль E1–E6 (**принято**).
 - [ADR-0015](decisions/ADR-0015-cost-aware-barriers-freeze.md) — **frozen барьеры 1.5/3.0/H7** по cost-aware sweep; 1.25 отклонён (`c_R>0.10`), H8 — capacity (**принято**).
 - [ADR-0016](decisions/ADR-0016-f2-e1-features-scope.md) — **E1:** F2/v1 daily-first feature set (G1/G2/G3), протокол обучения (WFCV ≥6, ECE≤0.05, порог на val ≤4%, EV>0, cost-чувствительность stress-sensitive, test — только power-check); G4/intraday — F2/v1b (**принято**).
-- [ADR-0017](decisions/ADR-0017-edge-screen-gate-and-kpi-tiers.md) — **edge-first:** обязательный IC/EV-экран (within-day IC ≥ +0.03, WFCV ≥ +0.03, perm p ≤ 0.05, EV ≥ +0.10R@≤10/мес) перед любым обучением; денежная цель по умолчанию; приёмка v2 (EV/DD/PF вместо `hit ≥ 0.70`), 0.70/9 % — west (**предложено**, блокирует research до решения владельца).
-- [ADR-0018](decisions/ADR-0018-commission-base-margin.md) — **база комиссии = ГО** (0.040 % от ГО, подтверждено историей операций), слиппедж — отдельная калибровка, frozen-барьеры подлежат повторному sweep (**предложено**).
-- [ADR-0019](decisions/ADR-0019-liquidity-filter-nonstationarity.md) — **пороги PIT-фильтра ликвидности при нестационарном обороте:** абсолютные пороги A3 (50 млн ₽/NUMTRADES 500/Amihud-q75) дают эпоховую нестабильность 16.97 п.п.; кандидаты — относительные/режимные пороги, эпоховая коррекция, не применять по умолчанию (ablative). A3 в F3 не применять до решения владельца (**предложено**).
+- [ADR-0017](decisions/ADR-0017-edge-screen-gate-and-kpi-tiers.md) — **edge-first:** обязательный IC/EV-экран перед обучением; **принято с amend 2026-12-03:** судья `--protocol threshold` (no-trade), EV на `c_R_cash`, edge-гейт в **lift-единицах** (lift ≥1.20 в ячейке при n≥300, perm p≤0.05), приёмка v2 «вместо 0.70» **не вводилась** (цель не менялась).
+- [ADR-0018](decisions/ADR-0018-commission-base-margin.md) — **база комиссии = ГО** (0.040 % от ГО, подтверждено историей операций), слиппедж — отдельная калибровка, frozen-барьеры подлежат повторному sweep (**принято**, реализовано).
+- [ADR-0019](decisions/ADR-0019-liquidity-filter-nonstationarity.md) — **принято 2026-12-03, вариант 3:** абсолютные PIT-пороги A3 (50 млн ₽/NUMTRADES 500/Amihud-q75) в F3 **не применять** (эпоховая нестабильность 16.97 п.п.), L-блок — ablative; варианты 1/2 — кандидаты следующего цикла.
+- [ADR-0020](decisions/ADR-0020-label-geometry-refreeze.md) — **геометрия метки `k_sl=1.00, k_tp=1.65, H=30`** (замена freeze ADR-0015): база 0.379 вместо 0.109, timeout 0.013 вместо 0.534, требуемый lift **1.85x вместо 6.31x**, `b_net=1.585`, `EV@0.70=+0.806R` (9.7 %/квартал) (**принято**; реализация W0.2 + VER-20261203-004).
+- [ADR-0021](decisions/ADR-0021-short-side-and-cross-section.md) — **short-метки + объединённый пул + кросс-секционный ранг** как канонические данные (пул ×2, market-neutral) (**принято**).
+- [ADR-0022](decisions/ADR-0022-forward-microstructure-collection.md) — **forward-сбор стакана/ленты** (18:45–18:58 MSK, depth 10/20/50, retention 180 дн) стартует немедленно: единственный не дозакачиваемый источник данных (**принято**).
 
 ## 7. Ссылки
 

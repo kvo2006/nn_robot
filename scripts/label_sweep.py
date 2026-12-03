@@ -29,7 +29,11 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from nn_robot.backtest.costs import CostModel, CostsConfig
+from nn_robot.backtest.costs import (
+    CostModel,
+    CostsConfig,
+    attach_costs_to_labels,  # single source (W0.2); _attach_costs delegates here
+)
 from nn_robot.data.front_v2 import load_daily_lake
 from nn_robot.data.ingest import make_run_id
 from nn_robot.data.labels_v2 import (
@@ -103,45 +107,12 @@ def _attach_costs(df: pd.DataFrame, sec2asset: dict[str, str],
 
     Commission base follows ``commission_basis`` (ADR-0018): ``margin`` uses
     ``go_ratio`` (ГО/notional), ``notional`` is the legacy behaviour.
-    """
-    if not len(df):
-        return df
-    out = df.copy()
-    assets = out["contract_id"].astype(str).map(sec2asset)
-    mpp = assets.map(lambda a: families.get(a, (float("nan"), float("nan")))[0]).astype(float)
-    fee = assets.map(lambda a: families.get(a, (float("nan"), float("nan")))[1]).astype(float)
-    entry = out["entry"].astype(float)
-    sl = out["sl"].astype(float)
-    notional = entry * mpp
-    sl_dist = (entry - sl).abs() * mpp
 
-    # Exact vectorised mirror of CostModel.breakdown for contracts=1,
-    # additional_list=False, daily_turnover at tier-1:
-    #   base = notional | notional*go_ratio   (commission_basis)
-    #   cash = 2*(base*tier_pct/100 + fee); slippage stays notional-based
-    #   c_R = (cash + slippage) / sl_distance; rule_ok = c_R <= max_cost_r
-    cfg = cost_model.config
-    tier = cost_model.tier_pct(DEFAULT_DAILY_TURNOVER) / 100.0
-    slip_bps = cfg.entry_bps + cfg.stop_market_bps
-    base = notional
-    if cfg.commission_basis == "margin":
-        if not go_ratios:
-            raise ValueError("commission_basis='margin' needs go_ratios (family -> ГО/notional)")
-        gr = assets.map(lambda a: go_ratios.get(a, float("nan"))).astype(float)
-        base = notional * gr
-    cash = 2.0 * (base * tier + fee)
-    c_r = (cash + notional * slip_bps / 10000.0) / sl_dist
-    c_cash = cash / sl_dist
-    valid = np.isfinite(mpp) & np.isfinite(fee) & np.isfinite(c_r) & (sl_dist > 0)
-    if cfg.commission_basis == "margin":
-        valid = valid & np.isfinite(base)
-    c_r = np.where(valid, c_r, np.nan)
-    c_cash = np.where(valid, c_cash, np.nan)
-    ok = valid & (c_r <= float(cfg.max_cost_r))
-    out["c_R"] = c_r
-    out["c_R_cash"] = c_cash
-    out["cost_ok"] = ok
-    return out
+    W0.2: back-compat alias -- the single source of truth now lives in
+    ``nn_robot.backtest.costs.attach_costs_to_labels``; the signature and the
+    produced bytes are identical (A1 mirror preserved).
+    """
+    return attach_costs_to_labels(df, sec2asset, families, go_ratios, cost_model)
 
 
 def main(argv: list[str] | None = None) -> int:

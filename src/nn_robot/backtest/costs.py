@@ -22,6 +22,7 @@ import math
 from pathlib import Path
 from typing import Literal
 
+import numpy as np
 from pydantic import BaseModel, Field, model_validator
 
 # Project root, computed from this file (src/nn_robot/backtest/costs.py):
@@ -304,3 +305,77 @@ class CostModel:
             rule_ok=rule_ok,
             contracts=int(contracts),
         )
+
+
+# ---------------------------------------------------------------------------
+# Vectorised per-row cost attachment on label frames (single source, W0.2)
+# ---------------------------------------------------------------------------
+
+# Tier-1 daily turnover base for the per-row filter (costs.yaml tier 1 upper
+# bound); matches ``scripts/label_sweep.DEFAULT_DAILY_TURNOVER`` so the shared
+# function is byte-identical to the legacy sweep mirror (ADR-0010/ADR-0015).
+DEFAULT_DAILY_TURNOVER = 5_000_000.0
+
+
+def attach_costs_to_labels(
+    df: pd.DataFrame,
+    sec2asset: dict[str, str],
+    families: dict[str, tuple[float, float]],
+    go_ratios: dict[str, float] | None,
+    cost_model: CostModel | None = None,
+) -> pd.DataFrame:
+    """Attach ``c_R``/``c_R_cash``/``cost_ok`` (engine tradability filter) to
+    label rows (single source for labels_daily/sweep/train pipelines, W0.2).
+
+    ``sec2asset`` maps ``contract_id`` -> asset (from the front calendar);
+    ``families`` maps asset -> ``(money_per_point, buy_sell_fee)``
+    (configs/contract_families.yaml); ``go_ratios`` asset -> ГО/notional, needed
+    when ``commission_basis='margin'`` (ADR-0018). ``max_cost_r`` comes from the
+    injectable ``CostModel`` (``CostsConfig.from_yaml`` reads it from
+    ``configs/risk.yaml``, default 0.10); a ``None`` model defaults to the
+    project YAML so the function is I/O-free only when a model is passed.
+
+    This is the exact vectorised mirror of ``CostModel.breakdown`` for
+    ``contracts=1``, ``additional_list=False``, tier-1 turnover: commission from
+    ``notional`` or ``notional*go_ratio`` (margin), BUYSELLFEE ``fee``, entry +
+    stop-market slippage on notional; ``c_R = (cash + slippage)/sl_distance``.
+    Legacy ``scripts/label_sweep._attach_costs`` delegates here with the same
+    signature/behaviour (byte-identical); ``gbdt_v2.attach_costs_v2`` mirrors it.
+    """
+    if not len(df):
+        return df
+    cm = cost_model if cost_model is not None else CostModel(CostsConfig.from_yaml())
+    out = df.copy()
+    assets = out["contract_id"].astype(str).map(sec2asset)
+    mpp = assets.map(lambda a: families.get(a, (float("nan"), float("nan")))[0]
+                     ).astype(float)
+    fee = assets.map(lambda a: families.get(a, (float("nan"), float("nan")))[1]
+                     ).astype(float)
+    entry = out["entry"].astype(float)
+    sl = out["sl"].astype(float)
+    notional = entry * mpp
+    sl_dist = (entry - sl).abs() * mpp
+
+    cfg = cm.config
+    tier = cm.tier_pct(DEFAULT_DAILY_TURNOVER) / 100.0
+    slip_bps = cfg.entry_bps + cfg.stop_market_bps
+    base = notional
+    if cfg.commission_basis == "margin":
+        if not go_ratios:
+            raise ValueError(
+                "commission_basis='margin' needs go_ratios (family -> ГО/notional)")
+        gr = assets.map(lambda a: go_ratios.get(a, float("nan"))).astype(float)
+        base = notional * gr
+    cash = 2.0 * (base * tier + fee)
+    c_r = (cash + notional * slip_bps / 10000.0) / sl_dist
+    c_cash = cash / sl_dist
+    valid = np.isfinite(mpp) & np.isfinite(fee) & np.isfinite(c_r) & (sl_dist > 0)
+    if cfg.commission_basis == "margin":
+        valid = valid & np.isfinite(base)
+    c_r = np.where(valid, c_r, np.nan)
+    c_cash = np.where(valid, c_cash, np.nan)
+    ok = valid & (c_r <= float(cfg.max_cost_r))
+    out["c_R"] = c_r
+    out["c_R_cash"] = c_cash
+    out["cost_ok"] = ok
+    return out

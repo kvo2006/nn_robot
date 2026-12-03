@@ -4,9 +4,12 @@
 # Менять пороговые значения — только через ADR.
 
 labels_v2:
-  k_sl: 1.5                      # FROZEN (ADR-0015, cost-aware sweep): 1.5/3.0/H7
-  k_tp: 3.0
-  h_trading_days: 7
+  # ADR-0020 (refreeze 2026-12-03): геометрия 1.0/1.65/H30 (было 1.5/3.0/H7, ADR-0015).
+  # Выбрано по train+val (test не читался): база 0.379, timeout 1.3%, hold 5.8 дн,
+  # c_R 0.065, b_net 1.585, EV@0.70 +0.806R (9.7%/квартал), throughput 10.9/мес.
+  k_sl: 1.00
+  k_tp: 1.65
+  h_trading_days: 30
   atr_period: 14                 # Wilder (RMA) по дневным барам, строго <= D-1 (PIT)
   entry_slippage_bps: 2          # entry = next open * (1 + side*entry_slippage_bps/1e4)
   gap_slippage_bps: 10           # гэп через SL: fill по open со сдвигом
@@ -35,13 +38,26 @@ sweep:                           # ADR-0015: extended search + cost-aware rule +
   min_coverage: 10               # мин. число train+val решений для eligibility
   min_year_samples: 5            # мин. решений в году для стабильности по годам
 
-freeze:                          # ADR-0015, выбрано на train/val (test не использовался)
-  k_sl: 1.5
-  k_tp: 3.0
-  h_trading_days: 7
-  event_rate_cost_ok: 0.1025
-  b_net_cost: 1.93
-  ev_net_cost: 0.0103
-  cost_ok_share: 0.723
-  reason: "k_sl=1.25 отклонён (c_R>0.10 у ~40% решений, EV<0); H=8 отклонён (экспозиция >3 позиций)"
+freeze:                          # ADR-0020 (2026-12-03, refreeze заменяет ADR-0015):
+                                 # каноническая геометрия 1.0/1.65/H30, выбрана на train+val (test не читался).
+  k_sl: 1.00
+  k_tp: 1.65
+  h_trading_days: 30
+  event_rate_cost_ok: 0.379147   # = base_cost_ok по recheck-протоколу (reports/recheck-geometry-RECHECK-FINAL.json)
+  b_net_cost: 1.585              # 1.65 - c_R_median 0.065 (>= 1.50: алгебра 9%/квартал при p=0.70)
+  ev_net_cost: 0.806             # EV@0.70 = 0.70*b_net - 0.30 -> 9.7%/квартал (ADR-0020)
+  cost_ok_share: 0.672           # cost-ok доля на train+val (recheck)
+  timeout_share: 0.0132
+  avg_holding_days: 5.78
+  throughput_cap_per_month: 10.9
+  reason: "ADR-0020: k_sl=1.0/k_tp=1.65/H30 - база 0.379 (требуемый lift 1.85x вместо 6.31x), timeout 1.3%<=10%, b_net>=1.50, cost_ok 0.672>=0.65; H=20 зарегистрирован как fallback-trial (n_tv 16 781)"
+  # --- legacy_freeze (ADR-0015, ИСТОРИЯ, не действует; код секцию freeze не читает) ---
+  # k_sl: 1.5
+  # k_tp: 3.0
+  # h_trading_days: 7
+  # event_rate_cost_ok: 0.1025
+  # b_net_cost: 1.93
+  # ev_net_cost: 0.0103
+  # cost_ok_share: 0.723
+  # reason: "k_sl=1.25 отклонён (c_R>0.10 у ~40% решений, EV<0); H=8 отклонён (экспозиция >3 позиций)"
 

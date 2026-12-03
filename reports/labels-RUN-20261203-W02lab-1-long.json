@@ -1,0 +1,6190 @@
+{
+  "run_id": "RUN-20261203-W02lab-1",
+  "side": "long",
+  "contracts": 523,
+  "samples_total": 12940,
+  "y_rate": 0.391112828438949,
+  "timeout_share": 0.007959814528593508,
+  "gap_sl_share": 0.007341576506955177,
+  "r_multiple_mean": 0.045026823588348766,
+  "event_table": [
+    {
+      "contract_id": "AFH0",
+      "month": "2019-12",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "AFH0",
+      "month": "2020-01",
+      "n": 18,
+      "n_tp": 9,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "AFH1",
+      "month": "2020-12",
+      "n": 13,
+      "n_tp": 7,
+      "event_rate": 0.538462
+    },
+    {
+      "contract_id": "AFH1",
+      "month": "2021-01",
+      "n": 17,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFH2",
+      "month": "2021-12",
+      "n": 14,
+      "n_tp": 13,
+      "event_rate": 0.928571
+    },
+    {
+      "contract_id": "AFH2",
+      "month": "2022-01",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "AFH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 10,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "AFH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 12,
+      "event_rate": 0.75
+    },
+    {
+      "contract_id": "AFH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 4,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "AFH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 9,
+      "event_rate": 0.45
+    },
+    {
+      "contract_id": "AFH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 10,
+      "event_rate": 0.833333
+    },
+    {
+      "contract_id": "AFH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "AFH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 2,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "AFH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 5,
+      "event_rate": 0.294118
+    },
+    {
+      "contract_id": "AFH9",
+      "month": "2019-01",
+      "n": 6,
+      "n_tp": 4,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "AFM0",
+      "month": "2020-03",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "AFM0",
+      "month": "2020-04",
+      "n": 20,
+      "n_tp": 11,
+      "event_rate": 0.55
+    },
+    {
+      "contract_id": "AFM1",
+      "month": "2021-03",
+      "n": 13,
+      "n_tp": 2,
+      "event_rate": 0.153846
+    },
+    {
+      "contract_id": "AFM1",
+      "month": "2021-04",
+      "n": 20,
+      "n_tp": 6,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "AFM2",
+      "month": "2022-03",
+      "n": 6,
+      "n_tp": 1,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "AFM2",
+      "month": "2022-04",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "AFM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 14,
+      "event_rate": 0.875
+    },
+    {
+      "contract_id": "AFM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "AFM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 12,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "AFM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 3,
+      "event_rate": 0.15
+    },
+    {
+      "contract_id": "AFM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 2,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "AFM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 5,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "AFM9",
+      "month": "2019-03",
+      "n": 9,
+      "n_tp": 2,
+      "event_rate": 0.222222
+    },
+    {
+      "contract_id": "AFM9",
+      "month": "2019-04",
+      "n": 22,
+      "n_tp": 1,
+      "event_rate": 0.045455
+    },
+    {
+      "contract_id": "AFU0",
+      "month": "2020-06",
+      "n": 10,
+      "n_tp": 4,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "AFU0",
+      "month": "2020-07",
+      "n": 20,
+      "n_tp": 13,
+      "event_rate": 0.65
+    },
+    {
+      "contract_id": "AFU1",
+      "month": "2021-06",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFU1",
+      "month": "2021-07",
+      "n": 21,
+      "n_tp": 3,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "AFU2",
+      "month": "2022-06",
+      "n": 14,
+      "n_tp": 3,
+      "event_rate": 0.214286
+    },
+    {
+      "contract_id": "AFU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "AFU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "AFU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 15,
+      "event_rate": 0.714286
+    },
+    {
+      "contract_id": "AFU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 1,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "AFU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 3,
+      "event_rate": 0.130435
+    },
+    {
+      "contract_id": "AFU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "AFU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 8,
+      "event_rate": 0.347826
+    },
+    {
+      "contract_id": "AFU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 11,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "AFU9",
+      "month": "2019-06",
+      "n": 9,
+      "n_tp": 8,
+      "event_rate": 0.888889
+    },
+    {
+      "contract_id": "AFU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 4,
+      "event_rate": 0.173913
+    },
+    {
+      "contract_id": "AFU9",
+      "month": "2019-08",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFZ0",
+      "month": "2020-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFZ0",
+      "month": "2020-10",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "AFZ1",
+      "month": "2021-09",
+      "n": 14,
+      "n_tp": 8,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "AFZ1",
+      "month": "2021-10",
+      "n": 19,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "AFZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 12,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "AFZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "AFZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 5,
+      "event_rate": 0.227273
+    },
+    {
+      "contract_id": "AFZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "AFZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 10,
+      "event_rate": 0.434783
+    },
+    {
+      "contract_id": "AFZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 9,
+      "event_rate": 0.409091
+    },
+    {
+      "contract_id": "AFZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 7,
+      "event_rate": 0.538462
+    },
+    {
+      "contract_id": "AFZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 6,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "AFZ9",
+      "month": "2019-09",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "AFZ9",
+      "month": "2019-10",
+      "n": 23,
+      "n_tp": 13,
+      "event_rate": 0.565217
+    },
+    {
+      "contract_id": "CRH3",
+      "month": "2022-12",
+      "n": 16,
+      "n_tp": 10,
+      "event_rate": 0.625
+    },
+    {
+      "contract_id": "CRH3",
+      "month": "2023-01",
+      "n": 15,
+      "n_tp": 10,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "CRH4",
+      "month": "2023-12",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "CRH4",
+      "month": "2024-01",
+      "n": 19,
+      "n_tp": 11,
+      "event_rate": 0.578947
+    },
+    {
+      "contract_id": "CRH5",
+      "month": "2024-12",
+      "n": 13,
+      "n_tp": 2,
+      "event_rate": 0.153846
+    },
+    {
+      "contract_id": "CRH5",
+      "month": "2025-01",
+      "n": 18,
+      "n_tp": 1,
+      "event_rate": 0.055556
+    },
+    {
+      "contract_id": "CRH6",
+      "month": "2025-12",
+      "n": 16,
+      "n_tp": 7,
+      "event_rate": 0.4375
+    },
+    {
+      "contract_id": "CRH6",
+      "month": "2026-01",
+      "n": 16,
+      "n_tp": 2,
+      "event_rate": 0.125
+    },
+    {
+      "contract_id": "CRM3",
+      "month": "2023-03",
+      "n": 16,
+      "n_tp": 15,
+      "event_rate": 0.9375
+    },
+    {
+      "contract_id": "CRM3",
+      "month": "2023-04",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "CRM4",
+      "month": "2024-03",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "CRM4",
+      "month": "2024-04",
+      "n": 21,
+      "n_tp": 7,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "CRM5",
+      "month": "2025-03",
+      "n": 12,
+      "n_tp": 3,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "CRM5",
+      "month": "2025-04",
+      "n": 19,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "CRM6",
+      "month": "2026-03",
+      "n": 13,
+      "n_tp": 4,
+      "event_rate": 0.307692
+    },
+    {
+      "contract_id": "CRM6",
+      "month": "2026-04",
+      "n": 19,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "CRU2",
+      "month": "2022-06",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "CRU2",
+      "month": "2022-07",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "CRU3",
+      "month": "2023-06",
+      "n": 16,
+      "n_tp": 10,
+      "event_rate": 0.625
+    },
+    {
+      "contract_id": "CRU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 20,
+      "event_rate": 0.952381
+    },
+    {
+      "contract_id": "CRU3",
+      "month": "2023-08",
+      "n": 2,
+      "n_tp": 2,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "CRU4",
+      "month": "2024-06",
+      "n": 11,
+      "n_tp": 4,
+      "event_rate": 0.363636
+    },
+    {
+      "contract_id": "CRU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 4,
+      "event_rate": 0.173913
+    },
+    {
+      "contract_id": "CRU5",
+      "month": "2025-06",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "CRU5",
+      "month": "2025-07",
+      "n": 22,
+      "n_tp": 13,
+      "event_rate": 0.590909
+    },
+    {
+      "contract_id": "CRU6",
+      "month": "2026-06",
+      "n": 13,
+      "n_tp": 11,
+      "event_rate": 0.846154
+    },
+    {
+      "contract_id": "CRU6",
+      "month": "2026-07",
+      "n": 21,
+      "n_tp": 16,
+      "event_rate": 0.761905
+    },
+    {
+      "contract_id": "CRZ2",
+      "month": "2022-09",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "CRZ2",
+      "month": "2022-10",
+      "n": 17,
+      "n_tp": 6,
+      "event_rate": 0.352941
+    },
+    {
+      "contract_id": "CRZ3",
+      "month": "2023-09",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "CRZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "CRZ3",
+      "month": "2023-11",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "CRZ4",
+      "month": "2024-09",
+      "n": 12,
+      "n_tp": 8,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "CRZ4",
+      "month": "2024-10",
+      "n": 22,
+      "n_tp": 17,
+      "event_rate": 0.772727
+    },
+    {
+      "contract_id": "CRZ5",
+      "month": "2025-09",
+      "n": 14,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "CRZ5",
+      "month": "2025-10",
+      "n": 19,
+      "n_tp": 4,
+      "event_rate": 0.210526
+    },
+    {
+      "contract_id": "CRZ6",
+      "month": "2026-09",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "CRZ6",
+      "month": "2026-10",
+      "n": 5,
+      "n_tp": 2,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "EUH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "EUH0",
+      "month": "2020-01",
+      "n": 17,
+      "n_tp": 9,
+      "event_rate": 0.529412
+    },
+    {
+      "contract_id": "EUH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 9,
+      "event_rate": 0.642857
+    },
+    {
+      "contract_id": "EUH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 8,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "EUH2",
+      "month": "2021-12",
+      "n": 15,
+      "n_tp": 13,
+      "event_rate": 0.866667
+    },
+    {
+      "contract_id": "EUH2",
+      "month": "2022-01",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "EUH3",
+      "month": "2022-12",
+      "n": 16,
+      "n_tp": 11,
+      "event_rate": 0.6875
+    },
+    {
+      "contract_id": "EUH3",
+      "month": "2023-01",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "EUH4",
+      "month": "2023-12",
+      "n": 11,
+      "n_tp": 3,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "EUH4",
+      "month": "2024-01",
+      "n": 19,
+      "n_tp": 9,
+      "event_rate": 0.473684
+    },
+    {
+      "contract_id": "EUH5",
+      "month": "2024-11",
+      "n": 3,
+      "n_tp": 1,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "EUH5",
+      "month": "2024-12",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "EUH5",
+      "month": "2025-01",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "EUH6",
+      "month": "2025-12",
+      "n": 17,
+      "n_tp": 7,
+      "event_rate": 0.411765
+    },
+    {
+      "contract_id": "EUH6",
+      "month": "2026-01",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "EUH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "EUM0",
+      "month": "2020-03",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "EUM0",
+      "month": "2020-04",
+      "n": 19,
+      "n_tp": 3,
+      "event_rate": 0.157895
+    },
+    {
+      "contract_id": "EUM1",
+      "month": "2021-03",
+      "n": 14,
+      "n_tp": 7,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "EUM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 6,
+      "event_rate": 0.315789
+    },
+    {
+      "contract_id": "EUM2",
+      "month": "2022-03",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "EUM2",
+      "month": "2022-04",
+      "n": 14,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "EUM3",
+      "month": "2023-03",
+      "n": 16,
+      "n_tp": 13,
+      "event_rate": 0.8125
+    },
+    {
+      "contract_id": "EUM3",
+      "month": "2023-04",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "EUM4",
+      "month": "2024-03",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "EUM4",
+      "month": "2024-04",
+      "n": 21,
+      "n_tp": 3,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "EUM5",
+      "month": "2025-02",
+      "n": 9,
+      "n_tp": 4,
+      "event_rate": 0.444444
+    },
+    {
+      "contract_id": "EUM5",
+      "month": "2025-03",
+      "n": 21,
+      "n_tp": 8,
+      "event_rate": 0.380952
+    },
+    {
+      "contract_id": "EUM5",
+      "month": "2025-04",
+      "n": 14,
+      "n_tp": 3,
+      "event_rate": 0.214286
+    },
+    {
+      "contract_id": "EUM6",
+      "month": "2026-03",
+      "n": 16,
+      "n_tp": 5,
+      "event_rate": 0.3125
+    },
+    {
+      "contract_id": "EUM6",
+      "month": "2026-04",
+      "n": 14,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "EUM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "EUM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 6,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "EUU0",
+      "month": "2020-06",
+      "n": 11,
+      "n_tp": 7,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "EUU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 17,
+      "event_rate": 0.894737
+    },
+    {
+      "contract_id": "EUU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 7,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "EUU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 3,
+      "event_rate": 0.15
+    },
+    {
+      "contract_id": "EUU2",
+      "month": "2022-06",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "EUU2",
+      "month": "2022-07",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "EUU3",
+      "month": "2023-06",
+      "n": 17,
+      "n_tp": 13,
+      "event_rate": 0.764706
+    },
+    {
+      "contract_id": "EUU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 15,
+      "event_rate": 0.714286
+    },
+    {
+      "contract_id": "EUU3",
+      "month": "2023-08",
+      "n": 2,
+      "n_tp": 2,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "EUU4",
+      "month": "2024-06",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "EUU4",
+      "month": "2024-07",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "EUU5",
+      "month": "2025-06",
+      "n": 18,
+      "n_tp": 3,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "EUU5",
+      "month": "2025-07",
+      "n": 17,
+      "n_tp": 7,
+      "event_rate": 0.411765
+    },
+    {
+      "contract_id": "EUU6",
+      "month": "2026-06",
+      "n": 19,
+      "n_tp": 13,
+      "event_rate": 0.684211
+    },
+    {
+      "contract_id": "EUU6",
+      "month": "2026-07",
+      "n": 19,
+      "n_tp": 14,
+      "event_rate": 0.736842
+    },
+    {
+      "contract_id": "EUU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 1,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "EUU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 3,
+      "event_rate": 0.130435
+    },
+    {
+      "contract_id": "EUU9",
+      "month": "2019-08",
+      "n": 1,
+      "n_tp": 1,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "EUZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 9,
+      "event_rate": 0.692308
+    },
+    {
+      "contract_id": "EUZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 6,
+      "event_rate": 0.315789
+    },
+    {
+      "contract_id": "EUZ1",
+      "month": "2021-09",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "EUZ1",
+      "month": "2021-10",
+      "n": 18,
+      "n_tp": 1,
+      "event_rate": 0.055556
+    },
+    {
+      "contract_id": "EUZ2",
+      "month": "2022-09",
+      "n": 16,
+      "n_tp": 4,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "EUZ2",
+      "month": "2022-10",
+      "n": 17,
+      "n_tp": 16,
+      "event_rate": 0.941176
+    },
+    {
+      "contract_id": "EUZ3",
+      "month": "2023-09",
+      "n": 11,
+      "n_tp": 10,
+      "event_rate": 0.909091
+    },
+    {
+      "contract_id": "EUZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "EUZ3",
+      "month": "2023-11",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "EUZ4",
+      "month": "2024-09",
+      "n": 17,
+      "n_tp": 14,
+      "event_rate": 0.823529
+    },
+    {
+      "contract_id": "EUZ4",
+      "month": "2024-10",
+      "n": 11,
+      "n_tp": 3,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "EUZ5",
+      "month": "2025-09",
+      "n": 19,
+      "n_tp": 5,
+      "event_rate": 0.263158
+    },
+    {
+      "contract_id": "EUZ5",
+      "month": "2025-10",
+      "n": 18,
+      "n_tp": 3,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "EUZ6",
+      "month": "2026-09",
+      "n": 17,
+      "n_tp": 1,
+      "event_rate": 0.058824
+    },
+    {
+      "contract_id": "EUZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 2,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "EUZ9",
+      "month": "2019-09",
+      "n": 11,
+      "n_tp": 7,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "EUZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 1,
+      "event_rate": 0.045455
+    },
+    {
+      "contract_id": "GDH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 11,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "GDH0",
+      "month": "2020-01",
+      "n": 17,
+      "n_tp": 12,
+      "event_rate": 0.705882
+    },
+    {
+      "contract_id": "GDH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 12,
+      "event_rate": 0.857143
+    },
+    {
+      "contract_id": "GDH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDH2",
+      "month": "2021-12",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "GDH2",
+      "month": "2022-01",
+      "n": 15,
+      "n_tp": 8,
+      "event_rate": 0.533333
+    },
+    {
+      "contract_id": "GDH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 6,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "GDH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 14,
+      "event_rate": 0.875
+    },
+    {
+      "contract_id": "GDH4",
+      "month": "2023-12",
+      "n": 13,
+      "n_tp": 3,
+      "event_rate": 0.230769
+    },
+    {
+      "contract_id": "GDH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDH5",
+      "month": "2024-12",
+      "n": 14,
+      "n_tp": 7,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "GDH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 15,
+      "event_rate": 0.789474
+    },
+    {
+      "contract_id": "GDH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "GDH6",
+      "month": "2026-01",
+      "n": 16,
+      "n_tp": 13,
+      "event_rate": 0.8125
+    },
+    {
+      "contract_id": "GDH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 3,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "GDM0",
+      "month": "2020-03",
+      "n": 12,
+      "n_tp": 6,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "GDM0",
+      "month": "2020-04",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "GDM1",
+      "month": "2021-03",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "GDM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 11,
+      "event_rate": 0.578947
+    },
+    {
+      "contract_id": "GDM2",
+      "month": "2022-03",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "GDM2",
+      "month": "2022-04",
+      "n": 14,
+      "n_tp": 7,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "GDM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 13,
+      "event_rate": 0.866667
+    },
+    {
+      "contract_id": "GDM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 7,
+      "event_rate": 0.4375
+    },
+    {
+      "contract_id": "GDM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "GDM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 9,
+      "event_rate": 0.409091
+    },
+    {
+      "contract_id": "GDM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 9,
+      "event_rate": 0.818182
+    },
+    {
+      "contract_id": "GDM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 11,
+      "event_rate": 0.55
+    },
+    {
+      "contract_id": "GDM6",
+      "month": "2026-03",
+      "n": 14,
+      "n_tp": 5,
+      "event_rate": 0.357143
+    },
+    {
+      "contract_id": "GDM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "GDM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 1,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "GDM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 8,
+      "event_rate": 0.380952
+    },
+    {
+      "contract_id": "GDU0",
+      "month": "2020-06",
+      "n": 11,
+      "n_tp": 10,
+      "event_rate": 0.909091
+    },
+    {
+      "contract_id": "GDU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 17,
+      "event_rate": 0.894737
+    },
+    {
+      "contract_id": "GDU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 4,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "GDU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 3,
+      "event_rate": 0.15
+    },
+    {
+      "contract_id": "GDU2",
+      "month": "2022-06",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDU2",
+      "month": "2022-07",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "GDU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "GDU3",
+      "month": "2023-07",
+      "n": 13,
+      "n_tp": 6,
+      "event_rate": 0.461538
+    },
+    {
+      "contract_id": "GDU4",
+      "month": "2024-06",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "GDU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 14,
+      "event_rate": 0.608696
+    },
+    {
+      "contract_id": "GDU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "GDU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 13,
+      "event_rate": 0.565217
+    },
+    {
+      "contract_id": "GDU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "GDU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 13,
+      "event_rate": 0.590909
+    },
+    {
+      "contract_id": "GDU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "GDU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 9,
+      "event_rate": 0.391304
+    },
+    {
+      "contract_id": "GDU9",
+      "month": "2019-08",
+      "n": 1,
+      "n_tp": 1,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "GDZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 5,
+      "event_rate": 0.384615
+    },
+    {
+      "contract_id": "GDZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "GDZ1",
+      "month": "2021-09",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "GDZ1",
+      "month": "2021-10",
+      "n": 18,
+      "n_tp": 11,
+      "event_rate": 0.611111
+    },
+    {
+      "contract_id": "GDZ2",
+      "month": "2022-09",
+      "n": 21,
+      "n_tp": 8,
+      "event_rate": 0.380952
+    },
+    {
+      "contract_id": "GDZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 3,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "GDZ3",
+      "month": "2023-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDZ3",
+      "month": "2023-09",
+      "n": 21,
+      "n_tp": 3,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "GDZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 14,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "GDZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "GDZ4",
+      "month": "2024-10",
+      "n": 22,
+      "n_tp": 15,
+      "event_rate": 0.681818
+    },
+    {
+      "contract_id": "GDZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 8,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "GDZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 12,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "GDZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDZ6",
+      "month": "2026-10",
+      "n": 5,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GDZ9",
+      "month": "2019-09",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "GDZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "GZH0",
+      "month": "2019-12",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "GZH0",
+      "month": "2020-01",
+      "n": 18,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZH1",
+      "month": "2020-12",
+      "n": 13,
+      "n_tp": 9,
+      "event_rate": 0.692308
+    },
+    {
+      "contract_id": "GZH1",
+      "month": "2021-01",
+      "n": 17,
+      "n_tp": 6,
+      "event_rate": 0.352941
+    },
+    {
+      "contract_id": "GZH2",
+      "month": "2021-12",
+      "n": 14,
+      "n_tp": 5,
+      "event_rate": 0.357143
+    },
+    {
+      "contract_id": "GZH2",
+      "month": "2022-01",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "GZH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 2,
+      "event_rate": 0.125
+    },
+    {
+      "contract_id": "GZH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "GZH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 12,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "GZH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "GZH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 11,
+      "event_rate": 0.578947
+    },
+    {
+      "contract_id": "GZH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 8,
+      "event_rate": 0.470588
+    },
+    {
+      "contract_id": "GZH9",
+      "month": "2019-01",
+      "n": 6,
+      "n_tp": 2,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "GZM0",
+      "month": "2020-03",
+      "n": 11,
+      "n_tp": 7,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "GZM0",
+      "month": "2020-04",
+      "n": 20,
+      "n_tp": 9,
+      "event_rate": 0.45
+    },
+    {
+      "contract_id": "GZM1",
+      "month": "2021-03",
+      "n": 13,
+      "n_tp": 5,
+      "event_rate": 0.384615
+    },
+    {
+      "contract_id": "GZM1",
+      "month": "2021-04",
+      "n": 20,
+      "n_tp": 14,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "GZM2",
+      "month": "2022-03",
+      "n": 6,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZM2",
+      "month": "2022-04",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "GZM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 8,
+      "event_rate": 0.533333
+    },
+    {
+      "contract_id": "GZM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 4,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "GZM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "GZM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 2,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "GZM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 12,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "GZM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "GZM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZM9",
+      "month": "2019-03",
+      "n": 9,
+      "n_tp": 3,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "GZM9",
+      "month": "2019-04",
+      "n": 22,
+      "n_tp": 14,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "GZU0",
+      "month": "2020-06",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "GZU0",
+      "month": "2020-07",
+      "n": 20,
+      "n_tp": 9,
+      "event_rate": 0.45
+    },
+    {
+      "contract_id": "GZU1",
+      "month": "2021-06",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "GZU1",
+      "month": "2021-07",
+      "n": 21,
+      "n_tp": 9,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "GZU2",
+      "month": "2022-06",
+      "n": 14,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "GZU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 17,
+      "event_rate": 0.809524
+    },
+    {
+      "contract_id": "GZU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 1,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "GZU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 8,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "GZU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 8,
+      "event_rate": 0.347826
+    },
+    {
+      "contract_id": "GZU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 8,
+      "event_rate": 0.347826
+    },
+    {
+      "contract_id": "GZU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 2,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "GZU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "GZU9",
+      "month": "2019-06",
+      "n": 9,
+      "n_tp": 9,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "GZU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 2,
+      "event_rate": 0.086957
+    },
+    {
+      "contract_id": "GZU9",
+      "month": "2019-08",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZZ0",
+      "month": "2020-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZZ0",
+      "month": "2020-10",
+      "n": 20,
+      "n_tp": 1,
+      "event_rate": 0.05
+    },
+    {
+      "contract_id": "GZZ1",
+      "month": "2021-09",
+      "n": 14,
+      "n_tp": 10,
+      "event_rate": 0.714286
+    },
+    {
+      "contract_id": "GZZ1",
+      "month": "2021-10",
+      "n": 19,
+      "n_tp": 2,
+      "event_rate": 0.105263
+    },
+    {
+      "contract_id": "GZZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "GZZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "GZZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 6,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "GZZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 7,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "GZZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 7,
+      "event_rate": 0.304348
+    },
+    {
+      "contract_id": "GZZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "GZZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 13,
+      "event_rate": 0.590909
+    },
+    {
+      "contract_id": "GZZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 7,
+      "event_rate": 0.538462
+    },
+    {
+      "contract_id": "GZZ6",
+      "month": "2026-10",
+      "n": 5,
+      "n_tp": 5,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "GZZ9",
+      "month": "2019-09",
+      "n": 10,
+      "n_tp": 1,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "GZZ9",
+      "month": "2019-10",
+      "n": 23,
+      "n_tp": 19,
+      "event_rate": 0.826087
+    },
+    {
+      "contract_id": "LKH0",
+      "month": "2019-12",
+      "n": 10,
+      "n_tp": 10,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "LKH0",
+      "month": "2020-01",
+      "n": 18,
+      "n_tp": 9,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "LKH1",
+      "month": "2020-12",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "LKH1",
+      "month": "2021-01",
+      "n": 17,
+      "n_tp": 6,
+      "event_rate": 0.352941
+    },
+    {
+      "contract_id": "LKH2",
+      "month": "2021-12",
+      "n": 14,
+      "n_tp": 12,
+      "event_rate": 0.857143
+    },
+    {
+      "contract_id": "LKH2",
+      "month": "2022-01",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "LKH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "LKH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "LKH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 10,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "LKH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 10,
+      "event_rate": 0.833333
+    },
+    {
+      "contract_id": "LKH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "LKH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "LKH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 3,
+      "event_rate": 0.176471
+    },
+    {
+      "contract_id": "LKH9",
+      "month": "2019-01",
+      "n": 6,
+      "n_tp": 6,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "LKM0",
+      "month": "2020-03",
+      "n": 11,
+      "n_tp": 10,
+      "event_rate": 0.909091
+    },
+    {
+      "contract_id": "LKM0",
+      "month": "2020-04",
+      "n": 20,
+      "n_tp": 10,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "LKM1",
+      "month": "2021-03",
+      "n": 13,
+      "n_tp": 2,
+      "event_rate": 0.153846
+    },
+    {
+      "contract_id": "LKM1",
+      "month": "2021-04",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "LKM2",
+      "month": "2022-03",
+      "n": 6,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKM2",
+      "month": "2022-04",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "LKM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "LKM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 3,
+      "event_rate": 0.1875
+    },
+    {
+      "contract_id": "LKM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "LKM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 17,
+      "event_rate": 0.772727
+    },
+    {
+      "contract_id": "LKM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 6,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "LKM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 1,
+      "event_rate": 0.083333
+    },
+    {
+      "contract_id": "LKM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 1,
+      "event_rate": 0.05
+    },
+    {
+      "contract_id": "LKM9",
+      "month": "2019-03",
+      "n": 9,
+      "n_tp": 7,
+      "event_rate": 0.777778
+    },
+    {
+      "contract_id": "LKM9",
+      "month": "2019-04",
+      "n": 22,
+      "n_tp": 7,
+      "event_rate": 0.318182
+    },
+    {
+      "contract_id": "LKU0",
+      "month": "2020-06",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKU0",
+      "month": "2020-07",
+      "n": 20,
+      "n_tp": 11,
+      "event_rate": 0.55
+    },
+    {
+      "contract_id": "LKU1",
+      "month": "2021-06",
+      "n": 13,
+      "n_tp": 10,
+      "event_rate": 0.769231
+    },
+    {
+      "contract_id": "LKU1",
+      "month": "2021-07",
+      "n": 21,
+      "n_tp": 1,
+      "event_rate": 0.047619
+    },
+    {
+      "contract_id": "LKU2",
+      "month": "2022-06",
+      "n": 14,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 6,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "LKU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 6,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "LKU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 17,
+      "event_rate": 0.809524
+    },
+    {
+      "contract_id": "LKU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 2,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "LKU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 7,
+      "event_rate": 0.304348
+    },
+    {
+      "contract_id": "LKU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "LKU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 7,
+      "event_rate": 0.318182
+    },
+    {
+      "contract_id": "LKU9",
+      "month": "2019-06",
+      "n": 9,
+      "n_tp": 8,
+      "event_rate": 0.888889
+    },
+    {
+      "contract_id": "LKU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 7,
+      "event_rate": 0.304348
+    },
+    {
+      "contract_id": "LKU9",
+      "month": "2019-08",
+      "n": 2,
+      "n_tp": 1,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "LKZ0",
+      "month": "2020-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKZ0",
+      "month": "2020-10",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "LKZ1",
+      "month": "2021-09",
+      "n": 14,
+      "n_tp": 8,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "LKZ1",
+      "month": "2021-10",
+      "n": 19,
+      "n_tp": 10,
+      "event_rate": 0.526316
+    },
+    {
+      "contract_id": "LKZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "LKZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 12,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "LKZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 10,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "LKZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 8,
+      "event_rate": 0.363636
+    },
+    {
+      "contract_id": "LKZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 4,
+      "event_rate": 0.173913
+    },
+    {
+      "contract_id": "LKZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "LKZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 5,
+      "event_rate": 0.227273
+    },
+    {
+      "contract_id": "LKZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "LKZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 4,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "LKZ9",
+      "month": "2019-09",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "LKZ9",
+      "month": "2019-10",
+      "n": 23,
+      "n_tp": 16,
+      "event_rate": 0.695652
+    },
+    {
+      "contract_id": "MAH3",
+      "month": "2022-12",
+      "n": 14,
+      "n_tp": 10,
+      "event_rate": 0.714286
+    },
+    {
+      "contract_id": "MAH5",
+      "month": "2024-12",
+      "n": 9,
+      "n_tp": 4,
+      "event_rate": 0.444444
+    },
+    {
+      "contract_id": "MAH5",
+      "month": "2025-01",
+      "n": 12,
+      "n_tp": 1,
+      "event_rate": 0.083333
+    },
+    {
+      "contract_id": "MAH6",
+      "month": "2025-12",
+      "n": 10,
+      "n_tp": 8,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "MAH6",
+      "month": "2026-01",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "MAM2",
+      "month": "2022-02",
+      "n": 1,
+      "n_tp": 1,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "MAM2",
+      "month": "2022-03",
+      "n": 3,
+      "n_tp": 1,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "MAM2",
+      "month": "2022-04",
+      "n": 8,
+      "n_tp": 1,
+      "event_rate": 0.125
+    },
+    {
+      "contract_id": "MAM3",
+      "month": "2023-03",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "MAM5",
+      "month": "2025-03",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "MAM5",
+      "month": "2025-04",
+      "n": 12,
+      "n_tp": 1,
+      "event_rate": 0.083333
+    },
+    {
+      "contract_id": "MAM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "MAM6",
+      "month": "2026-04",
+      "n": 19,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "MAU2",
+      "month": "2022-06",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "MAU5",
+      "month": "2025-06",
+      "n": 7,
+      "n_tp": 6,
+      "event_rate": 0.857143
+    },
+    {
+      "contract_id": "MAU5",
+      "month": "2025-07",
+      "n": 17,
+      "n_tp": 10,
+      "event_rate": 0.588235
+    },
+    {
+      "contract_id": "MAU6",
+      "month": "2026-06",
+      "n": 13,
+      "n_tp": 1,
+      "event_rate": 0.076923
+    },
+    {
+      "contract_id": "MAU6",
+      "month": "2026-07",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "MAZ4",
+      "month": "2024-10",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "MAZ5",
+      "month": "2025-09",
+      "n": 17,
+      "n_tp": 2,
+      "event_rate": 0.117647
+    },
+    {
+      "contract_id": "MAZ5",
+      "month": "2025-10",
+      "n": 18,
+      "n_tp": 6,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "MAZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 9,
+      "event_rate": 0.692308
+    },
+    {
+      "contract_id": "MAZ6",
+      "month": "2026-10",
+      "n": 4,
+      "n_tp": 4,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "NAH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 8,
+      "event_rate": 0.533333
+    },
+    {
+      "contract_id": "NAH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 15,
+      "event_rate": 0.9375
+    },
+    {
+      "contract_id": "NAH4",
+      "month": "2023-12",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "NAH4",
+      "month": "2024-01",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "NAH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 2,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "NAH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "NAH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "NAH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 4,
+      "event_rate": 0.235294
+    },
+    {
+      "contract_id": "NAM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 15,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "NAM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 8,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "NAM4",
+      "month": "2024-03",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "NAM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "NAM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "NAM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 10,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "NAM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 3,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "NAM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 19,
+      "event_rate": 0.95
+    },
+    {
+      "contract_id": "NAU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "NAU3",
+      "month": "2023-07",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "NAU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "NAU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 5,
+      "event_rate": 0.217391
+    },
+    {
+      "contract_id": "NAU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "NAU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "NAU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 18,
+      "event_rate": 0.782609
+    },
+    {
+      "contract_id": "NAU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 2,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "NAU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "NAZ2",
+      "month": "2022-09",
+      "n": 5,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "NAZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 8,
+      "event_rate": 0.444444
+    },
+    {
+      "contract_id": "NAZ3",
+      "month": "2023-09",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "NAZ3",
+      "month": "2023-10",
+      "n": 19,
+      "n_tp": 4,
+      "event_rate": 0.210526
+    },
+    {
+      "contract_id": "NAZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 3,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "NAZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 9,
+      "event_rate": 0.391304
+    },
+    {
+      "contract_id": "NAZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 6,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "NAZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 5,
+      "event_rate": 0.227273
+    },
+    {
+      "contract_id": "NAZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "NAZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 1,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "PDH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 6,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "PDH0",
+      "month": "2020-01",
+      "n": 17,
+      "n_tp": 11,
+      "event_rate": 0.647059
+    },
+    {
+      "contract_id": "PDH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 12,
+      "event_rate": 0.857143
+    },
+    {
+      "contract_id": "PDH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 1,
+      "event_rate": 0.0625
+    },
+    {
+      "contract_id": "PDH2",
+      "month": "2021-12",
+      "n": 15,
+      "n_tp": 7,
+      "event_rate": 0.466667
+    },
+    {
+      "contract_id": "PDH2",
+      "month": "2022-01",
+      "n": 15,
+      "n_tp": 15,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "PDH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PDH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 1,
+      "event_rate": 0.05
+    },
+    {
+      "contract_id": "PDH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "PDH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 14,
+      "event_rate": 0.736842
+    },
+    {
+      "contract_id": "PDH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 10,
+      "event_rate": 0.833333
+    },
+    {
+      "contract_id": "PDH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 9,
+      "event_rate": 0.529412
+    },
+    {
+      "contract_id": "PDH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 5,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "PDM0",
+      "month": "2020-03",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "PDM0",
+      "month": "2020-04",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "PDM1",
+      "month": "2021-03",
+      "n": 15,
+      "n_tp": 8,
+      "event_rate": 0.533333
+    },
+    {
+      "contract_id": "PDM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 14,
+      "event_rate": 0.736842
+    },
+    {
+      "contract_id": "PDM2",
+      "month": "2022-03",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "PDM2",
+      "month": "2022-04",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "PDM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 10,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "PDM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "PDM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "PDM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 4,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "PDM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "PDM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 8,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "PDM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "PDM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 3,
+      "event_rate": 0.15
+    },
+    {
+      "contract_id": "PDM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 2,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "PDM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 11,
+      "event_rate": 0.52381
+    },
+    {
+      "contract_id": "PDU0",
+      "month": "2020-06",
+      "n": 11,
+      "n_tp": 6,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "PDU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 16,
+      "event_rate": 0.842105
+    },
+    {
+      "contract_id": "PDU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 8,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "PDU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 1,
+      "event_rate": 0.05
+    },
+    {
+      "contract_id": "PDU2",
+      "month": "2022-06",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "PDU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 13,
+      "event_rate": 0.65
+    },
+    {
+      "contract_id": "PDU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "PDU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 5,
+      "event_rate": 0.238095
+    },
+    {
+      "contract_id": "PDU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "PDU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 1,
+      "event_rate": 0.043478
+    },
+    {
+      "contract_id": "PDU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "PDU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 8,
+      "event_rate": 0.347826
+    },
+    {
+      "contract_id": "PDU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "PDU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 12,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "PDU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "PDU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 5,
+      "event_rate": 0.217391
+    },
+    {
+      "contract_id": "PDU9",
+      "month": "2019-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 6,
+      "event_rate": 0.461538
+    },
+    {
+      "contract_id": "PDZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 4,
+      "event_rate": 0.210526
+    },
+    {
+      "contract_id": "PDZ1",
+      "month": "2021-09",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PDZ1",
+      "month": "2021-10",
+      "n": 18,
+      "n_tp": 9,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "PDZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 13,
+      "event_rate": 0.866667
+    },
+    {
+      "contract_id": "PDZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 1,
+      "event_rate": 0.055556
+    },
+    {
+      "contract_id": "PDZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 2,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "PDZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "PDZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 15,
+      "event_rate": 0.652174
+    },
+    {
+      "contract_id": "PDZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 6,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "PDZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 6,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "PDZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PDZ9",
+      "month": "2019-09",
+      "n": 11,
+      "n_tp": 7,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "PDZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 16,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "PTH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 6,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "PTH0",
+      "month": "2020-01",
+      "n": 17,
+      "n_tp": 7,
+      "event_rate": 0.411765
+    },
+    {
+      "contract_id": "PTH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 8,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "PTH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 5,
+      "event_rate": 0.3125
+    },
+    {
+      "contract_id": "PTH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 6,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "PTH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "PTH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "PTH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 1,
+      "event_rate": 0.083333
+    },
+    {
+      "contract_id": "PTH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 12,
+      "event_rate": 0.631579
+    },
+    {
+      "contract_id": "PTH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 10,
+      "event_rate": 0.833333
+    },
+    {
+      "contract_id": "PTH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 12,
+      "event_rate": 0.705882
+    },
+    {
+      "contract_id": "PTH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 1,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "PTM0",
+      "month": "2020-03",
+      "n": 12,
+      "n_tp": 10,
+      "event_rate": 0.833333
+    },
+    {
+      "contract_id": "PTM0",
+      "month": "2020-04",
+      "n": 15,
+      "n_tp": 10,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "PTM1",
+      "month": "2021-03",
+      "n": 14,
+      "n_tp": 8,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "PTM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 5,
+      "event_rate": 0.263158
+    },
+    {
+      "contract_id": "PTM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PTM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 14,
+      "event_rate": 0.875
+    },
+    {
+      "contract_id": "PTM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 8,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "PTM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 13,
+      "event_rate": 0.590909
+    },
+    {
+      "contract_id": "PTM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "PTM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 16,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "PTM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "PTM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 4,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "PTM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "PTM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 4,
+      "event_rate": 0.190476
+    },
+    {
+      "contract_id": "PTU0",
+      "month": "2020-06",
+      "n": 16,
+      "n_tp": 6,
+      "event_rate": 0.375
+    },
+    {
+      "contract_id": "PTU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 10,
+      "event_rate": 0.526316
+    },
+    {
+      "contract_id": "PTU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 4,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "PTU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 6,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2021-11",
+      "n": 6,
+      "n_tp": 2,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2021-12",
+      "n": 18,
+      "n_tp": 15,
+      "event_rate": 0.833333
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-01",
+      "n": 19,
+      "n_tp": 10,
+      "event_rate": 0.526316
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-02",
+      "n": 17,
+      "n_tp": 12,
+      "event_rate": 0.705882
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-03",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-04",
+      "n": 21,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-05",
+      "n": 18,
+      "n_tp": 14,
+      "event_rate": 0.777778
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-06",
+      "n": 21,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 10,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "PTU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "PTU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 7,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PTU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "PTU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 4,
+      "event_rate": 0.173913
+    },
+    {
+      "contract_id": "PTU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 9,
+      "event_rate": 0.818182
+    },
+    {
+      "contract_id": "PTU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 9,
+      "event_rate": 0.391304
+    },
+    {
+      "contract_id": "PTU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PTU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 12,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "PTU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "PTU9",
+      "month": "2019-07",
+      "n": 17,
+      "n_tp": 13,
+      "event_rate": 0.764706
+    },
+    {
+      "contract_id": "PTZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 3,
+      "event_rate": 0.230769
+    },
+    {
+      "contract_id": "PTZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "PTZ1",
+      "month": "2021-09",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "PTZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 10,
+      "event_rate": 0.555556
+    },
+    {
+      "contract_id": "PTZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 16,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "PTZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "PTZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 10,
+      "event_rate": 0.434783
+    },
+    {
+      "contract_id": "PTZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "PTZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 9,
+      "event_rate": 0.409091
+    },
+    {
+      "contract_id": "PTZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "PTZ9",
+      "month": "2019-09",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "PTZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 19,
+      "event_rate": 0.863636
+    },
+    {
+      "contract_id": "RIH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 11,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "RIH0",
+      "month": "2020-01",
+      "n": 17,
+      "n_tp": 8,
+      "event_rate": 0.470588
+    },
+    {
+      "contract_id": "RIH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 8,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "RIH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 2,
+      "event_rate": 0.125
+    },
+    {
+      "contract_id": "RIH2",
+      "month": "2021-12",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "RIH2",
+      "month": "2022-01",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "RIH3",
+      "month": "2022-12",
+      "n": 16,
+      "n_tp": 3,
+      "event_rate": 0.1875
+    },
+    {
+      "contract_id": "RIH3",
+      "month": "2023-01",
+      "n": 15,
+      "n_tp": 6,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "RIH4",
+      "month": "2023-12",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "RIH4",
+      "month": "2024-01",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "RIH5",
+      "month": "2024-12",
+      "n": 13,
+      "n_tp": 11,
+      "event_rate": 0.846154
+    },
+    {
+      "contract_id": "RIH5",
+      "month": "2025-01",
+      "n": 18,
+      "n_tp": 14,
+      "event_rate": 0.777778
+    },
+    {
+      "contract_id": "RIH6",
+      "month": "2025-12",
+      "n": 13,
+      "n_tp": 7,
+      "event_rate": 0.538462
+    },
+    {
+      "contract_id": "RIH6",
+      "month": "2026-01",
+      "n": 16,
+      "n_tp": 14,
+      "event_rate": 0.875
+    },
+    {
+      "contract_id": "RIH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 3,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "RIM0",
+      "month": "2020-03",
+      "n": 12,
+      "n_tp": 9,
+      "event_rate": 0.75
+    },
+    {
+      "contract_id": "RIM0",
+      "month": "2020-04",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "RIM1",
+      "month": "2021-03",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "RIM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 11,
+      "event_rate": 0.578947
+    },
+    {
+      "contract_id": "RIM2",
+      "month": "2022-03",
+      "n": 6,
+      "n_tp": 6,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "RIM2",
+      "month": "2022-04",
+      "n": 14,
+      "n_tp": 6,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "RIM3",
+      "month": "2023-03",
+      "n": 16,
+      "n_tp": 6,
+      "event_rate": 0.375
+    },
+    {
+      "contract_id": "RIM3",
+      "month": "2023-04",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "RIM4",
+      "month": "2024-03",
+      "n": 11,
+      "n_tp": 6,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "RIM4",
+      "month": "2024-04",
+      "n": 21,
+      "n_tp": 12,
+      "event_rate": 0.571429
+    },
+    {
+      "contract_id": "RIM5",
+      "month": "2025-03",
+      "n": 12,
+      "n_tp": 1,
+      "event_rate": 0.083333
+    },
+    {
+      "contract_id": "RIM5",
+      "month": "2025-04",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "RIM6",
+      "month": "2026-03",
+      "n": 13,
+      "n_tp": 2,
+      "event_rate": 0.153846
+    },
+    {
+      "contract_id": "RIM6",
+      "month": "2026-04",
+      "n": 19,
+      "n_tp": 11,
+      "event_rate": 0.578947
+    },
+    {
+      "contract_id": "RIM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 4,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "RIM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 10,
+      "event_rate": 0.47619
+    },
+    {
+      "contract_id": "RIU0",
+      "month": "2020-06",
+      "n": 11,
+      "n_tp": 5,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "RIU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "RIU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 4,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "RIU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 7,
+      "event_rate": 0.35
+    },
+    {
+      "contract_id": "RIU2",
+      "month": "2022-06",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "RIU2",
+      "month": "2022-07",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "RIU3",
+      "month": "2023-06",
+      "n": 16,
+      "n_tp": 5,
+      "event_rate": 0.3125
+    },
+    {
+      "contract_id": "RIU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 18,
+      "event_rate": 0.857143
+    },
+    {
+      "contract_id": "RIU3",
+      "month": "2023-08",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIU4",
+      "month": "2024-06",
+      "n": 11,
+      "n_tp": 3,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "RIU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 4,
+      "event_rate": 0.173913
+    },
+    {
+      "contract_id": "RIU5",
+      "month": "2025-06",
+      "n": 12,
+      "n_tp": 3,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "RIU5",
+      "month": "2025-07",
+      "n": 22,
+      "n_tp": 8,
+      "event_rate": 0.363636
+    },
+    {
+      "contract_id": "RIU6",
+      "month": "2026-06",
+      "n": 13,
+      "n_tp": 1,
+      "event_rate": 0.076923
+    },
+    {
+      "contract_id": "RIU6",
+      "month": "2026-07",
+      "n": 21,
+      "n_tp": 4,
+      "event_rate": 0.190476
+    },
+    {
+      "contract_id": "RIU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "RIU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIU9",
+      "month": "2019-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "RIZ1",
+      "month": "2021-09",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "RIZ1",
+      "month": "2021-10",
+      "n": 18,
+      "n_tp": 11,
+      "event_rate": 0.611111
+    },
+    {
+      "contract_id": "RIZ2",
+      "month": "2022-09",
+      "n": 16,
+      "n_tp": 4,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "RIZ2",
+      "month": "2022-10",
+      "n": 17,
+      "n_tp": 12,
+      "event_rate": 0.705882
+    },
+    {
+      "contract_id": "RIZ3",
+      "month": "2023-09",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 15,
+      "event_rate": 0.681818
+    },
+    {
+      "contract_id": "RIZ3",
+      "month": "2023-11",
+      "n": 1,
+      "n_tp": 1,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "RIZ4",
+      "month": "2024-09",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "RIZ4",
+      "month": "2024-10",
+      "n": 22,
+      "n_tp": 2,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "RIZ5",
+      "month": "2025-09",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIZ5",
+      "month": "2025-10",
+      "n": 21,
+      "n_tp": 11,
+      "event_rate": 0.52381
+    },
+    {
+      "contract_id": "RIZ6",
+      "month": "2026-09",
+      "n": 14,
+      "n_tp": 5,
+      "event_rate": 0.357143
+    },
+    {
+      "contract_id": "RIZ6",
+      "month": "2026-10",
+      "n": 5,
+      "n_tp": 5,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "RIZ9",
+      "month": "2019-09",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "RIZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 19,
+      "event_rate": 0.863636
+    },
+    {
+      "contract_id": "SFH2",
+      "month": "2021-12",
+      "n": 14,
+      "n_tp": 5,
+      "event_rate": 0.357143
+    },
+    {
+      "contract_id": "SFH2",
+      "month": "2022-01",
+      "n": 13,
+      "n_tp": 1,
+      "event_rate": 0.076923
+    },
+    {
+      "contract_id": "SFH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 10,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "SFH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "SFH4",
+      "month": "2023-12",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "SFH4",
+      "month": "2024-01",
+      "n": 15,
+      "n_tp": 7,
+      "event_rate": 0.466667
+    },
+    {
+      "contract_id": "SFH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SFH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 5,
+      "event_rate": 0.263158
+    },
+    {
+      "contract_id": "SFH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SFH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SFM2",
+      "month": "2022-03",
+      "n": 14,
+      "n_tp": 5,
+      "event_rate": 0.357143
+    },
+    {
+      "contract_id": "SFM2",
+      "month": "2022-04",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "SFM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 8,
+      "event_rate": 0.533333
+    },
+    {
+      "contract_id": "SFM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 10,
+      "event_rate": 0.625
+    },
+    {
+      "contract_id": "SFM4",
+      "month": "2024-03",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SFM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 4,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "SFM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 1,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "SFM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 9,
+      "event_rate": 0.45
+    },
+    {
+      "contract_id": "SFM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SFM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 18,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "SFU1",
+      "month": "2021-06",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "SFU1",
+      "month": "2021-07",
+      "n": 21,
+      "n_tp": 9,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "SFU2",
+      "month": "2022-06",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "SFU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 16,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "SFU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "SFU3",
+      "month": "2023-07",
+      "n": 19,
+      "n_tp": 9,
+      "event_rate": 0.473684
+    },
+    {
+      "contract_id": "SFU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SFU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 10,
+      "event_rate": 0.434783
+    },
+    {
+      "contract_id": "SFU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SFU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "SFU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 15,
+      "event_rate": 0.652174
+    },
+    {
+      "contract_id": "SFU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 5,
+      "event_rate": 0.416667
+    },
+    {
+      "contract_id": "SFU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 2,
+      "event_rate": 0.090909
+    },
+    {
+      "contract_id": "SFZ1",
+      "month": "2021-09",
+      "n": 14,
+      "n_tp": 1,
+      "event_rate": 0.071429
+    },
+    {
+      "contract_id": "SFZ1",
+      "month": "2021-10",
+      "n": 19,
+      "n_tp": 14,
+      "event_rate": 0.736842
+    },
+    {
+      "contract_id": "SFZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "SFZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 7,
+      "event_rate": 0.388889
+    },
+    {
+      "contract_id": "SFZ3",
+      "month": "2023-09",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SFZ3",
+      "month": "2023-10",
+      "n": 19,
+      "n_tp": 4,
+      "event_rate": 0.210526
+    },
+    {
+      "contract_id": "SFZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "SFZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 7,
+      "event_rate": 0.304348
+    },
+    {
+      "contract_id": "SFZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SFZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 4,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "SFZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "SFZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 1,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "SRH0",
+      "month": "2019-12",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "SRH0",
+      "month": "2020-01",
+      "n": 18,
+      "n_tp": 6,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SRH1",
+      "month": "2020-12",
+      "n": 13,
+      "n_tp": 8,
+      "event_rate": 0.615385
+    },
+    {
+      "contract_id": "SRH1",
+      "month": "2021-01",
+      "n": 17,
+      "n_tp": 5,
+      "event_rate": 0.294118
+    },
+    {
+      "contract_id": "SRH2",
+      "month": "2021-12",
+      "n": 14,
+      "n_tp": 4,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "SRH2",
+      "month": "2022-01",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 12,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "SRH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 13,
+      "event_rate": 0.8125
+    },
+    {
+      "contract_id": "SRH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "SRH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 5,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "SRH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 11,
+      "event_rate": 0.916667
+    },
+    {
+      "contract_id": "SRH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 9,
+      "event_rate": 0.473684
+    },
+    {
+      "contract_id": "SRH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 11,
+      "event_rate": 0.647059
+    },
+    {
+      "contract_id": "SRH9",
+      "month": "2019-01",
+      "n": 6,
+      "n_tp": 1,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "SRM0",
+      "month": "2020-03",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "SRM0",
+      "month": "2020-04",
+      "n": 20,
+      "n_tp": 9,
+      "event_rate": 0.45
+    },
+    {
+      "contract_id": "SRM1",
+      "month": "2021-03",
+      "n": 13,
+      "n_tp": 3,
+      "event_rate": 0.230769
+    },
+    {
+      "contract_id": "SRM1",
+      "month": "2021-04",
+      "n": 20,
+      "n_tp": 14,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "SRM2",
+      "month": "2022-03",
+      "n": 6,
+      "n_tp": 1,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "SRM2",
+      "month": "2022-04",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "SRM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 14,
+      "event_rate": 0.875
+    },
+    {
+      "contract_id": "SRM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "SRM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 9,
+      "event_rate": 0.409091
+    },
+    {
+      "contract_id": "SRM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 8,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "SRM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SRM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 4,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "SRM9",
+      "month": "2019-03",
+      "n": 9,
+      "n_tp": 6,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "SRM9",
+      "month": "2019-04",
+      "n": 22,
+      "n_tp": 9,
+      "event_rate": 0.409091
+    },
+    {
+      "contract_id": "SRU0",
+      "month": "2020-06",
+      "n": 10,
+      "n_tp": 6,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "SRU0",
+      "month": "2020-07",
+      "n": 20,
+      "n_tp": 17,
+      "event_rate": 0.85
+    },
+    {
+      "contract_id": "SRU1",
+      "month": "2021-06",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRU1",
+      "month": "2021-07",
+      "n": 21,
+      "n_tp": 5,
+      "event_rate": 0.238095
+    },
+    {
+      "contract_id": "SRU2",
+      "month": "2022-06",
+      "n": 14,
+      "n_tp": 7,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SRU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 2,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "SRU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "SRU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 11,
+      "event_rate": 0.52381
+    },
+    {
+      "contract_id": "SRU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 5,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SRU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 4,
+      "event_rate": 0.173913
+    },
+    {
+      "contract_id": "SRU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 8,
+      "event_rate": 0.347826
+    },
+    {
+      "contract_id": "SRU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 3,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "SRU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 10,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "SRU9",
+      "month": "2019-06",
+      "n": 9,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRU9",
+      "month": "2019-08",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRZ0",
+      "month": "2020-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRZ0",
+      "month": "2020-10",
+      "n": 20,
+      "n_tp": 3,
+      "event_rate": 0.15
+    },
+    {
+      "contract_id": "SRZ1",
+      "month": "2021-09",
+      "n": 14,
+      "n_tp": 12,
+      "event_rate": 0.857143
+    },
+    {
+      "contract_id": "SRZ1",
+      "month": "2021-10",
+      "n": 19,
+      "n_tp": 6,
+      "event_rate": 0.315789
+    },
+    {
+      "contract_id": "SRZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 13,
+      "event_rate": 0.722222
+    },
+    {
+      "contract_id": "SRZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 7,
+      "event_rate": 0.7
+    },
+    {
+      "contract_id": "SRZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 15,
+      "event_rate": 0.681818
+    },
+    {
+      "contract_id": "SRZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 2,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "SRZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 1,
+      "event_rate": 0.043478
+    },
+    {
+      "contract_id": "SRZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 11,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SRZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 3,
+      "event_rate": 0.230769
+    },
+    {
+      "contract_id": "SRZ6",
+      "month": "2026-10",
+      "n": 5,
+      "n_tp": 5,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "SRZ9",
+      "month": "2019-09",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SRZ9",
+      "month": "2019-10",
+      "n": 23,
+      "n_tp": 15,
+      "event_rate": 0.652174
+    },
+    {
+      "contract_id": "SVH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 10,
+      "event_rate": 0.909091
+    },
+    {
+      "contract_id": "SVH0",
+      "month": "2020-01",
+      "n": 14,
+      "n_tp": 5,
+      "event_rate": 0.357143
+    },
+    {
+      "contract_id": "SVH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 11,
+      "event_rate": 0.785714
+    },
+    {
+      "contract_id": "SVH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 7,
+      "event_rate": 0.4375
+    },
+    {
+      "contract_id": "SVH2",
+      "month": "2021-12",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SVH2",
+      "month": "2022-01",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "SVH3",
+      "month": "2022-12",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "SVH3",
+      "month": "2023-01",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "SVH4",
+      "month": "2023-12",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVH4",
+      "month": "2024-01",
+      "n": 20,
+      "n_tp": 1,
+      "event_rate": 0.05
+    },
+    {
+      "contract_id": "SVH5",
+      "month": "2024-12",
+      "n": 12,
+      "n_tp": 4,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SVH5",
+      "month": "2025-01",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "SVH6",
+      "month": "2025-12",
+      "n": 12,
+      "n_tp": 11,
+      "event_rate": 0.916667
+    },
+    {
+      "contract_id": "SVH6",
+      "month": "2026-01",
+      "n": 17,
+      "n_tp": 12,
+      "event_rate": 0.705882
+    },
+    {
+      "contract_id": "SVH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 3,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "SVM0",
+      "month": "2020-03",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "SVM0",
+      "month": "2020-04",
+      "n": 19,
+      "n_tp": 8,
+      "event_rate": 0.421053
+    },
+    {
+      "contract_id": "SVM1",
+      "month": "2021-03",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "SVM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 16,
+      "event_rate": 0.842105
+    },
+    {
+      "contract_id": "SVM2",
+      "month": "2022-03",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "SVM2",
+      "month": "2022-04",
+      "n": 14,
+      "n_tp": 4,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "SVM3",
+      "month": "2023-03",
+      "n": 15,
+      "n_tp": 14,
+      "event_rate": 0.933333
+    },
+    {
+      "contract_id": "SVM3",
+      "month": "2023-04",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "SVM4",
+      "month": "2024-03",
+      "n": 10,
+      "n_tp": 9,
+      "event_rate": 0.9
+    },
+    {
+      "contract_id": "SVM4",
+      "month": "2024-04",
+      "n": 22,
+      "n_tp": 8,
+      "event_rate": 0.363636
+    },
+    {
+      "contract_id": "SVM5",
+      "month": "2025-03",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "SVM5",
+      "month": "2025-04",
+      "n": 20,
+      "n_tp": 7,
+      "event_rate": 0.35
+    },
+    {
+      "contract_id": "SVM6",
+      "month": "2026-03",
+      "n": 12,
+      "n_tp": 7,
+      "event_rate": 0.583333
+    },
+    {
+      "contract_id": "SVM6",
+      "month": "2026-04",
+      "n": 20,
+      "n_tp": 7,
+      "event_rate": 0.35
+    },
+    {
+      "contract_id": "SVM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 1,
+      "event_rate": 0.1
+    },
+    {
+      "contract_id": "SVM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVU0",
+      "month": "2020-06",
+      "n": 11,
+      "n_tp": 9,
+      "event_rate": 0.818182
+    },
+    {
+      "contract_id": "SVU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 16,
+      "event_rate": 0.842105
+    },
+    {
+      "contract_id": "SVU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 1,
+      "event_rate": 0.071429
+    },
+    {
+      "contract_id": "SVU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 1,
+      "event_rate": 0.05
+    },
+    {
+      "contract_id": "SVU2",
+      "month": "2022-06",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "SVU2",
+      "month": "2022-07",
+      "n": 20,
+      "n_tp": 10,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SVU3",
+      "month": "2023-06",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "SVU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 9,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "SVU3",
+      "month": "2023-08",
+      "n": 3,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVU4",
+      "month": "2024-06",
+      "n": 10,
+      "n_tp": 6,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "SVU4",
+      "month": "2024-07",
+      "n": 23,
+      "n_tp": 2,
+      "event_rate": 0.086957
+    },
+    {
+      "contract_id": "SVU4",
+      "month": "2024-08",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVU5",
+      "month": "2025-06",
+      "n": 11,
+      "n_tp": 3,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "SVU5",
+      "month": "2025-07",
+      "n": 23,
+      "n_tp": 12,
+      "event_rate": 0.521739
+    },
+    {
+      "contract_id": "SVU6",
+      "month": "2026-06",
+      "n": 12,
+      "n_tp": 3,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "SVU6",
+      "month": "2026-07",
+      "n": 22,
+      "n_tp": 10,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "SVU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "SVU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 11,
+      "event_rate": 0.478261
+    },
+    {
+      "contract_id": "SVU9",
+      "month": "2019-08",
+      "n": 1,
+      "n_tp": 1,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "SVZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 3,
+      "event_rate": 0.230769
+    },
+    {
+      "contract_id": "SVZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 1,
+      "event_rate": 0.052632
+    },
+    {
+      "contract_id": "SVZ1",
+      "month": "2021-09",
+      "n": 15,
+      "n_tp": 2,
+      "event_rate": 0.133333
+    },
+    {
+      "contract_id": "SVZ1",
+      "month": "2021-10",
+      "n": 18,
+      "n_tp": 13,
+      "event_rate": 0.722222
+    },
+    {
+      "contract_id": "SVZ2",
+      "month": "2022-09",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "SVZ2",
+      "month": "2022-10",
+      "n": 18,
+      "n_tp": 8,
+      "event_rate": 0.444444
+    },
+    {
+      "contract_id": "SVZ3",
+      "month": "2023-09",
+      "n": 10,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 10,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "SVZ3",
+      "month": "2023-11",
+      "n": 2,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVZ4",
+      "month": "2024-09",
+      "n": 11,
+      "n_tp": 6,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "SVZ4",
+      "month": "2024-10",
+      "n": 23,
+      "n_tp": 9,
+      "event_rate": 0.391304
+    },
+    {
+      "contract_id": "SVZ5",
+      "month": "2025-09",
+      "n": 12,
+      "n_tp": 8,
+      "event_rate": 0.666667
+    },
+    {
+      "contract_id": "SVZ5",
+      "month": "2025-10",
+      "n": 22,
+      "n_tp": 10,
+      "event_rate": 0.454545
+    },
+    {
+      "contract_id": "SVZ6",
+      "month": "2026-09",
+      "n": 13,
+      "n_tp": 1,
+      "event_rate": 0.076923
+    },
+    {
+      "contract_id": "SVZ6",
+      "month": "2026-10",
+      "n": 6,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SVZ9",
+      "month": "2019-09",
+      "n": 11,
+      "n_tp": 3,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "SVZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 11,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SiH0",
+      "month": "2019-12",
+      "n": 11,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiH0",
+      "month": "2020-01",
+      "n": 17,
+      "n_tp": 12,
+      "event_rate": 0.705882
+    },
+    {
+      "contract_id": "SiH1",
+      "month": "2020-12",
+      "n": 14,
+      "n_tp": 6,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "SiH1",
+      "month": "2021-01",
+      "n": 16,
+      "n_tp": 9,
+      "event_rate": 0.5625
+    },
+    {
+      "contract_id": "SiH2",
+      "month": "2021-12",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "SiH2",
+      "month": "2022-01",
+      "n": 15,
+      "n_tp": 12,
+      "event_rate": 0.8
+    },
+    {
+      "contract_id": "SiH3",
+      "month": "2022-12",
+      "n": 22,
+      "n_tp": 14,
+      "event_rate": 0.636364
+    },
+    {
+      "contract_id": "SiH3",
+      "month": "2023-01",
+      "n": 15,
+      "n_tp": 9,
+      "event_rate": 0.6
+    },
+    {
+      "contract_id": "SiH4",
+      "month": "2023-12",
+      "n": 11,
+      "n_tp": 2,
+      "event_rate": 0.181818
+    },
+    {
+      "contract_id": "SiH4",
+      "month": "2024-01",
+      "n": 19,
+      "n_tp": 10,
+      "event_rate": 0.526316
+    },
+    {
+      "contract_id": "SiH5",
+      "month": "2024-12",
+      "n": 15,
+      "n_tp": 1,
+      "event_rate": 0.066667
+    },
+    {
+      "contract_id": "SiH5",
+      "month": "2025-01",
+      "n": 17,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiH6",
+      "month": "2025-12",
+      "n": 14,
+      "n_tp": 6,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "SiH6",
+      "month": "2026-01",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiH9",
+      "month": "2019-01",
+      "n": 5,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiM0",
+      "month": "2020-03",
+      "n": 12,
+      "n_tp": 2,
+      "event_rate": 0.166667
+    },
+    {
+      "contract_id": "SiM0",
+      "month": "2020-04",
+      "n": 19,
+      "n_tp": 7,
+      "event_rate": 0.368421
+    },
+    {
+      "contract_id": "SiM1",
+      "month": "2021-03",
+      "n": 14,
+      "n_tp": 9,
+      "event_rate": 0.642857
+    },
+    {
+      "contract_id": "SiM1",
+      "month": "2021-04",
+      "n": 19,
+      "n_tp": 4,
+      "event_rate": 0.210526
+    },
+    {
+      "contract_id": "SiM2",
+      "month": "2022-03",
+      "n": 15,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiM2",
+      "month": "2022-04",
+      "n": 6,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiM3",
+      "month": "2023-03",
+      "n": 16,
+      "n_tp": 12,
+      "event_rate": 0.75
+    },
+    {
+      "contract_id": "SiM3",
+      "month": "2023-04",
+      "n": 15,
+      "n_tp": 4,
+      "event_rate": 0.266667
+    },
+    {
+      "contract_id": "SiM4",
+      "month": "2024-03",
+      "n": 11,
+      "n_tp": 4,
+      "event_rate": 0.363636
+    },
+    {
+      "contract_id": "SiM4",
+      "month": "2024-04",
+      "n": 21,
+      "n_tp": 6,
+      "event_rate": 0.285714
+    },
+    {
+      "contract_id": "SiM5",
+      "month": "2025-03",
+      "n": 14,
+      "n_tp": 6,
+      "event_rate": 0.428571
+    },
+    {
+      "contract_id": "SiM5",
+      "month": "2025-04",
+      "n": 19,
+      "n_tp": 3,
+      "event_rate": 0.157895
+    },
+    {
+      "contract_id": "SiM6",
+      "month": "2026-03",
+      "n": 15,
+      "n_tp": 5,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SiM6",
+      "month": "2026-04",
+      "n": 18,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiM9",
+      "month": "2019-03",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "SiM9",
+      "month": "2019-04",
+      "n": 21,
+      "n_tp": 7,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SiU0",
+      "month": "2020-06",
+      "n": 11,
+      "n_tp": 6,
+      "event_rate": 0.545455
+    },
+    {
+      "contract_id": "SiU0",
+      "month": "2020-07",
+      "n": 19,
+      "n_tp": 15,
+      "event_rate": 0.789474
+    },
+    {
+      "contract_id": "SiU1",
+      "month": "2021-06",
+      "n": 14,
+      "n_tp": 9,
+      "event_rate": 0.642857
+    },
+    {
+      "contract_id": "SiU1",
+      "month": "2021-07",
+      "n": 20,
+      "n_tp": 4,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "SiU2",
+      "month": "2022-05",
+      "n": 3,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiU2",
+      "month": "2022-06",
+      "n": 21,
+      "n_tp": 2,
+      "event_rate": 0.095238
+    },
+    {
+      "contract_id": "SiU2",
+      "month": "2022-07",
+      "n": 6,
+      "n_tp": 2,
+      "event_rate": 0.333333
+    },
+    {
+      "contract_id": "SiU3",
+      "month": "2023-06",
+      "n": 16,
+      "n_tp": 11,
+      "event_rate": 0.6875
+    },
+    {
+      "contract_id": "SiU3",
+      "month": "2023-07",
+      "n": 21,
+      "n_tp": 19,
+      "event_rate": 0.904762
+    },
+    {
+      "contract_id": "SiU3",
+      "month": "2023-08",
+      "n": 2,
+      "n_tp": 2,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "SiU4",
+      "month": "2024-06",
+      "n": 11,
+      "n_tp": 4,
+      "event_rate": 0.363636
+    },
+    {
+      "contract_id": "SiU4",
+      "month": "2024-07",
+      "n": 21,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiU5",
+      "month": "2025-06",
+      "n": 13,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiU5",
+      "month": "2025-07",
+      "n": 16,
+      "n_tp": 8,
+      "event_rate": 0.5
+    },
+    {
+      "contract_id": "SiU6",
+      "month": "2026-06",
+      "n": 15,
+      "n_tp": 13,
+      "event_rate": 0.866667
+    },
+    {
+      "contract_id": "SiU6",
+      "month": "2026-07",
+      "n": 21,
+      "n_tp": 17,
+      "event_rate": 0.809524
+    },
+    {
+      "contract_id": "SiU9",
+      "month": "2019-06",
+      "n": 10,
+      "n_tp": 3,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "SiU9",
+      "month": "2019-07",
+      "n": 23,
+      "n_tp": 13,
+      "event_rate": 0.565217
+    },
+    {
+      "contract_id": "SiU9",
+      "month": "2019-08",
+      "n": 1,
+      "n_tp": 1,
+      "event_rate": 1.0
+    },
+    {
+      "contract_id": "SiZ0",
+      "month": "2020-09",
+      "n": 13,
+      "n_tp": 10,
+      "event_rate": 0.769231
+    },
+    {
+      "contract_id": "SiZ0",
+      "month": "2020-10",
+      "n": 19,
+      "n_tp": 6,
+      "event_rate": 0.315789
+    },
+    {
+      "contract_id": "SiZ1",
+      "month": "2021-09",
+      "n": 15,
+      "n_tp": 3,
+      "event_rate": 0.2
+    },
+    {
+      "contract_id": "SiZ1",
+      "month": "2021-10",
+      "n": 18,
+      "n_tp": 1,
+      "event_rate": 0.055556
+    },
+    {
+      "contract_id": "SiZ2",
+      "month": "2022-08",
+      "n": 8,
+      "n_tp": 2,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "SiZ2",
+      "month": "2022-09",
+      "n": 22,
+      "n_tp": 6,
+      "event_rate": 0.272727
+    },
+    {
+      "contract_id": "SiZ2",
+      "month": "2022-10",
+      "n": 12,
+      "n_tp": 3,
+      "event_rate": 0.25
+    },
+    {
+      "contract_id": "SiZ3",
+      "month": "2023-09",
+      "n": 11,
+      "n_tp": 9,
+      "event_rate": 0.818182
+    },
+    {
+      "contract_id": "SiZ3",
+      "month": "2023-10",
+      "n": 22,
+      "n_tp": 3,
+      "event_rate": 0.136364
+    },
+    {
+      "contract_id": "SiZ3",
+      "month": "2023-11",
+      "n": 1,
+      "n_tp": 0,
+      "event_rate": 0.0
+    },
+    {
+      "contract_id": "SiZ4",
+      "month": "2024-09",
+      "n": 15,
+      "n_tp": 11,
+      "event_rate": 0.733333
+    },
+    {
+      "contract_id": "SiZ4",
+      "month": "2024-10",
+      "n": 21,
+      "n_tp": 15,
+      "event_rate": 0.714286
+    },
+    {
+      "contract_id": "SiZ5",
+      "month": "2025-09",
+      "n": 20,
+      "n_tp": 6,
+      "event_rate": 0.3
+    },
+    {
+      "contract_id": "SiZ5",
+      "month": "2025-10",
+      "n": 21,
+      "n_tp": 4,
+      "event_rate": 0.190476
+    },
+    {
+      "contract_id": "SiZ6",
+      "month": "2026-09",
+      "n": 14,
+      "n_tp": 2,
+      "event_rate": 0.142857
+    },
+    {
+      "contract_id": "SiZ6",
+      "month": "2026-10",
+      "n": 5,
+      "n_tp": 2,
+      "event_rate": 0.4
+    },
+    {
+      "contract_id": "SiZ9",
+      "month": "2019-09",
+      "n": 11,
+      "n_tp": 8,
+      "event_rate": 0.727273
+    },
+    {
+      "contract_id": "SiZ9",
+      "month": "2019-10",
+      "n": 22,
+      "n_tp": 0,
+      "event_rate": 0.0
+    }
+  ],
+  "recheck": {
+    "n_tv": 10868,
+    "n_cost_ok": 7318,
+    "base_all": 0.396577,
+    "base_cost_ok": 0.375649,
+    "timeout_share": 0.012982,
+    "avg_holding_days": 5.853,
+    "c_R_median": 0.065204,
+    "b_net": 1.584796,
+    "ev_at_p070": 0.809357,
+    "cost_ok_share": 0.673353,
+    "base_by_year": {
+      "2019": 0.435764,
+      "2020": 0.419386,
+      "2021": 0.381837,
+      "2022": 0.306834,
+      "2023": 0.456874,
+      "2024": 0.336111,
+      "2025": 0.337476
+    },
+    "year_base_min": 0.306834,
+    "year_base_max": 0.456874,
+    "capacity_per_month": 91.4,
+    "throughput_cap_per_month": 10.76
+  }
+}

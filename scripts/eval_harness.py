@@ -2,18 +2,27 @@
 
 Consumes a T0 ``predictions.parquet`` (schema ``PREDICTIONS_SCHEMA_V2``) and,
 for a segment (default ``val``; ``test`` is report-only), applies the exact
-judge pipeline of the plan (slice 6 E1):
+judge pipeline (PLAN-20261203 W0.1 / ADR-0017 amend):
 
-    1. sort by ``p_calibrated`` within day (descending);
+    1. sort by ``score_col`` (default ``p_raw``) within day (descending);
     2. cost filter ``c_R <= cost_r_max`` (margin-basis, ADR-0018) -- BEFORE
        counting takes;
     3. portfolio limits: ``<=1 position per cluster``, ``<=max_positions``
        concurrent, holding ``H`` trading days;
-    4. ``k = round(selectivity * N_segment)`` (on val N=3765 -> k=94);
-    5. metrics: ``precision@k`` (hit rate), ``wilson_lb_95``, ``ev_net``,
-       ``auc_pr``; extras ``precision@k/2, precision@k/4`` as a curve;
-    6. controls: ``always_long``, ``random@k`` (5 seeds), and the E1 baseline
-       is the model under evaluation itself.
+    4. selection protocol:
+       - ``forced_k`` (back-compat, reproduces P9): take the top
+         ``k = round(selectivity * N_segment)`` entered rows;
+       - ``threshold`` (default, ADR-0017 amend): abstention allowed; take the
+         top ``k_cap = floor(max_rate * n_days / 21)`` entered rows by the same
+         within-day order; ``p_min`` = score of the ``k_cap``-th row; frequency
+         is measured **per trading day**: ``rate = n_selected / (n_days/21)``
+         (not ``k / N_rows`` -- the P9 protocol defect, ADR-0017 amend #1);
+    5. metrics: ``precision@k`` (hit rate), ``wilson_lb_95``, ``ev_net`` (on
+       ``c_R_cash`` when present, else ``c_R`` -- MED-1 A5 fix), ``auc_pr``;
+       extras ``precision@k/2, precision@k/4`` as a curve;
+    6. controls: ``always_long``, ``random@rate`` (20 fixed seeds), per-seed
+       predictions (``p_seed_<i>`` columns, MED-3), and the E1 baseline is the
+       model under evaluation itself.
 
 Pure core functions are importable for tests (no IO).
 """
@@ -37,13 +46,19 @@ from nn_robot.models.gbdt_v2 import PREDICTIONS_SCHEMA_V2
 
 ROOT = Path(__file__).resolve().parents[1]
 
-DEFAULT_SELECTIVITY = 0.025        # k = round(selectivity * N_segment)
+DEFAULT_SELECTIVITY = 0.025        # k = round(selectivity * N_segment) (forced_k)
 DEFAULT_COST_R_MAX = 0.10          # c_R <= 0.10 (ADR-0015/ADR-0018)
 DEFAULT_HOLDING = 7                # H trading days (frozen barriers 1.5/3.0/H7)
 DEFAULT_MAX_POSITIONS = 3          # <=3 concurrent positions (risk limits)
-DEFAULT_RANDOM_SEEDS = (11, 17, 23, 29, 31)   # 5 seeds for random@k control
+DEFAULT_RANDOM_SEEDS = (           # 20 fixed seeds for random@rate control
+    2, 3, 5, 7, 11, 13, 17, 19, 23, 29,
+    31, 37, 41, 43, 47, 53, 59, 61, 67, 71,
+)
 TRADING_DAYS_PER_YEAR = 252
+TRADING_DAYS_PER_MONTH = 21        # ~21 trading days / month for rate@day basis
 DEFAULT_SCORE_COL = "p_raw"        # ranking score; == E1 report PR-AUC basis
+DEFAULT_PROTOCOL = "threshold"     # abstention allowed; rate capped at max_rate
+DEFAULT_MAX_TRADES_PER_MONTH = 10.0  # ADR-0016/ADR-0017 <= 10 new trades/month
 
 
 # ---------------------------------------------------------------------------
@@ -166,6 +181,47 @@ def _aupr(y: np.ndarray, score: np.ndarray) -> float:
     return float(average_precision_score(y, score))
 
 
+def _selection(
+    df: pd.DataFrame,
+    *,
+    k_cap: int,
+    cost_r_max: float,
+    holding: int,
+    max_positions: int,
+    score_col: str,
+) -> tuple[pd.DataFrame, pd.DataFrame, int, pd.DataFrame]:
+    """Run the ranking/cost/limits walk.
+
+    Returns ``(cost_ok, selected, n_cost_ok, entered_ordered)`` where
+    ``entered_ordered`` is the full feasible set sorted by
+    ``(rank_within_day, day, contract_id)`` (used for the selectivity curve)
+    and ``selected`` is its ``head(k_cap)``. Pure.
+    """
+    ranked = rank_within_day(df, score_col=score_col)
+    cost_ok = ranked[ranked["c_R"].fillna(np.inf) <= cost_r_max].copy()
+    n_cost_ok = int(len(cost_ok))
+    limited = apply_limits(
+        cost_ok, cost_r_max=cost_r_max, holding=holding,
+        max_positions=max_positions, score_col=score_col,
+    )
+    entered = limited[limited["entered"]]
+    n_entered_avail = int(len(entered))
+    entered_ordered = entered.sort_values(
+        ["rank_within_day", "day", "contract_id"])
+    k_actual = min(k_cap, n_entered_avail)
+    sel = entered_ordered.head(k_actual)
+    return cost_ok, sel, n_cost_ok, entered_ordered
+
+
+def _per_seed_columns(df: pd.DataFrame) -> list[str]:
+    """Sorted list of ``p_seed_<int>`` columns in ``df`` (MED-3; [] if absent)."""
+    import re
+    return sorted(
+        (c for c in df.columns if re.fullmatch(r"p_seed_\d+", c)),
+        key=lambda c: int(c.split("_")[-1]),
+    )
+
+
 def judge_metrics(
     df: pd.DataFrame,
     *,
@@ -174,19 +230,41 @@ def judge_metrics(
     holding: int = DEFAULT_HOLDING,
     max_positions: int = DEFAULT_MAX_POSITIONS,
     score_col: str = DEFAULT_SCORE_COL,
+    protocol: str = DEFAULT_PROTOCOL,
+    max_rate: float = DEFAULT_MAX_TRADES_PER_MONTH,
 ) -> dict[str, Any]:
-    """Run the whole E1 judge pipeline on a segment and return the metrics dict.
+    """Run the judge pipeline on a segment and return the metrics dict.
 
     ``df`` must already be :func:`validate_predictions`-shaped and filtered to
     the segment under evaluation; ``test`` is report-only (see CLI).
 
-    ``score_col`` selects the ranking score (``p_calibrated`` = decision score
-    of the E1 threshold protocol; ``p_raw`` = model's native score -- matches
-    the E1 WFCV PR-AUC which is measured on raw fold probs, gbdt_v2.py:717).
+    ``protocol`` selects the selection rule (PLAN-20261203 W0.1):
+    * ``forced_k`` -- reproduce the old E1 reports: take the top
+      ``k = round(selectivity * N_segment)`` entered rows (no abstention cap by
+      rate; k=96 -> 6.7 trades/month on val -- kept only for back-compat).
+    * ``threshold`` (default) -- abstention allowed; cap the rate at
+      ``max_rate`` trades/month: ``k_cap = floor(max_rate * n_days / 21)``,
+      select the top ``k_cap`` entered rows by the same within-day order.
+
+    Frequency is measured **per trading day** in both protocols:
+    ``rate_per_month = n_selected / (n_days / 21)`` (not ``k / N_rows`` --
+    ADR-0017 amend #1), where ``n_days`` = number of unique trading days.
+
+    ``ev_net`` uses ``c_R_cash`` when the frame carries it (MED-1 A5 fix),
+    otherwise falls back to ``c_R``; ``ev_basis`` records which was used.
     """
     n = len(df)
     y = pd.to_numeric(df["y"], errors="coerce").to_numpy(dtype=np.int64)
-    k = max(1, int(round(selectivity * n)))
+    n_days = int(df["day"].nunique())
+    protocol = str(protocol)
+    assert protocol in ("threshold", "forced_k"), protocol
+
+    if protocol == "threshold":
+        k_cap = int(math.floor(max_rate * n_days / TRADING_DAYS_PER_MONTH))
+        k_requested = k_cap
+    else:
+        k_cap = max(1, int(round(selectivity * n)))
+        k_requested = k_cap
 
     # AUC-PR over the whole segment on the ranking score (cost filter only
     # removes un-tradeable rows; the ranking signal of the model is measured
@@ -197,39 +275,45 @@ def judge_metrics(
     auc_pr_calibrated = _aupr(
         y, df["p_calibrated"].to_numpy(dtype=float))
 
-    # cost filter first, then limits
-    ranked = rank_within_day(df, score_col=score_col)
-    cost_ok = ranked[ranked["c_R"].fillna(np.inf) <= cost_r_max].copy()
-    n_cost_ok = int(len(cost_ok))
-    limited = apply_limits(
-        cost_ok, cost_r_max=cost_r_max, holding=holding,
+    cost_ok, sel, n_cost_ok, entered_ordered = _selection(
+        df, k_cap=k_cap, cost_r_max=cost_r_max, holding=holding,
         max_positions=max_positions, score_col=score_col,
     )
-    entered = limited[limited["entered"]]
-    # selection = the top-k by within-day ranking among the feasible (limit-
-    # passing) entered trades -- E1 step 1 "rank within day" is the ranking key,
-    # ties broken by day/contract; the walk (enter_rank) resolves feasibility
-    # only and does not affect which trade outranks which.
-    n_entered_avail = int(len(entered))
-    k_actual = min(k, n_entered_avail)
-    sel_ordered = entered.sort_values(["rank_within_day", "day", "contract_id"])
-    sel = sel_ordered.head(k_actual)
+    k_actual = int(len(sel))
 
     n_hits = int((sel["y"] == 1).sum()) if len(sel) else 0
     precision = (n_hits / k_actual) if k_actual else float("nan")
     wilson = wilson_lower_bound(n_hits, k_actual) if k_actual else None
+    rate_per_month = (
+        float(k_actual / (n_days / TRADING_DAYS_PER_MONTH))
+        if n_days else float("nan")
+    )
+    # p_min = the score of the k_cap-th (threshold) / k-th (forced_k) selected row
+    p_min = None
+    if k_actual and k_actual <= len(entered_ordered):
+        p_min = float(entered_ordered[score_col].iloc[k_actual - 1])
 
-    # EV_net: mean net R = r_multiple - c_R over the entered selection
-    r_net = (sel["r_multiple"] - sel["c_R"]).to_numpy(dtype=float)
-    ev_net = float(np.mean(r_net)) if len(r_net) else float("nan")
+    # EV_net on c_R_cash when available (MED-1 A5), else fallback c_R
+    ev_col = "c_R_cash" if "c_R_cash" in df.columns else "c_R"
+    if len(sel):
+        ev_costs = pd.to_numeric(sel[ev_col], errors="coerce").fillna(
+            sel["c_R"]).to_numpy(dtype=float)
+        r_net = sel["r_multiple"].to_numpy(dtype=float) - ev_costs
+        ev_net = float(np.mean(r_net))
+    else:
+        r_net = np.asarray([], dtype=float)
+        ev_net = float("nan")
 
-    # selectivity curve (plan slice 6 E1, "as a curve, not a decision"):
-    # precision at 10/мес (k), 20/мес (2k), 40/мес (4k) multiples -- same
-    # within-day-rank ordering as the k-selection
+    # selectivity curve: precision at 10/мес (k), 20/мес, 40/мес -- same
+    # within-day-rank ordering as the k-selection (full entered set)
     curve: dict[str, float] = {}
     for mult, label in ((1, "10/mo (k)"), (2, "20/mo"), (4, "40/mo")):
-        kk = min(max(1, int(round(selectivity * n * mult))), n_entered_avail)
-        sub = sel_ordered.head(kk)
+        if protocol == "forced_k":
+            kk = min(max(1, int(round(selectivity * n * mult))),
+                     len(entered_ordered))
+        else:
+            kk = min(max(1, int(round(k_cap * mult))), len(entered_ordered))
+        sub = entered_ordered.head(kk)
         curve[label] = (
             float((sub["y"] == 1).mean()) if len(sub) else float("nan")
         )
@@ -242,7 +326,7 @@ def judge_metrics(
         "n_hits": always_long_pos,
     }
 
-    # random@k: 5 seeds, sample k rows from the cost-ok set
+    # random@rate: 20 fixed seeds, sample k_actual rows from the cost-ok set
     random_series: list[dict[str, float | int]] = []
     n_pick = min(k_actual, n_cost_ok)
     y_cost_ok = cost_ok["y"].to_numpy(dtype=np.int64)
@@ -263,20 +347,45 @@ def judge_metrics(
         "std": float(np.std(rand_prec)) if rand_prec else float("nan"),
     }
 
+    # per-seed predictions (MED-3): precision@k / auc_pr for each p_seed_<i>
+    per_seed: list[dict[str, Any]] = []
+    for seed_col in _per_seed_columns(df):
+        seed_num = int(seed_col.split("_")[-1])
+        _, sel_s, _, _ = _selection(
+            df, k_cap=k_cap, cost_r_max=cost_r_max, holding=holding,
+            max_positions=max_positions, score_col=seed_col,
+        )
+        per_hits = int((sel_s["y"] == 1).sum()) if len(sel_s) else 0
+        per_seed.append({
+            "seed": seed_num,
+            "n_selected": int(len(sel_s)),
+            "precision": (per_hits / len(sel_s)) if len(sel_s) else float("nan"),
+            "n_hits": per_hits,
+            "auc_pr": _aupr(y, df[seed_col].to_numpy(dtype=float)),
+        })
+
     return {
         "n": n,
-        "n_selected_requested": k,
+        "n_days": n_days,
+        "protocol": protocol,
+        "max_rate": max_rate,
+        "n_selected_requested": k_requested,
         "n_selected": k_actual,
+        "rate_per_month": rate_per_month,
+        "p_min": p_min,
         "n_cost_ok": n_cost_ok,
         "n_hits": n_hits,
         "precision": precision,
         "wilson_lb_95": wilson,
         "ev_net": ev_net,
+        "ev_basis": ev_col,
         "auc_pr": auc_pr,
         "auc_pr_calibrated": auc_pr_calibrated,
         "curve": curve,
         "always_long": always_long,
         "random": random_control,
+        "per_seed": per_seed,
+        "selected": sel,
         "c_r_min": float(df["c_R"].min()) if len(df) else float("nan"),
         "c_r_max_kept": float(cost_ok["c_R"].max()) if len(cost_ok) else float("nan"),
     }
@@ -338,8 +447,16 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
         f"- pred: `{pred_path}` sha256 `{pred_sha[:16]}…`",
         f"- git_sha: `{git_sha}`; judge: rank-within-day -> c_R<={m.get('cost_r_max')} "
         f"-> limits (<=1 cluster / <=3 pos / H={m.get('holding')}) -> "
-        f"k=round({m.get('selectivity')}·N)",
+        f"protocol={m.get('protocol')}",
     ]
+    if m.get("protocol") == "forced_k":
+        lines.append(f"- forced_k: k=round({m.get('selectivity')}·N) (back-compat "
+                     "reproduction of P9 reports; abstention is NOT allowed)")
+    else:
+        lines.append(f"- threshold (default): abstention allowed; k_cap=floor("
+                     f"{m.get('max_rate')}·n_days/21); p_min = score of the "
+                     "k_cap-th selected row; frequency measured per trading day "
+                     "(ADR-0017 amend #1)")
     if seg == "test":
         lines.append("- **report-only power-check**: test is read once, never used "
                      "for selection or tuning (RULES §3, PLAN §6 E5).")
@@ -348,11 +465,13 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
         "| metric | value |",
         "|---|---|",
         f"| n | {m['n']} |",
+        f"| n_days | {m.get('n_days')} |",
         f"| k (requested / entered) | {m['n_selected_requested']} / {m['n_selected']} |",
         f"| n_cost_ok | {m['n_cost_ok']} |",
+        f"| rate (trades / month) | {m['rate_per_month']:.6f} |",
         f"| precision@k (=hit rate) | {m['precision']:.6f} |",
         f"| wilson_lb_95 | {m['wilson_lb_95'] if m['wilson_lb_95'] is not None else 'n/a'} |",
-        f"| ev_net | {m['ev_net']:.6f} |",
+        f"| ev_net ({m.get('ev_basis', 'c_R')}) | {m['ev_net']:.6f} |",
         f"| auc_pr ({m.get('score_col', 'p_raw')}) | {m['auc_pr']:.6f} |",
         f"| auc_pr (p_calibrated, diag) | {m['auc_pr_calibrated']:.6f} |",
         "",
@@ -369,11 +488,22 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
         "|---|---|",
         f"| always_long precision | {m['always_long']['precision']:.6f} "
         f"({m['always_long']['n_hits']}/{m['always_long']['n']}) |",
-        f"| random@k mean ± std | {r['mean']:.6f} ± {r['std']:.6f} (n_pick={r['n_pick']}) |",
+        f"| random@k mean ± std | {r['mean']:.6f} ± {r['std']:.6f} "
+        f"(n_pick={r['n_pick']}, seeds={len(r['seeds'])}) |",
     ]
     for row in r["seeds"]:
         lines.append(f"| random seed {row['seed']} | {row['precision']:.6f} "
                      f"({row['n_hits']}) |")
+    if m.get("per_seed"):
+        lines += ["", "## Per-seed (MED-3)", "",
+                  "| seed | n_selected | precision | n_hits | auc_pr |",
+                  "|---|---|---|---|---|"]
+        for row in m["per_seed"]:
+            p = row["precision"]
+            a = row["auc_pr"]
+            lines.append(f"| {row['seed']} | {row['n_selected']} | "
+                         f"{p if p == p else 'n/a'} | {row['n_hits']} | "
+                         f"{a if a == a else 'n/a'} |")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -395,6 +525,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--score", default=DEFAULT_SCORE_COL,
                         choices=["p_raw", "p_calibrated"],
                         help="ranking score (default p_raw -- matches E1 PR-AUC)")
+    parser.add_argument("--protocol", default=DEFAULT_PROTOCOL,
+                        choices=["threshold", "forced_k"],
+                        help="selection protocol (default threshold -- ADR-0017 "
+                             "amend; forced_k reproduces P9 reports)")
+    parser.add_argument("--max-trades-per-month", default=DEFAULT_MAX_TRADES_PER_MONTH,
+                        type=float,
+                        help="upper rate cap (trades/month) for threshold protocol")
     parser.add_argument("--yaml", default=None, type=Path,
                         help="optional config file (overrides defaults)")
     args = parser.parse_args(list(argv) if argv is not None else None)
@@ -407,10 +544,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         holding = int(sec.get("holding", args.holding))
         max_positions = int(sec.get("max_positions", args.max_positions))
         score_col = str(sec.get("score", args.score))
+        protocol = str(sec.get("protocol", args.protocol))
+        max_rate = float(sec.get("max_rate", args.max_trades_per_month))
     else:
         selectivity, cost_r_max, holding, max_positions = (
             args.selectivity, args.cost_r_max, args.holding, args.max_positions)
         score_col = args.score
+        protocol = args.protocol
+        max_rate = args.max_trades_per_month
+
+    if protocol not in ("threshold", "forced_k"):
+        parser.error(f"invalid protocol: {protocol!r}")
 
     if not args.pred.is_file():
         parser.error(f"predictions file not found: {args.pred}")
@@ -424,18 +568,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     m = judge_metrics(
         seg, selectivity=selectivity, cost_r_max=cost_r_max,
         holding=holding, max_positions=max_positions, score_col=score_col,
+        protocol=protocol, max_rate=max_rate,
     )
+    selected = m.pop("selected")
     m["segment"] = args.segment
     m["selectivity"] = selectivity
     m["cost_r_max"] = cost_r_max
     m["holding"] = holding
     m["max_positions"] = max_positions
     m["score_col"] = score_col
+    m["protocol"] = protocol
+    m["max_rate"] = max_rate
     m["pred_sha256"] = _file_sha256(args.pred)
     m["config_hash"] = hashlib.sha256(
         json.dumps({"selectivity": selectivity, "cost_r_max": cost_r_max,
                     "holding": holding, "max_positions": max_positions,
-                    "score_col": score_col},
+                    "score_col": score_col, "protocol": protocol,
+                    "max_rate": max_rate},
                    sort_keys=True).encode()
     ).hexdigest()[:16]
     m["n_rows_by_segment"] = {
@@ -446,9 +595,35 @@ def main(argv: Sequence[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / f"eval-{run_id}-{args.segment}.json"
     md_path = out_dir / f"eval-{run_id}-{args.segment}.md"
+    sel_path = out_dir / f"eval-{run_id}-{args.segment}-selected.parquet"
 
     # git sha before writing so BOTH json and md carry it
     m["git_sha"] = _git_sha()
+
+    # selected trades (protocol trades), deterministic (rank, day, contract)
+    if len(selected):
+        sel_out = pd.DataFrame({
+            "day": selected["day"],
+            "contract_id": selected["contract_id"],
+            "score": pd.to_numeric(selected[score_col], errors="coerce"),
+            "rank_within_day": selected["rank_within_day"],
+            "entered": selected["entered"],
+            "y": selected["y"],
+            "r_multiple": selected["r_multiple"],
+            "c_R": selected["c_R"],
+        })
+        if "c_R_cash" in selected.columns:
+            sel_out["c_R_cash"] = selected["c_R_cash"]
+        ev_costs = pd.to_numeric(selected.get("c_R_cash", selected["c_R"]),
+                                 errors="coerce").fillna(selected["c_R"])
+        sel_out["ev_row"] = (selected["r_multiple"].to_numpy(dtype=float)
+                             - ev_costs.to_numpy(dtype=float))
+    else:
+        sel_out = pd.DataFrame(
+            columns=["day", "contract_id", "score", "rank_within_day",
+                     "entered", "y", "r_multiple", "c_R", "ev_row"])
+    sel_out.to_parquet(sel_path, index=False)
+    m["selected_parquet_sha256"] = _file_sha256(sel_path)
 
     json_path.write_text(
         json.dumps(_ufd(m), ensure_ascii=False, indent=2, sort_keys=True)

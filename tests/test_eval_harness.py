@@ -1,13 +1,15 @@
-"""Tests for ``scripts/eval_harness.py`` -- the E1 metric judge
-(PLAN-20261202 slice 6 / package T3).
+"""Tests for ``scripts/eval_harness.py`` -- the metric judge v2
+(PLAN-20261203 W0.1 / ADR-0017 amend).
 
 Synthetic only: no network, no tokens, no real predictions/labels. The pure
 core (``rank_within_day``, ``apply_limits``, ``judge_metrics``) is unit-tested;
-the CLI contract (segment selection, report writing, config hash) is smoke
-tested end-to-end on a small synthetic ``predictions.parquet``.
+the CLI contract (segment selection, report writing, selected.parquet, byte
+determinism) is smoke tested end-to-end on a small synthetic
+``predictions.parquet``.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -42,17 +44,17 @@ def make_predictions(
     seed: int = 5,
     segment: str = "val",
     base_rate: float = 0.10,
+    with_c_r_cash: bool = False,
 ) -> pd.DataFrame:
     """Synthetic ``PREDICTIONS_SCHEMA_V2`` frame.
 
-    Rows: ``n_days * n_clusters * per_day``; ``y`` Bernoulli(alchemy) so the
-    judge's precision has a known base rate; ``c_R`` mostly <= 0.10 with a few
+    Rows: ``n_days * n_clusters * per_day``; ``y`` Bernoulli so the judge's
+    precision has a known base rate; ``c_R`` mostly <= 0.10 with a few
     cost-too-high rows to exercise the cost filter.
     """
     rng = np.random.default_rng(seed)
     days = pd.date_range("2026-01-05", periods=n_days, freq="B")
     clusters = [f"C{i}" for i in range(n_clusters)]
-    contracts = [f"{c}-S{i}" for i in range(per_day) for c in clusters]
     rows: list[dict] = []
     for d in days:
         for ci, c in enumerate(clusters):
@@ -72,6 +74,9 @@ def make_predictions(
     df = pd.DataFrame(rows)
     # force a couple of rows above the cost cap for the filter test
     df.loc[::17, "c_R"] = 0.19
+    if with_c_r_cash:
+        # MED-1 A5: c_R_cash preferred for EV; make it differ from c_R
+        df["c_R_cash"] = df["c_R"] * 0.95
     return df
 
 
@@ -92,6 +97,15 @@ def test_validate_schema_roundtrip(eh, preds) -> None:
     assert out["p_calibrated"].between(0.0, 1.0).all()
     # sorted by (day, contract_id)
     assert (out["day"].diff().dropna().dt.days >= 0).all()
+
+
+def test_validate_does_not_require_c_r_cash(eh, preds) -> None:
+    # P9/P5D1C predictions have no c_R_cash column (MED-1 A5); the judge must
+    # accept them and fall back to c_R.
+    assert "c_R_cash" not in eh.PREDICTIONS_SCHEMA_V2
+    assert "c_R_cash" not in preds.columns
+    out = eh.validate_predictions(preds)
+    assert "c_R_cash" not in out.columns
 
 
 def test_validate_rejects_missing_column(eh, preds) -> None:
@@ -170,16 +184,22 @@ def test_apply_limits_max_positions(eh) -> None:
 
 
 # ---------------------------------------------------------------------------
-# judge_metrics: precision / wilson / ev / auc / curve / controls
+# judge_metrics: protocols, precision / wilson / ev / auc / curve / controls
 # ---------------------------------------------------------------------------
 
 
+def test_default_protocol_is_threshold(eh) -> None:
+    assert eh.DEFAULT_PROTOCOL == "threshold"
+    assert eh.DEFAULT_MAX_TRADES_PER_MONTH == 10.0
+    assert len(eh.DEFAULT_RANDOM_SEEDS) == 20
+
+
 def test_judge_metrics_precision_bounds(eh, preds) -> None:
-    m = eh.judge_metrics(preds)
+    m = eh.judge_metrics(preds)  # default protocol = threshold
     assert 0.0 <= m["precision"] <= 1.0
     assert m["n"] == len(preds)
-    assert m["n_selected_requested"] == max(
-        1, int(round(eh.DEFAULT_SELECTIVITY * len(preds))))
+    assert m["protocol"] == "threshold"
+    assert m["n_days"] == preds["day"].nunique()
     assert m["wilson_lb_95"] is None or m["wilson_lb_95"] <= m["precision"]
     assert np.isfinite(m["auc_pr"])
     # always_long enters the cost-ok candidate population (cost filter is
@@ -190,45 +210,134 @@ def test_judge_metrics_precision_bounds(eh, preds) -> None:
         float(cost_ok["y"].mean()), abs=1e-9)
 
 
-def test_judge_metrics_k_eq_base_selectivity(eh, preds) -> None:
+def test_forced_k_reproduces_old_k(eh, preds) -> None:
     n = len(preds)
     k = max(1, int(round(eh.DEFAULT_SELECTIVITY * n)))
-    m = eh.judge_metrics(preds, selectivity=eh.DEFAULT_SELECTIVITY)
+    m = eh.judge_metrics(preds, protocol="forced_k")
+    assert m["protocol"] == "forced_k"
     assert m["n_selected_requested"] == k
     assert m["n_selected"] <= k
 
 
-def test_random_control_five_seeds(eh, preds) -> None:
-    m = eh.judge_metrics(preds)
-    assert len(m["random"]["seeds"]) == 5
-    precs = [r["precision"] for r in m["random"]["seeds"]]
-    assert all(0.0 <= p <= 1.0 for p in precs)
-    assert m["random"]["mean"] == pytest.approx(float(np.mean(precs)))
-    assert m["random"]["std"] >= 0.0
+def test_threshold_rate_cap(eh, preds) -> None:
+    n_days = int(preds["day"].nunique())
+    max_rate = 10.0
+    k_cap = int(np.floor(max_rate * n_days / eh.TRADING_DAYS_PER_MONTH))
+    m = eh.judge_metrics(preds, protocol="threshold", max_rate=max_rate)
+    assert m["n_selected_requested"] == k_cap
+    assert m["n_selected"] <= k_cap
+    # rate is measured per trading day, never above the cap
+    assert m["rate_per_month"] <= max_rate + 1e-9
+    # rate = n_selected / (n_days / 21), NOT k / N_rows
+    assert m["rate_per_month"] == pytest.approx(
+        m["n_selected"] / (n_days / eh.TRADING_DAYS_PER_MONTH), abs=1e-9)
+
+
+def test_rate_by_days_both_protocols(eh, preds) -> None:
+    n_days = int(preds["day"].nunique())
+    for protocol in ("threshold", "forced_k"):
+        m = eh.judge_metrics(preds, protocol=protocol)
+        expected = m["n_selected"] / (n_days / eh.TRADING_DAYS_PER_MONTH)
+        assert m["rate_per_month"] == pytest.approx(expected, abs=1e-9)
+        assert m["n_days"] == n_days
+
+
+def test_threshold_reports_p_min(eh, preds) -> None:
+    m = eh.judge_metrics(preds, protocol="threshold")
+    if not m["n_selected"]:
+        return
+    # independently reconstruct the entered-ordered set and the top-k_cap
+    ranked = eh.rank_within_day(preds, score_col=eh.DEFAULT_SCORE_COL)
+    cost_ok = ranked[ranked["c_R"].fillna(np.inf) <= eh.DEFAULT_COST_R_MAX].copy()
+    limited = eh.apply_limits(
+        cost_ok, cost_r_max=eh.DEFAULT_COST_R_MAX, holding=eh.DEFAULT_HOLDING,
+        max_positions=eh.DEFAULT_MAX_POSITIONS,
+        score_col=eh.DEFAULT_SCORE_COL)
+    ordered = limited[limited["entered"]].sort_values(
+        ["rank_within_day", "day", "contract_id"])
+    k_cap = int(np.floor(eh.DEFAULT_MAX_TRADES_PER_MONTH * m["n_days"]
+                         / eh.TRADING_DAYS_PER_MONTH))
+    k_cap = min(k_cap, len(ordered))
+    top = ordered.head(k_cap)
+    assert list(m["selected"]["contract_id"]) == list(top["contract_id"])
+    assert m["n_selected"] == len(top)
+    # p_min = the score of the k_cap-th (last) selected row
+    assert m["p_min"] == pytest.approx(
+        float(top[eh.DEFAULT_SCORE_COL].iloc[-1]), abs=1e-9)
+
+
+def test_ev_fallback_to_c_r(eh, preds) -> None:
+    m = eh.judge_metrics(preds, protocol="forced_k")
+    assert m["ev_basis"] == "c_R"
+    sel = m["selected"]
+    if len(sel):
+        expected = float((sel["r_multiple"] - sel["c_R"]).mean())
+        assert m["ev_net"] == pytest.approx(expected, abs=1e-9)
+
+
+def test_ev_on_c_r_cash_when_present(eh) -> None:
+    df = make_predictions(with_c_r_cash=True)
+    assert "c_R_cash" in df.columns
+    m = eh.judge_metrics(df, protocol="forced_k")
+    assert m["ev_basis"] == "c_R_cash"
+    sel = m["selected"]
+    if len(sel):
+        expected = float((sel["r_multiple"] - sel["c_R_cash"]).mean())
+        assert m["ev_net"] == pytest.approx(expected, abs=1e-9)
+
+
+def test_random_control_20_seeds(eh, preds) -> None:
+    m = eh.judge_metrics(preds, protocol="threshold")
+    assert len(m["random"]["seeds"]) == 20
+    # deterministic: repeat gives byte-identical control
+    m2 = eh.judge_metrics(preds, protocol="threshold")
+    assert [s["precision"] for s in m["random"]["seeds"]] == \
+        [s["precision"] for s in m2["random"]["seeds"]]
+    assert m["random"]["mean"] == pytest.approx(m2["random"]["mean"])
+    assert list(eh.DEFAULT_RANDOM_SEEDS) == list(
+        dict.fromkeys(eh.DEFAULT_RANDOM_SEEDS))  # unique
+    assert max(eh.DEFAULT_RANDOM_SEEDS) < 100  # small fixed primes
+
+
+def test_per_seed_empty_when_absent(eh, preds) -> None:
+    m = eh.judge_metrics(preds, protocol="threshold")
+    assert m["per_seed"] == []
+
+
+def test_per_seed_computed_when_present(eh, preds) -> None:
+    df = preds.copy()
+    df["p_seed_10"] = pd.to_numeric(preds["p_raw"]) * 0.9
+    df["p_seed_3"] = pd.to_numeric(preds["p_calibrated"]) * 1.1
+    # keep scores in unit range for _aupr robustness
+    df["p_seed_3"] = df["p_seed_3"].clip(0.0, 1.0)
+    df["p_seed_10"] = df["p_seed_10"].clip(0.0, 1.0)
+    m = eh.judge_metrics(df, protocol="threshold")
+    # columns are sorted by seed int -> [p_seed_3, p_seed_10]
+    assert [r["seed"] for r in m["per_seed"]] == [3, 10]
+    assert all({"seed", "n_selected", "precision", "n_hits", "auc_pr"}
+               <= set(r) for r in m["per_seed"])
+    assert eh._per_seed_columns(df) == ["p_seed_3", "p_seed_10"]
 
 
 def test_curve_monotonic_shape(eh, preds) -> None:
     m = eh.judge_metrics(preds)
     assert set(m["curve"]) == {"10/mo (k)", "20/mo", "40/mo"}
-    k10 = m["n_selected_requested"]
-    # at higher selectivity you select more rows -> more info, precision may
-    # drift either way, but every curve value must be a valid precision
     for v in m["curve"].values():
         assert v is None or 0.0 <= v <= 1.0
 
 
 def test_score_col_threaded(eh, preds) -> None:
     """score_col must change both the ranking AND the reported auc_pr basis."""
-    m_raw = eh.judge_metrics(preds, score_col="p_raw")
-    m_cal = eh.judge_metrics(preds, score_col="p_calibrated")
+    m_raw = eh.judge_metrics(preds, score_col="p_raw", protocol="threshold")
+    m_cal = eh.judge_metrics(preds, score_col="p_calibrated",
+                             protocol="threshold")
     assert m_raw["auc_pr"] != m_cal["auc_pr"] or m_raw != m_cal
     # always_long / random are population-level and score-independent
     assert m_raw["always_long"]["precision"] == \
         pytest.approx(m_cal["always_long"]["precision"])
-    assert m_raw["random"]["mean"] == pytest.approx(m_cal["random"]["mean"])
     # default score is p_raw (matches E1 report PR-AUC basis)
     assert eh.DEFAULT_SCORE_COL == "p_raw"
-    m_def = eh.judge_metrics(preds)
+    m_def = eh.judge_metrics(preds, protocol="threshold")
     assert m_def["auc_pr"] == pytest.approx(m_raw["auc_pr"])
 
 
@@ -238,8 +347,20 @@ def test_ev_net_finite(eh, preds) -> None:
 
 
 # ---------------------------------------------------------------------------
-# CLI smoke: writes eval-<run>-<segment>.json/.md, deterministic config hash
+# CLI smoke: reports, selected.parquet, config hash, byte determinism
 # ---------------------------------------------------------------------------
+
+
+def _cli_report(eh, tmp_path, run_id: str, out: Path) -> dict:
+    pred = tmp_path / "predictions.parquet"
+    make_predictions().to_parquet(pred, index=False)
+    rc = eh.main([
+        "--pred", str(pred), "--segment", "val",
+        "--run-id", run_id, "--out", str(out),
+    ])
+    assert rc == 0
+    return json.loads(
+        (out / f"eval-{run_id}-val.json").read_text(encoding="utf-8"))
 
 
 def test_cli_writes_reports_and_config_hash(eh, tmp_path) -> None:
@@ -248,12 +369,12 @@ def test_cli_writes_reports_and_config_hash(eh, tmp_path) -> None:
     out = tmp_path / "reports"
     rc = eh.main([
         "--pred", str(pred), "--segment", "val",
-        "--run-id", "RUN-20261202-testt3",
+        "--run-id", "RUN-20261203-w01t",
         "--out", str(out),
     ])
     assert rc == 0
-    jp = out / "eval-RUN-20261202-testt3-val.json"
-    mp = out / "eval-RUN-20261202-testt3-val.md"
+    jp = out / "eval-RUN-20261203-w01t-val.json"
+    mp = out / "eval-RUN-20261203-w01t-val.md"
     assert jp.is_file() and mp.is_file()
     rep = json.loads(jp.read_text(encoding="utf-8"))
     assert rep["segment"] == "val"
@@ -261,3 +382,61 @@ def test_cli_writes_reports_and_config_hash(eh, tmp_path) -> None:
                                         "test": 0}
     assert len(rep["config_hash"]) == 16
     assert rep["pred_sha256"]  # non-empty
+
+
+def test_cli_writes_selected_parquet(eh, tmp_path) -> None:
+    pred = tmp_path / "predictions.parquet"
+    make_predictions(with_c_r_cash=True).to_parquet(pred, index=False)
+    out = tmp_path / "reports"
+    rc = eh.main([
+        "--pred", str(pred), "--segment", "val",
+        "--run-id", "RUN-20261203-w01sel",
+        "--out", str(out),
+    ])
+    assert rc == 0
+    sel_path = out / "eval-RUN-20261203-w01sel-val-selected.parquet"
+    assert sel_path.is_file()
+    sel = pd.read_parquet(sel_path)
+    rep = json.loads(
+        (out / "eval-RUN-20261203-w01sel-val.json").read_text(encoding="utf-8"))
+    assert len(sel) == rep["n_selected"]
+    # schema: required cols + c_R_cash (present) + ev_row
+    for col in ["day", "contract_id", "score", "rank_within_day", "entered",
+                "y", "r_multiple", "c_R", "c_R_cash", "ev_row"]:
+        assert col in sel.columns
+    # ev_row matches the reported EV basis
+    expected = float((sel["r_multiple"] - sel["c_R_cash"]).mean())
+    assert rep["ev_basis"] == "c_R_cash"
+    assert rep["ev_net"] == pytest.approx(expected, abs=1e-9)
+    assert rep["selected_parquet_sha256"]
+
+
+def test_cli_byte_determinism(eh, tmp_path) -> None:
+    out1 = tmp_path / "r1"
+    out2 = tmp_path / "r2"
+    rep1 = _cli_report(eh, tmp_path, "W01-det-a", out1)
+    rep2 = _cli_report(eh, tmp_path, "W01-det-b", out2)
+    b1 = (out1 / "eval-W01-det-a-val.json").read_bytes()
+    b2 = (out2 / "eval-W01-det-b-val.json").read_bytes()
+    assert b1 == b2
+    assert hashlib.sha256(b1).hexdigest() == \
+        hashlib.sha256(b2).hexdigest()
+    assert rep1 == rep2
+
+
+def test_cli_forced_k_flag(eh, tmp_path) -> None:
+    pred = tmp_path / "predictions.parquet"
+    make_predictions().to_parquet(pred, index=False)
+    out = tmp_path / "reports"
+    rc = eh.main([
+        "--pred", str(pred), "--segment", "val",
+        "--run-id", "RUN-20261203-w01fk",
+        "--out", str(out), "--protocol", "forced_k",
+    ])
+    assert rc == 0
+    rep = json.loads(
+        (out / "eval-RUN-20261203-w01fk-val.json").read_text(encoding="utf-8"))
+    assert rep["protocol"] == "forced_k"
+    n = len(make_predictions())
+    assert rep["n_selected_requested"] == max(
+        1, int(round(eh.DEFAULT_SELECTIVITY * n)))

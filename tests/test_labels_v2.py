@@ -100,13 +100,14 @@ def scene_row(ohlc: dict[int, tuple[float, float, float, float]],
 
 def test_config_defaults_match_yaml() -> None:
     c = LabelsV2Config.from_yaml()
-    assert c.k_sl == 1.5 and c.k_tp == 3.0 and c.h_trading_days == 7
+    # ADR-0020 refreeze: k_sl=1.0 / k_tp=1.65 / H=30 (was 1.5/3.0/7, ADR-0015).
+    assert c.k_sl == 1.0 and c.k_tp == 1.65 and c.h_trading_days == 30
     assert c.entry_slippage_bps == 2.0 and c.gap_slippage_bps == 10.0
     assert c.atr_period == 14
     assert c.window_utc_min == ["15:45", "16:05"]
     assert c.split_fractions == [0.70, 0.15, 0.15]
     assert c.embargo_days == 5 and c.purge_horizon == "H"
-    assert c.purge_trading_days() == 7  # purge = H (frozen 1.5/3.0/H7)
+    assert c.purge_trading_days() == 30  # purge = H (frozen 1.0/1.65/H30)
 
 
 def test_config_rejects_bad_values() -> None:

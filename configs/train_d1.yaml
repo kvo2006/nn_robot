@@ -28,6 +28,16 @@ train_d1:
     - t1_day
     - entry
     - sl
+    # --- CORRIGENDUM 2026-12-03 (D2-prep found): F3 schema carries label-metadata
+    #   columns NOT in META_EXCLUDED_V2; these must never be features.
+    #   k_sl/k_tp/h are constants; tp/fill_price are decision-time price levels
+    #   (deterministic from entry+atr_pct+k_tp, no future info, but label metadata).
+    #   Original D1 run RUN-20261203-P5D1 included them; corrected run excludes.
+    - tp
+    - fill_price
+    - k_sl
+    - k_tp
+    - h
     - c_R
     - c_R_cash
     - cost_ok

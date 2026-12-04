@@ -23,7 +23,7 @@ import math
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 import numpy as np
 import pandas as pd
@@ -848,6 +848,126 @@ def run_sweep(
     return SweepReport(records=records, best=best, eligible_count=len(eligible))
 
 
+# ---------------------------------------------------------------------------
+# Label-geometry acceptance (W0.4)
+# ---------------------------------------------------------------------------
+#
+# Single source of truth for the label-geometry admissibility rule is
+# ``configs/label_geometry_acceptance.yaml`` (see ADR-0020 §2 for the active
+# profile and the pre-W0.4 inline rule kept as ``legacy_script``). The pure
+# :func:`acceptance` evaluates one *metrics record* (as produced by
+# ``scripts/recheck_geometry.py:metrics_for``) against a profile and returns
+# only the admissibility flag + failed criteria. Metrics are never recomputed
+# here; changing the profile changes only ``eligible``/``failed``.
+
+
+DEFAULT_LABEL_GEOMETRY_ACCEPTANCE_YAML = (
+    PROJECT_ROOT / "configs" / "label_geometry_acceptance.yaml"
+)
+
+# Module-level cache of the *default* YAML (tests may bypass it by passing an
+# explicit ``path`` to :func:`load_label_geometry_acceptance`).
+_GEOMETRY_ACCEPTANCE_CFG: dict[str, Any] | None = None
+
+
+def load_label_geometry_acceptance(
+    path: Path | str | None = None,
+) -> dict[str, Any]:
+    """Load the label-geometry acceptance config (single source of truth).
+
+    ``path`` overrides the default ``configs/label_geometry_acceptance.yaml``
+    (used by tests to prove thresholds are read from the YAML). Returns the
+    parsed map with top-level ``active_profile`` and ``profiles``.
+
+    Raises :class:`ValueError` on a malformed schema (missing ``profiles`` with
+    at least one entry and each entry carrying a ``criteria`` list).
+    """
+    global _GEOMETRY_ACCEPTANCE_CFG
+    import yaml  # local import (module otherwise avoids a top-level yaml dep)
+
+    if path is None:
+        if _GEOMETRY_ACCEPTANCE_CFG is not None:
+            return _GEOMETRY_ACCEPTANCE_CFG
+        path = DEFAULT_LABEL_GEOMETRY_ACCEPTANCE_YAML
+    cfg_path = Path(path)
+    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict) or not isinstance(raw.get("profiles"), dict) \
+            or not raw["profiles"]:
+        raise ValueError(
+            f"{cfg_path}: expected top-level 'profiles' with >= 1 entry")
+    for name, prof in raw["profiles"].items():
+        if not isinstance(prof, dict) or not isinstance(prof.get("criteria"), list):
+            raise ValueError(f"{cfg_path}: profile {name!r} needs a 'criteria' list")
+        for crit in prof["criteria"]:
+            if not isinstance(crit, dict) or "name" not in crit or "op" not in crit:
+                raise ValueError(f"{cfg_path}: profile {name!r} has a malformed criterion")
+    if path == DEFAULT_LABEL_GEOMETRY_ACCEPTANCE_YAML:
+        _GEOMETRY_ACCEPTANCE_CFG = raw
+    return raw
+
+
+def _criterion_pass(crit: dict[str, Any], point: Mapping[str, Any]) -> bool:
+    """Evaluate one YAML criterion against a metrics record (fail-closed)."""
+    op = crit["op"]
+    if op == "range":
+        v = point.get(crit["field"])
+        return v is not None and float(crit["low"]) <= float(v) <= float(crit["high"])
+    if op == "ge":
+        v = point.get(crit["field"])
+        return v is not None and float(v) >= float(crit["value"])
+    if op == "le":
+        v = point.get(crit["field"])
+        return v is not None and float(v) <= float(crit["value"])
+    if op == "spread":
+        lo, hi = point.get(crit["min_field"]), point.get(crit["max_field"])
+        return lo is not None and hi is not None \
+            and float(hi) - float(lo) <= float(crit["value"])
+    raise ValueError(f"unknown acceptance criterion op {op!r}")
+
+
+def acceptance(
+    point: Mapping[str, Any],
+    profile: str | Mapping[str, Any],
+    *,
+    config_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """Evaluate one geometry point against an acceptance profile.
+
+    Parameters
+    ----------
+    point : a metrics record as produced by ``recheck_geometry.metrics_for``
+        (must carry the fields referenced by the profile's criteria -- missing
+        fields fail their criterion fail-closed).
+    profile : either a profile *name* resolved from the acceptance YAML
+        (``"adr0020"`` or ``"legacy_script"``) or an inline profile dict
+        ``{"name": ..., "criteria": [...]}`` for tests/custom rules.
+    config_path : override the acceptance YAML (tests prove the rule is read
+        from the file).
+
+    Returns
+    -------
+    ``{"eligible": bool, "failed": [criterion names], "profile": name}``.
+    ``eligible`` is pure: it depends only on ``point``, the profile's criteria
+    and the YAML thresholds. Numbers are never recomputed in this function.
+    """
+    cfg = load_label_geometry_acceptance(config_path)
+    if isinstance(profile, str):
+        name = profile
+        prof = cfg["profiles"].get(profile)
+        if prof is None:
+            raise ValueError(
+                f"unknown acceptance profile {profile!r}; "
+                f"available: {sorted(cfg['profiles'])}")
+    else:
+        name = str(profile.get("name", "<inline>"))
+        prof = profile
+    failed = [
+        str(c["name"]) for c in prof["criteria"]
+        if not _criterion_pass(c, point)
+    ]
+    return {"eligible": len(failed) == 0, "failed": failed, "profile": name}
+
+
 __all__ = [
     "PROJECT_ROOT", "DEFAULT_LABELS_V2_YAML", "LABELS_V2_COLUMNS",
     "MAX_SEGMENT_FRACTION",
@@ -855,4 +975,6 @@ __all__ = [
     "label_daily_contract", "event_rate_table",
     "day_axis_split", "sweep_grid", "linear_b_net", "cost_model_b_net",
     "run_sweep",
+    "DEFAULT_LABEL_GEOMETRY_ACCEPTANCE_YAML",
+    "load_label_geometry_acceptance", "acceptance",
 ]

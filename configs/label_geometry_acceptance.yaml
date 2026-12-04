@@ -1,0 +1,84 @@
+# Единый контракт приёмки геометрии метки (W0.4).
+#
+# Единственный источник истины для правила допустимости (k_sl, ratio, H) точки
+# геометрии метки. Идемпотентное правило применяется к записи метрик
+# (`scripts/recheck_geometry.py` -> `metrics_for`) через чистую функцию
+# `acceptance(point, profile)` из `src/nn_robot/data/labels_v2.py`.
+#
+# До W0.4 правило существовало дважды: inline-блок в `recheck_geometry.py:305-310`
+# («legacy_script») и, с расходящимися значениями, ADR-0020 §2 («adr0020»).
+# Причина расхождения: отчёты RECHECK-{CORRIDOR,FINAL} считали eligible_count=0,
+# включая принятую точку 1.0/1.65/H30 — правило кода было строже и иной структуры.
+# W0.4 устраняет дубль: значения приёмки берутся только отсюда.
+#
+# Оба профиля оценены чистой функцией на **одной и той же** записи метрик:
+# числа (base/b_net/c_R/timeout/hold/throughput) не пересчитываются; смена
+# профиля меняет только флаг допустимости и список невыполненных критериев.
+
+# Активный профиль: решение ADR-0020 §2 (принято 2026-12-03). Именно его
+# значения используются для всей последующей работы (W0.2 канон, W1/W2).
+active_profile: adr0020
+
+profiles:
+  # ---------------------------------------------------------------------------
+  adr0020:
+    # Источник: ADR-0020 «Решение», пункт 2 (значения ровно как в ADR-0020 §2).
+    source: "ADR-0020 §2 (принято 2026-12-03)"
+    criteria:
+      # база p(y=1) на cost-ok train+val в диапазоне 0.33 … 0.50.
+      - {name: base,    field: base_cost_ok,  op: range, low: 0.33, high: 0.50,
+         desc: "base_cost_ok in [0.33, 0.50] (ADR-0020 §2: база p(y=1) на cost-ok train+val)"}
+      # b_net = k_tp/k_sl − c_R_median >= 1.50 (алгебра 9%/квартал при p=0.70).
+      - {name: b_net,   field: b_net,         op: ge, value: 1.50,
+         desc: "b_net >= 1.50 (ADR-0020 §2: k_tp/k_sl − c_R_median)"}
+      # c_R_median <= 0.07.
+      - {name: c_R,     field: c_R_median,    op: le, value: 0.07,
+         desc: "c_R_median <= 0.07 (ADR-0020 §2)"}
+      # cost_ok >= 0.65 (фильтр c_R <= 0.10 не ослабляется).
+      - {name: cost_ok, field: cost_ok_share, op: ge, value: 0.65,
+         desc: "cost_ok_share >= 0.65 (ADR-0020 §2: cost_ok >= 0.65)"}
+      # timeout <= 0.10 (hit не должен измеряться на неразрешённых исходах).
+      - {name: timeout,   field: timeout_share, op: le, value: 0.10,
+         desc: "timeout_share <= 0.10 (ADR-0020 §2)"}
+      # средний hold <= 6.5 торговых дней.
+      - {name: hold,    field: avg_holding_days, op: le, value: 6.5,
+         desc: "avg_holding_days <= 6.5 торг. дней (ADR-0020 §2)"}
+      # throughput = 3 / (hold/21) >= 8 сделок/мес (иначе n>=100 в test недостижим).
+      - {name: throughput, field: throughput_cap_per_month, op: ge, value: 8.0,
+         desc: "throughput_cap_per_month >= 8 сделок/мес (ADR-0020 §2: 3/(hold/21))"}
+      # база по каждому году >= 0.28 (записывается как минимум по годам; отсутствие
+      # года с метрикой = невыполнение).
+      - {name: year_base, field: year_base_min, op: ge, value: 0.28,
+         desc: "year_base_min >= 0.28 (ADR-0020 §2: база по каждому году)"}
+    # ПРИМЕЧАНИЕ: критерий «≥ 8 семейств сайзятся при 250 тыс. ₽ и риске 0.4 %»
+    # (ADR-0020 §2, пункт 2) — отдельная sizing-проверка вне набора метрик
+    # `recheck_geometry` (см. sizing по 16 семействам, ADR-0020 «Последствия» и
+    # ADR-0017 D6). Для выбранной точки 1.0/1.65/H30 она выполнена один раз при
+    # принятии ADR-0020; per-point величиной recheck-записи не является, поэтому
+    # в критерии `acceptance` на запись метрик не входит.
+
+  # ---------------------------------------------------------------------------
+  legacy_script:
+    # Источник: inline-блок `scripts/recheck_geometry.py:305-310` (до W0.4),
+    # сохранён для воспроизведения исторических отчётов RECHECK-{QUICK,CORRIDOR,FINAL}.
+    source: "scripts/recheck_geometry.py:305-310 (inline, до W0.4)"
+    criteria:
+      - {name: base,    field: base_cost_ok,  op: range, low: 0.33, high: 0.50,
+         desc: "0.33 <= base_cost_ok <= 0.50"}
+      - {name: b_net,   field: b_net,         op: ge, value: 1.45,
+         desc: "b_net >= 1.45"}
+      - {name: c_R,     field: c_R_median,    op: le, value: 0.07,
+         desc: "c_R_median <= 0.07"}
+      - {name: cost_ok, field: cost_ok_share, op: ge, value: 0.70,
+         desc: "cost_ok_share >= 0.70"}
+      - {name: timeout, field: timeout_share, op: le, value: 0.15,
+         desc: "timeout_share <= 0.15"}
+      - {name: hold,    field: avg_holding_days, op: le, value: 8.0,
+         desc: "avg_holding_days <= 8.0"}
+      - {name: throughput, field: throughput_cap_per_month, op: ge, value: 8.0,
+         desc: "throughput_cap_per_month >= 8.0"}
+      # year_spread: (year_base_max − year_base_min) <= 0.10; оба поля обязаны
+      # присутствовать (год без метрики = невыполнение).
+      - {name: year_spread, op: spread,
+         min_field: year_base_min, max_field: year_base_max, value: 0.10,
+         desc: "(year_base_max - year_base_min) <= 0.10"}

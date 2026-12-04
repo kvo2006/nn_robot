@@ -1,0 +1,1969 @@
+{
+  "active_profile": "adr0020",
+  "sources": {
+    "a_runs": [
+      "RECHECK-FINAL-A",
+      "RECHECK-CORRIDOR-A"
+    ],
+    "frozen": [
+      "RECHECK-FINAL",
+      "RECHECK-CORRIDOR"
+    ]
+  },
+  "numeric_crosscheck_fields": [
+    "k_sl",
+    "ratio",
+    "k_tp",
+    "h",
+    "n_tv",
+    "n_cost_ok",
+    "base_all",
+    "base_cost_ok",
+    "timeout_share",
+    "sl_share",
+    "avg_holding_days",
+    "c_R_median",
+    "cost_ok_share",
+    "b_net",
+    "ev_at_p070",
+    "required_lift_cost_ok",
+    "required_lift_all",
+    "year_base_min",
+    "year_base_max",
+    "capacity_per_month",
+    "throughput_cap_per_month"
+  ],
+  "numeric_mismatches": [],
+  "legacy_reproduces_frozen": {
+    "points": 66,
+    "mismatches": 0,
+    "details": []
+  },
+  "total_points": 66,
+  "eligible_count": {
+    "adr0020": 6,
+    "legacy_script": 0
+  },
+  "chosen_point_1_0_1_65_H30": {
+    "adr0020": {
+      "eligible": true,
+      "failed": [],
+      "profile": "adr0020"
+    },
+    "legacy_script": {
+      "eligible": false,
+      "failed": [
+        "cost_ok",
+        "year_spread"
+      ],
+      "profile": "legacy_script"
+    }
+  },
+  "rows": [
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 11436,
+      "base": 0.415792,
+      "b_net": 1.499705,
+      "cost_ok": 0.887957,
+      "hold": 9.856,
+      "throughput": 6.39,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 10324,
+      "base": 0.414374,
+      "b_net": 1.492447,
+      "cost_ok": 0.801615,
+      "hold": 7.643,
+      "throughput": 8.24,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.6,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 11436,
+      "base": 0.40696,
+      "b_net": 1.549705,
+      "cost_ok": 0.887957,
+      "hold": 10.078,
+      "throughput": 6.25,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.6,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 10324,
+      "base": 0.406528,
+      "b_net": 1.542447,
+      "cost_ok": 0.801615,
+      "hold": 7.823,
+      "throughput": 8.05,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.65,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 10324,
+      "base": 0.400039,
+      "b_net": 1.592447,
+      "cost_ok": 0.801615,
+      "hold": 7.981,
+      "throughput": 7.89,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.65,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 11436,
+      "base": 0.398216,
+      "b_net": 1.599705,
+      "cost_ok": 0.887957,
+      "hold": 10.297,
+      "throughput": 6.12,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 8651,
+      "base": 0.392787,
+      "b_net": 1.484888,
+      "cost_ok": 0.671714,
+      "hold": 5.5,
+      "throughput": 11.46,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 13544,
+      "base": 0.387183,
+      "b_net": 1.492765,
+      "cost_ok": 0.807103,
+      "hold": 7.129,
+      "throughput": 8.84,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.6,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 8651,
+      "base": 0.385158,
+      "b_net": 1.534888,
+      "cost_ok": 0.671714,
+      "hold": 5.635,
+      "throughput": 11.18,
+      "adr0020": {
+        "eligible": true,
+        "failed": [],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 11469,
+      "base": 0.383643,
+      "b_net": 1.484697,
+      "cost_ok": 0.683452,
+      "hold": 5.226,
+      "throughput": 12.05,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.65,
+      "h": 30,
+      "grid": "final",
+      "n_cost_ok": 8651,
+      "base": 0.379147,
+      "b_net": 1.584888,
+      "cost_ok": 0.671714,
+      "hold": 5.782,
+      "throughput": 10.9,
+      "adr0020": {
+        "eligible": true,
+        "failed": [],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.6,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 13544,
+      "base": 0.378249,
+      "b_net": 1.542765,
+      "cost_ok": 0.807103,
+      "hold": 7.266,
+      "throughput": 8.67,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.6,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 11469,
+      "base": 0.375708,
+      "b_net": 1.534697,
+      "cost_ok": 0.683452,
+      "hold": 5.343,
+      "throughput": 11.79,
+      "adr0020": {
+        "eligible": true,
+        "failed": [],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.65,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 13544,
+      "base": 0.370201,
+      "b_net": 1.592765,
+      "cost_ok": 0.807103,
+      "hold": 7.396,
+      "throughput": 8.52,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 14986,
+      "base": 0.369745,
+      "b_net": 1.499999,
+      "cost_ok": 0.893034,
+      "hold": 8.905,
+      "throughput": 7.07,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout",
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.65,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 11469,
+      "base": 0.36882,
+      "b_net": 1.584697,
+      "cost_ok": 0.683452,
+      "hold": 5.463,
+      "throughput": 11.53,
+      "adr0020": {
+        "eligible": true,
+        "failed": [],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.6,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 14986,
+      "base": 0.359736,
+      "b_net": 1.549999,
+      "cost_ok": 0.893034,
+      "hold": 9.067,
+      "throughput": 6.95,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.65,
+      "h": 20,
+      "grid": "final",
+      "n_cost_ok": 14986,
+      "base": 0.349126,
+      "b_net": 1.599999,
+      "cost_ok": 0.893034,
+      "hold": 9.228,
+      "throughput": 6.83,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.45,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 11436,
+      "base": 0.435205,
+      "b_net": 1.399705,
+      "cost_ok": 0.887957,
+      "hold": 9.381,
+      "throughput": 6.72,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.45,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 10324,
+      "base": 0.429,
+      "b_net": 1.392447,
+      "cost_ok": 0.801615,
+      "hold": 7.302,
+      "throughput": 8.63,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 11436,
+      "base": 0.415792,
+      "b_net": 1.499705,
+      "cost_ok": 0.887957,
+      "hold": 9.856,
+      "throughput": 6.39,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 10324,
+      "base": 0.414374,
+      "b_net": 1.492447,
+      "cost_ok": 0.801615,
+      "hold": 7.643,
+      "throughput": 8.24,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.45,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 8651,
+      "base": 0.408739,
+      "b_net": 1.384888,
+      "cost_ok": 0.671714,
+      "hold": 5.206,
+      "throughput": 12.1,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.45,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 13544,
+      "base": 0.404755,
+      "b_net": 1.392765,
+      "cost_ok": 0.807103,
+      "hold": 6.829,
+      "throughput": 9.23,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.45,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 11469,
+      "base": 0.401517,
+      "b_net": 1.384697,
+      "cost_ok": 0.683452,
+      "hold": 4.975,
+      "throughput": 12.66,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.45,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 5649,
+      "base": 0.400248,
+      "b_net": 1.376758,
+      "cost_ok": 0.438621,
+      "hold": 3.492,
+      "throughput": 18.04,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.45,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 7493,
+      "base": 0.395302,
+      "b_net": 1.37657,
+      "cost_ok": 0.446517,
+      "hold": 3.4,
+      "throughput": 18.53,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 8651,
+      "base": 0.392787,
+      "b_net": 1.484888,
+      "cost_ok": 0.671714,
+      "hold": 5.5,
+      "throughput": 11.46,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.7,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 10324,
+      "base": 0.392774,
+      "b_net": 1.642447,
+      "cost_ok": 0.801615,
+      "hold": 8.154,
+      "throughput": 7.73,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.45,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 14986,
+      "base": 0.392099,
+      "b_net": 1.399999,
+      "cost_ok": 0.893034,
+      "hold": 8.562,
+      "throughput": 7.36,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout",
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.7,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 11436,
+      "base": 0.391308,
+      "b_net": 1.649705,
+      "cost_ok": 0.887957,
+      "hold": 10.499,
+      "throughput": 6.0,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.45,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 8753,
+      "base": 0.390723,
+      "b_net": 1.37624,
+      "cost_ok": 0.453805,
+      "hold": 3.315,
+      "throughput": 19.01,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.45,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 13336,
+      "base": 0.387672,
+      "b_net": 1.384767,
+      "cost_ok": 0.691414,
+      "hold": 4.756,
+      "throughput": 13.25,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 13544,
+      "base": 0.387183,
+      "b_net": 1.492765,
+      "cost_ok": 0.807103,
+      "hold": 7.129,
+      "throughput": 8.84,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.55,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 5649,
+      "base": 0.385732,
+      "b_net": 1.476758,
+      "cost_ok": 0.438621,
+      "hold": 3.658,
+      "throughput": 17.22,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 11469,
+      "base": 0.383643,
+      "b_net": 1.484697,
+      "cost_ok": 0.683452,
+      "hold": 5.226,
+      "throughput": 12.05,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 7493,
+      "base": 0.381423,
+      "b_net": 1.47657,
+      "cost_ok": 0.446517,
+      "hold": 3.564,
+      "throughput": 17.68,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.55,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 8753,
+      "base": 0.375643,
+      "b_net": 1.47624,
+      "cost_ok": 0.453805,
+      "hold": 3.468,
+      "throughput": 18.17,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.7,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 8651,
+      "base": 0.371749,
+      "b_net": 1.634888,
+      "cost_ok": 0.671714,
+      "hold": 5.926,
+      "throughput": 10.63,
+      "adr0020": {
+        "eligible": true,
+        "failed": [],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 14986,
+      "base": 0.369745,
+      "b_net": 1.499999,
+      "cost_ok": 0.893034,
+      "hold": 8.905,
+      "throughput": 7.07,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout",
+          "hold",
+          "throughput"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.45,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 15654,
+      "base": 0.368788,
+      "b_net": 1.393243,
+      "cost_ok": 0.811593,
+      "hold": 6.267,
+      "throughput": 10.05,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.55,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 13336,
+      "base": 0.367951,
+      "b_net": 1.484767,
+      "cost_ok": 0.691414,
+      "hold": 4.97,
+      "throughput": 12.68,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.9,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 10324,
+      "base": 0.365072,
+      "b_net": 1.842447,
+      "cost_ok": 0.801615,
+      "hold": 8.826,
+      "throughput": 7.14,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.7,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 5649,
+      "base": 0.362188,
+      "b_net": 1.626758,
+      "cost_ok": 0.438621,
+      "hold": 3.943,
+      "throughput": 15.98,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.7,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 13544,
+      "base": 0.361341,
+      "b_net": 1.642765,
+      "cost_ok": 0.807103,
+      "hold": 7.538,
+      "throughput": 8.36,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.7,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 11469,
+      "base": 0.361147,
+      "b_net": 1.634697,
+      "cost_ok": 0.683452,
+      "hold": 5.586,
+      "throughput": 11.28,
+      "adr0020": {
+        "eligible": true,
+        "failed": [],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.9,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 11436,
+      "base": 0.358517,
+      "b_net": 1.849705,
+      "cost_ok": 0.887957,
+      "hold": 11.284,
+      "throughput": 5.58,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.7,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 7493,
+      "base": 0.3574,
+      "b_net": 1.62657,
+      "cost_ok": 0.446517,
+      "hold": 3.838,
+      "throughput": 16.42,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.7,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 8753,
+      "base": 0.349937,
+      "b_net": 1.62624,
+      "cost_ok": 0.453805,
+      "hold": 3.724,
+      "throughput": 16.92,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.9,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 8651,
+      "base": 0.348746,
+      "b_net": 1.834888,
+      "cost_ok": 0.671714,
+      "hold": 6.419,
+      "throughput": 9.82,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.55,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 15654,
+      "base": 0.34809,
+      "b_net": 1.493243,
+      "cost_ok": 0.811593,
+      "hold": 6.493,
+      "throughput": 9.7,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.7,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 13336,
+      "base": 0.342082,
+      "b_net": 1.634767,
+      "cost_ok": 0.691414,
+      "hold": 5.262,
+      "throughput": 11.97,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.45,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 17270,
+      "base": 0.339548,
+      "b_net": 1.400316,
+      "cost_ok": 0.895375,
+      "hold": 7.59,
+      "throughput": 8.3,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout",
+          "hold",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "b_net",
+          "timeout",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.7,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 14986,
+      "base": 0.338316,
+      "b_net": 1.649999,
+      "cost_ok": 0.893034,
+      "hold": 9.375,
+      "throughput": 6.72,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.9,
+      "h": 30,
+      "grid": "corridor",
+      "n_cost_ok": 5649,
+      "base": 0.336874,
+      "b_net": 1.826758,
+      "cost_ok": 0.438621,
+      "hold": 4.291,
+      "throughput": 14.68,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.9,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 11469,
+      "base": 0.335164,
+      "b_net": 1.834697,
+      "cost_ok": 0.683452,
+      "hold": 6.025,
+      "throughput": 10.46,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.9,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 7493,
+      "base": 0.332711,
+      "b_net": 1.82657,
+      "cost_ok": 0.446517,
+      "hold": 4.143,
+      "throughput": 15.21,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.9,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 13544,
+      "base": 0.328706,
+      "b_net": 1.842765,
+      "cost_ok": 0.807103,
+      "hold": 8.034,
+      "throughput": 7.84,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 0.75,
+      "ratio": 1.9,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 8753,
+      "base": 0.323089,
+      "b_net": 1.82624,
+      "cost_ok": 0.453805,
+      "hold": 3.997,
+      "throughput": 15.76,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "c_R",
+          "cost_ok",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "c_R",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.7,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 15654,
+      "base": 0.318385,
+      "b_net": 1.643243,
+      "cost_ok": 0.811593,
+      "hold": 6.793,
+      "throughput": 9.27,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 17270,
+      "base": 0.314881,
+      "b_net": 1.500316,
+      "cost_ok": 0.895375,
+      "hold": 7.825,
+      "throughput": 8.05,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.0,
+      "ratio": 1.9,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 13336,
+      "base": 0.310738,
+      "b_net": 1.834767,
+      "cost_ok": 0.691414,
+      "hold": 5.609,
+      "throughput": 11.23,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "cost_ok",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.9,
+      "h": 20,
+      "grid": "corridor",
+      "n_cost_ok": 14986,
+      "base": 0.301348,
+      "b_net": 1.849999,
+      "cost_ok": 0.893034,
+      "hold": 9.903,
+      "throughput": 6.36,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.25,
+      "ratio": 1.9,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 15654,
+      "base": 0.281014,
+      "b_net": 1.843243,
+      "cost_ok": 0.811593,
+      "hold": 7.146,
+      "throughput": 8.82,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.7,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 17270,
+      "base": 0.279792,
+      "b_net": 1.650316,
+      "cost_ok": 0.895375,
+      "hold": 8.138,
+      "throughput": 7.74,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.9,
+      "h": 14,
+      "grid": "corridor",
+      "n_cost_ok": 17270,
+      "base": 0.242038,
+      "b_net": 1.850316,
+      "cost_ok": 0.895375,
+      "hold": 8.461,
+      "throughput": 7.45,
+      "adr0020": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ],
+        "profile": "adr0020"
+      },
+      "legacy_script": {
+        "eligible": false,
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_spread"
+        ],
+        "profile": "legacy_script"
+      }
+    }
+  ]
+}

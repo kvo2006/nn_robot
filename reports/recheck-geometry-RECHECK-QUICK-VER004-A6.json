@@ -1,0 +1,335 @@
+{
+  "run_id": "RECHECK-QUICK-VER004-A6",
+  "grid": "quick",
+  "side": "long",
+  "population": 23890,
+  "hmax": 30,
+  "replicator_validation": {
+    "rows": 23890,
+    "barrier_mismatch": 0,
+    "y_mismatch": 0,
+    "r_mismatch": 0,
+    "base_rescan": 0.109125,
+    "base_frozen": 0.109125,
+    "timeout_rescan": 0.534366,
+    "labeler_crosscheck": [
+      {
+        "contract": "AFH0",
+        "n": 51,
+        "y_mismatch": 0,
+        "barrier_mismatch": 0,
+        "r_max_abs_diff": 0.0
+      },
+      {
+        "contract": "BRF5",
+        "n": 14,
+        "y_mismatch": 0,
+        "barrier_mismatch": 0,
+        "r_max_abs_diff": 0.0
+      },
+      {
+        "contract": "BRM4",
+        "n": 13,
+        "y_mismatch": 0,
+        "barrier_mismatch": 0,
+        "r_max_abs_diff": 0.0
+      },
+      {
+        "contract": "BRX1",
+        "n": 13,
+        "y_mismatch": 0,
+        "barrier_mismatch": 0,
+        "r_max_abs_diff": 0.0
+      },
+      {
+        "contract": "EUH3",
+        "n": 54,
+        "y_mismatch": 0,
+        "barrier_mismatch": 0,
+        "r_max_abs_diff": 0.0
+      },
+      {
+        "contract": "GDM0",
+        "n": 54,
+        "y_mismatch": 0,
+        "barrier_mismatch": 0,
+        "r_max_abs_diff": 0.0
+      }
+    ]
+  },
+  "cost_mirror_validation": {
+    "n": 200,
+    "max_abs_diff": 0.0
+  },
+  "frozen_combo": {
+    "k_sl": 1.5,
+    "k_tp": 3.0,
+    "h": 7
+  },
+  "eligible_count": 0,
+  "results": [
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "k_tp": 2.325,
+      "h": 14,
+      "n_tv": 19288,
+      "n_cost_ok": 17270,
+      "base_all": 0.314652,
+      "base_cost_ok": 0.314881,
+      "timeout_share": 0.225188,
+      "sl_share": 0.459931,
+      "avg_holding_days": 7.825,
+      "c_R_median": 0.049684,
+      "cost_ok_share": 0.895375,
+      "b_net": 1.500316,
+      "ev_at_p070": 0.750221,
+      "required_lift_cost_ok": 2.2231,
+      "required_lift_all": 2.2247,
+      "year_base_min": 0.252539,
+      "year_base_max": 0.370958,
+      "capacity_per_month": 215.7,
+      "throughput_cap_per_month": 8.05,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 2.0,
+      "ratio": 1.55,
+      "k_tp": 3.1,
+      "h": 14,
+      "n_tv": 19288,
+      "n_cost_ok": 18730,
+      "base_all": 0.225373,
+      "base_cost_ok": 0.226054,
+      "timeout_share": 0.410785,
+      "sl_share": 0.363161,
+      "avg_holding_days": 9.917,
+      "c_R_median": 0.038857,
+      "cost_ok_share": 0.97107,
+      "b_net": 1.511143,
+      "ev_at_p070": 0.7578,
+      "required_lift_cost_ok": 3.0966,
+      "required_lift_all": 3.106,
+      "year_base_min": 0.179426,
+      "year_base_max": 0.268714,
+      "capacity_per_month": 234.0,
+      "throughput_cap_per_month": 6.35,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 2.0,
+      "k_tp": 3.0,
+      "h": 14,
+      "n_tv": 19288,
+      "n_cost_ok": 17270,
+      "base_all": 0.224492,
+      "base_cost_ok": 0.224204,
+      "timeout_share": 0.304169,
+      "sl_share": 0.471627,
+      "avg_holding_days": 8.598,
+      "c_R_median": 0.049684,
+      "cost_ok_share": 0.895375,
+      "b_net": 1.950316,
+      "ev_at_p070": 1.065221,
+      "required_lift_cost_ok": 3.1222,
+      "required_lift_all": 3.1182,
+      "year_base_min": 0.176182,
+      "year_base_max": 0.293945,
+      "capacity_per_month": 215.7,
+      "throughput_cap_per_month": 7.33,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 1.55,
+      "k_tp": 2.325,
+      "h": 7,
+      "n_tv": 19928,
+      "n_cost_ok": 17859,
+      "base_all": 0.184866,
+      "base_cost_ok": 0.183997,
+      "timeout_share": 0.474663,
+      "sl_share": 0.341341,
+      "avg_holding_days": 5.366,
+      "c_R_median": 0.049562,
+      "cost_ok_share": 0.896176,
+      "b_net": 1.500438,
+      "ev_at_p070": 0.750306,
+      "required_lift_cost_ok": 3.8044,
+      "required_lift_all": 3.7865,
+      "year_base_min": 0.145189,
+      "year_base_max": 0.223409,
+      "capacity_per_month": 223.1,
+      "throughput_cap_per_month": 11.74,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 2.0,
+      "ratio": 2.0,
+      "k_tp": 4.0,
+      "h": 14,
+      "n_tv": 19288,
+      "n_cost_ok": 18730,
+      "base_all": 0.139983,
+      "base_cost_ok": 0.140149,
+      "timeout_share": 0.491885,
+      "sl_share": 0.367966,
+      "avg_holding_days": 10.507,
+      "c_R_median": 0.038857,
+      "cost_ok_share": 0.97107,
+      "b_net": 1.961143,
+      "ev_at_p070": 1.0728,
+      "required_lift_cost_ok": 4.9947,
+      "required_lift_all": 5.0006,
+      "year_base_min": 0.107656,
+      "year_base_max": 0.180422,
+      "capacity_per_month": 234.0,
+      "throughput_cap_per_month": 6.0,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "hold",
+          "throughput",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 1.5,
+      "ratio": 2.0,
+      "k_tp": 3.0,
+      "h": 7,
+      "n_tv": 19928,
+      "n_cost_ok": 17859,
+      "base_all": 0.112003,
+      "base_cost_ok": 0.110924,
+      "timeout_share": 0.544767,
+      "sl_share": 0.344308,
+      "avg_holding_days": 5.593,
+      "c_R_median": 0.049562,
+      "cost_ok_share": 0.896176,
+      "b_net": 1.950438,
+      "ev_at_p070": 1.065306,
+      "required_lift_cost_ok": 6.3106,
+      "required_lift_all": 6.2498,
+      "year_base_min": 0.082965,
+      "year_base_max": 0.13963,
+      "capacity_per_month": 223.1,
+      "throughput_cap_per_month": 11.26,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 2.0,
+      "ratio": 1.55,
+      "k_tp": 3.1,
+      "h": 7,
+      "n_tv": 19928,
+      "n_cost_ok": 19353,
+      "base_all": 0.106032,
+      "base_cost_ok": 0.105772,
+      "timeout_share": 0.66181,
+      "sl_share": 0.232419,
+      "avg_holding_days": 6.105,
+      "c_R_median": 0.038689,
+      "cost_ok_share": 0.971146,
+      "b_net": 1.511311,
+      "ev_at_p070": 0.757918,
+      "required_lift_cost_ok": 6.618,
+      "required_lift_all": 6.6018,
+      "year_base_min": 0.079655,
+      "year_base_max": 0.142174,
+      "capacity_per_month": 241.7,
+      "throughput_cap_per_month": 10.32,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "year_base"
+        ]
+      }
+    },
+    {
+      "k_sl": 2.0,
+      "ratio": 2.0,
+      "k_tp": 4.0,
+      "h": 7,
+      "n_tv": 19928,
+      "n_cost_ok": 19353,
+      "base_all": 0.055701,
+      "base_cost_ok": 0.054979,
+      "timeout_share": 0.711673,
+      "sl_share": 0.233349,
+      "avg_holding_days": 6.23,
+      "c_R_median": 0.038689,
+      "cost_ok_share": 0.971146,
+      "b_net": 1.961311,
+      "ev_at_p070": 1.072918,
+      "required_lift_cost_ok": 12.7322,
+      "required_lift_all": 12.5672,
+      "year_base_min": 0.039193,
+      "year_base_max": 0.078455,
+      "capacity_per_month": 241.7,
+      "throughput_cap_per_month": 10.11,
+      "eligible": false,
+      "acceptance": {
+        "rule": "adr0020",
+        "failed": [
+          "base",
+          "timeout",
+          "year_base"
+        ]
+      }
+    }
+  ]
+}

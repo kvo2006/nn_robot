@@ -3,7 +3,7 @@
   "model": "tcn",
   "version": "W2tcn/smoke",
   "smoke": true,
-  "git_sha": "31f43e78e4679656a21ea6b45cf4f916ce9c2b87",
+  "git_sha": "7654753ad59a452d05c2751c609665150d99de70",
   "config_sha256": "57e2541a26494060faba36c7e0616480510343425b391f8119e990dbfea04c70",
   "code_sha256": "30511f4ffcc832c471c77cf4623c7babe3ad236b027264a68300326c89988ed5",
   "mode": "real-F4 slice / CPU / 1 training step",

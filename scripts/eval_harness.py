@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import math
 from pathlib import Path
 from typing import Any, Sequence
@@ -56,6 +57,7 @@ DEFAULT_RANDOM_SEEDS = (           # 20 fixed seeds for random@rate control
 )
 TRADING_DAYS_PER_YEAR = 252
 TRADING_DAYS_PER_MONTH = 21        # ~21 trading days / month for rate@day basis
+CLUSTER_FALLBACK = "UNKNOWN"       # contract_id that maps to no family prefix
 DEFAULT_SCORE_COL = "p_raw"        # ranking score; == E1 report PR-AUC basis
 DEFAULT_PROTOCOL = "threshold"     # abstention allowed; rate capped at max_rate
 DEFAULT_MAX_TRADES_PER_MONTH = 10.0  # ADR-0016/ADR-0017 <= 10 new trades/month
@@ -103,6 +105,40 @@ def rank_within_day(
         .astype(int)
     )
     return out
+
+
+def cluster_from_contract(
+    contract_ids: pd.Series,
+    *,
+    exact: dict[str, str] | None = None,
+    prefix_map: dict[str, str] | None = None,
+    fallback: str = CLUSTER_FALLBACK,
+) -> pd.Series:
+    """Map ``contract_id`` -> portfolio cluster (family).
+
+    Resolution order: exact ``secid`` lookup first (handles families whose
+    secid prefix differs from the family name, e.g. ``MA*`` secids whose family
+    is ``MMI``), then the longest ``prefix_map`` key the code starts with
+    (covers future/unlisted contracts), then ``fallback``.
+
+    This fixes the degenerate-cluster artifact (VER-20261204-001 MED): a
+    constant ``cluster`` column collapses the ``<=1 per cluster`` portfolio rule
+    into a global 1-position cap regardless of ``max_positions``. Re-clustering
+    by family gives the judge the real risk granularity. Pure.
+    """
+    exact = exact or {}
+    prefix_map = prefix_map or {}
+    prefixes = sorted(prefix_map, key=len, reverse=True)
+    out: list[str] = []
+    for code in contract_ids.astype(str):
+        fam = exact.get(code)
+        if fam is None:
+            for pr in prefixes:
+                if code.startswith(pr):
+                    fam = prefix_map[pr]
+                    break
+        out.append(fam if fam is not None else str(fallback))
+    return pd.Series(out, index=contract_ids.index, dtype=object)
 
 
 def apply_limits(
@@ -259,6 +295,20 @@ def judge_metrics(
     protocol = str(protocol)
     assert protocol in ("threshold", "forced_k"), protocol
 
+    # Degenerate-cluster guard (VER-20261204-001 MED): a constant cluster
+    # column collapses the <=1-per-cluster rule into a global 1-position cap.
+    # We surface it (never silently re-cluster); the CLI re-clusters via
+    # --cluster-map / --cluster-calendar at the caller's explicit request.
+    cluster_nunique = int(df["cluster"].nunique())
+    cluster_warning: str | None = None
+    if cluster_nunique <= 1 and max_positions > 1:
+        cluster_warning = (
+            f"cluster column is constant (nunique={cluster_nunique}) -> the "
+            f"<=1 per-cluster rule collapses into a global <=1-position cap, "
+            f"so rate/precision do NOT reflect max_positions={max_positions}. "
+            "Re-cluster via --cluster-map / --cluster-calendar before "
+            "interpreting the rate or comparing to throughput.")
+
     if protocol == "threshold":
         k_cap = int(math.floor(max_rate * n_days / TRADING_DAYS_PER_MONTH))
         k_requested = k_cap
@@ -388,6 +438,8 @@ def judge_metrics(
         "selected": sel,
         "c_r_min": float(df["c_R"].min()) if len(df) else float("nan"),
         "c_r_max_kept": float(cost_ok["c_R"].max()) if len(cost_ok) else float("nan"),
+        "cluster_nunique": cluster_nunique,
+        "cluster_warning": cluster_warning,
     }
 
 
@@ -398,6 +450,31 @@ def judge_metrics(
 
 def _file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_cluster_map(
+    path: Path,
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Build ``(exact secid->asset, prefix->asset)`` maps from a front calendar.
+
+    Reads a front_v2 ``front_calendar.parquet`` (``secid``/``asset`` columns).
+    The exact map handles families whose secid prefix differs from the family
+    name (``MA*`` secids -> asset ``MMI``); the prefix map is the leading
+    alphabetic part of each secid and covers future/unlisted contracts.
+    """
+    import re as _re
+    cal = pd.read_parquet(path)
+    missing = [c for c in ("secid", "asset") if c not in cal.columns]
+    if missing:
+        raise ValueError(f"cluster-calendar {path} missing columns: {missing}")
+    cal = cal.dropna(subset=["secid", "asset"])
+    exact = {str(s): str(a) for s, a in zip(cal["secid"], cal["asset"])}
+    prefix_map: dict[str, str] = {}
+    for secid, asset in exact.items():
+        m = _re.match(r"^[A-Za-z]+", str(secid))
+        if m:
+            prefix_map.setdefault(m.group(0), str(asset))
+    return exact, prefix_map
 
 
 def _git_sha() -> str:
@@ -460,6 +537,13 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
     if seg == "test":
         lines.append("- **report-only power-check**: test is read once, never used "
                      "for selection or tuning (RULES §3, PLAN §6 E5).")
+    lines += [
+        "",
+        f"- cluster granularity: `{m.get('cluster_source', 'as_provided')}` "
+        f"({m.get('n_clusters_used', '?')} clusters used)",
+    ]
+    if m.get("cluster_warning"):
+        lines.append(f"- **cluster warning**: {m['cluster_warning']}")
     lines += [
         "",
         "| metric | value |",
@@ -534,6 +618,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="upper rate cap (trades/month) for threshold protocol")
     parser.add_argument("--yaml", default=None, type=Path,
                         help="optional config file (overrides defaults)")
+    parser.add_argument(
+        "--cluster-map", default=None, type=Path,
+        help="YAML mapping prefix->cluster to re-cluster predictions by family "
+             "(fixes the constant-cluster global-cap artifact; longest-prefix)")
+    parser.add_argument(
+        "--cluster-calendar", default=None, type=Path,
+        help="front_v2 front_calendar.parquet (secid/asset) to derive the "
+             "family cluster map from (exact secid + longest-prefix)")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.yaml is not None:
@@ -565,6 +657,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not len(seg):
         parser.error(f"no rows for segment {args.segment!r} in {args.pred}")
 
+    # Re-cluster by family when requested (VER-20261204-001 MED fix): a constant
+    # cluster column collapses the per-cluster rule into a global 1-position cap.
+    cluster_source = "as_provided"
+    if args.cluster_map is not None or args.cluster_calendar is not None:
+        if args.cluster_map is not None:
+            raw_map = yaml.safe_load(args.cluster_map.read_text(encoding="utf-8"))
+            if not isinstance(raw_map, dict):
+                parser.error("--cluster-map must be a YAML mapping prefix->cluster")
+            exact: dict[str, str] = {}
+            prefix_map = {str(k): str(v) for k, v in raw_map.items()}
+            cluster_source = f"yaml:{args.cluster_map.name}"
+        else:
+            exact, prefix_map = load_cluster_map(args.cluster_calendar)
+            cluster_source = f"calendar:{args.cluster_calendar.name}"
+        seg = seg.copy()
+        seg["cluster"] = cluster_from_contract(
+            seg["contract_id"], exact=exact, prefix_map=prefix_map,
+            fallback=CLUSTER_FALLBACK)
+        n_unk = int((seg["cluster"] == CLUSTER_FALLBACK).sum())
+        if n_unk:
+            logging.getLogger("eval_harness").warning(
+                "%d/%d rows could not be mapped to a family (cluster=%r)",
+                n_unk, len(seg), CLUSTER_FALLBACK)
+
     m = judge_metrics(
         seg, selectivity=selectivity, cost_r_max=cost_r_max,
         holding=holding, max_positions=max_positions, score_col=score_col,
@@ -579,6 +695,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     m["score_col"] = score_col
     m["protocol"] = protocol
     m["max_rate"] = max_rate
+    m["cluster_source"] = cluster_source
+    m["n_clusters_used"] = int(seg["cluster"].nunique())
     m["pred_sha256"] = _file_sha256(args.pred)
     m["config_hash"] = hashlib.sha256(
         json.dumps({"selectivity": selectivity, "cost_r_max": cost_r_max,
@@ -631,7 +749,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     _write_md(md_path, run_id, args.segment, m, m["pred_sha256"], m["git_sha"],
               args.pred)
 
-    import logging
     logging.getLogger("eval_harness").info(
         "%s: segment=%s n=%d k=%d precision=%.4f wilson=%s ev_net=%.4f "
         "auc_pr=%.4f random=%.4f±%.4f -> %s",

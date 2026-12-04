@@ -440,3 +440,155 @@ def test_cli_forced_k_flag(eh, tmp_path) -> None:
     n = len(make_predictions())
     assert rep["n_selected_requested"] == max(
         1, int(round(eh.DEFAULT_SELECTIVITY * n)))
+
+
+# ---------------------------------------------------------------------------
+# Cluster-cap fix (VER-20261204-001 MED): constant cluster collapses the
+# per-cluster rule into a global 1-position cap. Derivation by family and the
+# degenerate guard.
+# ---------------------------------------------------------------------------
+
+
+def make_family_predictions(
+    *,
+    n_days: int = 30,
+    families: tuple[str, ...] = ("Si", "BR", "GD"),
+) -> pd.DataFrame:
+    """Synthetic frame with family-coded ``contract_id`` but a CONSTANT
+    degenerate ``cluster`` column (like the W2 ``F4`` artifact)."""
+    days = pd.date_range("2026-01-05", periods=n_days, freq="B")
+    rows: list[dict] = []
+    for d in days:
+        for f in families:
+            rows.append({
+                "contract_id": f + "Z6",      # e.g. SiZ6 / BRZ6 / GDZ6
+                "day": d,
+                "segment": "val",
+                "p_calibrated": 0.9,
+                "p_raw": 0.9,
+                "y": int((d.dayofyear + len(f)) % 2 == 0),
+                "r_multiple": 1.0,
+                "c_R": 0.01,                  # all cost-ok (< 0.10)
+                "cluster": "F4",              # degenerate constant cluster
+            })
+    return pd.DataFrame(rows)
+
+
+def test_cluster_from_contract_exact_then_longest_prefix(eh) -> None:
+    # exact secid map wins; longest prefix thereafter; UNKNOWN fallback
+    out = eh.cluster_from_contract(
+        pd.Series(["SiZ6", "MAU5", "MAH3", "ZZZ1"]),
+        exact={"MAU5": "MMI"},
+        prefix_map={"Si": "Si", "MA": "MMI", "M": "M_ONLY"},
+    )
+    assert list(out) == ["Si", "MMI", "MMI", eh.CLUSTER_FALLBACK]
+    # exact beats a conflicting prefix (MAU5 exact=MMI over prefix MA->WRONG)
+    out2 = eh.cluster_from_contract(
+        pd.Series(["MAU5"]), exact={"MAU5": "MMI"}, prefix_map={"MA": "WRONG"})
+    assert list(out2) == ["MMI"]
+
+
+def test_judge_metrics_reports_degenerate_cluster(eh) -> None:
+    one = make_predictions(n_clusters=1)
+    m1 = eh.judge_metrics(one, max_positions=3, protocol="threshold",
+                          max_rate=10.0)
+    assert m1["cluster_nunique"] == 1
+    assert m1["cluster_warning"] and "global <=1-position cap" in m1["cluster_warning"]
+    three = make_predictions(n_clusters=3)
+    m3 = eh.judge_metrics(three, max_positions=3, protocol="threshold",
+                          max_rate=10.0)
+    assert m3["cluster_nunique"] == 3
+    assert m3["cluster_warning"] is None
+
+
+def test_reclustering_by_family_restores_parallel_positions(eh) -> None:
+    df = make_family_predictions(n_days=30, families=("Si", "BR", "GD"))
+    n_days = int(df["day"].nunique())
+    # degenerate constant cluster -> global 1-position cap (1 entry/day)
+    base = eh.judge_metrics(
+        df, holding=1, max_positions=3, protocol="threshold", max_rate=100.0)
+    assert base["cluster_nunique"] == 1
+    assert base["n_selected"] == n_days
+    # family re-cluster restores up to max_positions=3 simultaneous positions
+    recl = df.copy()
+    recl["cluster"] = eh.cluster_from_contract(
+        recl["contract_id"],
+        prefix_map={"Si": "Si", "BR": "BR", "GD": "GD"})
+    derived = eh.judge_metrics(
+        recl, holding=1, max_positions=3, protocol="threshold", max_rate=100.0)
+    assert derived["cluster_nunique"] == 3
+    assert derived["n_selected"] == 3 * n_days
+    assert derived["rate_per_month"] > base["rate_per_month"]
+
+
+def test_cli_cluster_map_end_to_end(eh, tmp_path) -> None:
+    pred = tmp_path / "predictions.parquet"
+    make_family_predictions(n_days=12, families=("Si", "BR", "GD")).to_parquet(
+        pred, index=False)
+    cpath = tmp_path / "cluster_map.yaml"
+    cpath.write_text("Si: Si\nBR: BR\nGD: GD\n", encoding="utf-8")
+    out = tmp_path / "reports"
+    rc = eh.main([
+        "--pred", str(pred), "--segment", "val",
+        "--run-id", "RUN-20261204-clustermap",
+        "--out", str(out), "--cluster-map", str(cpath),
+        "--holding", "1", "--max-positions", "3",
+        "--max-trades-per-month", "100",
+    ])
+    assert rc == 0
+    rep = json.loads(
+        (out / "eval-RUN-20261204-clustermap-val.json").read_text(encoding="utf-8"))
+    assert rep["cluster_source"] == "yaml:cluster_map.yaml"
+    assert rep["n_clusters_used"] == 3
+    assert rep["n_selected"] == 3 * 12
+
+
+def test_cli_cluster_calendar_end_to_end(eh, tmp_path) -> None:
+    # --cluster-calendar derives secid->family (exact + prefix) from a
+    # front_calendar-like parquet; MA* secids map to MMI.
+    cal = pd.DataFrame({
+        "secid": ["SiZ6", "BRZ6", "GDZ6", "MAZ6"],
+        "asset": ["Si", "BR", "GD", "MMI"],
+    })
+    cal_path = tmp_path / "front_calendar.parquet"
+    cal.to_parquet(cal_path, index=False)
+    pred = tmp_path / "predictions.parquet"
+    df = make_family_predictions(n_days=6, families=("Si", "GD"))
+    df = pd.concat([
+        df,
+        make_family_predictions(n_days=6, families=("MA",)).assign(contract_id="MAZ6"),
+    ], ignore_index=True)
+    df.to_parquet(pred, index=False)
+    out = tmp_path / "reports"
+    rc = eh.main([
+        "--pred", str(pred), "--segment", "val",
+        "--run-id", "RUN-20261204-clustercal",
+        "--out", str(out), "--cluster-calendar", str(cal_path),
+        "--holding", "1", "--max-positions", "3",
+        "--max-trades-per-month", "100",
+    ])
+    assert rc == 0
+    rep = json.loads(
+        (out / "eval-RUN-20261204-clustercal-val.json").read_text(encoding="utf-8"))
+    assert rep["cluster_source"] == "calendar:front_calendar.parquet"
+    assert rep["n_clusters_used"] == 3  # Si, GD, MMI (MA rows map to MMI)
+
+
+def test_cli_degenerate_cluster_guard(eh, tmp_path) -> None:
+    pred = tmp_path / "predictions.parquet"
+    make_family_predictions(n_days=6, families=("Si", "BR", "GD")).to_parquet(
+        pred, index=False)
+    out = tmp_path / "reports"
+    rc = eh.main([
+        "--pred", str(pred), "--segment", "val",
+        "--run-id", "RUN-20261204-degen",
+        "--out", str(out),
+        "--holding", "1", "--max-positions", "3",
+        "--max-trades-per-month", "100",
+    ])
+    assert rc == 0
+    rep = json.loads(
+        (out / "eval-RUN-20261204-degen-val.json").read_text(encoding="utf-8"))
+    assert rep["cluster_source"] == "as_provided"
+    assert rep["cluster_nunique"] == 1
+    assert rep["cluster_warning"]

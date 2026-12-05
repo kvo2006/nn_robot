@@ -13,6 +13,8 @@ from nn_robot.backtest.target_stats import (
     fairness,
     lift_required,
     required_lift_for_money,
+    side_accuracy_required,
+    side_base_from_accuracy,
     side_year_table,
     summarize_cells,
 )
@@ -57,6 +59,19 @@ def test_side_year_table_flags_preferred_side() -> None:
     assert row["preferred"] == "short"
     with pytest.raises(ValueError):
         side_year_table(0.4, 0, 0.4, 10)
+
+
+def test_side_accuracy_math_matches_measured_ceiling() -> None:
+    """Потолок стороны: either 0.7398 при pooled 0.3699 ⇒ L = 2.00× при accuracy 1.0."""
+    either, pooled = 0.7398, 0.3699
+    assert side_base_from_accuracy(either, 1.0) == pytest.approx(either)
+    assert side_base_from_accuracy(either, 0.6) / pooled == pytest.approx(1.200, abs=2e-3)
+    assert side_accuracy_required(1.20, pooled, either) == pytest.approx(0.600, abs=2e-3)
+    assert side_accuracy_required(1.45, pooled, either) == pytest.approx(0.725, abs=2e-3)
+    with pytest.raises(ValueError):
+        side_base_from_accuracy(0.0, 0.5)
+    with pytest.raises(ValueError):
+        side_base_from_accuracy(0.5, 1.5)
 
 
 def test_summarize_cells_rejects_empty() -> None:

@@ -102,6 +102,26 @@ def summarize_cells(
     }
 
 
+def side_base_from_accuracy(either_share: float, accuracy: float) -> float:
+    """База выбранной стороны: `either_share · accuracy`.
+
+    `either_share` = доля asset-day, где хотя бы одна сторона выиграла (`1 − P(both lose)`);
+    `accuracy` = доля верных выборов победившей стороны среди этих asset-day.
+    """
+    if not 0.0 < either_share <= 1.0:
+        raise ValueError("either_share must be in (0, 1]")
+    if not 0.0 <= accuracy <= 1.0:
+        raise ValueError("accuracy must be in [0, 1]")
+    return either_share * accuracy
+
+
+def side_accuracy_required(target_lift: float, pooled_base: float, either_share: float) -> float:
+    """Точность стороны, нужная для лифта `target_lift` относительно пула."""
+    if pooled_base <= 0:
+        raise ValueError("pooled_base must be > 0")
+    return target_lift * pooled_base / either_share
+
+
 def side_year_table(y_long: float, n_long: float, y_short: float, n_short: float) -> dict[str, float]:
     """Асимметрия сторон в одном срезе (год/период)."""
     if n_long <= 0 or n_short <= 0:

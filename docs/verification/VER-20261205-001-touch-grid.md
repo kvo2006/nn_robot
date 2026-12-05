@@ -3,7 +3,7 @@
 - **Артефакт:** `src/nn_robot/backtest/first_passage.py`, `scripts/build_touch_grid.py`,
   `scripts/geometry_econ.py`, real прогон `data/processed/touch_grid/v1/RUN-20261205-touchgrid1/`
   + `reports/touch-grid-RUN-20261205-touchgrid1*.{json,md}` (numed 0.37218 / 57 526, 576 cells)
-- **Git SHA:** (uncommitted на `wip/touch-grid` на момент тикета)
+- **Git SHA:** `wip/touch-grid` @ **`6cd9c6f`** (коммит после 6/6 PASS; `main` не тронут)
 - **Автор (не проверяет):** оркестратор (написал движок/CLI/тесты)
 - **Оркестратор:** opencode
 - **Критерии приёмки:** [PLAN-20261205-first-passage](../research/PLAN-20261205-first-passage.md)

@@ -111,9 +111,14 @@ def main(argv: list[str] | None = None) -> int:
     if not out_root.is_absolute():
         out_root = tr.PROJECT_ROOT / out_root
 
-    # Default calendar check hits MOEX ISS (public, no token). Inject a
-    # constant True only when the operator explicitly opts out (replay).
+    # Default calendar check hits MOEX ISS (public, no token) with a local
+    # daily-lake fallback (ADR-0024). Inject a constant True only when the
+    # operator explicitly opts out (replay).
     check_trading_day = (lambda d: True) if args.no_check_calendar else None
+    fallback_lake_root = None
+    if check_trading_day is None and cfg.calendar_fallback_enabled \
+            and cfg.daily_lake_root:
+        fallback_lake_root = tr.PROJECT_ROOT / cfg.daily_lake_root
 
     try:
         if args.dry_run:
@@ -138,7 +143,8 @@ def main(argv: list[str] | None = None) -> int:
         client = TinkoffRestClient()
         collector = ForwardCollector(cfg, client, families=families,
                                      check_trading_day=check_trading_day,
-                                     out_root=out_root)
+                                     out_root=out_root,
+                                     fallback_lake_root=fallback_lake_root)
         run_id = args.run_id or make_run_id()
         report = collector.run(day, run_id=run_id)
         print(json.dumps(report, ensure_ascii=False, indent=2, default=str))

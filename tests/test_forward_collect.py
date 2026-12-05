@@ -22,6 +22,8 @@ from nn_robot.data.forward_collect import (
     FrontResolutionError,
     QAFailure,
     QuotesBudget,
+    TradingCalendar,
+    build_local_calendar,
     check_orderbook_qa,
     dedupe_orderbooks,
     dedupe_trades,
@@ -36,6 +38,7 @@ from nn_robot.data.forward_collect import (
     trades_frame,
     window_to_utc,
 )
+from nn_robot.data.transport import DataError, TransientError
 
 DAY = date(2026, 12, 3)  # Thursday - a regular trading day (checker is injected)
 RUN_ID = "RUN-20261203-180545-deadbee"
@@ -505,6 +508,152 @@ def test_parse_iss_trading_calendar():
     assert parse_iss_trading_calendar({"dates": {"columns": ["trade_date"], "data": []}},
                                       DAY) is None
     assert parse_iss_trading_calendar({}, DAY) is None
+
+
+# ---------------------------------------------------------------------------
+# local-lake trading calendar fallback (ADR-0024)
+# ---------------------------------------------------------------------------
+
+
+def _write_lake(tmp_path: Path, rows: dict[str, list[date]]) -> Path:
+    """Write fake daily-lake parquets: one `_parts/<year>.parquet` per secid."""
+    root = tmp_path / "RUN-20261130-testdead" / "daily"
+    for secid, dates in rows.items():
+        part_dir = root / f"{secid}_parts"
+        part_dir.mkdir(parents=True, exist_ok=True)
+        frame = pd.DataFrame({"TRADEDATE": [d.isoformat() for d in dates]})
+        frame.to_parquet(part_dir / "2026.parquet", index=False)
+    return root
+
+
+def test_build_local_calendar_union_and_discovery(tmp_path):
+    """Union of TRADEDATE across contracts; newest RUN-*/daily subtree wins."""
+    fresh = tmp_path / "RUN-20261202-aabbccdd" / "daily"
+    stale = tmp_path / "RUN-20261101-old" / "daily"
+    fresh.mkdir(parents=True)
+    stale.mkdir(parents=True)
+    for part_root in (fresh / "SiZ6_parts", fresh / "SRZ6_parts",
+                      stale / "SiZ6_parts"):
+        part_root.mkdir(parents=True)
+    frame = pd.DataFrame({"TRADEDATE": ["2026-11-30", "2026-12-01"]})
+    frame.to_parquet(fresh / "SiZ6_parts" / "2026.parquet")
+    frame.to_parquet(stale / "SiZ6_parts" / "2026.parquet")
+    pd.DataFrame({"TRADEDATE": ["2026-11-28"]}).to_parquet(fresh / "SRZ6_parts" / "2026.parquet")
+
+    cal = build_local_calendar(tmp_path)
+    assert cal.coverage_start == date(2026, 11, 28)
+    assert cal.coverage_end == date(2026, 12, 1)
+    assert date(2026, 11, 30) in cal.dates and date(2026, 12, 1) in cal.dates
+    assert date(2026, 11, 29) not in cal.dates
+    # bare parquet root (no RUN-* layout) is scanned as-is
+    cal2 = build_local_calendar(fresh)
+    assert cal2.coverage_start == date(2026, 11, 28)
+
+
+def test_build_local_calendar_empty_fails_fast(tmp_path):
+    with pytest.raises(DataError):
+        build_local_calendar(tmp_path)
+    empty_lake = tmp_path / "RUN-20261130-abc" / "daily"
+    empty_lake.mkdir(parents=True)
+    with pytest.raises(DataError):
+        build_local_calendar(tmp_path)
+
+
+def test_trading_calendar_is_trading_day_coverage():
+    cal = TradingCalendar(
+        dates=frozenset({date(2026, 12, 2), date(2026, 12, 3)}),
+        coverage_start=date(2026, 12, 1),
+        coverage_end=date(2026, 12, 31),
+    )
+    assert cal.is_trading_day(date(2026, 12, 2)) is True
+    assert cal.is_trading_day(date(2026, 12, 3)) is True
+    # covered weekday with no bar -> definitively not traded
+    assert cal.is_trading_day(date(2026, 12, 8)) is False
+    # covered weekend absent from the set -> not traded
+    assert cal.is_trading_day(date(2026, 12, 5)) is False
+    with pytest.raises(DataError):  # outside coverage -> fail-fast
+        cal.is_trading_day(date(2026, 2, 1))
+
+
+def test_make_trading_day_checker_iss_wins_over_fallback(monkeypatch):
+    """A definitive ISS row must win even if the local calendar disagrees."""
+    from nn_robot.data import forward_collect as fc
+
+    def fake_fetch(day, **kwargs):
+        return {"dates": {"columns": ["trade_date", "is_traded"],
+                          "data": [[day.isoformat(), 0]]}}  # ISS: not traded
+
+    monkeypatch.setattr(fc, "fetch_iss_trading_calendar", fake_fetch)
+    laissez = TradingCalendar(dates=frozenset({DAY}),
+                              coverage_start=DAY, coverage_end=DAY)
+    check = fc.make_trading_day_checker(fallback_calendar=laissez)
+    assert check(DAY) is False  # ISS row wins, no fallback consulted
+
+
+def test_make_trading_day_checker_iss_failure_falls_back_local(monkeypatch):
+    """ISS transport failure -> local lake calendar decides (covered day)."""
+    from nn_robot.data import forward_collect as fc
+
+    def fake_fetch(day, **kwargs):
+        raise TransientError("ISS down")
+
+    monkeypatch.setattr(fc, "fetch_iss_trading_calendar", fake_fetch)
+    cal = TradingCalendar(dates=frozenset({DAY, date(2026, 12, 1)}),
+                          coverage_start=date(2026, 1, 1),
+                          coverage_end=date(2026, 12, 31))
+    check = fc.make_trading_day_checker(fallback_calendar=cal)
+    assert check(DAY) is True
+    assert check(date(2026, 12, 1)) is True
+    assert check(date(2026, 12, 10)) is False  # covered weekday, no bar
+
+
+def test_make_trading_day_checker_fallback_beyond_coverage_fails_fast(monkeypatch):
+    """ISS down AND day outside lake coverage -> fail-fast, never guess."""
+    from nn_robot.data import forward_collect as fc
+
+    def fake_fetch(day, **kwargs):
+        raise TransientError("ISS down")
+
+    monkeypatch.setattr(fc, "fetch_iss_trading_calendar", fake_fetch)
+    cal = TradingCalendar(dates=frozenset({date(2026, 11, 1)}),
+                          coverage_start=date(2026, 11, 1),
+                          coverage_end=date(2026, 11, 30))
+    check = fc.make_trading_day_checker(fallback_calendar=cal)
+    with pytest.raises(DataError):
+        check(DAY)  # 2026-12-03 outside lake coverage -> unknown -> stop
+
+
+def test_make_trading_day_checker_fallback_lake_lazy_build(monkeypatch, tmp_path):
+    """Without an explicit calendar, the lake root builds it lazily on failure."""
+    from nn_robot.data import forward_collect as fc
+
+    root = _write_lake(tmp_path, {"Si": [DAY, date(2026, 12, 2)]})
+
+    def fake_fetch(day, **kwargs):
+        raise TransientError("ISS down")
+
+    monkeypatch.setattr(fc, "fetch_iss_trading_calendar", fake_fetch)
+    check = fc.make_trading_day_checker(fallback_lake_root=root)
+    assert check(DAY) is True
+    # ISS-succeed path does not touch the lake at all
+    monkeypatch.setattr(
+        fc, "fetch_iss_trading_calendar",
+        lambda day, **kwargs: {"dates": {
+            "columns": ["trade_date", "is_traded"], "data": [[day.isoformat(), 1]]}},
+    )
+    assert check(date(2026, 12, 9)) is True
+    assert check(date(2026, 12, 10)) is True  # no fallback needed either way
+
+
+def test_forward_collector_fallback_lake_root_wired(tmp_path):
+    """ForwardCollector passes fallback_lake_root into the default checker."""
+    _write_lake(tmp_path, {"Si": [DAY]})
+    collector = ForwardCollector(
+        fast_cfg(), FakeClient(), families=[],
+        check_trading_day=None, fallback_lake_root=tmp_path,
+        out_root=tmp_path / "out", qa_reports_dir=tmp_path / "reports",
+    )
+    assert collector.check_trading_day is not None
 
 
 def test_iss_trading_calendar_429_retry(monkeypatch):

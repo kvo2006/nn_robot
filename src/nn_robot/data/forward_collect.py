@@ -112,6 +112,12 @@ class ForwardCollectConfig:
     timestamp_slack_s: float = 1.0
     retention_days: int = 180
     retry: dict[str, Any] = field(default_factory=lambda: dict(_DEFAULT_RETRY))
+    # ADR-0024: local trading-calendar fallback from the daily lake when the
+    # ISS calendar endpoint is unavailable (fail-fast is preserved for days
+    # neither source can decide). ``daily_lake_root`` is a project-relative
+    # path to a daily lake root (RUN-* layout auto-detected, newest wins).
+    calendar_fallback_enabled: bool = True
+    daily_lake_root: str | None = None
 
     @classmethod
     def from_yaml(cls, path: Path | str | None = None) -> "ForwardCollectConfig":
@@ -786,6 +792,105 @@ def is_weekend(d: date) -> bool:
     return d.weekday() >= 5
 
 
+@dataclass(frozen=True)
+class TradingCalendar:
+    """Local MOEX FORTS trading calendar derived from a daily lake (ADR-0024).
+
+    ``dates`` is the union of every daily bar's ``TRADEDATE`` across the lake
+    parquets; ``coverage_start/end`` bound that union. A day *inside* the
+    covered range is decided definitively (in the set -> traded, otherwise
+    not). A day *outside* the range is genuinely unknown and raises (fail-fast,
+    RULES: uncertainty -> stop, never silently skip a potential trading day).
+    """
+
+    dates: frozenset[date]
+    coverage_start: date
+    coverage_end: date
+
+    def covers(self, day: date) -> bool:
+        return self.coverage_start <= day <= self.coverage_end
+
+    def is_trading_day(self, day: date) -> bool:
+        """Definitive Traded/not for a covered day; fail-fast outside coverage."""
+        if not self.covers(day):
+            raise DataError(
+                f"trading-calendar: {day.isoformat()} outside local-lake coverage "
+                f"[{self.coverage_start.isoformat()}, {self.coverage_end.isoformat()}] "
+                "(fail-fast; refusing to guess)"
+            )
+        return day in self.dates
+
+
+def _discover_daily_root(root: Path) -> Path:
+    """Resolve the parquet root to scan.
+
+    Ingest layout (``data/raw/moex_iss_v3/<RUN-...>/daily/<SECID>_parts/``)
+    nests runs under the lake root; the *newest* RUN (lexicographic ==
+    chronological run-id) and its ``daily/`` subtree win so the freshest
+    history is used. A bare parquet root is returned unchanged.
+    """
+    run_dirs = sorted(
+        p for p in root.glob("RUN-*")
+        if p.is_dir() and (p / "daily").is_dir()
+    )
+    if run_dirs:
+        return run_dirs[-1] / "daily"
+    return root
+
+
+def _coerce_trade_date(value: Any) -> date | None:
+    ts = pd.to_datetime(value, errors="coerce")
+    if pd.isna(ts):
+        return None
+    if hasattr(ts, "normalize"):
+        ts = ts.normalize()
+    if hasattr(ts, "to_pydatetime"):
+        ts = ts.to_pydatetime()
+    return date(ts.year, ts.month, ts.day)
+
+
+def build_local_calendar(daily_root: Path | str | None) -> TradingCalendar:
+    """Build :class:`TradingCalendar` = union of TRADEDATE over the daily lake.
+
+    Deterministic: sorted file scan, sorted date set. Scope is restricted to
+    the newest ``RUN-*/daily`` subtree when the root follows the ingest layout
+    (``_discover_daily_root``). Only the ``TRADEDATE`` column is read, so the
+    scan is cheap. Fails fast (:class:`DataError`) when there is no lake, no
+    parquet underneath, or no parseable trading date at all — an empty
+    calendar must never be reported as "the schedule".
+    """
+    root = _discover_daily_root(Path(daily_root) if daily_root else PROJECT_ROOT)
+    files = sorted(root.rglob("*.parquet"))
+    if not files:
+        raise DataError(
+            f"trading-calendar: no daily parquet files under {root} "
+            "(local-lake fallback unavailable)"
+        )
+    dates: set[date] = set()
+    for path in files:
+        try:
+            frame = pd.read_parquet(path, columns=["TRADEDATE"])
+        except Exception as exc:  # noqa: BLE001 - one bad file must not kill the union
+            logger.warning("trading-calendar: skipping unreadable %s (%s)", path, exc)
+            continue
+        if frame is None or "TRADEDATE" not in frame.columns:
+            continue
+        for value in frame["TRADEDATE"].dropna().unique():
+            parsed = _coerce_trade_date(value)
+            if parsed is not None:
+                dates.add(parsed)
+    if not dates:
+        raise DataError(
+            f"trading-calendar: no TRADEDATE values found under {root} "
+            "(local-lake fallback unavailable)"
+        )
+    return TradingCalendar(
+        dates=frozenset(dates),
+        coverage_start=min(dates),
+        coverage_end=max(dates),
+    )
+
+
 def parse_iss_trading_calendar(payload: dict[str, Any], d: date) -> bool | None:
     """Parse the ``dates`` block of ``iss/calendars/trading`` for ``d``.
 
@@ -866,27 +971,59 @@ def fetch_iss_trading_calendar(
 def make_trading_day_checker(
     *, base_url: str = "https://iss.moex.com/iss/", allow_http: bool = False,
     retry: dict[str, Any] | None = None,
+    fallback_calendar: TradingCalendar | None = None,
+    fallback_lake_root: Path | str | None = None,
 ) -> Callable[[date], bool]:
     """Default trading-day checker: weekend fast-path then MOEX trading calendar.
 
-    Unknown calendar state (no row / missing block / network failure after
-    retries) raises (fail-fast, RULES: uncertainty -> stop) rather than
-    silently skipping a real trading day.
+    Order of authority (ADR-0024):
+      1. weekend -> not a trading day;
+      2. MOEX ISS ``calendars/trading`` (with ``retry``) — a definitive row
+         (traded or not) wins;
+      3. only if ISS is unavailable (transport/HTTP failure after retries) or
+         holds no row for the day, fall back to a local lake calendar
+         (``fallback_calendar`` or lazily built from ``fallback_lake_root``).
+         The local calendar decides definitively inside its coverage range;
+    a day that neither ISS nor the local lake can decide raises (fail-fast,
+    RULES: uncertainty -> stop) rather than silently skipping a real trading
+    day. An unavailable local fallback likewise raises.
     """
+    _calendar = fallback_calendar
+    _lake_root = Path(fallback_lake_root) if fallback_lake_root is not None else None
+    _state = {"built": False}
+
+    def _local(day: date) -> bool:
+        if not _state["built"]:
+            if _calendar is not None:
+                _state["cal"] = _calendar
+            elif _lake_root is not None:
+                _state["cal"] = build_local_calendar(_lake_root)
+            else:
+                raise DataError(
+                    f"trading-calendar: no is_traded record for {day.isoformat()} "
+                    "(fail-fast; refusing to guess)"
+                )
+            _state["built"] = True
+        return _state["cal"].is_trading_day(day)
 
     def check(day: date) -> bool:
         if is_weekend(day):
             return False
-        payload = fetch_iss_trading_calendar(
-            day, base_url=base_url, allow_http=allow_http, retry=retry,
-        )
-        traded = parse_iss_trading_calendar(payload, day)
-        if traded is None:
-            raise DataError(
-                f"trading-calendar: no is_traded record for {day.isoformat()} "
-                "(fail-fast; refusing to guess)"
+        traded: bool | None = None
+        try:
+            payload = fetch_iss_trading_calendar(
+                day, base_url=base_url, allow_http=allow_http, retry=retry,
             )
-        return traded
+            traded = parse_iss_trading_calendar(payload, day)
+        except DataError:
+            traded = None
+        if traded is not None:
+            return traded
+        logger.warning(
+            "trading-calendar: ISS unavailable/unknown for %s -> local-lake "
+            "fallback (ADR-0024)", day.isoformat(),
+        )
+        return _local(day)
 
     return check
 
@@ -919,6 +1056,7 @@ class ForwardCollector:
         rng: random.Random | None = None,
         out_root: Path | str | None = None,
         qa_reports_dir: Path | str | None = None,
+        fallback_lake_root: Path | str | None = None,
     ) -> None:
         if not cfg.depths:
             raise ValueError("at least one order-book depth is required")
@@ -931,7 +1069,9 @@ class ForwardCollector:
         )
         if not self.families:
             raise ValueError("family list is empty (config families do not match universe)")
-        self.check_trading_day = check_trading_day or make_trading_day_checker()
+        self.check_trading_day = check_trading_day or make_trading_day_checker(
+            fallback_lake_root=fallback_lake_root,
+        )
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self._rng = rng or random.Random()
         self.out_root = Path(out_root) if out_root is not None else \
@@ -1158,4 +1298,5 @@ __all__ = [
     "check_orderbook_qa", "QAFailure", "is_day_complete", "dedupe_orderbooks",
     "dedupe_trades", "prune_old_days", "make_trading_day_checker",
     "parse_iss_trading_calendar", "ForwardCollector",
+    "TradingCalendar", "build_local_calendar", "is_weekend",
 ]

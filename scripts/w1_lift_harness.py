@@ -572,9 +572,9 @@ def main(argv: list[str] | None = None) -> int:
                          f"{labels['side'].iloc[0]}")
     block = load_block(args.block)
     block_name = (args.block_name or Path(args.block).stem.upper())
-    if block_name not in ("S", "K", "B", "V", "O"):
+    if block_name not in ("S", "K", "B", "V", "O", "Q", "M"):
         raise ValueError(f"cannot determine block name from {args.block}; "
-                         f"pass --block-name S|K|B|V|O")
+                         f"pass --block-name S|K|B|V|O|Q|M")
     front = pd.read_parquet(args.front)
     families = _load_families(args.families_config)
     go_ratios = _load_go_ratios(args.families_config)

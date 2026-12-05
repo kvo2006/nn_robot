@@ -1,0 +1,37 @@
+# I1 (ADR-0024) -- Q_* 1m intraday structure/sequence block. Версия: Q/v1.
+# Спека: docs/experiments/TRIALS.md (T-20261205-08), src/nn_robot/data/features_q.py.
+# PIT-окно `[00:00, 16:05 UTC)` дня D (как M_*/G4); 1 строка на уникальный
+# (contract_id, day) F4-grid (12 940); 0 дроп; детерминизм байт-в-байт.
+# 1m-источник: каннонический v2 (later/canonical wins) -- тот же для Q_* и
+# grid-rebuild M_* (ablation в одинаковых условиях). ISS 1m отдаёт value=0 для
+# фьючерсов -> объёмные метрики считаются из VOLUME (как M_*).
+
+features_q:
+  feature_set: "F4"
+  version: "Q/v1"
+  block: "Q"
+
+  # окно решения (UTC) -- совпадает с labels_v2 (decision_ts = 16:05 UTC дня D)
+  decision_utc_time: "16:05"
+
+  # день с < min_bars_for_features барами (begin < 16:05 UTC) = "тонкий":
+  # строка-ключ остаётся с NaN-фичами (не дропается). Согласовано с M_*/G4.
+  min_bars_for_features: 30
+
+  # window_bars: размер окна для rv/vol-чанков и bar-count слайсов (first/last N)
+  window_bars: 30
+  # stride для rolling-RV чанков q_vol_of_vol
+  stride: 5
+  # "час" для q_first_hour_ret / q_last_hour_ret (минуты от начала окна / до решения)
+  hour_minutes: 60
+
+  # --- входные пути (использует только CLI scripts/build_q_features.py) ------
+  grid: "data/processed/features_v4/F4/v1/f4.parquet"
+  # 1m-кандели: поздний (каннонический v2) root имеет приоритет над более ранним.
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  out_root: "data/processed/features_v4"
+  # grid-rebuild M_* (ablation baseline) пишется отдельно: features_v4/M/grid/
+  m_out_root: "data/processed/features_v4/M"
+  reports_root: "reports"

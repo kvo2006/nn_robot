@@ -29,3 +29,9 @@ forward_collect:
     timestamp_slack_s: 1.0
   # Список семейств; пусто = все семейства configs/universe_v2.yaml (16).
   families: []
+  # ADR-0024: локальный торговый календарь-fallback из daily-лейка на случай
+  # недоступности ISS calendars/trading. Fail-fast сохраняется: для дней вне
+  # покрытия лейка checker не угадывает (BLOCKED exit 2). daily_lake_root —
+  # путь относительно корня проекта; при наличии RUN-*/daily берётся новый RUN.
+  calendar_fallback_enabled: true
+  daily_lake_root: data/raw/moex_iss_v3

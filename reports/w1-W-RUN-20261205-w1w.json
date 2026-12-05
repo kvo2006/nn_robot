@@ -1,0 +1,91 @@
+{
+  "run_id": "RUN-20261205-w1w",
+  "block": "W",
+  "n_rows": 12940,
+  "n_contracts": 420,
+  "coverage_total": 1.0,
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 243,
+      "coverage": 1.0
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 1027,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 12940,
+      "coverage": 1.0
+    }
+  },
+  "parquet_sha256": "b9d145e8a0616cbce9a8c486a5dcfbe094883650e7c5dffb6a44ebfe0d4382a9",
+  "note": "raw coverage/status only; lift-gate verdict is produced by scripts/w1_lift_harness.py --block <...> --block-name W"
+}

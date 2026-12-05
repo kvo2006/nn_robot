@@ -1,0 +1,38 @@
+# I5 block (T-20261205-16) -- полная дневная кривая, дальние ранги за S/K.
+# Версия: I5/v1. Источник: уже скачанный v3 daily-лейк (11 колонок
+# DAILY_HISTORY_COLUMNS; merged с v1/v2 later-wins как у S/K) -- вся кривая
+# (все контракты семьи, не только front..3rd). Формулы: src/nn_robot/data/features_i5.py.
+# PIT: ранг дня t по OPENPOSITION дня t; решение дня D берёт последнюю строку
+# семьи с day < D (<= D-1; attach_curve_to_labels). 0 дроп строк, NaN-маска.
+# Гейт: scripts/w1_lift_harness.py --block-name I5 long+short (verbatim W1).
+
+features_i5:
+  feature_set: "F4"
+  version: "I5/v1"
+  block: "I5"
+
+  # --- глубина кривой ------------------------------------------------------
+  # ранг 0 = front, 1 = next, ... r = (r+1)-й контракт по (OPENPOSITION desc,
+  # SECID asc) завершённого дня t (закон S/K/C). far_start = 5-й контракт
+  # (индекс 4) -- S/K останавливаются на 4-м; far_ref = 10-й (индекс 9).
+  n_contracts: 12
+  far_start: 4
+  far_ref: 9
+
+  # --- z-score / correlation окно -----------------------------------------
+  # Окно по завершённым торговым дням семьи; неполное окно -> NaN (полное).
+  ma_window: 21
+
+  # --- годовое приведение -------------------------------------------------
+  days_per_year: 365
+
+  # --- входные пути (использует CLI scripts/build_i5.py) ------------------
+  # сетка = уникальные (contract_id, day) длинных лейблов W0.2 (12 940 строк);
+  # та же сетка у short (симметрия подтверждена) -> блок 1:1 для обеих сторон.
+  labels_dir: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+  daily_dirs:
+    - "data/raw/moex_iss/daily/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/daily"
+    - "data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily"
+  out_root: "data/processed/features_v4"
+  reports_root: "reports"

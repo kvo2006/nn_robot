@@ -1,0 +1,148 @@
+{
+  "run_id": "RUN-20261205-235000-daily",
+  "side": "short",
+  "created_utc": "2026-12-05T23:50:00+00:00",
+  "n_labels": 25755,
+  "sha256": "508d7672d185d20d5f0ecfe564becc5b27410482a20b0cce6c0f957996905d20",
+  "econ": {
+    "n_trainval": 21981,
+    "n_cost_ok": 629,
+    "base_all": 0.300077,
+    "timeout_share": 0.051226,
+    "hold": 10.318,
+    "throughput": 6.106,
+    "c_R_median": 0.657877,
+    "b_net": 0.992123,
+    "ev_at_measured_p": -0.667452,
+    "ev_at_p070": 0.394486,
+    "required_lift": 4.193333,
+    "returns_quarter_pct": -4.890436,
+    "gate_ok": false,
+    "underpowered": false,
+    "verdict": "NO_GO",
+    "base_cost_ok": 0.166932,
+    "base_cost_ok_ci_95": [
+      0.13712760123961304,
+      0.19636963696369636
+    ],
+    "ev_ci_95": [
+      -0.7268250116968615,
+      -0.6088076157117743
+    ],
+    "cost_ok_share": 0.028616
+  },
+  "split": {
+    "n_days_total": 1998,
+    "n_days_train": 1400,
+    "n_days_val": 299,
+    "n_days_test": 299,
+    "boundary_train_val": "2024-07-26",
+    "boundary_val_test": "2025-09-26",
+    "purge_days": 30,
+    "embargo_days": 5,
+    "rows_train": 17123,
+    "rows_val": 3893,
+    "rows_test": 3707,
+    "y_train": 4822,
+    "y_val": 1396,
+    "y_test": 1220
+  },
+  "per_asset": [
+    {
+      "asset": "AF",
+      "secids": 32,
+      "n_labels": 1604,
+      "y_rate": 0.25374064837905236
+    },
+    {
+      "asset": "BR",
+      "secids": 96,
+      "n_labels": 1965,
+      "y_rate": 0.35318066157760813
+    },
+    {
+      "asset": "CR",
+      "secids": 19,
+      "n_labels": 1076,
+      "y_rate": 0.29275092936802977
+    },
+    {
+      "asset": "EU",
+      "secids": 32,
+      "n_labels": 1923,
+      "y_rate": 0.2735309412376495
+    },
+    {
+      "asset": "GD",
+      "secids": 32,
+      "n_labels": 1934,
+      "y_rate": 0.29627714581178904
+    },
+    {
+      "asset": "GZ",
+      "secids": 32,
+      "n_labels": 1889,
+      "y_rate": 0.29698253043938594
+    },
+    {
+      "asset": "LK",
+      "secids": 32,
+      "n_labels": 1723,
+      "y_rate": 0.2640742890307603
+    },
+    {
+      "asset": "MMI",
+      "secids": 19,
+      "n_labels": 104,
+      "y_rate": 0.14423076923076922
+    },
+    {
+      "asset": "NA",
+      "secids": 17,
+      "n_labels": 1010,
+      "y_rate": 0.35346534653465345
+    },
+    {
+      "asset": "PD",
+      "secids": 32,
+      "n_labels": 1685,
+      "y_rate": 0.3091988130563798
+    },
+    {
+      "asset": "PT",
+      "secids": 32,
+      "n_labels": 1877,
+      "y_rate": 0.3345764517847629
+    },
+    {
+      "asset": "RI",
+      "secids": 32,
+      "n_labels": 1917,
+      "y_rate": 0.3348982785602504
+    },
+    {
+      "asset": "SF",
+      "secids": 23,
+      "n_labels": 1332,
+      "y_rate": 0.38513513513513514
+    },
+    {
+      "asset": "SR",
+      "secids": 32,
+      "n_labels": 1849,
+      "y_rate": 0.29421308815575986
+    },
+    {
+      "asset": "SV",
+      "secids": 32,
+      "n_labels": 1934,
+      "y_rate": 0.3050672182006205
+    },
+    {
+      "asset": "Si",
+      "secids": 32,
+      "n_labels": 1933,
+      "y_rate": 0.2555613036730471
+    }
+  ]
+}

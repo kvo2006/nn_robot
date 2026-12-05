@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "run_id": "RUN-20261205-w1w",
+    "git_sha": "10c1aa2",
+    "raw_root": "data/raw/external/w_venue/RUN-20261205-w1w",
+    "created_utc": "2026-12-05T00:00:00+00:00"
+  },
+  "status": [
+    {
+      "key": "brn",
+      "rows": 2244,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "dxy",
+      "rows": 2243,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "gld",
+      "rows": 2243,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "hg",
+      "rows": 2243,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "spx",
+      "rows": 2241,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "ust10",
+      "rows": 2241,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "vix",
+      "rows": 2244,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "vix9d",
+      "rows": 2241,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    },
+    {
+      "key": "vxmt",
+      "rows": 0,
+      "first": null,
+      "last": null,
+      "finite_close_share": 0.0
+    },
+    {
+      "key": "wti",
+      "rows": 2242,
+      "first": "2018-01-02",
+      "last": "2026-12-01",
+      "finite_close_share": 1.0
+    }
+  ],
+  "symbols_yahoo": {
+    "brn": "BZ=F",
+    "wti": "CL=F",
+    "dxy": "DX-Y.NYB",
+    "ust10": "^TNX",
+    "vix": "^VIX",
+    "vix9d": "^VIX9D",
+    "vxmt": "^VXMT",
+    "spx": "^GSPC",
+    "hg": "HG=F",
+    "gld": "GC=F"
+  }
+}

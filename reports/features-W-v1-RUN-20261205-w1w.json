@@ -1,0 +1,134 @@
+{
+  "run_id": "RUN-20261205-w1w",
+  "version": "W/v1",
+  "block": "W",
+  "git_sha": "10c1aa2",
+  "config_sha256": "e01d24743a94b4478b4e64e9226c06456624d2323a984ad4968a638fd18397d1",
+  "created_utc": "2026-12-05T00:00:00+00:00",
+  "code_sha256": {
+    "scripts/build_w.py": "72404e27036f1747ae7cbf781223b7764d31f7b02e11a5b382031ea53a1ef1cb",
+    "scripts/features_w.py": "7821c6475d5de4ee3eddc55c9f6d5405c7df278b068d58387aa6550fbf94676f",
+    "src/nn_robot/data/features_w.py": "92db0d809442fdd0c329d91feb673ad844f2542d9b2305c6ffc2f970939f5e3e"
+  },
+  "totals": {
+    "n_grid": 12940,
+    "n_rows": 12940,
+    "n_covered": 12940,
+    "coverage_total": 1.0,
+    "n_families": 15,
+    "n_features": 12
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "w_spx_ret_21",
+    "w_brn_ret_21",
+    "w_brn_ret_63",
+    "w_wti_ret_21",
+    "w_dxy_ret_21",
+    "w_dxy_z252",
+    "w_ust10_d_21",
+    "w_gld_ret_21",
+    "w_hg_ret_21",
+    "w_gld_z252",
+    "w_vix_z252",
+    "w_vix_term_21"
+  ],
+  "parquet_sha256": "b9d145e8a0616cbce9a8c486a5dcfbe094883650e7c5dffb6a44ebfe0d4382a9",
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 243,
+      "coverage": 1.0
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 1027,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 12940,
+      "coverage": 1.0
+    }
+  },
+  "feature_coverage": {
+    "w_spx_ret_21": 1.0,
+    "w_brn_ret_21": 1.0,
+    "w_brn_ret_63": 1.0,
+    "w_wti_ret_21": 1.0,
+    "w_dxy_ret_21": 1.0,
+    "w_dxy_z252": 1.0,
+    "w_ust10_d_21": 1.0,
+    "w_gld_ret_21": 1.0,
+    "w_hg_ret_21": 1.0,
+    "w_gld_z252": 1.0,
+    "w_vix_z252": 1.0,
+    "w_vix_term_21": 1.0
+  }
+}

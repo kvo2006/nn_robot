@@ -1,0 +1,165 @@
+{
+  "run_id": "RUN-20261205-235500-i5b",
+  "version": "I5/v1",
+  "block": "I5",
+  "side": "long-grid (grid symmetric to short)",
+  "git_sha": "10c1aa2",
+  "config_sha256": "c2d11f5122f2217c41098895d07820f4c5b81f2e9794cb7d9c54a4860ad65d10",
+  "code_sha256": {
+    "scripts/build_i5.py": "a2c13ee5fefde2b4e4af6b49cd350cf50d1c576a8c8eaf1d2b783aca84e37737",
+    "src/nn_robot/data/features_i5.py": "f44650adf5fd13d75cc3cbd33c20d03f77f467dc163a11b5d83deb4fe7012888"
+  },
+  "created_utc": "2026-12-05T23:55:00+00:00",
+  "config": {
+    "n_contracts": 12,
+    "far_start": 4,
+    "far_ref": 9,
+    "ma_window": 21,
+    "days_per_year": 365
+  },
+  "totals": {
+    "n_labels": 12940,
+    "n_rows": 12940,
+    "n_covered": 12940,
+    "coverage_total": 1.0,
+    "n_families": 15,
+    "n_features": 24
+  },
+  "schema": [
+    "contract_id",
+    "day",
+    "i5_basis_5",
+    "i5_basis_6",
+    "i5_basis_10",
+    "i5_basis_far",
+    "i5_roll_yield_far5",
+    "i5_roll_yield_far",
+    "i5_cv_price",
+    "i5_cv_oi",
+    "i5_skew_price",
+    "i5_curvature_far",
+    "i5_slope_far_vs_mid",
+    "i5_oi_far_share",
+    "i5_oi_far_front_ratio",
+    "i5_oi_hhi_far",
+    "i5_oi_depth_share",
+    "i5_oi_total_rank5",
+    "i5_dte_span",
+    "i5_ret_cs_std",
+    "i5_corr_1_4",
+    "i5_corr_1_far",
+    "i5_corr_4_far",
+    "i5_far_basis_z",
+    "i5_mid_oiw_z",
+    "i5_slope_z"
+  ],
+  "parquet_sha256": "548d1b97dea59f7fc0f2e244d7a1d1c805c385c9c75bd60ff0c3b0bb594eef36",
+  "coverage_by_family": {
+    "AF": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "CR": {
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    "EU": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "GD": {
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    "GZ": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "LK": {
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    "MMI": {
+      "n_rows": 243,
+      "n_covered": 243,
+      "coverage": 1.0
+    },
+    "NA": {
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    "PD": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "PT": {
+      "n_rows": 1027,
+      "n_covered": 1027,
+      "coverage": 1.0
+    },
+    "RI": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SF": {
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    "SR": {
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    "SV": {
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    "Si": {
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    "TOTAL": {
+      "n_rows": 12940,
+      "n_covered": 12940,
+      "coverage": 1.0
+    }
+  },
+  "feature_finite_share": {
+    "i5_basis_5": 0.1910355486862442,
+    "i5_basis_6": 0.08098918083462132,
+    "i5_basis_10": 0.0,
+    "i5_basis_far": 0.1910355486862442,
+    "i5_roll_yield_far5": 0.18338485316846986,
+    "i5_roll_yield_far": 0.17967542503863987,
+    "i5_cv_price": 0.9564142194744977,
+    "i5_cv_oi": 0.9564142194744977,
+    "i5_skew_price": 0.7491499227202473,
+    "i5_curvature_far": 0.08098918083462132,
+    "i5_slope_far_vs_mid": 0.1909582689335394,
+    "i5_oi_far_share": 0.1910355486862442,
+    "i5_oi_far_front_ratio": 0.1910355486862442,
+    "i5_oi_hhi_far": 0.18299845440494591,
+    "i5_oi_depth_share": 1.0,
+    "i5_oi_total_rank5": 0.1910355486862442,
+    "i5_dte_span": 0.1910355486862442,
+    "i5_ret_cs_std": 1.0,
+    "i5_corr_1_4": 0.06986089644513138,
+    "i5_corr_1_far": 0.030216383307573414,
+    "i5_corr_4_far": 0.011051004636785162,
+    "i5_far_basis_z": 0.07063369397217929,
+    "i5_mid_oiw_z": 0.07063369397217929,
+    "i5_slope_z": 0.07063369397217929
+  }
+}

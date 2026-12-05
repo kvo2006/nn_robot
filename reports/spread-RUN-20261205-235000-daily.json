@@ -1,0 +1,66 @@
+{
+  "run_id": "RUN-20261205-235000-daily",
+  "gate": {
+    "base": 0.55,
+    "throughput": 7.5,
+    "c_R_median": 0.1,
+    "stop_base": 0.5
+  },
+  "sides": {
+    "long": {
+      "n_trainval": 21981,
+      "n_cost_ok": 629,
+      "base_all": 0.299031,
+      "timeout_share": 0.053091,
+      "hold": 10.402,
+      "throughput": 6.056,
+      "c_R_median": 0.657878,
+      "b_net": 0.992122,
+      "ev_at_measured_p": -0.689622,
+      "ev_at_p070": 0.394485,
+      "required_lift": 4.492857,
+      "returns_quarter_pct": -5.011947,
+      "gate_ok": false,
+      "underpowered": false,
+      "verdict": "NO_GO",
+      "base_cost_ok": 0.155803,
+      "base_cost_ok_ci_95": [
+        0.12675561179577466,
+        0.1857391154084183
+      ],
+      "ev_ci_95": [
+        -0.7474873475478865,
+        -0.6299850079106921
+      ],
+      "cost_ok_share": 0.028616
+    },
+    "short": {
+      "n_trainval": 21981,
+      "n_cost_ok": 629,
+      "base_all": 0.300077,
+      "timeout_share": 0.051226,
+      "hold": 10.318,
+      "throughput": 6.106,
+      "c_R_median": 0.657877,
+      "b_net": 0.992123,
+      "ev_at_measured_p": -0.667452,
+      "ev_at_p070": 0.394486,
+      "required_lift": 4.193333,
+      "returns_quarter_pct": -4.890436,
+      "gate_ok": false,
+      "underpowered": false,
+      "verdict": "NO_GO",
+      "base_cost_ok": 0.166932,
+      "base_cost_ok_ci_95": [
+        0.13712760123961304,
+        0.19636963696369636
+      ],
+      "ev_ci_95": [
+        -0.7268250116968615,
+        -0.6088076157117743
+      ],
+      "cost_ok_share": 0.028616
+    }
+  },
+  "verdict": "NO_GO"
+}

@@ -1,0 +1,30 @@
+# W3 (PLAN-20261205 §W3, T-20261205-14) -- глобальные макро-факторы W_*.
+# Версия: W/v1. Источник: Yahoo Finance v8 chart API как документированный proxy
+# (stooq CSV канал заблокирован; см. scripts/features_w.py, 0 дроп строк, признаки
+# NaN-маской, покрытие отчитывается по семьям). PIT: решение в 18:45 MSK (=15:45
+# UTC) дня D; US-закрытие (и ^TNX, и ^VIX) позже -> признак дня D использует
+# макро-закрытие <= D-1 (строго < D; та же семантика, что у S/K/B/V).
+# Гейт: scripts/w1_lift_harness.py --block-name W long+short (verbatim W1-гейт).
+
+features_w:
+  feature_set: "F4"
+  version: "W/v1"
+  block: "W"
+
+  # инстант решения (UTC) -- согласован с labels_v2 (decision 16:05 MSK=?).
+  # Здесь фиксируем 15:45 UTC = 18:45 MSK (см. docstring модуля).
+  decision_utc_time: "15:45"
+
+  # окна лог-доходностей и z-score уровня (минимум = полное окно)
+  ret_windows: [21, 63]
+  z_window: 252
+
+  # --- входные пути (используют CLI scripts/features_w.py и build_w.py) ------
+  # сетка = уникальные (contract_id, day) длинных лейблов W0.2 (12 940 строк)
+  labels_dir: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+  raw_root: "data/raw/external"
+  out_root: "data/processed/features_v4"
+  reports_root: "reports"
+  # окно загрузки (Yahoo chart API period1/period2); warmup >= z_window
+  fetch_from: "2018-01-01"
+  fetch_till: "2026-12-02"

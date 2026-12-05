@@ -1,0 +1,65 @@
+{
+  "run_id": "RUN-20261205-touchgrid1",
+  "created_utc": "2026-12-05T00:00:00+00:00",
+  "population": 57526,
+  "pool_rows": 56052,
+  "segment_counts": {
+    "train": 37304,
+    "val": 9420,
+    "test": 9328
+  },
+  "grid": {
+    "k_sl": [
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "k_tp": [
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.65,
+      1.75,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0
+    ],
+    "h": [
+      5,
+      10,
+      20,
+      30,
+      45,
+      60
+    ],
+    "n_combos": 576,
+    "hmax": 60
+  },
+  "control": {
+    "k_sl": 1.0,
+    "k_tp": 1.65,
+    "h": 30,
+    "n_intersect": 25880,
+    "n_frozen_total": 25880,
+    "y_mismatch": 0,
+    "barrier_mismatch": 0,
+    "base": 0.3721792890262751,
+    "n_pool_only": 0,
+    "control_ok": true,
+    "expected": {
+      "n_intersect": 25880,
+      "y_mismatch": 0,
+      "barrier_mismatch": 0,
+      "base": 0.372179
+    }
+  }
+}

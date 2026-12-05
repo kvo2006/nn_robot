@@ -592,3 +592,110 @@ def test_cli_degenerate_cluster_guard(eh, tmp_path) -> None:
     assert rep["cluster_source"] == "as_provided"
     assert rep["cluster_nunique"] == 1
     assert rep["cluster_warning"]
+
+
+# ---------------------------------------------------------------------------
+# P0 (PLAN-20261205): per-row holding from t1_ts, degenerate p_std fail-fast,
+# day-block bootstrap CI
+# ---------------------------------------------------------------------------
+
+
+def _flat_frame(n_days: int = 8) -> pd.DataFrame:
+    """Small frame with one row per day per cluster; used for holding tests."""
+    days = pd.date_range("2026-02-02", periods=n_days, freq="B")
+    rows = []
+    for d in days:
+        rows.append({
+            "day": d, "contract_id": f"A{d.strftime('%m%d')}",
+            "segment": "val", "p_calibrated": 0.9, "p_raw": 0.9,
+            "y": 1, "r_multiple": 1.0, "c_R": 0.01, "cluster": "C0",
+        })
+    return pd.DataFrame(rows)
+
+
+def test_apply_limits_flat_backcompat(eh) -> None:
+    # P0(a) back-compat: no t1_ts column -> dense-rank day_seq + flat holding,
+    # identical walk to pre-P0 behavior.
+    df = _flat_frame(n_days=8)
+    out = eh.apply_limits(df, holding=3, max_positions=2,
+                          holding_ts_col="t1_ts")
+    assert out["holding_source"].iloc[0] == "flat"
+    # same cluster every day, holding=3 -> an entry every 3rd day onwards
+    assert int(out["entered"].sum()) == 3  # days 0, 3, 6
+    # day_seq = dense rank of day - 1 (flat semantics)
+    seq = out.sort_values("day")["day_seq"].to_numpy()
+    assert list(seq) == list(range(len(seq)))
+
+
+def test_apply_limits_per_row_holding_from_t1(eh) -> None:
+    # P0(a): same cluster, held until t1_ts instead of flat holding; a position
+    # that releases after 2 calendar days frees the cluster much sooner than a
+    # 7-trading-day flat hold, so the t1 path admits strictly more entries.
+    df2 = _flat_frame(n_days=8)
+    days = pd.date_range("2026-02-02", periods=8, freq="B")
+    df2["t1_ts"] = [d + pd.Timedelta(days=2) for d in days]
+    flat = eh.apply_limits(df2, holding=7, max_positions=1)
+    assert flat["holding_source"].iloc[0] == "flat"
+    t1 = eh.apply_limits(df2, holding=7, max_positions=1,
+                         holding_ts_col="t1_ts")
+    assert t1["holding_source"].iloc[0] == "t1_ts"
+    # flat: 7-day holding, 1 pos -> days 0 and 7 (release at day_seq 7)
+    assert int(flat["entered"].sum()) == 2
+    # t1: release ~2 calendar days later (union calendar also indexes weekend
+    # t1 dates, so day_seq spans 0..9) -> entries at seq 0,2,4,7,9
+    assert int(t1["entered"].sum()) == 5
+    assert int(t1["entered"].sum()) > int(flat["entered"].sum())
+
+
+def test_judge_metrics_reports_holding_source(eh) -> None:
+    m_flat = eh.judge_metrics(make_predictions())
+    assert m_flat["holding_source"] == "flat"
+    df = make_predictions()
+    df["t1_ts"] = pd.to_datetime(df["day"]) + pd.Timedelta(days=2)
+    m_t1 = eh.judge_metrics(df, holding_ts_col="t1_ts")
+    assert m_t1["holding_source"] == "t1_ts"
+
+
+def test_p_std_failfast_degenerate(eh, preds) -> None:
+    df = preds.copy()
+    base = pd.to_numeric(df["p_raw"])
+    df["p_seed_7"] = base  # identical seeds -> row std == 0 < 1e-4
+    df["p_seed_11"] = base + 1e-9
+    with pytest.raises(ValueError, match="degenerate per-seed"):
+        eh.judge_metrics(df, protocol="threshold")
+
+
+def test_p_std_diverse_no_raise(eh, preds) -> None:
+    df = preds.copy()
+    df["p_seed_7"] = pd.to_numeric(df["p_raw"])
+    df["p_seed_11"] = (pd.to_numeric(df["p_calibrated"]) * 0.5).clip(0.0, 1.0)
+    m = eh.judge_metrics(df, protocol="threshold")  # no raise
+    assert len(m["per_seed"]) == 2
+
+
+def test_day_block_ci_deterministic_and_bounded(eh, preds) -> None:
+    m1 = eh.judge_metrics(preds, protocol="threshold")
+    assert m1["n_days"] >= 2  # bootstrap has power
+    assert m1["bootstrap"]["block"] == "day"
+    assert m1["bootstrap"]["n_boot"] == eh.BOOT_B
+    pci, evci = m1["precision_ci_95"], m1["ev_ci_95"]
+    assert pci is not None and evci is not None
+    assert 0.0 <= pci[0] <= pci[1] <= 1.0
+    assert evci[0] <= evci[1]
+    # determinism: two calls byte-identical
+    m2 = eh.judge_metrics(preds, protocol="threshold")
+    assert m1["precision_ci_95"] == m2["precision_ci_95"]
+    assert m1["ev_ci_95"] == m2["ev_ci_95"]
+    # EV CI brackets the point estimate (sample percentile property is not
+    # guaranteed, but the mean must lie within a wide box)
+    assert min(evci) - 5 <= m1["ev_net"] <= max(evci) + 5
+    # precision CI brackets the point estimate
+    assert pci[0] - 1e-9 <= m1["precision"] <= pci[1] + 1e-9
+
+
+def test_day_block_ci_single_day_none(eh) -> None:
+    df = make_predictions(n_days=1)
+    m = eh.judge_metrics(df, protocol="threshold", max_rate=100.0)
+    assert m["n_days"] == 1
+    assert m["precision_ci_95"] is None
+    assert m["ev_ci_95"] is None

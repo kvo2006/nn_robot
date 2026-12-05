@@ -62,6 +62,13 @@ DEFAULT_SCORE_COL = "p_raw"        # ranking score; == E1 report PR-AUC basis
 DEFAULT_PROTOCOL = "threshold"     # abstention allowed; rate capped at max_rate
 DEFAULT_MAX_TRADES_PER_MONTH = 10.0  # ADR-0016/ADR-0017 <= 10 new trades/month
 
+# --- P0 hardening (PLAN-20261205): per-row holding, degenerate-ensemble guard,
+# day-block bootstrap CI ----------------------------------------------
+HOLDING_TS_COL_DEFAULT = "t1_ts"   # CLI default; flat-fallback when absent
+P_STD_MIN = 1e-4                   # fail-fast: median row-std of p_seed_<i>
+BOOT_B = 2000                      # day-block bootstrap resamples (P0(c))
+BOOT_SEED = 20261205               # fixed seed for byte-determinism (P0(c))
+
 
 # ---------------------------------------------------------------------------
 # Pure pipeline core
@@ -148,6 +155,7 @@ def apply_limits(
     holding: int = DEFAULT_HOLDING,
     max_positions: int = DEFAULT_MAX_POSITIONS,
     score_col: str = "p_calibrated",
+    holding_ts_col: str | None = None,
 ) -> pd.DataFrame:
     """Sequential trading simulation honoring portfolio limits.
 
@@ -161,9 +169,41 @@ def apply_limits(
 
     Returns the cap of rows actually entered with their ``entry_index``
     (0-based day-sequence index) as ``day_seq``. Pure.
+
+    **P0(a) per-row holding (PLAN-20261205):** when ``holding_ts_col`` names a
+    column present in ``df`` with at least one valid timestamp, positions are
+    released on the day of ``t1_ts`` (the label's real barrier/vertical exit)
+    instead of ``entry + holding``. The release calendar is the deterministic
+    dense-rank of the **union** of ``day`` and ``t1_date`` timestamps, so a
+    window crossing the segment tail is measured on the same trading-day scale.
+    Rows without a valid timestamp (or when the column is absent) fall back to
+    the flat ``day_seq + holding`` rule -- this is byte-identical to the
+    pre-P0 behavior (back-compat).
     """
     out = df.copy()
-    out["day_seq"] = out["day"].rank(method="dense").astype(int) - 1
+    use_t1 = False
+    if holding_ts_col is not None and holding_ts_col in out.columns:
+        base_days = pd.to_datetime(out["day"], errors="coerce").dt.normalize()
+        t1 = pd.to_datetime(out[holding_ts_col], errors="coerce").dt.normalize()
+        use_t1 = bool(t1.notna().any())
+    if use_t1:
+        union = pd.unique(
+            pd.concat([base_days, t1]).dropna().to_numpy()
+        )
+        rank = {d: i for i, d in enumerate(sorted(union.tolist()))}
+        out["day_seq"] = base_days.map(rank).astype("Int64")
+        t1_rank = t1.map(rank)
+        has_t1 = t1.notna() & base_days.notna()
+        rel = pd.Series(np.nan, index=out.index)
+        rel.loc[has_t1] = t1_rank.loc[has_t1].astype(float)
+        rel = rel.fillna(out["day_seq"].astype(float) + holding)
+        out["release_day_seq"] = rel.astype("Int64")
+        out["holding_source"] = "t1_ts"
+    else:
+        # back-compat flat rule (byte-identical day_seq to pre-P0)
+        out["day_seq"] = out["day"].rank(method="dense").astype(int) - 1
+        out["release_day_seq"] = out["day_seq"] + holding
+        out["holding_source"] = "flat"
     cand = out.sort_values(
         ["day", score_col, "contract_id"],
         ascending=[True, False, True],
@@ -176,6 +216,7 @@ def apply_limits(
     entered_by_idx: dict[Any, bool] = {}
     rank_by_idx: dict[Any, int] = {}
     idx_arr = cand["day_seq"].to_numpy(dtype=int)
+    release_arr = cand["release_day_seq"].to_numpy(dtype=int)
     cluster_arr = cand["cluster"].to_numpy(dtype=str)
     row_ix = cand.index.to_numpy()
     cr_arr = cand["c_R"].to_numpy(dtype=float)
@@ -196,9 +237,10 @@ def apply_limits(
         if len(open_positions) >= max_positions:
             entered_by_idx[row_ix[pos]] = False
             continue
-        # enter: hold for `holding` trading days (release at day_seq+holding)
-        cluster_release[cl] = day_seq + holding
-        open_positions.append(day_seq + holding)
+        # enter: hold until release day_seq (per-row t1 or flat day_seq+holding)
+        release = int(release_arr[pos])
+        cluster_release[cl] = release
+        open_positions.append(release)
         entered_by_idx[row_ix[pos]] = True
         walk_rank += 1
         rank_by_idx[row_ix[pos]] = walk_rank
@@ -225,6 +267,7 @@ def _selection(
     holding: int,
     max_positions: int,
     score_col: str,
+    holding_ts_col: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, int, pd.DataFrame]:
     """Run the ranking/cost/limits walk.
 
@@ -239,6 +282,7 @@ def _selection(
     limited = apply_limits(
         cost_ok, cost_r_max=cost_r_max, holding=holding,
         max_positions=max_positions, score_col=score_col,
+        holding_ts_col=holding_ts_col,
     )
     entered = limited[limited["entered"]]
     n_entered_avail = int(len(entered))
@@ -247,6 +291,59 @@ def _selection(
     k_actual = min(k_cap, n_entered_avail)
     sel = entered_ordered.head(k_actual)
     return cost_ok, sel, n_cost_ok, entered_ordered
+
+
+def _day_block_ci(
+    sel: pd.DataFrame,
+    *,
+    y_col: str = "y",
+    r_net_col: str | None = None,
+    n_boot: int = BOOT_B,
+    seed: int = BOOT_SEED,
+) -> tuple[list[float] | None, list[float] | None]:
+    """Day-block bootstrap 95% CI (P0(c), PLAN-20261205).
+
+    Block = all selected rows of one ``day``; blocks are resampled iid with
+    replacement (``n_boot`` draws, fixed ``seed`` for determinism). For each
+    draw the precision (mean y) and, when ``r_net_col`` is given, EV (mean
+    r_net) are recomputed over the resampled rows; CI = [p2.5, p97.5].
+
+    Returns ``(precision_ci_95, ev_ci_95)``; ``(None, None)`` when there are
+    fewer than 2 unique days (block bootstrap has no power). Pure.
+    """
+    if not len(sel) or sel["day"].nunique() < 2:
+        return None, None
+    y = pd.to_numeric(sel[y_col], errors="coerce").to_numpy(dtype=float)
+    days = pd.to_datetime(sel["day"], errors="coerce").dt.normalize()
+    r_net = None
+    if r_net_col is not None and r_net_col in sel.columns:
+        r_net = pd.to_numeric(sel[r_net_col], errors="coerce").to_numpy(dtype=float)
+    unique_days = sorted(pd.unique(days.to_numpy()))
+    day_to_rows: dict[Any, np.ndarray] = {}
+    for i, d in enumerate(days.to_numpy()):
+        day_to_rows.setdefault(d, []).append(i)
+    row_idx_by_day = {d: np.asarray(v, dtype=int) for d, v in day_to_rows.items()}
+    n_days = len(unique_days)
+    rng = np.random.default_rng(int(seed))
+    prec_arr: list[float] = []
+    ev_arr: list[float] = []
+    for _ in range(int(n_boot)):
+        drawn = rng.choice(n_days, size=n_days, replace=True)
+        idx = np.concatenate([row_idx_by_day[unique_days[k]] for k in drawn])
+        yy = y[idx]
+        prec_arr.append(float(np.nanmean(yy)) if np.isfinite(yy).any() else float("nan"))
+        if r_net is not None:
+            rr = r_net[idx]
+            ev_arr.append(float(np.nanmean(rr)) if np.isfinite(rr).any() else float("nan"))
+    prec_ci = [
+        float(np.percentile(prec_arr, 2.5)),
+        float(np.percentile(prec_arr, 97.5)),
+    ] if prec_arr else None
+    ev_ci = [
+        float(np.percentile(ev_arr, 2.5)),
+        float(np.percentile(ev_arr, 97.5)),
+    ] if ev_arr else None
+    return prec_ci, ev_ci
 
 
 def _per_seed_columns(df: pd.DataFrame) -> list[str]:
@@ -268,6 +365,10 @@ def judge_metrics(
     score_col: str = DEFAULT_SCORE_COL,
     protocol: str = DEFAULT_PROTOCOL,
     max_rate: float = DEFAULT_MAX_TRADES_PER_MONTH,
+    holding_ts_col: str | None = None,
+    p_std_min: float = P_STD_MIN,
+    n_boot: int = BOOT_B,
+    boot_seed: int = BOOT_SEED,
 ) -> dict[str, Any]:
     """Run the judge pipeline on a segment and return the metrics dict.
 
@@ -288,12 +389,44 @@ def judge_metrics(
 
     ``ev_net`` uses ``c_R_cash`` when the frame carries it (MED-1 A5 fix),
     otherwise falls back to ``c_R``; ``ev_basis`` records which was used.
+
+    P0 hardening (PLAN-20261205):
+    * ``holding_ts_col`` -- per-row holding from ``t1_ts`` (flat back-compat
+      when absent/NaN), see :func:`apply_limits`;
+    * ``p_std_min`` -- fail-fast ``ValueError`` when the per-seed ensemble is
+      degenerate (median row-std of ``p_seed_<i>`` below the floor);
+    * day-block bootstrap CI (``n_boot``/``boot_seed``) for ``precision`` and
+      ``ev_net`` on the selected set.
     """
     n = len(df)
     y = pd.to_numeric(df["y"], errors="coerce").to_numpy(dtype=np.int64)
     n_days = int(df["day"].nunique())
     protocol = str(protocol)
     assert protocol in ("threshold", "forced_k"), protocol
+
+    # P0(b) degenerate per-seed ensemble guard (VER-20261204-001 MED): a
+    # p_std ~ 1e-5 means every seed yields the same ranking -> the "ensemble"
+    # is one model and its variance is not evidence of robustness. Fail fast.
+    seed_cols = _per_seed_columns(df)
+    if len(seed_cols) >= 2:
+        seed_mat = np.stack([
+            pd.to_numeric(df[c], errors="coerce").to_numpy(dtype=float)
+            for c in seed_cols
+        ], axis=1)
+        p_std_rows = seed_mat.std(axis=1)
+        finite = p_std_rows[np.isfinite(p_std_rows)]
+        p_std_med = float(np.median(finite)) if len(finite) else float("nan")
+        if np.isfinite(p_std_med) and p_std_med < float(p_std_min):
+            raise ValueError(
+                f"degenerate per-seed ensemble: median row-std over "
+                f"{seed_cols} = {p_std_med:.3g} < p_std_min={float(p_std_min)}. "
+                "Fix the calibration/seed diversity before judging; do not "
+                "report a degenerate ensemble as evidence (VER-20261204-001).")
+
+    holding_source = "flat"
+    if holding_ts_col is not None and holding_ts_col in df.columns:
+        if pd.to_datetime(df[holding_ts_col], errors="coerce").notna().any():
+            holding_source = "t1_ts"
 
     # Degenerate-cluster guard (VER-20261204-001 MED): a constant cluster
     # column collapses the <=1-per-cluster rule into a global 1-position cap.
@@ -328,6 +461,7 @@ def judge_metrics(
     cost_ok, sel, n_cost_ok, entered_ordered = _selection(
         df, k_cap=k_cap, cost_r_max=cost_r_max, holding=holding,
         max_positions=max_positions, score_col=score_col,
+        holding_ts_col=holding_ts_col,
     )
     k_actual = int(len(sel))
 
@@ -353,6 +487,21 @@ def judge_metrics(
     else:
         r_net = np.asarray([], dtype=float)
         ev_net = float("nan")
+
+    # P0(c) day-block bootstrap CI on the selected set (day = block)
+    if len(sel):
+        sel_tmp = sel.copy()
+        sel_tmp["r_net"] = r_net
+        precision_ci_95, ev_ci_95 = _day_block_ci(
+            sel_tmp, y_col="y", r_net_col="r_net",
+            n_boot=n_boot, seed=boot_seed)
+    else:
+        precision_ci_95, ev_ci_95 = None, None
+    bootstrap = {
+        "n_boot": int(n_boot), "seed": int(boot_seed), "block": "day",
+        "n_days_in_selected": int(sel["day"].nunique()) if len(sel) else 0,
+        "ev_basis": ev_col,
+    }
 
     # selectivity curve: precision at 10/мес (k), 20/мес, 40/мес -- same
     # within-day-rank ordering as the k-selection (full entered set)
@@ -404,6 +553,7 @@ def judge_metrics(
         _, sel_s, _, _ = _selection(
             df, k_cap=k_cap, cost_r_max=cost_r_max, holding=holding,
             max_positions=max_positions, score_col=seed_col,
+            holding_ts_col=holding_ts_col,
         )
         per_hits = int((sel_s["y"] == 1).sum()) if len(sel_s) else 0
         per_seed.append({
@@ -427,6 +577,10 @@ def judge_metrics(
         "n_hits": n_hits,
         "precision": precision,
         "wilson_lb_95": wilson,
+        "precision_ci_95": precision_ci_95,
+        "ev_ci_95": ev_ci_95,
+        "bootstrap": bootstrap,
+        "holding_source": holding_source,
         "ev_net": ev_net,
         "ev_basis": ev_col,
         "auc_pr": auc_pr,
@@ -525,6 +679,8 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
         f"- git_sha: `{git_sha}`; judge: rank-within-day -> c_R<={m.get('cost_r_max')} "
         f"-> limits (<=1 cluster / <=3 pos / H={m.get('holding')}) -> "
         f"protocol={m.get('protocol')}",
+        f"- holding_source: `{m.get('holding_source', 'flat')}` "
+        f"(P0(a): per-row release from t1_ts when present, else flat H)",
     ]
     if m.get("protocol") == "forced_k":
         lines.append(f"- forced_k: k=round({m.get('selectivity')}·N) (back-compat "
@@ -555,6 +711,10 @@ def _write_md(path: Path, run_id: str, seg: str, m: dict[str, Any],
         f"| rate (trades / month) | {m['rate_per_month']:.6f} |",
         f"| precision@k (=hit rate) | {m['precision']:.6f} |",
         f"| wilson_lb_95 | {m['wilson_lb_95'] if m['wilson_lb_95'] is not None else 'n/a'} |",
+        f"| precision_ci_95 (day-block) | "
+        f"{'(%.6f, %.6f)' % tuple(m['precision_ci_95']) if m.get('precision_ci_95') else 'n/a'} |",
+        f"| ev_ci_95 (day-block) | "
+        f"{'(%.6f, %.6f)' % tuple(m['ev_ci_95']) if m.get('ev_ci_95') else 'n/a'} |",
         f"| ev_net ({m.get('ev_basis', 'c_R')}) | {m['ev_net']:.6f} |",
         f"| auc_pr ({m.get('score_col', 'p_raw')}) | {m['auc_pr']:.6f} |",
         f"| auc_pr (p_calibrated, diag) | {m['auc_pr_calibrated']:.6f} |",
@@ -605,6 +765,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--selectivity", default=DEFAULT_SELECTIVITY, type=float)
     parser.add_argument("--cost-r-max", default=DEFAULT_COST_R_MAX, type=float)
     parser.add_argument("--holding", default=DEFAULT_HOLDING, type=int)
+    parser.add_argument(
+        "--holding-ts-col", default=HOLDING_TS_COL_DEFAULT,
+        help="column with per-row t1_ts for holding/release timing (P0(a)); "
+             "'' (empty) disables per-row holding -> flat holding (back-compat)")
     parser.add_argument("--max-positions", default=DEFAULT_MAX_POSITIONS, type=int)
     parser.add_argument("--score", default=DEFAULT_SCORE_COL,
                         choices=["p_raw", "p_calibrated"],
@@ -638,12 +802,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         score_col = str(sec.get("score", args.score))
         protocol = str(sec.get("protocol", args.protocol))
         max_rate = float(sec.get("max_rate", args.max_trades_per_month))
+        holding_ts = str(sec.get("holding_ts_col", args.holding_ts_col))
     else:
         selectivity, cost_r_max, holding, max_positions = (
             args.selectivity, args.cost_r_max, args.holding, args.max_positions)
         score_col = args.score
         protocol = args.protocol
         max_rate = args.max_trades_per_month
+        holding_ts = args.holding_ts_col
+
+    holding_ts = holding_ts or None  # "" (empty) disables per-row holding
 
     if protocol not in ("threshold", "forced_k"):
         parser.error(f"invalid protocol: {protocol!r}")
@@ -684,7 +852,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     m = judge_metrics(
         seg, selectivity=selectivity, cost_r_max=cost_r_max,
         holding=holding, max_positions=max_positions, score_col=score_col,
-        protocol=protocol, max_rate=max_rate,
+        protocol=protocol, max_rate=max_rate, holding_ts_col=holding_ts,
     )
     selected = m.pop("selected")
     m["segment"] = args.segment
@@ -702,7 +870,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         json.dumps({"selectivity": selectivity, "cost_r_max": cost_r_max,
                     "holding": holding, "max_positions": max_positions,
                     "score_col": score_col, "protocol": protocol,
-                    "max_rate": max_rate},
+                    "max_rate": max_rate, "holding_ts_col": holding_ts},
                    sort_keys=True).encode()
     ).hexdigest()[:16]
     m["n_rows_by_segment"] = {

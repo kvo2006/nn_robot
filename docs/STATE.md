@@ -320,6 +320,13 @@
     - Артефакты: EXP-20261204-002 (данные + гейт), EXP-20261204-003 (D5-TCN), [options-o-block.md](architecture/options-o-block.md), TRIALS T-20261204-01..04 закрыты, pytest **997 passed exit 0**, **VER-20261204-003 — ЗАКРЫТ 6/6 PASS, merged в main (fast-forward)**.
     - **Вывод цикла:** опционная дневная информация ISS (O_* → F5) не содержит сигнала сверх F4; следующий research-цикл — **только на новых данных** (W3 forward-сбор ADR-0022, идёт фоном ~130 торговых дн).
 
+20. ✅ **PLAN-20261205-first-passage (P0+P1) — реализован, verification 3×2 ЗАКРЫТ 6/6 PASS, запушен на `wip/touch-grid` (не `main`) (2026-12-05).** Цель/риск/сплит/тест не менялись; W3-сбор фоном.
+    - **P0 судья (`eval_harness.py`):** (a) удержание из `t1_ts` (`--holding-ts-col`, dense-rank `day∪t1_date`, fallback плоский `H` — back-compat байт-идентичен); (b) fail-fast дегенеративного пер-сидового `p_std<1e-4`; (c) day-block bootstrap CI (B=2000, seed 20261205) для precision@k/EV_net. `tests/test_eval_harness.py` 39.
+    - **P1 движок (`first_passage.py` + `build_touch_grid.py` + `geometry_econ.py`):** непрерывный first-passage по полному front-календарю: `T_profit[k_tp]`/`T_loss[k_sl]`, per-H адмиссия (`_span_reason` для каждого H), решётка **8×12×6=576**, экономика клетки (train+val, гейты `throughput≥7.5 ∧ c_R_median≤0.10`, underpowered n<300, block-CI по дням).
+    - **Прогон `RUN-20261205-touchgrid1`:** population **57 526** (front dedup 28 763×2 после дропа 80 NaN-secid; план «57 538/28 769» исправлен — A2/A3), pool rows 56 052 (522 контракта/16 assets), segment {train 37 304, val 9 420, test 9 328}, pool sha `c27a2f9e…`; **контроль (1.0,1.65,30): 25 880/25 880 y, barrier 0 mismatch, base 0.372179, control_ok=True**.
+    - **Экономика 576:** gate_ok **278**, underpowered 0; контроль-ячейка train+val base_cost_ok 0.367936, thr 10.87/мес, EV@measured −0.0548, EV@0.70 +0.7983, req_lift 1.9025. **Честная карта (уточнено A4/A5):** лучшее gate_ok EV −0.0125 в шуме (CI ∋ 0), только 8/278 пересекают 0 на уровне CI → **«consistent with no positive edge at measured base»**; 10 ячеек с точечной EV>0 — вне гейта и в шуме (+0.0370 @0.75/3.0/60); 1.85× (ADR-0020) достижим узко (связывает EV/payoff, не lift); стресс fee×1.5/slip×2 убивает top-ячейку; **test не читался/не сожгён**.
+    - pytest **1025 passed exit 0**; EXP-20261205-001, TRIALS T-20261205-01..07 закрыты, журнал, **VER-20261205-001 — ЗАКРЫТ 6/6 PASS** (A1, A2, A3, A4, A5, A6; A6-SCM-блокер устранён коммитом на `wip/touch-grid`); **commit+push на `wip/touch-grid`**. Дальше — по PLAN-20261204 «no-wait» (research только на новых данных, W3-сбор ADR-0022 фоном); карта экономики — вход для будущего выбора геометрии.
+
 ## 6. Принятые решения
 
 

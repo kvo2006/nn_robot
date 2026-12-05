@@ -242,6 +242,12 @@
 - Текущий read-only токен достаточен для данных; TLS уже решён через CA-bundle.
 - Read-only токен был случайно выведен; отозвать/перевыпустить можно позже, это не блокирует research.
 
+### Pending pre-merge verification — W0 (PLAN-20261205, `wip/target-recovery`, 2026-12-05)
+
+- **Материальные артефакты W0** (6 items, §8): `scripts/{goal_distance,build_edgebank_preds,dd_envelope}.py` + 27 тестов, ADR-0025, `reports/goal-distance-WR20261205{a,b}.*`, `eval-edgebank-20261205-eb2-{A,B}-val.*`, `edgebank-stress-edgebank-20261205-eb2.json`, `dd-envelope-RUN-20261205-ddenv1.{json,md}`, `edgebank-W0-20261205.md`. **Полный 3×2 verification обязателен до merge в `main`** (RULES §1; автор не проверяет себя). Тикет решается при следующей сессии/merge.
+- **Материальный фикс судьи `_union_day_rank`** (eval_harness.py, per-row `t1_ts` holding при numpy-2: `datetime64[ns].tolist()` → int ns) — входит в тот же 3×2; обратная совместимость: fallback плоского `H` покрыт тестами (вариант без `t1_ts` байт-воспроизводит прежнее поведение).
+- **Медиум (A6-вводный):** 17 пустых gap-месяцев в train+val-диапазоне frozen-лейбла — пред-существующие дыры (0 строк и до cost), в dd-envelope считаются как плоские 0 % (задокументировано `n_nonempty_months=64/81`); не баг конвейера, но учесть в приёмке отчётности DD-оболочки.
+
 ## 5. Следующие 10 действий
 
 1. ✅ ~~Написать `src/nn_robot/data/tinkoff_rest.py` + smoke~~ — готово (VER-20261128-002 6 PASS).
@@ -369,6 +375,7 @@
 - [ADR-0022](decisions/ADR-0022-forward-microstructure-collection.md) — **forward-сбор стакана/ленты** (18:45–18:58 MSK, depth 10/20/50, retention 180 дн) стартует немедленно: единственный не дозакачиваемый источник данных (**принято**).
 - [ADR-0023](decisions/ADR-0023-no-wait-and-judge-cluster-fix.md) — **«no-wait»**: research НЕ гейтируется ожиданием forward-данных (W3 идёт фоном); новый цикл идёт на опционной информации ISS (O_*, F5, TCN, стоп lift<1.20 → NO_GO без test); **судья v2 исправлен** (`--cluster-map`/`--cluster-calendar`: contract_id→семейство до лимитов, `cluster_warning` для дегенеративного кластера; W2 rate 2.88→7.89/мес, NO_GO не изменился); порог/частота/риск не меняются (**принято**).
 - [ADR-0024](decisions/ADR-0024-no-idle.md) — **«no-idle»**: сессия никогда не завершается выводом «только на новых данных / ждём W3 / ~130 дн» (FAIL); при исчерпании источника — переключение на другие доступные данные/инструменты (потолки T0.x oracle-headroom, блоки из собранных лейков — I1 Q_* 1m, I5 вселенная/кривая, I2 1m-последовательности, execution readiness W2), W3 — фон, не гейт; «только на новых данных» в доках заменено на «на всех доступных данных» (**принято**).
+- [ADR-0025](decisions/ADR-0025-two-tier-acceptance.md) — **two-tier приёмка**: tier-1 (research/paper) `EV_net ≥ +0.10R` + 95%-CI EV не покрывает 0 + DD 5-й pct мес ≥ −3 % + n ≥ 100 на val (threshold, судья v2), `lift ≥ 1.20` больше не блокирует; **tier-2 (deploy) без изменений** (hit ≥ 0.70, Wilson LB ≥ 0.60, test ≥ 100, один раз); **кап частоты ≤10/мес снят для tier-1** (условно, после S2 DD-PASS −1.475 %) и не меняется для tier-2 (**принято**; W0: A/B tier-1 FAIL, S2 PASS).
 
 ## 7. Ссылки
 
@@ -380,7 +387,7 @@
 
 ## 8. PLAN-20261205-target-recovery — как выйти из цикла NO_GO (предложение, 2026-12-05)
 
-**Статус:** предложение владельцу; код не писался, commit не делался, test не читался.
+**Статус:** **W0 выполнен честно, оба кандидата tier-1 FAIL + S2 PASS; commit на `wip/target-recovery` (2026-12-05); полный 3×2 пре-merge verification зарегистрирован (см. §4).** Сводка — [reports/edgebank-W0-20261205.md](../reports/edgebank-W0-20261205.md).
 Документы: [план](research/PLAN-20261205-target-recovery.md) ·
 [промпт W0](research/PROMPT-20261205-W0-goal-distance.md) · TRIALS T-20261205-10..15.
 **Перепроверено 2026-12-05 (вторая итерация):** числа подтверждены независимым путём (из полей
@@ -406,7 +413,12 @@
   первой версии опирался на W2-фрейм без колонки `side` → сборка edge-bank теперь от long-лейблов
   (`labels_v2/RUN-20261203-W02lab-1/long`, 420 файлов, 12 940 строк, `c_R` нет) + `mgrid`
   через `attach_costs_to_labels`; добавлено `--holding-ts-col t1_ts`.
-- **Следующий шаг:** исполнитель берёт `PROMPT-20261205-W0` (W0.1–W0.4, ≤2 ч CPU) и открывает
-  `docs/decisions/ADR-0025-two-tier-acceptance.md` по уже принятому решению (два уровня приёмки;
-  кап частоты — только для research/paper и только после DD-оболочки; гейт не булев бит для tier-1).
+- **W0 выполнен (2026-12-05, `wip/target-recovery`, commit + push; полный 3×2 пре-merge verification зарегистрирован в §4):**
+  - **W0.1** `scripts/goal_distance.py` (13 тестов) + `reports/goal-distance-WR20261205{a,b}.{json,md}`: требуемый lift frozen-клетки **1.8514**, минимум при капе **1.7822**, без капа **1.3876**; **0 из 278** gate_ok клеток с положительным кварталом (max −0.126 %); sha `0f6385dd…`.
+  - **W0.2** `scripts/build_edgebank_preds.py` (4 теста): A/B = within-day pct `close_loc_ma21` (B: 0 ниже q2_search=0.5395); sanity байт-совпадает с W1-M (hi lift 1.1991, WFCV 4/5); детерминизм eb1/eb2 подтверждён.
+  - **W0.3** судья v2 на val (threshold, кап 10/мес, p_raw, t1_ts, cluster-calendar 15, `ev_basis=c_R`; **чинится судья**: `_union_day_rank` для per-row t1_ts holding, numpy-2 — материальный фикс, учтён в 3×2): **A: prec 0.3548, EV −0.126R, CI [−0.398, +0.159] ∋ 0**; **B: prec 0.2903, EV −0.294R, CI [−0.554, +0.014] ∋ 0** → **оба tier-1 FAIL** (EV-CI покрывает 0; stress ×1.5/×2 EV<0 у обоих). PBO/deflated: B значимо хуже random (precision_z −1.90), A +0.381 (p=0.352).
+  - **W0.4** `scripts/dd_envelope.py` (10 тестов): пул 14 634 cost-ok train+val (база 0.367842), честный жадный fill **~8/мес** (N30 8.05 — кап не связывает), payoff net; **S2 PASS: p5 месяца при p=p*(30)=0.4866, N=30 = −1.4753 % ≥ −3 %** (net; gross −1.33 %); determinism sha `fb4539c5…` ×2. Santy mean мес (base,N10) −0.197 vs map −0.238 (объяснимо менее идеалистичным fill).
+  - **W0.5** [ADR-0025](decisions/ADR-0025-two-tier-acceptance.md) — **принято** (см. §6).
+  - **W0.6** [reports/edgebank-W0-20261205.md](../reports/edgebank-W0-20261205.md) — A/B судья + stress + PBO + DD-таблица + вердикты; pytest **1052 passed exit 0**.
+- **Следующий шаг:** A/B кандидаты edge-не подтвердили (честный FAIL, без post-hoc «лучшего»); S2 условие снятия капа для research выполнено. Далее — **I5** (вселенная/полная daily-кривая v3: SETTLEPRICE/WAPRICE/NUMTRADES/OPENPOSITION вне front, term-structure/ко-вар) и **I2** (1m-последовательности окна D как векторные признаки для TCN/D2), W3-сбор фоном; pre-merge 3×2 verification артефактов W0 (STATE §4) — перед merge в `main`; `main` по-прежнему не трогаем, test не читаем.
 

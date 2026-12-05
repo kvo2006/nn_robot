@@ -187,12 +187,8 @@ def apply_limits(
         t1 = pd.to_datetime(out[holding_ts_col], errors="coerce").dt.normalize()
         use_t1 = bool(t1.notna().any())
     if use_t1:
-        union = pd.unique(
-            pd.concat([base_days, t1]).dropna().to_numpy()
-        )
-        rank = {d: i for i, d in enumerate(sorted(union.tolist()))}
-        out["day_seq"] = base_days.map(rank).astype("Int64")
-        t1_rank = t1.map(rank)
+        day_seq, t1_rank = _union_day_rank(base_days, t1)
+        out["day_seq"] = day_seq
         has_t1 = t1.notna() & base_days.notna()
         rel = pd.Series(np.nan, index=out.index)
         rel.loc[has_t1] = t1_rank.loc[has_t1].astype(float)
@@ -251,6 +247,38 @@ def apply_limits(
         rank_by_idx.get(i, 0) for i in out.index.to_numpy()
     ]
     return out.reset_index(drop=True)
+
+
+def _union_day_rank(
+    base_days: pd.Series, t1: pd.Series
+) -> tuple[pd.Series, pd.Series]:
+    """Dense rank (0-based) over the union of ``day`` and ``t1`` dates, and the
+    per-row ``t1``-release ranks.
+
+    The rank map is keyed on **int64-ns** values, not ``datetime64``/``Timestamp``
+    objects: numpy>=2 ``datetime64[ns].tolist()`` yields int nanoseconds, so dict
+    keys built from raw datetimes would incompatibly match the ``Timestamp`` keys
+    ``Series.map`` passes for a datetime64 column (all-NaN ``day_seq``). Normalising
+    both sides to int64-ns keeps the lookup exact and deterministic. NaT rows are
+    dropped before ranking; their ``day_seq`` stays NA (release falls back to
+    ``day_seq + holding``). Pure.
+    """
+    def _ns(s: pd.Series) -> pd.Series:
+        idx = pd.DatetimeIndex(pd.to_datetime(s, errors="coerce"))
+        if idx.tz is not None:
+            idx = idx.tz_convert("UTC").tz_localize(None)
+        return pd.Series(idx.normalize().asi8.astype(np.int64), index=s.index)
+
+    b = _ns(base_days)
+    t = _ns(t1)
+    union = np.union1d(
+        b.dropna().to_numpy(dtype=np.int64),
+        t.dropna().to_numpy(dtype=np.int64),
+    )
+    rank = {int(d): i for i, d in enumerate(np.sort(union))}
+    day_seq = b.map(rank).astype("Int64")
+    t1_rank = t.map(rank)
+    return day_seq, t1_rank
 
 
 def _aupr(y: np.ndarray, score: np.ndarray) -> float:

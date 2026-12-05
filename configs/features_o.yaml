@@ -1,0 +1,39 @@
+# PLAN-20261204 step 2 (ADR-0023, TRIALS T-20261204-01/02): O_* 22-feature
+# option-surface block over the F4 grid (docs/architecture/options-o-block.md).
+#
+# PIT: options-lake rows are consumed strictly as-of (last TRADEDATE < D);
+# front settle (SETTLEPRICE) <= D-1; rolling features use only panel rows <= t.
+# NaN-not-drop: 0 row drops, missing -> NaN (coverage reported, not stored).
+features_o:
+  feature_set: O
+  version: v1
+  out_root: data/processed/features_v4          # -> O/v1/o.parquet
+  reports_root: reports
+  # F4 grid (contract_id, day, side): the as-of alignment target.
+  grid: data/processed/features_v4/F4/v1/f4.parquet
+  front_calendar: data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet
+  # identity plane produced by scripts/option_identity.py (SECID -> STRIKE/type/expiry).
+  identity: data/processed/options_identity/RUN-<ID>/option_identity.parquet
+  # options-history lake (per-ASSETCODE consolidated yearly parquets).
+  lake: data/raw/options_history/RUN-<ID>
+  # front-futures daily lake (SETTLEPRICE <= D-1 for sigma_rv_21 & ATM F).
+  daily_lake: data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily
+  # Black-76 constant discount rate (documented approximation, H<=30).
+  r: 0.10
+  n_features: 22
+  windows: {rv_21: 21, rank_252: 252, moments: [5, 21]}
+  # assets with options on ISS; PT/PD/MMI have none -> O_* all-NaN (by contract).
+  assets:
+    - Si
+    - RI
+    - BR
+    - GD
+    - SV
+    - SR
+    - GZ
+    - EU
+    - AF
+    - LK
+    - CR
+    - NA
+    - SF

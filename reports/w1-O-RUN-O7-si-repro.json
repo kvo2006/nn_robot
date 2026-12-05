@@ -1,0 +1,131 @@
+{
+  "run_id": "RUN-O7-si-repro",
+  "block": "O",
+  "n_rows": 12940,
+  "n_keys": 12940,
+  "coverage_total": 0.07727975270479134,
+  "coverage_by_family": [
+    {
+      "asset": "AF",
+      "n_rows": 977,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "CR",
+      "n_rows": 580,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "EU",
+      "n_rows": 1000,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "GD",
+      "n_rows": 995,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "GZ",
+      "n_rows": 976,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "LK",
+      "n_rows": 977,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "MMI",
+      "n_rows": 243,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "NA",
+      "n_rows": 532,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "PD",
+      "n_rows": 991,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "PT",
+      "n_rows": 1027,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "RI",
+      "n_rows": 976,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "SF",
+      "n_rows": 699,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "SR",
+      "n_rows": 976,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "SV",
+      "n_rows": 991,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "Si",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "TOTAL",
+      "n_rows": 12940,
+      "n_covered": 1000,
+      "coverage": 0.07727975270479134
+    }
+  ],
+  "feature_coverage": {
+    "o_atm_iv": 0.07635239567233384,
+    "o_atm_iv_rank_252": 0.07689335394126738,
+    "o_iv_rv_ratio": 0.0759659969088099,
+    "o_iv_rv_ratio_z": 0.0759659969088099,
+    "o_iv_mom_5": 0.07519319938176197,
+    "o_iv_mom_21": 0.07465224111282844,
+    "o_put_iv_25d": 0.01615146831530139,
+    "o_call_iv_25d": 0.0160741885625966,
+    "o_rr_25d": 0.0160741885625966,
+    "o_smile_25d": 0.0160741885625966,
+    "o_term_spread_12": 0.0758887171561051,
+    "o_term_spread_13": 0.07565687789799072,
+    "o_next_iv": 0.07673879443585781,
+    "o_oi_total_log": 0.07727975270479134,
+    "o_oi_total_z": 0.07689335394126738,
+    "o_oi_put_call_ratio": 0.07727975270479134,
+    "o_oi_atm_share": 0.017078825347758887,
+    "o_vol_total_log": 0.07727975270479134,
+    "o_vol_oi_ratio": 0.07727975270479134,
+    "o_vol_put_call_ratio": 0.07727975270479134,
+    "o_straddle_ratio": 0.03191653786707883,
+    "o_iv_max_min": 0.07565687789799072
+  },
+  "o_parquet_sha256": "08b25617611717e3891aa0b2fafb06daebdc13cde018a5627095f962182a947f",
+  "note": "raw coverage/status only; lift-gate verdict is produced by scripts/w1_lift_harness.py --block o.parquet --block-name O"
+}

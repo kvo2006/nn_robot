@@ -1,0 +1,22 @@
+{
+  "run_id": "RUN-20261205-F5ALL",
+  "n_rows": 25880,
+  "n_columns": 190,
+  "n_feature_columns": 182,
+  "segment_counts": {
+    "train": {
+      "n": 17512,
+      "n_pos": 6485
+    },
+    "val": {
+      "n": 4224,
+      "n_pos": 1552
+    },
+    "test": {
+      "n": 4144,
+      "n_pos": 1595
+    }
+  },
+  "f5_parquet_sha256": "a64bf55bbaee1c5aa1bfce044b7a485d204e5d61a0547ad3ffaa3ba399d9d474",
+  "o_block_sha256": "dbe824451a4714446d712bbc5318d16fa3e004731efe923947a69f8e8e18cad2"
+}

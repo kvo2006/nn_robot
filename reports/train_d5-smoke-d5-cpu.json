@@ -1,0 +1,68 @@
+{
+  "run_id": "smoke-d5-cpu",
+  "model": "tcn",
+  "version": "D5tcn/smoke",
+  "smoke": true,
+  "git_sha": "dbebb051301d74de8e06d7d40008007ea7f38489",
+  "config_sha256": "22eca7a4908d8e0f1eb710f88843017bddf138edef9138ffa30ffe6af6ed43ef",
+  "code_sha256": "d5b31a5c94cc8fa400bec57dc8de5e8db42b3b5329462574746730a2203855ed",
+  "mode": "F4-fallback slice / CPU / 1 training step",
+  "store_path": "data\\processed\\features_v4\\F4\\v1\\f4.parquet",
+  "store_mode": "F4-fallback",
+  "n_contracts": 5,
+  "n_rows": 296,
+  "split": {
+    "train": 176,
+    "val": 24,
+    "test": 96
+  },
+  "n_features": 160,
+  "adapter": {
+    "store_mode": "F4",
+    "n_o_features": 0,
+    "n_rows_total": 25880,
+    "bijection": {
+      "n_f4_rows": 25880,
+      "n_label_rows": 25880,
+      "unmatched_f4": 0,
+      "unmatched_labels": 0,
+      "multi_match": 0,
+      "target_mismatches": 0
+    },
+    "features_sha256": "facd85626f7a"
+  },
+  "training": {
+    "window": 12,
+    "d_model": 16,
+    "blocks": 2,
+    "max_epochs": 1,
+    "seed": 7,
+    "device": "cpu",
+    "state_dict_sha256": "061d90ab8f8a335d092fee3b6153cf0081d6431476e8eecd96a5d5cb59dfb0ef",
+    "params": 4413,
+    "p_range": [
+      0.37113964557647705,
+      0.8933591246604919
+    ],
+    "X_bytes": 2273280,
+    "tracemalloc_peak_under_2G": true,
+    "cuda_allocated_bytes": 0,
+    "cuda_used": false,
+    "cost_stats": {
+      "n": 296,
+      "n_cost_ok": 276,
+      "cost_ok_share": 0.9324324324324325,
+      "c_R_median": 0.05820141364417958,
+      "c_R_mean": 0.06422209483901727,
+      "c_R_cash_median": 0.013340275573065585
+    }
+  },
+  "determinism": {
+    "run_id_fixed": "smoke-d5-cpu",
+    "started_utc_fixed": "2026-12-04T00:00:00+00:00",
+    "smoke_predictions_sha256": "f40543903de3217b2ff412af9e84fb0fa4185f487844657769681d6d3d33cf43",
+    "note": "two runs must be byte-identical: same run_id + fixed clock + seeded single-thread CPU fit"
+  },
+  "started_utc": "2026-12-04T00:00:00+00:00",
+  "elapsed_sec": 0.0
+}

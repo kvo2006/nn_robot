@@ -1,0 +1,55 @@
+# PLAN-20261204 step 2 (ADR-0023, TRIALS T-20261204-01/02): FORTS options history
+# lake (source of the O_* 22-feature block, docs/architecture/options-o-block.md).
+#
+# Layout: data/raw/options_history/<run_id>/<ASSETCODE>/
+#   <YYYY>.parquet          - consolidated yearly table (fixed 17-col schema)
+#   days/<YYYY-MM-DD>.parquet - per-day chunk (resume unit; empty days recorded)
+#   run.json / manifest.json
+#
+# PIT: rows are keyed by their own TRADEDATE; consumers align as-of
+# (TRADEDATE < D). Nothing here reads the decision grid.
+options_ingest:
+  # F4 assets that have options on ISS (13 of 16; PT/PD/MMI = none -> O_* NaN).
+  assets:
+    - {asset: Si,  assetcode: Si}
+    - {asset: RI,  assetcode: RTS}
+    - {asset: BR,  assetcode: BR}
+    - {asset: GD,  assetcode: GOLD}
+    - {asset: SV,  assetcode: SILV}
+    - {asset: SR,  assetcode: SBRF}
+    - {asset: GZ,  assetcode: GAZR}
+    - {asset: EU,  assetcode: EU}
+    - {asset: AF,  assetcode: AFLT}
+    - {asset: LK,  assetcode: LKOH}
+    - {asset: CR,  assetcode: CNY}
+    - {asset: NA,  assetcode: NASD}
+    - {asset: SF,  assetcode: SPYF}
+  # Day axis = FORTS front-calendar trading days inside [start, end].
+  # end is clipped to the F4 decision grid's last day (f4.parquet 2026-10-08);
+  # days after the grid are never fetched (nothing would consume them).
+  start: "2019-01-01"
+  end: "2026-10-08"
+  # ISS public-read politeness (data_sources.yaml allows 50/s; 20/s measured
+  # stable at ~1800 rows/s). Full run = ~300k page requests -> ~4h at 20/s.
+  rate_limit_per_minute: 1200
+  retry: {attempts: 4, base_delay_s: 0.5, max_delay_s: 8.0}
+  page_limit: 100
+  # Columns requested (fixed raw ISS column order, verified 2026-12-04).
+  columns:
+    - BOARDID
+    - TRADEDATE
+    - SECID
+    - OPEN
+    - LOW
+    - HIGH
+    - CLOSE
+    - OPENPOSITIONVALUE
+    - VALUE
+    - VOLUME
+    - OPENPOSITION
+    - SETTLEPRICE
+    - WAPRICE
+    - CHANGE
+    - QTY
+    - NUMTRADES
+    - THEOR_PRICE

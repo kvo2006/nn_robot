@@ -1,0 +1,22 @@
+{
+  "run_id": "RUN-F5-si-smoke",
+  "n_rows": 25880,
+  "n_columns": 190,
+  "n_feature_columns": 182,
+  "segment_counts": {
+    "train": {
+      "n": 17512,
+      "n_pos": 6485
+    },
+    "val": {
+      "n": 4224,
+      "n_pos": 1552
+    },
+    "test": {
+      "n": 4144,
+      "n_pos": 1595
+    }
+  },
+  "f5_parquet_sha256": "5008eac13843b589f51a16bcca8c2b13a45189df9a1dca27c5ea4f046aadc05d",
+  "o_block_sha256": "08b25617611717e3891aa0b2fafb06daebdc13cde018a5627095f962182a947f"
+}

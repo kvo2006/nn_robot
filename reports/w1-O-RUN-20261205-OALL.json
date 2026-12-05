@@ -1,0 +1,131 @@
+{
+  "run_id": "RUN-20261205-OALL",
+  "block": "O",
+  "n_rows": 12940,
+  "n_keys": 12940,
+  "coverage_total": 0.8226429675425039,
+  "coverage_by_family": [
+    {
+      "asset": "AF",
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    {
+      "asset": "CR",
+      "n_rows": 580,
+      "n_covered": 573,
+      "coverage": 0.9879310344827587
+    },
+    {
+      "asset": "EU",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "GD",
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    {
+      "asset": "GZ",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "LK",
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    {
+      "asset": "MMI",
+      "n_rows": 243,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "NA",
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    {
+      "asset": "PD",
+      "n_rows": 991,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "PT",
+      "n_rows": 1027,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "RI",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SF",
+      "n_rows": 699,
+      "n_covered": 672,
+      "coverage": 0.9613733905579399
+    },
+    {
+      "asset": "SR",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SV",
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    {
+      "asset": "Si",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "TOTAL",
+      "n_rows": 12940,
+      "n_covered": 10645,
+      "coverage": 0.8226429675425039
+    }
+  ],
+  "feature_coverage": {
+    "o_atm_iv": 0.7884853168469861,
+    "o_atm_iv_rank_252": 0.8118238021638331,
+    "o_iv_rv_ratio": 0.784080370942813,
+    "o_iv_rv_ratio_z": 0.7802936630602783,
+    "o_iv_mom_5": 0.7725656877897991,
+    "o_iv_mom_21": 0.762210200927357,
+    "o_put_iv_25d": 0.29775888717156107,
+    "o_call_iv_25d": 0.2965996908809892,
+    "o_rr_25d": 0.2959041731066461,
+    "o_smile_25d": 0.2959041731066461,
+    "o_term_spread_12": 0.7814528593508501,
+    "o_term_spread_13": 0.728902627511592,
+    "o_next_iv": 0.7949768160741886,
+    "o_oi_total_log": 0.8226429675425039,
+    "o_oi_total_z": 0.8062596599690881,
+    "o_oi_put_call_ratio": 0.8226429675425039,
+    "o_oi_atm_share": 0.3323029366306028,
+    "o_vol_total_log": 0.8226429675425039,
+    "o_vol_oi_ratio": 0.8226429675425039,
+    "o_vol_put_call_ratio": 0.8226429675425039,
+    "o_straddle_ratio": 0.5591962905718701,
+    "o_iv_max_min": 0.7815301391035548
+  },
+  "o_parquet_sha256": "dbe824451a4714446d712bbc5318d16fa3e004731efe923947a69f8e8e18cad2",
+  "note": "raw coverage/status only; lift-gate verdict is produced by scripts/w1_lift_harness.py --block o.parquet --block-name O"
+}

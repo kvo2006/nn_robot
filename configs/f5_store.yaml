@@ -1,0 +1,17 @@
+# PLAN-20261204 step 2 -> 3 (ADR-0023, TRIALS T-04): F5/v1 feature store =
+# frozen F4 store + O_* 22-feature option-surface block.
+#
+# Layout: data/processed/features_v5/F5/v1/f5.parquet
+#         (+ run.json / manifest.json / reports/f5-store-<run>.json)
+# Contract pinned by dataset_v5: F4 core cols (8) + 160 F4 features + 22 O_* =
+# 182 feature columns, 0 drop, sorted (contract_id, day, side).
+f5_store:
+  feature_set: F5
+  version: v1
+  out_root: data/processed/features_v5
+  reports_root: reports
+  # frozen F4 store = F4 core + 160 features (source of the feature columns).
+  f4_store: data/processed/features_v4/F4/v1/f4.parquet
+  # O_* block produced by scripts/build_o_features.py (unique (contract_id, day)).
+  o_block: data/processed/features_v4/O/v1/o.parquet
+  expected_o_features: 22

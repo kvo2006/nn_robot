@@ -1,0 +1,115 @@
+# D5 tail-first TCN on F4/F5 stores — конфиг обучения (PLAN-20261204 step 3, ADR-0023, T-20261204-03)
+# Вход — feature store F5/v1 (data/processed/features_v5/F5/v1/f5.parquet, F4 + O_* 22 фичи,
+#   0 дроп; пока f5.parquet строится параллельно TASK-A — падает на F4/v1 f4.parquet и валидируется, см. store_path/f4_path).
+#   Фичи — «колонки стора минус 8 core» (F4 160 / F5 160+22=182); O_* для MMI/PT/PD и pre-listing
+#   дней = NaN → канал маскируется в 0 (медиана train = 0 после стандартизации) через preprocessor tcn_v3.
+# Адаптер: src/nn_robot/data/dataset_v5.py (schema-driven F4/F5, side-биекция, au/cls_w только train,
+#   NaN-cast в маску). Модель — тот же tcn_v3 ТCN, что в W2/D2 (не переписывается).
+# purge_trading_days = 30 (= H ADR-0020 геометрия 1.0/1.65/H30); test не читается для селекции
+#   (judge — только power-check). Артефакты: data/processed/models_v5/<version>/<RUN>/.
+
+train_d5:
+  # --- sequence builder (per-contract last W decision days, PIT) ---
+  window: 90                                # W: последние W решающих дней контракта < D
+  cat_column: "side"                        # F4/F5 канал side (0/1) — категориальный вход (cluster константа)
+
+  # --- архитектура (params < 2M, assert) ---
+  d_model: 128
+  blocks: 7                                 # dilated causal blocks 6–8 (2*dilation)
+  kernel: 3
+  dropout: 0.15
+
+  # --- обучение ---
+  max_epochs: 30
+  lr: 0.001
+  weight_decay: 0.00001
+  batch_size: 256
+  early_stopping_rounds: 5                  # inner (последние eval_frac дней train)
+  early_stopping_eval_frac: 0.15            # никогда не val/test
+
+  # --- железо / детерминизм ---
+  device: "cuda"                            # fail-fast: нет CUDA -> RuntimeError (RULES 6)
+  amp_bf16: true                            # bf16 AMP (GPU); fp32 на CPU (smoke/tests)
+  use_deterministic_algorithms: true        # seed + 1 thread + fixed batch order
+
+  # --- ансамбль (tail-first: 5 сидов, судья по p_raw, per-seed p_seed_<i>) ---
+  seeds: [7, 11, 15, 19, 23]
+
+  # --- multi-task heads ---
+  y_pos_weight: null                        # None -> n_neg/n_pos на train по сиду
+  huber_delta: 1.0
+  barrier_classes: ["sl", "time", "tp"]     # CE-3 (порядок frozen labels)
+  hazard_bins: 8                            # дискретный time-to-barrier (hazard)
+  use_sample_weights: true                  # au*cls_w в loss фита (train-only)
+  head_weights: {}                          # все головы с весом 1.0 по умолчанию
+
+  # --- контракт фич (никогда не фичи; D5 использует ЯВНЫЙ список из адаптера dataset_v5,
+  #    это поле — defense-in-depth документация + guard в train_d5.py) ---
+  feature_meta_excluded:
+    - contract_id
+    - day
+    - side
+    - split
+    - segment
+    - decision_ts
+    - t1_ts
+    - t1_day
+    - entry
+    - sl
+    - y
+    - r_multiple
+    - barrier
+    - hazard
+    - au
+    - cls_w
+    - cluster
+  include_na_flags: true
+
+  # --- purged WFCV (train-дни; n_folds=7, assert used_folds>=6 per seed) ---
+  walk_forward:
+    folds: 7
+    purge_trading_days: 30                  # = H ADR-0020 (геометрия 1.0/1.65/H30)
+    embargo_trading_days: 5                 # как frozen split labels_v2
+    min_train_fraction: 0.10                # v1b-семантика MED-4
+    require_used_folds: 6                   # assert используемых фолдов >= 6 (per seed)
+
+  # --- калибровка (A4 MED2: ECE по сегментам); конформ-сплит в train_d5.py ---
+  calibration:
+    method: "isotonic"
+    min_pos_isotonic: 30
+
+  # --- порог на val (каждая строка = решение; density из val) ---
+  threshold:
+    target_trades_per_month: [6, 10]        # лимит <= 10 сделок/мес
+    min_precision: 0.70                     # hit >= 0.70 (цель владельца)
+    max_selectivity: 0.0250                 # MED-3 v1b-семантика
+    cost_r_max: 0.10                        # фильтр издержек (ADR-0015 / ADR-0018 ГО)
+    cost_ok_on_final: true                  # cost_ok/median c_R на ИТОГОВОМ наборе
+    ev_conditional_returns: true            # EV = p*E[r|1] - (1-p)*|E[r|0]| - c_median
+    ev_min_p_rule: false
+
+  # --- сравнения (random@20 + always_long — судья v2; здесь 5 train-внутренних сидов) ---
+  baselines:
+    always_long: true
+    random_seeds: [11, 17, 23, 29, 31]
+    random_population: "val"                # только val (test не трогать)
+
+  # --- split-conformal abstention (D5, α=0.10; score = 1 - p_calibrated) ---
+  conformal:
+    enabled: true
+    alpha: 0.10                             # уровень 1 - alpha (split-conformal)
+    score: "1_minus_p"
+    fit_frac: 0.5                           # доля OOF-train дней (хроно, 1-я часть) для фита калибратора;
+                                            # остаток — ДИЗЪЮНКТНОЕ конформ-калибровочное подмножество
+
+  # --- входные пути (frozen, read-only; f5_* появятся после TASK-A) ---
+  store_path: "data/processed/features_v5/F5/v1/f5.parquet"   # F5 (F4 + O_*), когда построен
+  f4_path: "data/processed/features_v4/F4/v1/f4.parquet"       # fallback/валидация (есть сейчас)
+  labels_long: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+  labels_short: "data/processed/labels_v2/RUN-20261203-W03lab-short/short"
+  front_artifact: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  families_config: "configs/contract_families.yaml"
+  cost_config: "configs/backtest.yaml"      # блок costs (ADR-0010); отсутствие — дефолты
+  out_root: "data/processed/models_v5"
+  version: "D5tcn/v1"
+  reports_root: "reports"

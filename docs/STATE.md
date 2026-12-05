@@ -398,6 +398,21 @@
 строка леджера), push после каждой волны, тег `lift-W<n>-done`; провал тоже коммитится; при исчерпании контекста —
 сначала commit+push. Промпт исполнителю: [PROMPT-20261206](research/PROMPT-20261206-lift-program.md).
 
+**W1 (lift-ladder + леджджер) — ЗАВЕРШЕН (2026-12-06, verification 2/2 PASS, тег `lift-W1-done`):**
+`src/nn_robot/backtest/lift_ladder.py` (EV = L·F − 1, L* = (1+7.5/N)/F, остаток в R и %/кв, сторона:
+`side_ceiling`/`side_lift_from_accuracy`/`required_side_accuracy`, `cell_measured_lift` guard F>1, леджджер
+`validate_ledger_row`/`add_ledger_row`), `scripts/lift_ladder.py` (CLI, sanity 5 якорей fail-fast →
+`reports/lift-ledger.{md,json}` + снапшот `reports/lift-ladder-<run-id>.*`), `tests/test_lift_ladder.py`
+**17 passed**. Якоря (все OK): `max_ev_all +0.0370`, `min_money_lift 1.3876`, `fairness 0.9350`,
+`n_pairs 10 883`, `either 0.7398`, `pooled 0.3699`; детерминизм ×2 байт-идентичен (json+md). Леджджер — с 6
+baseline-строками (измеренные факты PLAN §0.4/§0.5; EV не выдуман). A1 (репро с нуля: pyarrow-пересчёт
+10 883/0.7398/0.3699, 2 057 test-строк исключено per side, `scripts:46/159`) и A2 (code-review, математика
+самосогласована с `target_stats`, фабрикаций нет) — оба **PASS**; LOW L1 (guard F>1)/L2 (dead-code)/L5
+(assert y∈{0,1}+тесты) устранены в коммите, L3/L4 приняты задокументированно. test не читался/не сжигался.
+**Следующее — W2 (T-20261206-02): `side_labels.py` → `side.parquet` (10 883) + `features_drift.py`
+(PIT ≤ D−1, 12–18 фич) → правила/GBDT → судья v2; гейт: accuracy ≥ 0.62, CI LB ≥ 0.56 (⇔ L_side ≥ 1.20×),
+WFCV ≥ 4/5, perm-null p ≤ 0.05, ≥5/7 лет > 0.55, EV_net > 0 @ rate ≥ 7.5/мес, stress ×1.5 > 0.**
+
 ## 6. Принятые решения
 
 

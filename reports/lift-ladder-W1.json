@@ -1,0 +1,159 @@
+{
+  "run_id": "W1",
+  "sanity": {
+    "max_ev_all": {
+      "got": 0.037001,
+      "want": 0.037,
+      "tol": 0.0005
+    },
+    "min_money_lift": {
+      "got": 1.387627,
+      "want": 1.3876,
+      "tol": 0.002
+    },
+    "n_pairs": {
+      "got": 10883.0,
+      "want": 10883.0,
+      "tol": 0.5
+    },
+    "either": {
+      "got": 0.739778,
+      "want": 0.7398,
+      "tol": 0.0005
+    },
+    "pooled": {
+      "got": 0.369889,
+      "want": 0.3699,
+      "tol": 0.0005
+    }
+  },
+  "map": {
+    "n_cells": 576.0,
+    "n_gate_ok": 278.0,
+    "n_working": 151.0,
+    "fairness_mean": 0.935034,
+    "max_ev_all": 0.037001,
+    "max_quarter_pct_all": 0.366958,
+    "min_money_lift": 1.387627
+  },
+  "lstar_N_F": {
+    "10": 1.871658,
+    "13": 1.686549,
+    "20": 1.470588,
+    "30": 1.336898
+  },
+  "side": {
+    "n_pairs": 10883.0,
+    "y_long": 0.396398,
+    "y_short": 0.34338,
+    "pooled": 0.369889,
+    "neither": 0.260222,
+    "both": 0.0,
+    "either": 0.739778,
+    "ceiling_lift": 2.0
+  },
+  "side_accuracy_required": {
+    "1.2": 0.6,
+    "1.3": 0.65,
+    "1.45": 0.725,
+    "1.6": 0.8
+  },
+  "ledger": [
+    {
+      "wave": "W1-base",
+      "channel": "static side per-asset (train->val)",
+      "seg": "val",
+      "base": 0.3713,
+      "lift": 1.008,
+      "ci": "—",
+      "null_p": null,
+      "wfcv": "—",
+      "by_year": "—",
+      "ev": null,
+      "ev_ci": "—",
+      "f": 0.935,
+      "rate": 10.0,
+      "state": "DEAD (baseline #0)"
+    },
+    {
+      "wave": "W1-base",
+      "channel": "static side expanding-PIT (2020-2025)",
+      "seg": "train+val",
+      "base": 0.3699,
+      "lift": 0.998,
+      "ci": "—",
+      "null_p": null,
+      "wfcv": "—",
+      "by_year": "0.925-1.086",
+      "ev": null,
+      "ev_ci": "—",
+      "f": 0.935,
+      "rate": 10.0,
+      "state": "DEAD (baseline #0)"
+    },
+    {
+      "wave": "W1-base",
+      "channel": "M_* close_loc_ma21|hi (edge-bank A)",
+      "seg": "val",
+      "base": 0.4321,
+      "lift": 1.199,
+      "ci": "—",
+      "null_p": null,
+      "wfcv": "4/5 (screen)",
+      "by_year": "—",
+      "ev": -0.126,
+      "ev_ci": "[-0.398, +0.159]",
+      "f": 0.935,
+      "rate": 10.0,
+      "state": "NOT-VALIDATED (judge EV<0, CI contains 0)"
+    },
+    {
+      "wave": "W1-base",
+      "channel": "B_* b_eur_ret_21 (long)",
+      "seg": "train+val",
+      "base": 0.4696,
+      "lift": 1.27,
+      "ci": "—",
+      "null_p": 0.001,
+      "wfcv": "5/5",
+      "by_year": "—",
+      "ev": null,
+      "ev_ci": "—",
+      "f": 0.935,
+      "rate": null,
+      "state": "DEAD (EUR/RUB discontinued 2024-06-11)"
+    },
+    {
+      "wave": "W1-base",
+      "channel": "oracle side ceiling (either=0.7398)",
+      "seg": "train+val",
+      "base": 0.7398,
+      "lift": 2.0,
+      "ci": "—",
+      "null_p": null,
+      "wfcv": "—",
+      "by_year": "—",
+      "ev": null,
+      "ev_ci": "—",
+      "f": 0.935,
+      "rate": null,
+      "state": "CEILING (protocol headroom)"
+    },
+    {
+      "wave": "W1-base",
+      "channel": "map max EV cell (0.75/3.0/H60)",
+      "seg": "train+val",
+      "base": 0.212,
+      "lift": 1.109,
+      "ci": "—",
+      "null_p": null,
+      "wfcv": "—",
+      "by_year": "—",
+      "ev": 0.037,
+      "ev_ci": "—",
+      "f": 0.935,
+      "rate": null,
+      "state": "MAP-EXHAUSTED (geometry only)"
+    }
+  ]
+}

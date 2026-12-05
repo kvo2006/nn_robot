@@ -8,7 +8,7 @@
 
 | Шаг | Артефакт | Результат |
 |---|---|---|
-| T-01 ингест | `data/raw/options_history/RUN-20261204-142502-dbebb05` | **13/13 семейств × 1962/1962 дн**, 3 474 934 строк, 0 errors (resume 2026-12-04) |
+| T-01 ингест | `data/raw/options_history/RUN-20261204-142502-dbebb05` | **13/13 семейств × 1962/1962 дн**, физический лейк **24 361 348 строк** (run.json `rows_total=3 474 934` — resume-кредит 4 до-качанных семейств, см. трекер VER-20261204-003), 0 errors (resume 2026-12-04) |
 | identity | `data/processed/options_identity/RUN-20261204-IDENT-ALL/option_identity.parquet` | 401 314 SECID, by_source lake+decode 311 894 / desc 82 154 / listing 7 250 / none 16 (0.004 %, десятичные страйки SILV, NaN по контракту); **decoder_mismatch 0**; sha `53bf6720…` |
 | O_* блок | `data/processed/features_v4/O/v1/o.parquet` | 22 фичи, 12 940 ключей, **0 дроп**, coverage 0.8226 (12/15 семейств 100 %; CR 98.8 %, SF 96.1 %, **MMI/PD/PT 0 %** — опционов нет, NaN-маска); sha `dbe82445…` |
 | F5 | `data/processed/features_v5/F5/v1/f5.parquet` | 25 880 строк, 0 дроп, **182 = 160 F4 + 22 O_***, split 17 512/4 224/4 144; sha `a64bf55b…` |

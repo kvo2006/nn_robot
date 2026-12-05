@@ -1,0 +1,193 @@
+{
+  "always_long": {
+    "n": 3106,
+    "n_hits": 1138,
+    "precision": 0.3663876368319382
+  },
+  "auc_pr": 0.369894856816355,
+  "auc_pr_calibrated": 0.3752460254570829,
+  "c_r_max_kept": 0.09977837141418085,
+  "c_r_min": 0.01600138509286356,
+  "cluster_nunique": 15,
+  "cluster_source": "calendar:front_calendar.parquet",
+  "cluster_warning": null,
+  "config_hash": "03adaed9d35933ed",
+  "cost_r_max": 0.1,
+  "curve": {
+    "10/mo (k)": 0.2972972972972973,
+    "20/mo": 0.2972972972972973,
+    "40/mo": 0.2972972972972973
+  },
+  "ev_basis": "c_R_cash",
+  "ev_net": -0.23512117606306226,
+  "git_sha": "875c92e",
+  "holding": 7,
+  "max_positions": 3,
+  "max_rate": 10.0,
+  "n": 4224,
+  "n_clusters_used": 15,
+  "n_cost_ok": 3106,
+  "n_days": 197,
+  "n_hits": 22,
+  "n_rows_by_segment": {
+    "test": 4144,
+    "train": 17512,
+    "val": 4224
+  },
+  "n_selected": 74,
+  "n_selected_requested": 93,
+  "p_min": 0.9999782323837281,
+  "per_seed": [
+    {
+      "auc_pr": 0.3690961324488059,
+      "n_hits": 20,
+      "n_selected": 74,
+      "precision": 0.2702702702702703,
+      "seed": 7
+    },
+    {
+      "auc_pr": 0.3772583252120474,
+      "n_hits": 26,
+      "n_selected": 74,
+      "precision": 0.35135135135135137,
+      "seed": 11
+    },
+    {
+      "auc_pr": 0.360351743134173,
+      "n_hits": 22,
+      "n_selected": 74,
+      "precision": 0.2972972972972973,
+      "seed": 15
+    },
+    {
+      "auc_pr": 0.3751827326829993,
+      "n_hits": 23,
+      "n_selected": 74,
+      "precision": 0.3108108108108108,
+      "seed": 19
+    },
+    {
+      "auc_pr": 0.3670142710527615,
+      "n_hits": 22,
+      "n_selected": 74,
+      "precision": 0.2972972972972973,
+      "seed": 23
+    }
+  ],
+  "precision": 0.2972972972972973,
+  "pred_sha256": "ca27520258020db7e564708733f17114f1c20d5cbc47c3648c8726c4ac085a1d",
+  "protocol": "threshold",
+  "random": {
+    "mean": 0.37027027027027026,
+    "n_pick": 74,
+    "seeds": [
+      {
+        "n_hits": 30,
+        "precision": 0.40540540540540543,
+        "seed": 2
+      },
+      {
+        "n_hits": 27,
+        "precision": 0.36486486486486486,
+        "seed": 3
+      },
+      {
+        "n_hits": 22,
+        "precision": 0.2972972972972973,
+        "seed": 5
+      },
+      {
+        "n_hits": 28,
+        "precision": 0.3783783783783784,
+        "seed": 7
+      },
+      {
+        "n_hits": 28,
+        "precision": 0.3783783783783784,
+        "seed": 11
+      },
+      {
+        "n_hits": 24,
+        "precision": 0.32432432432432434,
+        "seed": 13
+      },
+      {
+        "n_hits": 23,
+        "precision": 0.3108108108108108,
+        "seed": 17
+      },
+      {
+        "n_hits": 29,
+        "precision": 0.3918918918918919,
+        "seed": 19
+      },
+      {
+        "n_hits": 23,
+        "precision": 0.3108108108108108,
+        "seed": 23
+      },
+      {
+        "n_hits": 30,
+        "precision": 0.40540540540540543,
+        "seed": 29
+      },
+      {
+        "n_hits": 35,
+        "precision": 0.47297297297297297,
+        "seed": 31
+      },
+      {
+        "n_hits": 23,
+        "precision": 0.3108108108108108,
+        "seed": 37
+      },
+      {
+        "n_hits": 30,
+        "precision": 0.40540540540540543,
+        "seed": 41
+      },
+      {
+        "n_hits": 33,
+        "precision": 0.44594594594594594,
+        "seed": 43
+      },
+      {
+        "n_hits": 29,
+        "precision": 0.3918918918918919,
+        "seed": 47
+      },
+      {
+        "n_hits": 26,
+        "precision": 0.35135135135135137,
+        "seed": 53
+      },
+      {
+        "n_hits": 29,
+        "precision": 0.3918918918918919,
+        "seed": 59
+      },
+      {
+        "n_hits": 28,
+        "precision": 0.3783783783783784,
+        "seed": 61
+      },
+      {
+        "n_hits": 29,
+        "precision": 0.3918918918918919,
+        "seed": 67
+      },
+      {
+        "n_hits": 22,
+        "precision": 0.2972972972972973,
+        "seed": 71
+      }
+    ],
+    "std": 0.04785386813412371
+  },
+  "rate_per_month": 7.888324873096447,
+  "score_col": "p_raw",
+  "segment": "val",
+  "selected_parquet_sha256": "4d9afdfc28d2c33a3b94fda620ce5a81b45d20c3c4bc0cbcb2e7975f6478f39a",
+  "selectivity": 0.025,
+  "wilson_lb_95": 0.20527071065162364
+}

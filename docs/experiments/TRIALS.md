@@ -250,3 +250,22 @@ freeze — отдельный триал/ADR (в этой таблице не п
   `open_range_break_ma21|mid` lift **1.189** (n 1396, p 0.001, WFCV 4/5).
   **Ablation: M_* > Q_*** (max lift 1.199 vs 1.127 long) — 1m-структурные Q_* не дают лифта
   выше существующего M_*. 1m-канал исчерпан (G4+M_*+Q_*); test не читался.
+
+## Цикл PLAN-20261205 — target-recovery (pre-registration, 2026-12-05)
+
+План: [PLAN-20261205-target-recovery](../research/PLAN-20261205-target-recovery.md). Цель/риск/сплит/test
+не меняются; `test` не читается; W3-сбор фоном, не гейт (ADR-0023/0024).
+
+| T-ID | гипотеза | критерий (ДО прогона) | объём | статус | артефакт |
+|---|---|---|---|---|---|
+| T-20261205-10 | W0.1 анализатор «расстояние до цели» воспроизводит требуемый лифт | frozen-клетка (1.0/1.65/30) → 1.851×; min по 278 gate_ok при `cap=10` → 1.782×, без cap → 1.388×; байт-детерминизм 2 прогонов | 1 скрипт + тесты | зарегистрирован | `scripts/goal_distance.py`, `reports/goal-distance-<id>.{json,md}` |
+| T-20261205-11 | W0.3 правило `close_loc_ma21` (M_*, long) даёт положительный EV на val под портфельными лимитами; **две вариации pre-registered**: A = within-day percentile (ранжирование), B = A с нулём ниже порога `q2` search-половины train (точная реплика клетки `hi`) | по каждой вариации: tier-1 PASS ⇔ `ev_ci_95` не накрывает 0 ∧ `rate ≥ 5/мес` ∧ EV при stress ×1.5 > 0; выбор «лучшей» постфактум запрещён; санити B: `base_cost_ok ≈ 0.4321`, `n_cost_ok ≈ 1208` | 2 вариации × судья v2 | зарегистрирован | `data/processed/models_edgebank/v1/RUN-<id>/{A,B}/predictions.parquet`, `reports/edgebank-W0-<id>.md` |
+| T-20261205-15 | W0.4 снятие капа частоты (S2) не нарушает DD −3 % на реальном пуле | 5-й процентиль месячной просадки ≥ −3 % при `p = p*` и `N = 30` (day-block ресэмплинг пула `touch-grid`, лимиты ≤3 позиции / ≤1 кластер); кросс-проверка: при `p = base` средний месяц = `returns_quarter_pct/3` | 1 скрипт | зарегистрирован | `scripts/dd_envelope.py`, `reports/dd-envelope-<id>.{json,md}` |
+| T-20261205-12 | W2 относительная стоимость: спред front/next имеет базу ≥ 0.55 при ≥ 7.5/мес и `c_R ≤ 0.10` | база (cost_ok, train+val) ≥ 0.55 ∧ throughput ≥ 7.5/мес ∧ `c_R_median ≤ 0.10`; иначе NO_GO по спреду без модели | 16 семейств × long/short спреда | зарегистрирован | `data/processed/labels_spread/...`, `reports/spread-<id>.{json,md}` |
+| T-20261205-13 | W2 после T-12: существующие признаки (`C_*`,`K_*`,`S_*`,`days_to_expiry`, наклон OI) ранжируют спред | verbatim W1-гейт: ∃ ячейка `lift ≥ 1.20` @ `n_cost_ok ≥ 300`, perm p ≤ 0.05, WFCV ≥ 4/5, max-cell null p < 0.05 | ≤ 40 фич | зарегистрирован (условно на T-12) | `reports/w1-SP-*.{json,md}` |
+| T-20261205-14 | W3 блок `W_*` (Brent/WTI, DXY, UST10, VIX+term, S&P, медь, золото; PIT ≤ 18:45 MSK) содержит лифт | тот же verbatim W1-гейт (long+short) | 8–12 фич | зарегистрирован | `data/processed/features_v4/W/v1`, `reports/w1-W-*.{json,md}` |
+
+Kill-criteria цикла (W4): если ни одна конфигурация «клетка × блок × геометрия» не даёт
+`required_lift / observed_lift ≤ 1.05` — публикуется `reports/ceiling-TARGET-2026.md` и развилка
+владельцу (пере-таргет / другой класс сделки / orderbook в paper). Агент цель не меняет.
+

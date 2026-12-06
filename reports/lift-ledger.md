@@ -40,6 +40,7 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 | meta-portfolio | val | +0.340 | — | — | — | 0/0 | — | — | — | +0.935 | — | FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)
 | chop-coin oracle (T'=1.0, U'=0.50) — 8-slot ceiling | train+val | +0.370 | +1.352 | — | — | — | — | +0.284 | — | +0.935 | 29.000 | CEILING (chop-coin oracle: N_min 26.36 <= N_max 29.0 -> 8-slot path open; working-H=45, eligible [30,45,60]; DD p5@8s -1.474%)
 | RN q_travel (within-day rank, F4 pairs) | train+val | +0.740 | +1.000 | [-0.0019, +0.0401] | +0.029 | — | — | — | — | +0.935 | — | NO-RANKING (day-block CI spans 0; within-day null_p 0.029 weak, not claimed; q_dir -0.0124 -> RN unusable for W4 pivot, hazard instead; bias -0.0945)
+| kill-test saw-channel (mean ret_vol_corr_21 + x_vol_percentile_252, low) | val | +0.737 | +1.143 | — | — | — | — | — | — | +0.935 | — | PAIRED (T'@13%=0.8421, day-LB 0.7853; 0.80<=T'<0.85 -> saw-channel only in pair W2/W4, W1 standalone NOT funded; LB-branch LEAD fails; single ret_vol_corr_21 0.8021; diff_CI [-0.0568,+0.0509]; test not read)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.

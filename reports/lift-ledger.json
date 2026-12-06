@@ -256,5 +256,21 @@
     "f": 0.935,
     "rate": null,
     "state": "NO-RANKING (day-block CI spans 0; within-day null_p 0.029 weak, not claimed; q_dir -0.0124 -> RN unusable for W4 pivot, hazard instead; bias -0.0945)"
+  },
+  {
+    "wave": "W0.5",
+    "channel": "kill-test saw-channel (mean ret_vol_corr_21 + x_vol_percentile_252, low)",
+    "seg": "val",
+    "base": 0.7365,
+    "lift": 1.1434,
+    "ci": "—",
+    "null_p": null,
+    "wfcv": "—",
+    "by_year": "—",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "PAIRED (T'@13%=0.8421, day-LB 0.7853; 0.80<=T'<0.85 -> saw-channel only in pair W2/W4, W1 standalone NOT funded; LB-branch LEAD fails; single ret_vol_corr_21 0.8021; diff_CI [-0.0568,+0.0509]; test not read)"
   }
 ]

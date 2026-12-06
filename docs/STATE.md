@@ -610,7 +610,7 @@ MDL-20261206-004, леджджер 2 строки `meta-portfolio` FAIL; pytest 
 - **Не меняется:** цель, риск 0.4 %, сплит 70/15/15, frozen-метки, сторы F2–F5, `touch_grid`; живая
   торговля запрещена (G7/G8); test не читается до tier-2.
 
-### PLAN-20261206b W0 — декомпозиция завершена (2026-12-06, verification 2/2 в процессе, тег `decomp-W0-done`)
+### PLAN-20261206b W0 — декомпозиция завершена (2026-12-06, verification 2/2 PASS — VER-20261206-006, тег `decomp-W0-done`)
 
 - `scripts/decomp_diag.py` (pure + CLI) + `tests/test_decomp_diag.py` (**18 тестов**); прогон ×2
   `DECOMP-W0`/`REPRO` — **якоря 0 mismatch, json SHA `4004fa575cac…` байт-идентичен**; полный pytest
@@ -632,8 +632,32 @@ MDL-20261206-004, леджджер 2 строки `meta-portfolio` FAIL; pytest 
   **выполнено (PASS)**; журнал.
 - **Гейт W0:** якоря 0 mismatch ✓; per-H T/p*/supply ✓; рабочий H §0.6 ✓ (H=45); q_travel-no-ranking —
   честный детерминированный расчёт, не ошибка.
-- **Следующий ход (условно):** W0.5 kill-test `scripts/kill_chop_channel.py` (T-20261206-07b, ≤3 фич
-  `ret_vol_corr_21`/`x_vol_percentile_252`/`vol_ratio`, знаки pre-registered, порог по train, оценка val,
-  `T'`@13 %): PASS `≥ 0.85 ∧ LB > 0.80` → W1 финансируется; 0.80–0.85 → канал только в паре с W2/W4;
-  **< 0.80 → пивот на W4(hazard)+ceiling-отчёт**.
+- **Следующий ход выполнен:** W0.5 kill-test (T-20261206-07b) — **вердикт PAIRED** (см. блок ниже);
+  W1 standalone не финансируется; следующий ход — W2 (T-20261206-09).
+
+### PLAN-20261206b W0.5 — kill-test «пила-канала» (2026-12-07, вердикт PAIRED, тег `decomp-W0.5-done`)
+
+- `scripts/kill_chop_channel.py` (pure + CLI: mean перцентиль-рангов `ret_vol_corr_21`+`x_vol_percentile_252`,
+  знаки низкие, эталон ранга — train, порог по train, `T'` на val при 13/10/5 %, day-block bootstrap уровней
+  B=2000 seed 20261206, вердикт pre-registered) + `tests/test_kill_chop_channel.py` (**16 тестов**);
+  полный pytest **1342 passed exit 0** (1326 + 16).
+- **Прогон ×3 (`CHOP-KILL-1/2/REPRO`) байт-идентичен modulo run_id** (levels sha `0c040282713fa607`);
+  якоря воспроизведены (n_train_adm 8769 / n_val_adm 2114, T_train 0.7406, T_val 0.7365; одиночные
+  `ret_vol_corr_21` 0.8021/0.8222, `x_vol_percentile_252` 0.7857).
+- **Первичная ячейка @13 % (val): T' = 0.8421 (n 190, rate 9.0 %), day-block LB 0.7853, lift 1.143,
+  diff_CI [−0.0568, +0.0509]**; @10 % 0.8542 (LB 0.7926); @5 % 0.9333 (LB 0.8524, n 60);
+  `vol_ratio` (ref) 0.6824 — анти-сигнал в заявленную сторону. Ссылки: EXP-20261207-001,
+  VER-20261207-001 (A1+A2), отчёты `reports/chop-kill-CHOP-KILL-{1,2,REPRO}.{json,md}`.
+- **Гейт T-20261206-07b: PAIRED (partial)** — 0.80 ≤ 0.8421 < 0.85 ⇒ **канал остаётся только в паре
+  с W2/W4; W1 (T-08 standalone) НЕ финансируется**; LB-ветка LEAD не выполнена (0.7853 < 0.80).
+  Арифметика §0.4: T'=0.84 ∧ U'=0.52 ⇒ p=0.437 ⇒ EV +0.122R ⇒ N_min ≈ 61/мес — сольный канал недостижим;
+  цель — составная `precision = T'·U'` (W2 accuracy ≥ 0.53 + W4 hazard как пара/fallback).
+- **Честность:** «лучшая» ячейка @5 % постфактум НЕ выбрана (первичная 13 % зафиксирована до прогона);
+  провал/partial коммитится (ADR-0024); test не читался/не сжигался; цель/риск/сплит/геометрия не менялись;
+  frozen/F4 не тронуты; живая торговля запрещена.
+- **Следующее (W2, T-20261206-09):** сторона через непрерывную «гонку времён»
+  `Δt = t_down(1.0) − t_up(1.0)` (цензурирование на H), `race_times.py`/`race_side.py`;
+  гейт accuracy ≥ 0.53 ∧ day-block LB > 0.50, ΔL ≥ +0.05 над монеткой на тех же строках, null p ≤ 0.05,
+  WFCV ≥ 4/5; saw-канал (score W0.5) — фича; FAIL → сторона монетка (`U'=0.50`), путь через `T'=0.97`
+  @N=30. W1 не финансируется; W4 hazard — пара/fallback при разрыве.
 

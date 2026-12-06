@@ -472,7 +472,7 @@ MDL-20261206-003, леджджер-строка `sig-path` FAIL (L 1.0437, null_
 читался/не сжигался (0 test-строк); цель/риск/сплит/геометрия не менялись; живая торговля запрещена.
 **Следующее — W6 (T-20261206-06, meta-labeling) → commit+push+tag `lift-W5-done` на `wip/lift-program`.**
 
-**W6 — ЗАВЕРШЕН честным FAIL (degenerate funnel) (2026-12-06, T-20261206-06, verification 2/2 — тикет VER-20261206-005, тег `lift-W6-done`):**
+**W6 — ЗАВЕРШЕН честным FAIL (degenerate funnel) (2026-12-06, T-20261206-06, verification 2/2 PASS — VER-20261206-005; тег `lift-W6-done`):**
 метод заморожен в TRIALS ДО прогона (SpecAudit M1–M3 + 2 MEDs); `meta_portfolio_v1.py`/`train_w6.py`/
 `configs/train_w6.yaml` (+18+11 тестов): frozen primary = W5 arm-B (sha `6d9e61a6…`), воронка `p_raw ≥ q_train`
 (15 сделок/мес, PIT), meta XGB CUDA, purged WFCV 7/7/5/≥6, изотоника по 4 кластер-квартилям, conformal α=0.10,

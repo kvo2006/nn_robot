@@ -36,6 +36,8 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 | multigeom-576 | val | +0.379 | +0.977 | [0.2592483660130719, 0.5] | +0.000 | 7/7 | 197d | +0.043 | [-0.38040549973872584, 0.507089350452245] | +0.935 | +8.635 | FAIL
 | sig-path | val | +0.340 | +1.044 | — | +0.136 | 2/6 | — | -0.091 | [-0.366, +0.194] | +0.935 | +9.914 | FAIL  (null_p=0.136>0.05; wfcv 2/6)
 | sig-path | val | +0.340 | +1.044 | — | +0.136 | 2/6 | — | -0.091 | [-0.366, +0.194] | +0.935 | +9.914 | FAIL  (null_p=0.136>0.05; wfcv 2/6)
+| meta-portfolio | val | +0.340 | — | — | — | 0/0 | — | — | — | +0.935 | — | FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)
+| meta-portfolio | val | +0.340 | — | — | — | 0/0 | — | — | — | +0.935 | — | FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.

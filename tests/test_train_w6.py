@@ -283,7 +283,7 @@ def test_main_smoke_no_side_effects():
     ledger_before = (LEDGER_PATH.read_bytes()
                      if LEDGER_PATH.exists() else None)
     pred_root_existed = PRED_ROOT.exists()
-    before = {p: p.read_bytes() for p in PRED_ROOT.rglob("*")} if pred_root_existed else {}
+    before = {p: p.read_bytes() for p in PRED_ROOT.rglob("*") if p.is_file()} if pred_root_existed else {}
     rc = mod.main(["--smoke"])
     assert rc == 0
     if ledger_before is None:
@@ -291,7 +291,7 @@ def test_main_smoke_no_side_effects():
     else:
         assert LEDGER_PATH.read_bytes() == ledger_before
     assert PRED_ROOT.exists() == pred_root_existed
-    after = {p: p.read_bytes() for p in PRED_ROOT.rglob("*")} if PRED_ROOT.exists() else {}
+    after = {p: p.read_bytes() for p in PRED_ROOT.rglob("*") if p.is_file()} if PRED_ROOT.exists() else {}
     assert after == before
 
 

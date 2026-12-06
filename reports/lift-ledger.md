@@ -38,6 +38,8 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 | sig-path | val | +0.340 | +1.044 | — | +0.136 | 2/6 | — | -0.091 | [-0.366, +0.194] | +0.935 | +9.914 | FAIL  (null_p=0.136>0.05; wfcv 2/6)
 | meta-portfolio | val | +0.340 | — | — | — | 0/0 | — | — | — | +0.935 | — | FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)
 | meta-portfolio | val | +0.340 | — | — | — | 0/0 | — | — | — | +0.935 | — | FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)
+| chop-coin oracle (T'=1.0, U'=0.50) — 8-slot ceiling | train+val | +0.370 | +1.352 | — | — | — | — | +0.284 | — | +0.935 | 29.000 | CEILING (chop-coin oracle: N_min 26.36 <= N_max 29.0 -> 8-slot path open; working-H=45, eligible [30,45,60]; DD p5@8s -1.474%)
+| RN q_travel (within-day rank, F4 pairs) | train+val | +0.740 | +1.000 | [-0.0019, +0.0401] | +0.029 | — | — | — | — | +0.935 | — | NO-RANKING (day-block CI spans 0; within-day null_p 0.029 weak, not claimed; q_dir -0.0124 -> RN unusable for W4 pivot, hazard instead; bias -0.0945)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.
@@ -48,3 +50,4 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 - `multigeom-576`: EV +0.043R @ 8.6/мес → остаток **+0.826R** = осталось +8.56%/кв
 - `sig-path`: EV -0.091R @ 9.9/мес → остаток **+0.848R** = осталось +10.09%/кв
 - `sig-path`: EV -0.091R @ 9.9/мес → остаток **+0.848R** = осталось +10.09%/кв
+- `chop-coin oracle (T'=1.0, U'=0.50) — 8-slot ceiling`: EV +0.284R @ 29.0/мес → остаток **-0.026R** = ✓ цель достигнута

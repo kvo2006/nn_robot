@@ -224,5 +224,37 @@
     "f": 0.935,
     "rate": null,
     "state": "FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)"
+  },
+  {
+    "wave": "W0",
+    "channel": "chop-coin oracle (T'=1.0, U'=0.50) — 8-slot ceiling",
+    "seg": "train+val",
+    "base": 0.3699,
+    "lift": 1.352,
+    "ci": "—",
+    "null_p": null,
+    "wfcv": "—",
+    "by_year": "—",
+    "ev": 0.2845,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": 29.0,
+    "state": "CEILING (chop-coin oracle: N_min 26.36 <= N_max 29.0 -> 8-slot path open; working-H=45, eligible [30,45,60]; DD p5@8s -1.474%)"
+  },
+  {
+    "wave": "W0",
+    "channel": "RN q_travel (within-day rank, F4 pairs)",
+    "seg": "train+val",
+    "base": 0.7398,
+    "lift": 1.0,
+    "ci": "[-0.0019, +0.0401]",
+    "null_p": 0.029,
+    "wfcv": "—",
+    "by_year": "—",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "NO-RANKING (day-block CI spans 0; within-day null_p 0.029 weak, not claimed; q_dir -0.0124 -> RN unusable for W4 pivot, hazard instead; bias -0.0945)"
   }
 ]

@@ -31,8 +31,10 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 | B_* b_eur_ret_21 (long) | train+val | +0.470 | +1.270 | — | +0.001 | 5/5 | — | — | — | +0.935 | — | DEAD (EUR/RUB discontinued 2024-06-11)
 | oracle side ceiling (either=0.7398) | train+val | +0.740 | +2.000 | — | — | — | — | — | — | +0.935 | — | CEILING (protocol headroom)
 | map max EV cell (0.75/3.0/H60) | train+val | +0.212 | +1.109 | — | — | — | — | +0.037 | — | +0.935 | — | MAP-EXHAUSTED (geometry only)
+| drift side GBDT (18 PIT, dynamic) | val | +0.500 | +1.008 | [0.468, 0.542] | +1.000 | 1/6 | 1/7 | -0.243 | [-0.466, +0.019] | +0.935 | +9.900 | FAIL (no dynamic side signal; acc 0.5042 < 0.56)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.
 
 - `M_* close_loc_ma21|hi (edge-bank A)`: EV -0.126R @ 10.0/мес → остаток **+0.876R** = осталось +10.51%/кв
+- `drift side GBDT (18 PIT, dynamic)`: EV -0.243R @ 9.9/мес → остаток **+1.001R** = осталось +11.89%/кв

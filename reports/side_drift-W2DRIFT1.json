@@ -1,0 +1,29 @@
+{
+  "run_id": "W2DRIFT1",
+  "created_utc": "2026-12-06T00:00:00+00:00",
+  "git_sha": "26741c4",
+  "python": "3.14.7",
+  "manifest_sha256": "d71f4710b8eefa000720dd76117d4d9334766c04f532e69508f29a9acffec0e2",
+  "n_rows": 10883,
+  "n_features": 18,
+  "coverage": {
+    "atr_pct": 1.0,
+    "mom_5_atr": 1.0,
+    "mom_21_atr": 0.988422,
+    "mom_63_atr": 0.93228,
+    "vol_adj_trend": 1.0,
+    "corr_pos_21": 1.0,
+    "carry_rank": 0.963613,
+    "roll_yield_ann": 0.963613,
+    "carry_z_252": 0.571993,
+    "basis_slope": 0.76716,
+    "dte_front": 1.0,
+    "k_curvature": 0.768354,
+    "k_basis_3": 0.768354,
+    "k_steepness_4": 0.538087,
+    "cross_mom_21": 0.992465,
+    "fx_si_mom_21": 0.994579,
+    "fx_eu_mom_21": 0.994579,
+    "fx_cr_mom_21": 0.573739
+  }
+}

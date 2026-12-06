@@ -1,0 +1,27 @@
+{
+  "run_id": "W2",
+  "artifact": "D:\\Projects\\nn_robot\\data\\processed\\side\\v1\\side.parquet",
+  "sha256": "1130b0216e394ba35335319b7fe373398f17df9ff5f3e7de563afea065ace232",
+  "n_rows": 10883,
+  "val_end": "2025-09-26",
+  "train_end": "2024-07-26",
+  "sources": {
+    "long": "D:\\Projects\\nn_robot\\data\\processed\\labels_v2\\RUN-20261203-W02lab-1\\long",
+    "short": "D:\\Projects\\nn_robot\\data\\processed\\labels_v2\\RUN-20261203-W03lab-short\\short"
+  },
+  "summary": {
+    "n_pairs": 10883,
+    "n_days": 1053,
+    "n_assets": 15,
+    "y_long": 0.396398,
+    "y_short": 0.34338,
+    "pooled": 0.369889,
+    "both": 0.0,
+    "neither": 0.260222,
+    "either": 0.739778,
+    "ceiling_lift": 2.0,
+    "d_y_mean": 0.053018,
+    "d_y_day_share": 0.222719,
+    "n_unknown_asset": 0
+  }
+}

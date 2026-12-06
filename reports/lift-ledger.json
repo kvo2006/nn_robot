@@ -94,5 +94,21 @@
     "f": 0.935,
     "rate": null,
     "state": "MAP-EXHAUSTED (geometry only)"
+  },
+  {
+    "wave": "W2",
+    "channel": "drift side GBDT (18 PIT, dynamic)",
+    "seg": "val",
+    "base": 0.5,
+    "lift": 1.008,
+    "ci": "[0.468, 0.542]",
+    "null_p": 1.0,
+    "wfcv": "1/6",
+    "by_year": "1/7",
+    "ev": -0.243,
+    "ev_ci": "[-0.466, +0.019]",
+    "f": 0.935,
+    "rate": 9.9,
+    "state": "FAIL (no dynamic side signal; acc 0.5042 < 0.56)"
   }
 ]

@@ -1,0 +1,96 @@
+{
+  "run_id": "SMOKE-RN-20261206-2",
+  "feature_set": "RN",
+  "version": "v1",
+  "created_utc": "2026-12-06T04:19:21+00:00",
+  "git_sha": "b0f5aa5",
+  "config_sha256": "a1e7f5014367818ba0a1fd4db63a8925a2a7ca8231f0defd3231924cc044c291",
+  "inputs": {
+    "grid": "D:\\Projects\\nn_robot\\data\\processed\\features_v4\\F4\\v1\\f4.parquet",
+    "identity": "D:\\Projects\\nn_robot\\data\\processed\\options_identity\\RUN-20261204-IDENT-ALL\\option_identity.parquet",
+    "lake": "D:\\Projects\\nn_robot\\data\\raw\\options_history\\RUN-20261204-142502-dbebb05",
+    "daily_lake": "D:\\Projects\\nn_robot\\data\\raw\\moex_iss_v3\\RUN-20261202-114407-209a008\\daily",
+    "front_calendar": "D:\\Projects\\nn_robot\\data\\reference\\front_v2\\RUN-20261201-062645-b199927\\front_calendar.parquet",
+    "universe_yaml": "D:\\Projects\\nn_robot\\configs\\universe_v2.yaml",
+    "grid_sha256": "6046ecd4abc72c603bbb5cb4a1570ad06c75f1599a219cde2cdd73d77634f780",
+    "identity_sha256": "53bf672092ee6c3e729d051e8dca8e16310f04d41b596bdd4eb079c458d5dfc9",
+    "lake_rows_per_asset": {
+      "Si": 3604211,
+      "RI": 1859937,
+      "BR": 2859139,
+      "GD": 2535956,
+      "SV": 467318,
+      "SR": 3044158,
+      "GZ": 3550156,
+      "EU": 1514716,
+      "AF": 472631,
+      "LK": 1881884,
+      "CR": 1780224,
+      "NA": 164380,
+      "SF": 626638
+    }
+  },
+  "mc": {
+    "device": "cpu",
+    "n_paths": 2000,
+    "seed": 20261206,
+    "horizon_days": 30,
+    "substeps_per_day": 4,
+    "k_sl": 1.0,
+    "k_tp": 1.65,
+    "r": 0.1
+  },
+  "surface_modes": {
+    "mixture": 22188,
+    "single_lognormal": 840
+  },
+  "n_surface_days_per_asset": {
+    "Si": 1962,
+    "RI": 1962,
+    "BR": 1904,
+    "GD": 1962,
+    "SV": 1962,
+    "SR": 1962,
+    "GZ": 1962,
+    "EU": 1960,
+    "AF": 1962,
+    "LK": 1962,
+    "CR": 1098,
+    "NA": 1042,
+    "SF": 1328
+  },
+  "totals": {
+    "n_rows": 40,
+    "n_keys": 40,
+    "n_mc_rows": 40,
+    "n_covered": 40,
+    "n_columns": 5,
+    "n_feature_columns": 3
+  },
+  "alignment": {
+    "n_table": 40,
+    "n_grid": 40,
+    "left_only": 0,
+    "right_only": 0
+  },
+  "coverage_total": 1.0,
+  "coverage_by_family": [
+    {
+      "asset": "AF",
+      "n_rows": 40,
+      "n_covered": 40,
+      "coverage": 1.0
+    },
+    {
+      "asset": "TOTAL",
+      "n_rows": 40,
+      "n_covered": 40,
+      "coverage": 1.0
+    }
+  ],
+  "determinism": {
+    "parquet_sha256": "fb960466e820d37b22179b78e0f750fad5943a4b58a49cad337688da3ddc89bb",
+    "config_sha256": "a1e7f5014367818ba0a1fd4db63a8925a2a7ca8231f0defd3231924cc044c291"
+  },
+  "note": "build summary; lift-gate verdict produced separately by scripts/w1_lift_harness.py --block rn.parquet --block-name RN"
+}

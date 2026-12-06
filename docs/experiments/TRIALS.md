@@ -291,10 +291,38 @@ expanding-PIT 0.998×).
 |---|---|---|---|---|---|
 | T-20261206-01 | W1: калькулятор лифта воспроизводит измеренную оболочку | `max EV all = +0.0370`, `min money-lift = 1.388` из econ-JSON; `L`-CI по дням детерминирован (2 прогона байт-идентичны); леджер создан с baseline 1.20× | 1 скрипт + тесты | **выполнено** | `scripts/lift_ladder.py`, `reports/lift-ledger.md`, `reports/lift-ladder-<id>.{json,md}` |
 | T-20261206-02 | W2: сторона (`d_y = y_long − y_short`) PIT-предсказуема **динамически** и даёт лифт (статическое правило уже проверено и мёртво: 1.008×/0.998×) | **`accuracy ≥ 0.62`** и 95 % block-CI LB ≥ 0.56 (⇔ `L_side ≥ 1.20×`); WFCV ≥ 4/5; perm-null внутри дня p ≤ 0.05 (999); знак положителен в ≥5/7 лет (>0.55); `EV_net > 0` при rate ≥ 7.5/мес и stress ×1.5 > 0; частичный PASS 0.56–0.62 → фича в стек | long+short **10 883 пары**; 12–18 приоров | **выполнено (FAIL: acc 0.5042, L_side 1.008, null_p 1.0, WFCV 1/6, EV −0.243R; < 0.56 → даже не partial)** | `data/processed/side/v1`, `data/processed/side_drift/v1`, `data/processed/side_predictions/v1/W2SIDE3` (+R репро sha идентичен, A `--with-asset`), `src/nn_robot/models/{side_selector,features_drift,side_labels}.py`, `reports/{side-*,w2-side-*}.{json,md}`, `reports/eval-w2side-*`, EXP-20261206-002, MDL-20261206-001 |
-| T-20261206-03 | W3: риск-нейтральная вероятность касания `q_rn` (из опционной поверхности) информативна | (a) Brier skill > 0 на val **и** (c) ячейка `q_rn`-терциль: `lift ≥ 1.20` @n≥300, perm p ≤ 0.05, WFCV ≥ 4/5, max-cell null < 0.05, **или** incremental `ΔL ≥ +0.10` поверх W2 | 13 семейств × 1962 дн (24.36M строк опционов) | зарегистрирован | `src/nn_robot/data/{rn_density,implied_passage}.py`, `data/processed/rn/v1`, `reports/rn-*.{json,md}`, EXP |
+| T-20261206-03 | W3: риск-нейтральная вероятность касания `q_rn` (из опционной поверхности) информативна | (a) Brier skill > 0 на val **и** (c) ячейка `q_rn`-терциль: `lift ≥ 1.20` @n≥300, perm p ≤ 0.05, WFCV ≥ 4/5, max-cell null < 0.05, **или** incremental `ΔL ≥ +0.10` поверх W2 | 13 семейств × 1962 дн (24.36M строк опционов) | **выполнено (FAIL: skill −0.0205 → (a) FALSE; (c) block NOT accepted long+short, max L 1.080 (q_rn_ratio mid, p 0.019, WFCV 4/5) ≪ 1.20, max-cell null 0.07/0.452; ΔL +0.072 < 0.10; (4) acc 0.4988 p 0.495 → FAIL; test не сожжён)** | `src/nn_robot/data/{rn_density,implied_passage}.py`, `scripts/{build_rn,rn_tests}.py`, `configs/rn.yaml`, `data/processed/features_v4/RN/v1/rn.parquet` (sha `ab30ec830d47…` ×2), `reports/{rn-*,w1-RN-*}`, EXP-20261206-003 |
 | T-20261206-04 | W4: плотная решётка (576×2 клетки на строку) + квантильные головы поднимают лифт vs `y`-классификатор | `L ≥ 1.25×` на val **или** `ΔL ≥ +0.12` поверх W2+W3; `EV_ci_95` не накрывает 0; stress ×1.5 > 0; дефлейтинг с N=576+ | 25 880 × 1152 выхода; 7 фолдов × 5 сидов | зарегистрирован | `src/nn_robot/models/multigeom_v1.py`, `scripts/train_multigeom.py`, MDL, EXP |
 | T-20261206-05 | W5: лог-сигнатуры пути (ур. 2–3) дают форму, которой нет в агрегатах | `ΔL ≥ +0.07` поверх стека; real-vs-shuffled (перемешанные приращения внутри дня) p ≤ 0.05; WFCV ≥ 4/5 | 523 контракта × ~1 962 дн (≈28.9M баров) | зарегистрирован | `src/nn_robot/data/features_signature.py`, `data/processed/features_v4/SG/v1`, EXP |
 | T-20261206-06 | W6: meta-labeling + EV-портфель + capacity дают tier-1 (и далее tier-2) | tier-1: `EV ≥ +0.10R`, CI ∌ 0, DD p5 ≥ −3 %, n ≥ 100; tier-2 (цель): **`EV ≥ 0.75/N`** (0.375R @N=20, 0.25R @N=30 ⇔ hit 0.535/0.487 при R:R 1.65; при N=10 — старый hit ≥ 0.70) → один test; смена числа слотов — только ADR владельца | W2–W5 стек | зарегистрирован | `scripts/{train_meta,portfolio_select}.py`, `reports/dd-envelope-*`, EXP, ADR |
+
+**W3 (T-20261206-03) — метод зафиксирован ДО прогона (2026-12-06, до чтения любых чисел):**
+1. **Фронт-экспирация (правило выбора, заменяет наивный min-LASTDELDATE):** на (asset, obs_day `D`,
+   `D` из train+val, `D ≤ 2025-09-26`) среди экспираций с `T_exp=(LASTDELDATE−D)/365.25 ≥ 45/365.25`
+   и числом страйков с котируемыми опционами **≥ 6** выбирается **ближайшая** (min LASTDELDATE). Проба
+   покрытия: `cover≥H & ≥6 strikes` = 25/25 на всех 13 семействах (Si/RI/BR/GD/SV/SR/GZ/EU/AF/LK/CR/NA/SF);
+   PT/PD/MMI опционов не имеют → `q_rn = NaN`.
+2. **Forward:** `F` = front-futures `SETTLEPRICE ≤ D−1` (строго PIT, из v3-лейка; тот же источник, что в O_*).
+3. **IV-улыбка:** страйки `K` — put-IV при `K ≤ F`, call-IV при `K > F` (OTM/ATM), `options_iv.implied_vol`
+   (Black-76 по форварду, `r=0.10`), окно `|ln(K/F)| ≤ 3·σ̂_atm·√T_exp`; нефинитные/не-арбитражные → отброс.
+4. **RND:** смесь 2 логнормалей в лог-манинессе `x=ln(K/F) ~ w·N(μ1,σ1²)+(1−w)·N(μ2,σ2²)` (параметры
+   хоризонта `T_exp`), калибровка — детерминированная взвешенная LSQ по **плотности Breeden–Litzenberger**
+   на страйк-решётке (`≥0`-клип → нормировка), `RN`: `Σw·exp(μ+σ²/2)=1` ⇒ `μ2` параметризован; seed/init/
+   bounds/max_nfev фиксированы. **Fallback:** однокомпонентная логнормаль с `σ=ATM-IV` (если < 2 финитных
+   страйков или LSQ несостоятелен — детерминированный признак).
+5. **q_rn — Монте-Карло 20 000 путей на (asset,D), GPU (torch), chunk-детерминизм:** пошаговый лог-доход
+   = компонентная смесь (по-дневные `μᵢ,d=μᵢ·Δ`, `σᵢ,d=σᵢ·√Δ`, `Δ=1/252`), **substeps_per_day=4**,
+   горизонт **H=30 торговых дней**; барьеры из frozen-геометрии 1.0/1.65: long `u=ln(1+k_tp·atr)`,
+   `l=ln(1−k_sl·atr)`, short зеркально; `atr_pct` из F4 (PIT ≤ D−1); **SL-first** при одновременном касании
+   (ADR-0002: в substep сначала нижний барьер). `q_rn_long=P(hit u before l|long)`,
+   `q_rn_short=P(...|short)`, `q_rn_ratio=q_rn_long/q_rn_short`.
+6. **Блок:** `data/processed/features_v4/RN/v1/rn.parquet` — (contract_id, day, q_rn_long, q_rn_short,
+   q_rn_ratio), 12 940 строк (front: 1 контракт на (asset,day)), байт-детерминизм ×2.
+7. **Гейты:** (a) калибровка `y` vs `q_rn` на val: **Brier skill > 0** + decile slope > 0; (b) премия
+   `y − q_rn` по режимам/сторонам — диагностика; (c) **verbatim W1-гейт** (`w1_lift_harness.py --block
+   RN --labels-dir .../long|short`): ∃терциль-ячейка `lift ≥ 1.20` @n≥300, perm p ≤ 0.05, WFCV ≥ 4/5,
+   max-cell null < 0.05; **(4)** `q_rn_ratio` — reduced W2-гейт (acc ≥ 0.60 на val + within-day perm
+   null p ≤ 0.05) как side-фича. **PASS ⇔ (a) и [(c) или ΔL ≥ +0.10 поверх W2]**. test не читается.
 
 **Правило леджера:** каждая волна обязана добавить строку в `reports/lift-ledger.md` (ΔL, CI, null p,
 WFCV, по годам) — в том числе при провале; «лучший вариант» постфактум не выбирается.

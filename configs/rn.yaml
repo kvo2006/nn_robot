@@ -1,0 +1,63 @@
+# PLAN-20261206 W3 (T-20261206-03): риск-нейтральная вероятность касания q_rn
+# из опционной поверхности (Breeden–Litzenberger + 2-логнормальная смесь,
+# Монте-Карло first-passage). Метод зафиксирован в docs/experiments/TRIALS.md
+# (блок «W3 (T-20261206-03)») ДО прогона; цель/риск/сплит/геометрия не менялись.
+#
+# PIT: опционный лейк потребляется строго as-of (последний TRADEDATE < D);
+# front forward F = SETTLEPRICE контракта-фронта <= D-1 (v3-лейк, тот же
+# источник, что в O_*); atr_pct барьеров — из F4 (PIT <= D-1). NaN-not-drop:
+# 0 дропов строк, отсутствие поверхности (PT/PD/MMI, нет котировок) -> NaN.
+#
+# Байт-детерминизм ×2: no network; scipy.optimize с фиксированными
+# seed/init/bounds/max_nfev; torch.Generator(seed=MC.seed) в фиксированном
+# порядке (asset -> day -> chunk). Полный прогон — на GPU (делает оркестратор);
+# smoke --smoke-limit N — CPU, n_paths=SMOKE_N_PATHS.
+rn:
+  feature_set: RN
+  version: v1
+  out_root: data/processed/features_v4          # -> RN/v1/rn.parquet
+  reports_root: reports
+  # F4 grid (contract_id, day, side, atr_pct): ключевая решётка; side дропается —
+  # блок дедуплицируется до 12 940 уникальных (contract_id, day), harness мё ржит 1:1.
+  grid: data/processed/features_v4/F4/v1/f4.parquet
+  front_calendar: data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet
+  universe_yaml: configs/universe_v2.yaml
+  # identity plane (SECID -> STRIKE/OPTIONTYPE/LASTDELDATE).
+  identity: data/processed/options_identity/RUN-20261204-IDENT-ALL/option_identity.parquet
+  # options-history lake (per-ASSETCODE consolidated yearly parquets).
+  lake: data/raw/options_history/RUN-20261204-142502-dbebb05
+  # front-futures daily lake (SETTLEPRICE <= D-1 для F; v3 full-column root).
+  daily_lake: data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily
+  # Black-76 constant discount rate (документированное приближение, H<=30).
+  r: 0.10
+  # Поверхность: правило выбора фронт-экспирации и IV-окно (verbatim TRIALS §1/§3).
+  surface:
+    min_t_days: 45.0
+    min_strikes: 6
+    window_sigma: 3.0
+  # Монте-Карло (verbatim TRIALS §5; seed фиксирован для байт-детерминизма).
+  mc:
+    seed: 20261206
+    n_paths: 20000
+    smoke_n_paths: 2000
+    horizon_days: 30
+    substeps_per_day: 4
+  # frozen-геометрия ADR-0020 (k_sl=1.00, k_tp=1.65, H=30).
+  geometry:
+    k_sl: 1.0
+    k_tp: 1.65
+  # assets with options on ISS; PT/PD/MMI имеют none -> q_rn все-NaN (по контракту).
+  assets:
+    - Si
+    - RI
+    - BR
+    - GD
+    - SV
+    - SR
+    - GZ
+    - EU
+    - AF
+    - LK
+    - CR
+    - NA
+    - SF

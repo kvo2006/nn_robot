@@ -1,0 +1,23 @@
+{
+  "run_id": "SMOKE-RN-20261206-3",
+  "block": "RN",
+  "n_rows": 40,
+  "n_contracts": 2,
+  "coverage_total": 1.0,
+  "coverage_by_family": [
+    {
+      "asset": "AF",
+      "n_rows": 40,
+      "n_covered": 40,
+      "coverage": 1.0
+    },
+    {
+      "asset": "TOTAL",
+      "n_rows": 40,
+      "n_covered": 40,
+      "coverage": 1.0
+    }
+  ],
+  "parquet_sha256": "fb960466e820d37b22179b78e0f750fad5943a4b58a49cad337688da3ddc89bb",
+  "note": "raw coverage/status only; lift-gate verdict is produced by scripts/w1_lift_harness.py --block rn.parquet --block-name RN"
+}

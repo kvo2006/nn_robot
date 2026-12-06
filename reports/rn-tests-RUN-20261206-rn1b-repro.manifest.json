@@ -1,0 +1,19 @@
+{
+  "run_id": "RUN-20261206-rn1b-repro",
+  "task": "TASK-B (W3 q_rn harness)",
+  "git_sha": "b0f5aa5",
+  "dry_run": false,
+  "artifacts": {
+    "rn-tests-RUN-20261206-rn1b-repro.json": {
+      "sha256": "60469b988575e0c5d768ca36831421c5e4a1e32bd883f1f91b7ad95ae43ab3b8"
+    },
+    "rn-tests-RUN-20261206-rn1b-repro.md": {
+      "sha256": "8e5ad541c223ddbaf3d8b99a7c5a628aeca52bde6d7fdcc599329722172b8add"
+    }
+  },
+  "inputs": {
+    "block_sha256": "ab30ec830d47df2bf1e5cc3c253643a3c556626d48748cfbbdd3c573d9abb839",
+    "long_labels_sha256": "3ab70a006a3752a199c7849b8794afd09c49d7d2ebf3a225e94674c9b24f1de0",
+    "short_labels_sha256": "eb2f1deef7f74c36cd3618f38807d4c2f0a26220cc35d423104812c415ba8715"
+  }
+}

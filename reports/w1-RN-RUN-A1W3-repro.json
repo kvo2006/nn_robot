@@ -1,0 +1,107 @@
+{
+  "run_id": "RUN-A1W3-repro",
+  "block": "RN",
+  "n_rows": 12940,
+  "n_contracts": 420,
+  "coverage_total": 0.8226429675425039,
+  "coverage_by_family": [
+    {
+      "asset": "AF",
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    {
+      "asset": "CR",
+      "n_rows": 580,
+      "n_covered": 573,
+      "coverage": 0.9879310344827587
+    },
+    {
+      "asset": "EU",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "GD",
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    {
+      "asset": "GZ",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "LK",
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    {
+      "asset": "MMI",
+      "n_rows": 243,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "NA",
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    {
+      "asset": "PD",
+      "n_rows": 991,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "PT",
+      "n_rows": 1027,
+      "n_covered": 0,
+      "coverage": 0.0
+    },
+    {
+      "asset": "RI",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SF",
+      "n_rows": 699,
+      "n_covered": 672,
+      "coverage": 0.9613733905579399
+    },
+    {
+      "asset": "SR",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SV",
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    {
+      "asset": "Si",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "TOTAL",
+      "n_rows": 12940,
+      "n_covered": 10645,
+      "coverage": 0.8226429675425039
+    }
+  ],
+  "parquet_sha256": "ab30ec830d47df2bf1e5cc3c253643a3c556626d48748cfbbdd3c573d9abb839",
+  "note": "raw coverage/status only; lift-gate verdict is produced by scripts/w1_lift_harness.py --block rn.parquet --block-name RN"
+}

@@ -32,6 +32,7 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 | oracle side ceiling (either=0.7398) | train+val | +0.740 | +2.000 | — | — | — | — | — | — | +0.935 | — | CEILING (protocol headroom)
 | map max EV cell (0.75/3.0/H60) | train+val | +0.212 | +1.109 | — | — | — | — | +0.037 | — | +0.935 | — | MAP-EXHAUSTED (geometry only)
 | drift side GBDT (18 PIT, dynamic) | val | +0.500 | +1.008 | [0.468, 0.542] | +1.000 | 1/6 | 1/7 | -0.243 | [-0.466, +0.019] | +0.935 | +9.900 | FAIL (no dynamic side signal; acc 0.5042 < 0.56)
+| RN q_rn block (options RND→passage) | val (confirm) | +0.371 | +1.080 | — | +0.070 | 4/5 | 0/7 | — | — | +0.935 | — | FAIL (skill −0.0205; best cell q_rn_ratio mid 1.080 p 0.019; max-cell null 0.07/0.452 ≫ 0.05; ΔL vs W2 +0.072 < 0.10; reduced-W2 acc 0.4988 p 0.495)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.

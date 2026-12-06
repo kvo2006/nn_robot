@@ -1,0 +1,43 @@
+# W5 (T-20261206-05) -- SG_* 1m path-order / log-signature block. Версия: SG/v1.
+# Спека: docs/experiments/TRIALS.md (W5, T-20261206-05), src/nn_robot/data/features_signature.py.
+# PIT-окно `[00:00, 16:05 UTC)` дня D (как M_*/G4/Q_*); 1 строка на уникальный
+# (contract_id, day) F4-grid (12 940); 0 дроп (тонкий день -> NaN + sg_na=1).
+# Детерминизм байт-в-байт для реального блока (без RNG); null-реплики
+# sg_shuf_<seed>.parquet (K=21, seed 2026120601..2026120621) -- только
+# внутридневная перестановка приращений (порядок), market-путь не перемешивается.
+# 1m-источник: канонический v2 (later/canonical root wins) -- как Q_*/M_*.
+
+features_signature:
+  feature_set: "F4"
+  version: "SG/v1"
+  block: "SG"
+
+  # окно решения (UTC) -- совпадает с labels_v2 (decision_ts = 16:05 UTC дня D)
+  decision_utc_time: "16:05"
+
+  # день с < min_bars_for_features 1m-барами (begin < 16:05 UTC) = "тонкий":
+  # строка-ключ остаётся с NaN-фичами и sg_na=1 (не дропается).
+  min_bars_for_features: 30
+
+  # ресampл 1m -> 5-мин сетка (bucket = floor(offset_min/5), последний бар bucket'а)
+  resample_minutes: 5
+
+  # рыночный путь M_t = mean по семьям 5-мин приращений; < min_families семей в
+  # бакете -> NaN (lead-lag признаки). Согласовано с TRIALS W5 п.3.
+  min_families_for_market: 2
+  # минимум общих (попарно полных) бакетов для корреляции lead-lag/автокорреляции
+  min_buckets_for_corr: 3
+
+  # --- входные пути (использует только CLI scripts/build_signature_features.py) --
+  grid: "data/processed/features_v4/F4/v1/f4.parquet"
+  # 1m-кандели: поздний (канонический v2) root имеет приоритет над более ранним.
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  out_root: "data/processed/features_v4"
+  reports_root: "reports"
+
+  # null-реплики (TRIALS W5 п.4): K = null_seed_end - null_seed_start + 1 = 21
+  null_marker: "sg_shuf"
+  null_seed_start: 2026120601
+  null_seed_end: 2026120621

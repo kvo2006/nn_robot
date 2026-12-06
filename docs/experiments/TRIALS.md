@@ -406,3 +406,97 @@ research-волны W4–W6, пока нет кандидата); полная 3
 - **Проверка 2/2 (A1+A2) — VER-20261206-003:** A1 байт-репро из scratch (`.tmp\w4a1`, логика 0) == эталон,
   test rows 0, repo не мутирован; A2 слепое ревью 8/8 + A2-rerun гейт-фикса 8/8. Test не сожжён.
 - pytest **1218 passed exit 0**. Коммит волны W4 + тег `lift-W4-done`.
+
+---
+
+### W5 (T-20261206-05) — метод зафиксирован ДО прогона (2026-12-06, после commit W4 `5ebfa70`, тег `lift-W4-done`)
+
+**Гипотеза:** агрегаты (F4) теряют **порядок** движения. 1m-лейк (523 контракта, ≈28.9M баров) содержит
+траекторию дня; признаки «формы пути» — лог-сигнатура (ур. 2–3) + running max/min + статистики порядка +
+5-мин автокорреляции + кросс-ассетный lead-lag — дают инкрементальный лифт поверх F4-стека, которого нет у
+перемешанных (внутредневных) приращений.
+
+1. **Вселенная (pinned, ровно как W3-блок-гейты):** frozen **long-метки `labels_v2/RUN-20261203-W02lab-1/long`
+   (12 940 строк, ADR-0020: k_sl 1.00/k_tp 1.65/H=30)**; фичи F4 — те же строки (long-подмножество
+   `data/processed/features_v4/F4/v1/f4.parquet`), присоединение 1:1 по `(contract_id, day)`; блок
+   `SG/v1` — 1:1 по `(contract_id, day)`. `y` = label.y, `t1_ts` = label.t1_ts, `c_R`/`c_R_cash` =
+   `attach_costs_to_labels(long_full)` (единый источник, ADR-0010). Сплит по `day`: train ≤ 2024-07-26,
+   val ≤ 2025-09-26, test `day > 2025-09-26` → **жёстко дропается при загрузке + fail-fast assert**
+   (`day.max() ≤ 2025-09-26`). **Test не читается никогда.**
+2. **Путь:** 1m-бары контракта `begin ∈ [00:00, 16:05 UTC)` дня D (= decision_ts, PIT как M_*/Q_*/G4);
+   ресемпл → 5-мин сетка (bucket = floor(offset_min/5), близ последнего 1m-бара bucket'а; ≤193 точки);
+   `X_i = ln(close_i) − ln(close_0)`, приращения `d_i = X_i − X_{i-1}`. Тонкий день (<30 1m-баров) → все
+   SG-фичи NaN + `sg_na=1` (строка НЕ дропается — только флаг, как M_*/Q_*).
+3. **Признаки `SG` (27 шт., детерминированные, без RNG):**
+   - **Лог-сигнатура ур. 1–3** 2-D пути `Z_t = (X_t, V_t)`, `V_t = Σ|d|` (running total variation —
+     «touchstone», делает форму пути видимой в итерируемых интегралах): `sig_L1_1` (= X_final),
+     `sig_L1_2` (= V_final), `sig_L2_11/12/21/22`, `sig_L3_111..222` (лексикографически, 8) — **14 термов**.
+     Вычисление — **точный** алгоритм (Chen: concat-exponential через shuffle-product, усечение на уровне 3);
+     обязательные свойства-тесты на синтетике: `S^{12}+S^{21} = S^1·S^2`;
+     `S^1·S^{12} = 2·S^{112}+S^{121}` (shuffle-произведение: в слово «12» «1» не
+     встаёт после «2» ⇒ трёхчастных вариантов 3, два совпадают; исправлено
+     оркестратором 2026-12-06 численной проверкой — в исходной записи пре-регистра
+     ошибочно стояло `S^{112}+S^{121}+S^{211}`, сам факт коррекции — атрибут
+     честности, гейт/метрики НЕ менялись);
+     anti-симметрия Levy area `S^{12}−S^{21}` меняется при развороте приращений (порядок ≠ агрегаты).
+   - **running max/min:** `sig_runs_max` (= max X), `sig_runs_min` (= min X) — 2.
+   - **статистики порядка:** `sig_tmax`/`sig_tmin` (доля сессии до экстремума), `sig_up_run_len` (макс. серия
+     растущих приращений), `sig_dd_dur` (длительность макс. просадки в барах), `sig_recovery` (сколько раз X
+     пересёк уровень старта вверх) — 5.
+   - **5-мин автокорреляции приращений:** `sig_ac1` (lag-1), `sig_ac2` (lag-2) — 2.
+   - **кросс-ассет lead-lag:** рыночный путь `M_t` = среднее по семьям 5-мин приращений всех front-контрактов
+     того же дня (тот же 1m-лейк, PIT); `sig_corr_m` = corr(d, M), `sig_corr_mlead` = corr(d_t, M_{t+1}),
+     `sig_corr_mlag` = corr(d_t, M_{t−1}), `sig_ll_asym` = `sig_corr_mlead − sig_corr_mlag` — 4.
+   - Итого 14+2+5+2+4 = **27**; плюс флаг `sg_na`. Все NaN → xgboost `missing=NaN` (флаг в модель входит).
+4. **Null «перемешать приращения внутри дня» (чего в проекте НЕ было):** для реплики `k` (seed
+   `2026120601..2026120621`, K=21) перемешать приращения `d_1..d_n` дня D (нулевой элемент сохранён; сумма =
+   та же ⇒ X_final/V_final НЕ меняются ⇒ level-1 термы идентичны, порядок-зависимые — меняются), пересчитать
+   ВСЕ SG-фичи из переставленного пути → `sg_shuf_<seed>.parquet` (та же схема SG). Рыночный путь `M`
+   — ковариат, НЕ переставляется (null — про порядок СВОЕГО пути).
+5. **Модель (3 плеча, GBDT-XGBoost GPU, `deterministic_histogram`):**
+   - **A** = GBDT(F4-фичи, 160), **B** = GBDT(F4 + SG, 160+27+sg_na), **N_k** = GBDT(F4 + SG_shuf_k).
+   - Протокол одинаковый: purged WFCV 7 фолдов / purge 7 / embargo 5 (фолды `wf_cv_folds_v2`, fold 0 =
+     warm-up, used 6), определённый seed; финальный fit на полном train; val-probs = `p_raw` (калибровка
+     НЕ нужна — судья ранжирует по `p_raw`, `DEFAULT_SCORE_COL = "p_raw"`).
+   - WFCV-гейт: для каждого из 6 used-фолдов сравнивается PR-AUC(B) vs PR-AUC(A) на held-out-фолде;
+     `wfcv_ok ⇔ B > A в ≥4/6 фолдах`.
+6. **Судья (канонический `scripts/eval_harness.py`, subprocess):** `--segment val --protocol threshold
+   --max-trades-per-month 10 --cost-r-max 0.10 --holding-ts-col t1_ts` (score по умолчанию `p_raw`);
+   кластер = семplaстика как W2 (колонка `cluster` = family в predictions). Stress ×1.5/×2 через
+   `judge_metrics` на масштабированных `c_R`/`c_R_cash` (как W2/W4).
+7. **Гейт (T-20261206-05, pre-registered):**
+   - **`ΔL ≥ +0.07`**: `base_always_long` = судья `always_long` precision на val (occupancy-база);
+     `L_A = prec_A/base`, `L_B = prec_B/base`, **ΔL = L_B − L_A** (×-единицы, ОДНА вселенная = одни строки,
+     одна база — конвенция W4-§7; запрещено мешать lift с raw-rate).
+   - **real-vs-shuffled `p ≤ 0.05`**: `p = (1 + #{k: prec(N_k) ≥ prec(B)}) / (K+1)`, K=21.
+   - **WFCV ≥ 4/5** (п. 5).
+   - PASS ⇔ все три; доп. фиксация (не гейт): stress ×1.5/×2 EV (фиксируется в отчёт), EV_ci,
+     AUC-PR(A/B), gradient check (spearman/ROC p_raw vs y на val), coverage SG, детерминизм ×2,
+     `n_selected`, rate.
+8. **Леджер:** строка W5 (канал `sig-path`), состояние FAIL/PASS по факту; row в `reports/lift-ledger.{json,md}`.
+   test не читается; цель/риск/сплит/геометрия не меняются; frozen-входы (labels/F4/1m) не пересчитываются.
+9. **Артефакты:** `src/nn_robot/data/features_signature.py`, `scripts/build_signature_features.py`,
+   `configs/features_signature.yaml`, `data/processed/features_v4/SG/v1/sg.parquet` + `sg_shuf_<seed>.parquet`
+   (sha в manifest), `src/nn_robot/models/sig_v1.py`, `scripts/train_w5.py`, `configs/train_w5.yaml`,
+   `reports/eval-w5-<run>-val.*`, `reports/w5-sig-<run>.{json,md}`, EXP/MDL, memo.
+
+### W5 (T-20261206-05) — закрытие (2026-12-06, канон `RUN-20261206-w5canon`, репро `w5canon-repro`)
+
+**Вердикт: выполнено — честный FAIL** (pre-registered гейт не пройден; EXP-20261206-005, MDL-20261206-003).
+test (`day > 2025-09-26`) не читался/не сжигался (0 test-строк); цель/риск/сплит/геометрия не менялись.
+
+- **Канон (GPU) + репро — байт-идентичны** (pred sha `63b8fcd5…`/`6d9e61a6…`, eval-json `4FEA25B5…`; w5-sig
+  пейлоад 0 diffs вне run_id): судья v2 val (threshold, кап 10/мес, c_R≤0.10, t1_ts, кластер=family):
+  base 0.3400, **L_A 0.9488 / L_B 1.0437, ΔL +0.0949** (≥+0.07 ✅), precision 0.3548, rate 9.91/мес,
+  EV −0.0913R (CI [−0.366,+0.194] ∋ 0), AUC-PR A 0.3802 / B 0.3779, stress ×1.5 −0.1826 / ×2 −0.0256,
+  random 0.3441±0.0282; **null_p 0.1364** (2/21 реплик ≥ B, K=21 — ❌); **WFCV 2/6** (❌).
+- **Fold-level paired-bootstrap (дополнение, SpecAudit MED):** mean(B−A) −0.0043, 95% CI [−0.0091, −0.0001],
+  P(>0) **0.023** → **B значимо хуже A на уровне фолдов**.
+- **4 фикса harness (регрессии в `test_train_w5.py`):** thin-day guard; shuffle prefix collision (`shuf_<seed>_<c>`);
+  CUDA-проверка для xgboost 3.4.1 (`cuda_available_xgb` из `gbdt_v2`, тот же фикс `side_selector.py`);
+  merge collision label/F4 (`drop_label_collisions`). Плюс фикс судьи `eval_harness.py` (dtype bool/int64).
+- **Вывод:** SG даёт точечный ΔL +0.095 выше барьера, но неотличим от shuffle-null и хуже A по фолдам →
+  «форма пути» (лог-сигнатура) в текущем виде информационно пуста; кумулятивно с W2/W3/W4 — стена в
+  информации фич, не в форм-факторе. Леджер: строка `sig-path` FAIL (L 1.0437, null_p 0.136, wfcv 2/6).
+  pytest **1279 passed exit 0**. Verification 2/2 — VER-20261206-004.
+

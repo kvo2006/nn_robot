@@ -240,12 +240,14 @@ def apply_limits(
         entered_by_idx[row_ix[pos]] = True
         walk_rank += 1
         rank_by_idx[row_ix[pos]] = walk_rank
-    out["entered"] = [
-        entered_by_idx.get(i, False) for i in out.index.to_numpy()
-    ]
-    out["enter_rank"] = [
-        rank_by_idx.get(i, 0) for i in out.index.to_numpy()
-    ]
+    out["entered"] = np.asarray(
+        [entered_by_idx.get(i, False) for i in out.index.to_numpy()],
+        dtype=bool,
+    )
+    out["enter_rank"] = np.asarray(
+        [rank_by_idx.get(i, 0) for i in out.index.to_numpy()],
+        dtype=np.int64,
+    )
     return out.reset_index(drop=True)
 
 

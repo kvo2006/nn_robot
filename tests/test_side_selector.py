@@ -298,15 +298,27 @@ def test_null_within_day_rejects_nat() -> None:
                                  dy_mask=np.ones(2, bool), n_perm=10, seed=1)
 
 
+def _reset_gpu_probe_cache() -> None:
+    """Drop the cached toy-fit probe result so a fail-closed test actually
+    exercises the probe body instead of a stale in-session GPU ``True``."""
+    import nn_robot.models.gbdt_v2 as gbdt_v2
+
+    gbdt_v2._cuda_cache = None
+
+
 def test_cuda_available_xgb_fail_closed_when_device_count_missing(monkeypatch) -> None:
-    """RULES 6: no silent CPU fallback. If xgb.device_count is unavailable the
-    check must return False (fail-closed), not assume CUDA exists (A2 LOW-1)."""
+    """RULES 6: no silent CPU fallback. The shared gbdt_v2 toy-fit probe is
+    fail-closed: when xgboost cannot GPU-fit (device_count absent, no
+    XGBClassifier, ...) it returns False, so the caller FAILS FAST on the
+    device='cuda' fit instead of silently running on CPU (A2 LOW-1)."""
 
     class FakeXgbNoDeviceCount:
-        DEVICE_CUDA = 0  # attribute present, device_count callable absent
+        DEVICE_CUDA = 0  # attribute present, fit machinery absent
 
+    _reset_gpu_probe_cache()
     monkeypatch.setitem(__import__("sys").modules, "xgboost", FakeXgbNoDeviceCount)
     assert cuda_available_xgb() is False
+    _reset_gpu_probe_cache()  # restore: later real call re-probes the GPU
 
 
 def test_cuda_available_xgb_fail_closed_on_error(monkeypatch) -> None:
@@ -317,5 +329,7 @@ def test_cuda_available_xgb_fail_closed_on_error(monkeypatch) -> None:
         def device_count(*args, **kwargs):
             raise RuntimeError("device_count unavailable")
 
+    _reset_gpu_probe_cache()
     monkeypatch.setitem(__import__("sys").modules, "xgboost", FakeXgbError)
     assert cuda_available_xgb() is False
+    _reset_gpu_probe_cache()

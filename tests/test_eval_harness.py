@@ -183,6 +183,27 @@ def test_apply_limits_max_positions(eh) -> None:
     assert int(out["entered"].sum()) == 2
 
 
+def test_apply_limits_all_cost_rejected_keeps_columns(eh) -> None:
+    # Every row fails the cost filter -> the entered mask must stay a real
+    # boolean column (empty list would be float64, and ``df[float_mask]``
+    # becomes column-selection -> a 0-column frame -> KeyError on sort).
+    # This is the W5 stress x2 edge (scaled c_R pushes the whole pool over
+    # the cap); the judge must return an empty selection, not crash.
+    df = make_predictions(n_days=4, n_clusters=2, per_day=2)
+    df = df.copy()
+    df["c_R"] = 0.19  # above cost_r_max=0.10 for every row
+    df["p_calibrated"] = df["p_raw"]
+    limited = eh.apply_limits(df, cost_r_max=0.10, holding=7, max_positions=3)
+    assert limited["entered"].dtype == bool
+    assert int(limited["entered"].sum()) == 0
+    # end-to-end judge on an all-cost-rejected pool: metrics present, no crash
+    # (this is the path that used to raise KeyError('rank_within_day'))
+    m = eh.judge_metrics(df)  # default cost_r_max=0.10
+    assert m["n_selected"] == 0
+    assert np.isnan(m["precision"])
+    assert m["rate_per_month"] == 0.0
+
+
 # ---------------------------------------------------------------------------
 # judge_metrics: protocols, precision / wilson / ev / auc / curve / controls
 # ---------------------------------------------------------------------------

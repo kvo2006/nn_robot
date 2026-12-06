@@ -454,9 +454,25 @@ W2/W3/P9), не в форм-факторе супервизии. EXP-20261206-00
 читался/не сжигался (0 test-строк, day max 2025-09-25). **Следующее — W5 (T-20261206-05, лог-сигнатуры пути)
 → W6 (T-20261206-06, meta + EV-портфель + capacity).**
 
+**W5 — ЗАВЕРШЕН честным FAIL (2026-12-06, T-20261206-05, verification 2/2 PASS — тикет VER-20261206-004):**
+метод заморожен в TRIALS ДО прогона; `features_signature.py`/`build_signature_features.py`/`sig_v1.py`/
+`train_w5.py` (+19+16+17 тестов). SG-блок `SG/v1`: 12 940×30 (27 SG + `sg_na`), sha `6601b328…`, coverage
+0.9698 (MMI 0.0247), 21 null-реплики (перестановка внутридневных приращений, level-1 инвариант). **4 фикса
+harness (регрессии):** thin-day guard; shuffle prefix collision; CUDA-проверка xgboost 3.4.1 (`cuda_available_xgb`
+из `gbdt_v2`, тот же фикс `side_selector.py`); merge collision label/F4 (`drop_label_collisions`) + фикс судьи
+`eval_harness.py` (dtype bool/int64). pytest **1279 passed exit 0**. **Канон `RUN-20261206-w5canon` (GPU) +
+репро `w5canon-repro` — байт-идентичны** (pred sha `63b8fcd5…`/`6d9e61a6…`, eval-json `4FEA25B5…`): судья v2
+val threshold кап 10/мес c_R≤0.10 t1_ts — base 0.3400, **L_A 0.9488 / L_B 1.0437, ΔL +0.0949 (≥+0.07 ✅)**,
+prec 0.3548, rate 9.91/мес, **EV −0.0913R** (CI [−0.366,+0.194] ∋ 0), AUC-PR A 0.3802 / B 0.3779,
+stress ×1.5 −0.1826 / ×2 −0.0256, random 0.3441±0.0282; **null_p 0.1364 ❌** (2/21 реплик ≥ B), **WFCV 2/6 ❌** →
+**GATE FAIL**. Fold-level paired-bootstrap: mean(B−A) −0.0043, CI [−0.0091,−0.0001], P(>0)=0.023 → **B значимо
+ХУЖЕ A по фолдам**. Вывод: «форма пути» (лог-сигнатура) информационно пуста — неотличима от shuffle-null и
+fold-хуже; кумулятивно с W2/W3/W4 стена в информации фич, не в форм-факторе сигнала. EXP-20261206-005,
+MDL-20261206-003, леджджер-строка `sig-path` FAIL (L 1.0437, null_p 0.136, wfcv 2/6, EV −0.091R); test не
+читался/не сжигался (0 test-строк); цель/риск/сплит/геометрия не менялись; живая торговля запрещена.
+**Следующее — W6 (T-20261206-06, meta-labeling) → commit+push+tag `lift-W5-done` на `wip/lift-program`.**
+
 ## 6. Принятые решения
-
-
 
 - [ADR-0001](decisions/ADR-0001-data-sources.md) — T-Invest для исполнения, ISS + T-Invest для истории, HTTP fallback для ISS.
 - [ADR-0002](decisions/ADR-0002-labeling.md) — triple-barrier + meta-labeling; 70% = P(TP раньше SL).

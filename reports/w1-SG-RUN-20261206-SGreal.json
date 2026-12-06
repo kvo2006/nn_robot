@@ -1,0 +1,133 @@
+{
+  "run_id": "RUN-20261206-SGreal",
+  "block": "SG",
+  "n_rows": 12940,
+  "n_contracts": 420,
+  "coverage_total": 0.9697836166924266,
+  "coverage_by_family": [
+    {
+      "asset": "AF",
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    {
+      "asset": "CR",
+      "n_rows": 580,
+      "n_covered": 580,
+      "coverage": 1.0
+    },
+    {
+      "asset": "EU",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "GD",
+      "n_rows": 995,
+      "n_covered": 995,
+      "coverage": 1.0
+    },
+    {
+      "asset": "GZ",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "LK",
+      "n_rows": 977,
+      "n_covered": 977,
+      "coverage": 1.0
+    },
+    {
+      "asset": "MMI",
+      "n_rows": 243,
+      "n_covered": 6,
+      "coverage": 0.024691358024691357
+    },
+    {
+      "asset": "NA",
+      "n_rows": 532,
+      "n_covered": 532,
+      "coverage": 1.0
+    },
+    {
+      "asset": "PD",
+      "n_rows": 991,
+      "n_covered": 912,
+      "coverage": 0.9202825428859738
+    },
+    {
+      "asset": "PT",
+      "n_rows": 1027,
+      "n_covered": 952,
+      "coverage": 0.9269717624148004
+    },
+    {
+      "asset": "RI",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SF",
+      "n_rows": 699,
+      "n_covered": 699,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SR",
+      "n_rows": 976,
+      "n_covered": 976,
+      "coverage": 1.0
+    },
+    {
+      "asset": "SV",
+      "n_rows": 991,
+      "n_covered": 991,
+      "coverage": 1.0
+    },
+    {
+      "asset": "Si",
+      "n_rows": 1000,
+      "n_covered": 1000,
+      "coverage": 1.0
+    },
+    {
+      "asset": "TOTAL",
+      "n_rows": 12940,
+      "n_covered": 12549,
+      "coverage": 0.9697836166924266
+    }
+  ],
+  "parquet_sha256": "6601b328e795b09dbf9985f68304cd939bc0b8d1af9aabb406f50b7fb75f229f",
+  "null": {
+    "K": 21,
+    "seeds": [
+      2026120601,
+      2026120602,
+      2026120603,
+      2026120604,
+      2026120605,
+      2026120606,
+      2026120607,
+      2026120608,
+      2026120609,
+      2026120610,
+      2026120611,
+      2026120612,
+      2026120613,
+      2026120614,
+      2026120615,
+      2026120616,
+      2026120617,
+      2026120618,
+      2026120619,
+      2026120620,
+      2026120621
+    ]
+  },
+  "note": "raw coverage/status only; lift-gate verdict is produced by scripts/w1_lift_harness.py --block SG --block-name SG"
+}

@@ -37,7 +37,7 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 from nn_robot.models.baselines import CalibrationConfig, fit_calibration
-from nn_robot.models.gbdt_v2 import WfCvV2Config, wf_cv_folds_v2
+from nn_robot.models.gbdt_v2 import WfCvV2Config, cuda_available_xgb, wf_cv_folds_v2
 
 SIDE_LONG = 1
 SIDE_SHORT = -1
@@ -385,21 +385,6 @@ def accuracy_by_year(
 # ---------------------------------------------------------------------------
 # Purged WFCV + calibration (pure fit/predict helpers)
 # ---------------------------------------------------------------------------
-
-
-def cuda_available_xgb() -> bool:
-    """Best-effort CUDA availability check for xgboost (returns False on any error).
-
-    Fail-closed: if ``xgb.device_count`` is unavailable we return False rather
-    than silently assuming CUDA exists (RULES 6: no silent CPU fallback)."""
-    import xgboost as xgb
-
-    try:
-        if hasattr(xgb, "device_count"):
-            return bool(xgb.device_count(xgb.DEVICE_CUDA) > 0)
-        return False  # fail-closed; the fitting call will raise as desired
-    except Exception:
-        return False
 
 
 def _fit_xgb(frame: pd.DataFrame, cfg: SideSelectorConfig, feature_columns: Sequence[str]):

@@ -1,0 +1,78 @@
+{
+  "ns": [
+    8,
+    13,
+    20,
+    30
+  ],
+  "p_star_note": "p*(N)=(1+7.5/N)/(1+b_net); b_net control cell from econ-json",
+  "run_id": "RUN-20261206-w6canon-repro",
+  "slots": {
+    "3": {
+      "fill_per_month": {
+        "13": 7.296296296296297,
+        "20": 7.987654320987654,
+        "30": 8.049382716049383,
+        "8": 5.555555555555555
+      },
+      "json": "reports\\dd-envelope-w6cap-RUN-20261206-w6canon-repro-s3.json",
+      "p5_month_pct_at_pstar": {
+        "13": -0.4190435900302145,
+        "20": -0.9799598551693649,
+        "30": -1.4836967559454994,
+        "8": 0.0
+      },
+      "run_id": "w6cap-RUN-20261206-w6canon-repro-s3",
+      "s2": {
+        "N_target": 30,
+        "p5_month_pct_at_pstar": -1.4836967559454994,
+        "pass_p5_ge_minus3": true
+      },
+      "sha256": null
+    },
+    "4": {
+      "fill_per_month": {
+        "13": 8.481481481481481,
+        "20": 10.061728395061728,
+        "30": 10.37037037037037,
+        "8": 5.753086419753086
+      },
+      "json": "reports\\dd-envelope-w6cap-RUN-20261206-w6canon-repro-s4.json",
+      "p5_month_pct_at_pstar": {
+        "13": -0.3124783715387787,
+        "20": -0.974059502533704,
+        "30": -1.5233261277333368,
+        "8": 0.0
+      },
+      "run_id": "w6cap-RUN-20261206-w6canon-repro-s4",
+      "s2": {
+        "N_target": 30,
+        "p5_month_pct_at_pstar": -1.5233261277333368,
+        "pass_p5_ge_minus3": true
+      },
+      "sha256": null
+    },
+    "6": {
+      "fill_per_month": {
+        "13": 9.037037037037036,
+        "20": 12.839506172839506,
+        "30": 14.765432098765432,
+        "8": 5.839506172839506
+      },
+      "json": "reports\\dd-envelope-w6cap-RUN-20261206-w6canon-repro-s6.json",
+      "p5_month_pct_at_pstar": {
+        "13": -0.28478578016907374,
+        "20": -0.8776351740090624,
+        "30": -1.5750511525066377,
+        "8": 0.0
+      },
+      "run_id": "w6cap-RUN-20261206-w6canon-repro-s6",
+      "s2": {
+        "N_target": 30,
+        "p5_month_pct_at_pstar": -1.5750511525066377,
+        "pass_p5_ge_minus3": true
+      },
+      "sha256": null
+    }
+  }
+}

@@ -192,5 +192,37 @@
     "f": 0.935,
     "rate": 9.913705583756345,
     "state": "FAIL  (null_p=0.136>0.05; wfcv 2/6)"
+  },
+  {
+    "wave": "W6",
+    "channel": "meta-portfolio",
+    "seg": "val",
+    "base": 0.3399871216999356,
+    "lift": null,
+    "ci": "—",
+    "null_p": null,
+    "wfcv": "0/0",
+    "by_year": "—",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)"
+  },
+  {
+    "wave": "W6",
+    "channel": "meta-portfolio",
+    "seg": "val",
+    "base": 0.3399871216999356,
+    "lift": null,
+    "ci": "—",
+    "null_p": null,
+    "wfcv": "0/0",
+    "by_year": "—",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "FAIL  (degenerate: funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit; no N reaches tier-1/tier-2 with stress x1.5 >= 0; wfcv 0/0; null max p nan > 0.05; funnel selected 0 val rows -> meta not evaluable)"
   }
 ]

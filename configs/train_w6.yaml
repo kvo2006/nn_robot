@@ -1,0 +1,119 @@
+# W6 (PLAN-20261206 §6, T-20261206-06): meta-labeling + EV-ranked portfolio + capacity.
+#
+# Fixed BEFORE any run (TRIALS.md W6 block, amended 2026-12-06 by SpecAudit
+# M1-M3 + 2 MEDs). Frozen primary = W5 arm-B GBDT predictions_B.parquet
+# (sha 6d9e61a6...); NO new primary model is trained here. The secondary meta
+# XGB fits P(y=1 | F4+SG) on the selected population; val EV̂ = p̂·E[r|1] -
+# (1-p̂)·|E[r|0]| - c_R_cash submitted to the canonical judge (threshold
+# protocol, --max-trades-per-month N, <=3 positions, <=1/family, t1_ts,
+# c_R <= 0.10); N ∈ {8,13,20,30}. Capacity measured by scripts/dd_envelope.py
+# for slots {3,4,6}. test (day > val_end ∪ segment=='test') never read.
+
+train_w6:
+  # --- граница test (не читается) ---
+  val_end: "2025-09-26"
+  seed: 20261206
+
+  # --- GBDT-XGBoost-GPU meta-модель (deterministic_histogram, как W2/W4/W5) ---
+  xgb:
+    n_estimators: 500
+    learning_rate: 0.05
+    max_depth: 4
+    subsample: 0.85
+    colsample_bytree: 0.85
+    min_child_weight: 5.0
+    reg_lambda: 1.0
+    max_bin: 256
+    eval_metric: "logloss"
+    device: "cuda"                        # fail-fast: нет CUDA -> RuntimeError (RULES 6)
+    deterministic_histogram: true
+    seed: 20261206
+
+  # --- purged WFCV (train-дни; n_folds=7, used >= 6) ---
+  walk_forward:
+    folds: 7
+    purge_trading_days: 7                 # pre-registered (НЕ H=30)
+    embargo_trading_days: 5              # как frozen split labels_v2
+    min_train_fraction: 0.20              # skip только fold 0 (warm-up) -> used = 6
+    require_used_folds: 6                 # fail-fast: использовано фолдов >= 6
+
+  # --- судья (канонический eval_harness; параметры как W2/W4/W5) ---
+  judge:
+    selectivity: 0.025                     # unused в threshold-протоколе (kept)
+    score_col: "p_raw"                     # rank по EV̂ (MED-п. мост)
+    protocol: "threshold"                  # ADR-0017 amend (abstention + rate cap)
+    max_rate: 10.0                         # nominal cap (capacity envelope)
+    cost_r_max: 0.10                       # c_R <= 0.10 (ADR-0015 / ADR-0018 ГО)
+    holding: 7                             # H торговых дней
+    max_positions: 3                       # <= 3 позиции
+    holding_ts_col: "t1_ts"                # per-row holding из метки
+
+  # --- meta/EV-портфель/capacity (TRIALS W6 ¶3-¶6) ---
+  meta:
+    q_train_rate: 15.0                     # target train selection ~15 сделок/мес
+    conformal_alpha: 0.10                  # split-conformal abstention (split на OOF)
+    n_cluster_quartiles: 4                 # изотоника по 4 кластер-группам ликвидности
+    cluster_stat: "c_R"                    # per-family liquidity proxy (медиана)
+    ns: [8, 13, 20, 30]                    # rate caps / емкость-оболочка
+    max_positions: 3                       # канонические слоты портфеля
+    capacity_slots: [3, 4, 6]              # измеряются через dd_envelope
+    cal_split_frac: 0.5                    # conformal calibration split OOF
+    random_seeds:
+      - 2026120601
+      - 2026120602
+      - 2026120603
+      - 2026120604
+      - 2026120605
+      - 2026120606
+      - 2026120607
+      - 2026120608
+      - 2026120609
+      - 2026120610
+      - 2026120611
+      - 2026120612
+      - 2026120613
+      - 2026120614
+      - 2026120615
+      - 2026120616
+      - 2026120617
+      - 2026120618
+      - 2026120619
+      - 2026120620
+      - 2026120621
+      - 2026120622
+      - 2026120623
+      - 2026120624
+      - 2026120625
+
+  # --- гейт (T-20261206-06, поправки M1-M3) ---
+  gate:
+    ev_tier1_min: 0.10                     # tier-1 EV_net >= +0.10R (ADR-0025)
+    dd_p5_min: -3.0                        # p5 месяц >= -3 %  (tier-1)
+    n_min: 100                             # tier-1 n >= 100 (ЖЁСТКО — M3)
+    tier2_ev_numerator: 7.5                # M1: EV >= 7.5/N_realized (не 0.75)
+    tier2_b_net: 1.585                     # план (1.585); econ-json 1.569043 в отчёте
+    wfcv_n_pass_min: 4                     # meta > no-meta в >= 4/6 фолдов
+    wfcv_n_used_min: 6
+    null_p_max: 0.05                       # random same-N null (25 сидов)
+    stress_x1_5_min: 0.0                   # stress x1.5 EV >= 0
+
+  # --- контракты фич (data-integrity, fail-fast) ---
+  expect_f4_features: 160                  # frozen F4/v1 long-subset
+  expect_sg_features: 27                   # pre-registered SG block
+
+  # --- входные пути (frozen, read-only) ---
+  primary_predictions: "data/processed/w5_predictions/v1/RUN-20261206-w5canon/predictions_B.parquet"
+  f4_dir: "data/processed/features_v4/F4/v1"
+  sg_dir: "data/processed/features_v4/SG/v1"
+  out_root: "data/processed/w6_predictions"
+  version: "meta/v1"
+  reports_root: "reports"
+
+  # --- capacity измерение (dd_envelope, слоты {3,4,6}; test не читается) ---
+  capacity:
+    ns: [8, 13, 20, 30]
+    long_labels: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+    short_labels: "data/processed/labels_v2/RUN-20261203-W03lab-short/short"
+    front_artifact: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+    families_config: "configs/contract_families.yaml"
+    econ_json: "reports/touch-grid-RUN-20261205-touchgrid1-econ.json"

@@ -1,0 +1,291 @@
+{
+  "artifacts": {
+    "capacity_md": "reports\\capacity-RUN-20261206-w6canon-repro.md",
+    "predictions_meta": "data\\processed\\w6_predictions\\meta\\v1\\RUN-20261206-w6canon-repro\\predictions_meta.parquet",
+    "predictions_meta_sha256": "c70a082667c7b33ac37b4cb04354f0fac6e8ee4ee78e16580bcd9299bc9c6850",
+    "report": "reports\\w6-meta-RUN-20261206-w6canon-repro.json",
+    "report_sha256": "16c3dfed54511af26e6334328d3acf6b5225f9f05196d3414cb27969d7f61a39"
+  },
+  "b_net": 1.569043,
+  "base_always_long": 0.3399871216999356,
+  "calibration": {
+    "cal_info": null,
+    "conformal": {
+      "alpha": 0.1,
+      "note": "not run - degenerate funnel"
+    },
+    "conformal_sets_train": null,
+    "conformal_sets_val": null,
+    "ev_train": {
+      "e_loss": NaN,
+      "e_win": NaN,
+      "note": "not computed - degenerate funnel"
+    },
+    "n_kept_val": 0,
+    "qhat": NaN
+  },
+  "capacity": {
+    "json": "reports\\capacity-RUN-20261206-w6canon-repro.json",
+    "slots": {
+      "3": {
+        "fill_per_month": {
+          "13": 7.296296296296297,
+          "20": 7.987654320987654,
+          "30": 8.049382716049383,
+          "8": 5.555555555555555
+        },
+        "json": "reports\\dd-envelope-w6cap-RUN-20261206-w6canon-repro-s3.json",
+        "p5_month_pct_at_pstar": {
+          "13": -0.4190435900302145,
+          "20": -0.9799598551693649,
+          "30": -1.4836967559454994,
+          "8": 0.0
+        },
+        "run_id": "w6cap-RUN-20261206-w6canon-repro-s3",
+        "s2": {
+          "N_target": 30,
+          "p5_month_pct_at_pstar": -1.4836967559454994,
+          "pass_p5_ge_minus3": true
+        },
+        "sha256": null
+      },
+      "4": {
+        "fill_per_month": {
+          "13": 8.481481481481481,
+          "20": 10.061728395061728,
+          "30": 10.37037037037037,
+          "8": 5.753086419753086
+        },
+        "json": "reports\\dd-envelope-w6cap-RUN-20261206-w6canon-repro-s4.json",
+        "p5_month_pct_at_pstar": {
+          "13": -0.3124783715387787,
+          "20": -0.974059502533704,
+          "30": -1.5233261277333368,
+          "8": 0.0
+        },
+        "run_id": "w6cap-RUN-20261206-w6canon-repro-s4",
+        "s2": {
+          "N_target": 30,
+          "p5_month_pct_at_pstar": -1.5233261277333368,
+          "pass_p5_ge_minus3": true
+        },
+        "sha256": null
+      },
+      "6": {
+        "fill_per_month": {
+          "13": 9.037037037037036,
+          "20": 12.839506172839506,
+          "30": 14.765432098765432,
+          "8": 5.839506172839506
+        },
+        "json": "reports\\dd-envelope-w6cap-RUN-20261206-w6canon-repro-s6.json",
+        "p5_month_pct_at_pstar": {
+          "13": -0.28478578016907374,
+          "20": -0.8776351740090624,
+          "30": -1.5750511525066377,
+          "8": 0.0
+        },
+        "run_id": "w6cap-RUN-20261206-w6canon-repro-s6",
+        "s2": {
+          "N_target": 30,
+          "p5_month_pct_at_pstar": -1.5750511525066377,
+          "pass_p5_ge_minus3": true
+        },
+        "sha256": null
+      }
+    }
+  },
+  "cfg": {
+    "expect_f4_features": 160,
+    "expect_sg_features": 27,
+    "gate": {
+      "dd_p5_min": -3.0,
+      "ev_tier1_min": 0.1,
+      "n_min": 100,
+      "null_p_max": 0.05,
+      "stress_degradation_ok": false,
+      "stress_x1_5_min": 0.0,
+      "tier2_b_net": 1.585,
+      "tier2_ev_numerator": 7.5,
+      "wfcv_n_pass_min": 4,
+      "wfcv_n_used_min": 6
+    },
+    "judge": {
+      "cost_r_max": 0.1,
+      "holding": 7,
+      "holding_ts_col": "t1_ts",
+      "max_positions": 3,
+      "max_rate": 10.0,
+      "protocol": "threshold",
+      "score_col": "p_raw",
+      "selectivity": 0.025
+    },
+    "meta": {
+      "cal_split_frac": 0.5,
+      "capacity_slots": [
+        3,
+        4,
+        6
+      ],
+      "cluster_stat": "c_R",
+      "conformal_alpha": 0.1,
+      "max_positions": 3,
+      "n_cluster_quartiles": 4,
+      "ns": [
+        8,
+        13,
+        20,
+        30
+      ],
+      "q_train_rate": 15.0,
+      "random_seeds": [
+        2026120601,
+        2026120602,
+        2026120603,
+        2026120604,
+        2026120605,
+        2026120606,
+        2026120607,
+        2026120608,
+        2026120609,
+        2026120610,
+        2026120611,
+        2026120612,
+        2026120613,
+        2026120614,
+        2026120615,
+        2026120616,
+        2026120617,
+        2026120618,
+        2026120619,
+        2026120620,
+        2026120621,
+        2026120622,
+        2026120623,
+        2026120624,
+        2026120625
+      ]
+    },
+    "null_seeds": [],
+    "primary_score_col": "p_raw",
+    "seed": 20261206,
+    "val_end": "2025-09-26",
+    "walk_forward": {
+      "embargo_trading_days": 5,
+      "folds": 7,
+      "min_train_fraction": 0.2,
+      "purge_trading_days": 7,
+      "require_used_folds": 6
+    },
+    "xgb": {
+      "colsample_bytree": 0.85,
+      "deterministic_histogram": true,
+      "device": "cuda",
+      "eval_metric": "logloss",
+      "learning_rate": 0.05,
+      "max_bin": 256,
+      "max_depth": 4,
+      "min_child_weight": 5.0,
+      "n_estimators": 500,
+      "reg_lambda": 1.0,
+      "seed": 20261206,
+      "subsample": 0.85
+    }
+  },
+  "cfg_sha256": "98f273ef66d880c8d8da67d06f6bde8b5c24565455bd71f54bbd3e3821c46808",
+  "controls": {
+    "controls_ok": false,
+    "null_ok": false,
+    "null_p_max": 0.05,
+    "null_p_max_over_n": NaN,
+    "pass": false,
+    "reasons": [
+      "no N reaches tier-1/tier-2 with stress x1.5 >= 0",
+      "wfcv 0/0",
+      "null max p nan > 0.05"
+    ],
+    "wfcv": {
+      "n_pass": 0,
+      "n_pass_min": 4,
+      "n_used": 0,
+      "n_used_min": 6,
+      "ok": false
+    },
+    "wfcv_ok": false
+  },
+  "degenerate": {
+    "n_sel_train": 610,
+    "n_sel_val": 0,
+    "reason": "funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit",
+    "single_class_train": true
+  },
+  "fail_reason": "funnel degeneracy: q_train=0.8261 > val p_raw max 0.8122 -> 0 selected val rows; selected train is single-class y (n=610) - XGB not fit",
+  "funnel_diagnostics": {
+    "n_sel_train": 610,
+    "n_sel_val": 0,
+    "q_train": 0.8260584473609924,
+    "read": "frozen primary is in-sample on train (spearman train >> val); PIT funnel selects 0 OOS rows -> meta layer not evaluable",
+    "sel_train_y_rate": 1.0,
+    "single_class_sel_train": true,
+    "spearman_p_raw_y_train": 0.8286690822128234,
+    "spearman_p_raw_y_val": 0.02518019042927993,
+    "train_p_max": 0.9821974039077759,
+    "val_p_max": 0.8122338056564331,
+    "val_p_min": 0.04491965472698212,
+    "val_p_q50": 0.2806756943464279,
+    "val_p_q90": 0.5229606628417969,
+    "val_p_q99": 0.7213555407524104
+  },
+  "git_sha": "98f4394",
+  "gpu": "no meta fit performed (funnel degenerate)",
+  "gradient": {
+    "n_kept_val": 0,
+    "roc_auc_ev_y": null,
+    "spearman_ev_y": null
+  },
+  "med1_cli": {},
+  "n_rows": {
+    "train": 8756,
+    "val": 2112
+  },
+  "portfolio": {},
+  "run_id": "RUN-20261206-w6canon-repro",
+  "selection": {
+    "asymmetry": {
+      "train": {
+        "base_rate_all": 0.40280950205573324,
+        "base_rate_selected": 1.0,
+        "n_days_selected": 255,
+        "n_selected": 610,
+        "n_total": 8756,
+        "selection_fraction": 0.06966651439013248
+      },
+      "val": {
+        "base_rate_all": 0.37073863636363635,
+        "base_rate_selected": NaN,
+        "n_days_selected": 0,
+        "n_selected": 0,
+        "n_total": 2112,
+        "selection_fraction": 0.0
+      }
+    },
+    "meta_feats": 188,
+    "n_cluster_quartiles": 4,
+    "n_sel_train": 610,
+    "n_sel_val": 0,
+    "n_train_days": 855,
+    "q_train": 0.8260584473609924,
+    "q_train_rate": 15.0
+  },
+  "smoke": false,
+  "tier2_b_net": 1.585,
+  "val_end": "2025-09-26",
+  "wfcv": {
+    "n_pass": 0,
+    "n_pass_min": 4,
+    "n_used": 0,
+    "n_used_min": 6,
+    "ok": false
+  },
+  "wfcv_folds": []
+}

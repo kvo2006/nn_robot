@@ -1,0 +1,188 @@
+{
+  "always_long": {
+    "n": 4224,
+    "n_hits": 1838,
+    "precision": 0.43513257575757575
+  },
+  "auc_pr": 0.3979102609349995,
+  "auc_pr_calibrated": 0.3979102609349995,
+  "bootstrap": {
+    "block": "day",
+    "ev_basis": "c_R_cash",
+    "n_boot": 2000,
+    "n_days_in_selected": 47,
+    "seed": 20261205
+  },
+  "c_r_max_kept": 0.09999919264262981,
+  "c_r_min": 0.006933076979378469,
+  "cluster_nunique": 15,
+  "cluster_source": "as_provided",
+  "cluster_warning": null,
+  "config_hash": "409ced8e58df971e",
+  "cost_r_max": 0.1,
+  "curve": {
+    "10/mo (k)": 0.4107142857142857,
+    "20/mo": 0.4107142857142857,
+    "40/mo": 0.4107142857142857
+  },
+  "ev_basis": "c_R_cash",
+  "ev_ci_95": [
+    -0.5806670298691082,
+    0.7275207087503904
+  ],
+  "ev_net": 0.026715256776794483,
+  "git_sha": "a36f747",
+  "holding": 7,
+  "holding_source": "t1_ts",
+  "max_positions": 3,
+  "max_rate": 10.0,
+  "n": 4224,
+  "n_clusters_used": 15,
+  "n_cost_ok": 4224,
+  "n_days": 197,
+  "n_hits": 23,
+  "n_rows_by_segment": {
+    "test": 0,
+    "train": 17512,
+    "val": 4224
+  },
+  "n_selected": 56,
+  "n_selected_requested": 93,
+  "p_min": 0.39692694873755446,
+  "per_seed": [
+    {
+      "auc_pr": 0.39316978506329303,
+      "n_hits": 32,
+      "n_selected": 77,
+      "precision": 0.4155844155844156,
+      "seed": 7
+    },
+    {
+      "auc_pr": 0.4060088172153513,
+      "n_hits": 23,
+      "n_selected": 56,
+      "precision": 0.4107142857142857,
+      "seed": 11
+    }
+  ],
+  "precision": 0.4107142857142857,
+  "precision_ci_95": [
+    0.2830188679245283,
+    0.5636963979416806
+  ],
+  "pred_sha256": "b4f18feb69ceeb7eb4a0c5ab18ec9ddef40ac620e975e66d77b30943782b0e93",
+  "protocol": "threshold",
+  "random": {
+    "mean": 0.4428571428571429,
+    "n_pick": 56,
+    "seeds": [
+      {
+        "n_hits": 26,
+        "precision": 0.4642857142857143,
+        "seed": 2
+      },
+      {
+        "n_hits": 23,
+        "precision": 0.4107142857142857,
+        "seed": 3
+      },
+      {
+        "n_hits": 27,
+        "precision": 0.48214285714285715,
+        "seed": 5
+      },
+      {
+        "n_hits": 29,
+        "precision": 0.5178571428571429,
+        "seed": 7
+      },
+      {
+        "n_hits": 29,
+        "precision": 0.5178571428571429,
+        "seed": 11
+      },
+      {
+        "n_hits": 25,
+        "precision": 0.44642857142857145,
+        "seed": 13
+      },
+      {
+        "n_hits": 25,
+        "precision": 0.44642857142857145,
+        "seed": 17
+      },
+      {
+        "n_hits": 26,
+        "precision": 0.4642857142857143,
+        "seed": 19
+      },
+      {
+        "n_hits": 27,
+        "precision": 0.48214285714285715,
+        "seed": 23
+      },
+      {
+        "n_hits": 33,
+        "precision": 0.5892857142857143,
+        "seed": 29
+      },
+      {
+        "n_hits": 24,
+        "precision": 0.42857142857142855,
+        "seed": 31
+      },
+      {
+        "n_hits": 24,
+        "precision": 0.42857142857142855,
+        "seed": 37
+      },
+      {
+        "n_hits": 28,
+        "precision": 0.5,
+        "seed": 41
+      },
+      {
+        "n_hits": 21,
+        "precision": 0.375,
+        "seed": 43
+      },
+      {
+        "n_hits": 24,
+        "precision": 0.42857142857142855,
+        "seed": 47
+      },
+      {
+        "n_hits": 24,
+        "precision": 0.42857142857142855,
+        "seed": 53
+      },
+      {
+        "n_hits": 25,
+        "precision": 0.44642857142857145,
+        "seed": 59
+      },
+      {
+        "n_hits": 15,
+        "precision": 0.26785714285714285,
+        "seed": 61
+      },
+      {
+        "n_hits": 18,
+        "precision": 0.32142857142857145,
+        "seed": 67
+      },
+      {
+        "n_hits": 23,
+        "precision": 0.4107142857142857,
+        "seed": 71
+      }
+    ],
+    "std": 0.0681385143869247
+  },
+  "rate_per_month": 5.969543147208122,
+  "score_col": "p_raw",
+  "segment": "val",
+  "selected_parquet_sha256": "ba11593d08ee5c20ea70c628e536fcea33be7df769b07ac7d5479aa6c0fe776d",
+  "selectivity": 0.025,
+  "wilson_lb_95": 0.29166578979562857
+}

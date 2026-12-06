@@ -1,0 +1,64 @@
+# W4 dense touch-grid supervision (PLAN-20261206 §4, TRIALS W4 block).
+# Решение: per-row argmax EV_hat по решётке 576 геометрий; EV без двойного счёта
+# издержек (TRIALS W4 #1): g_win/g_loss из train-распределения r_multiple,
+# c_R = cR_<k_sl> один раз. timeout/gap r_multiple = -1 (TRIALS W4 #2).
+# Вход: pool.parquet (touch_grid) + F4 feature store. test не читается.
+# Артефакты: data/processed/models_v4/train_multigeom/v1/<RUN>/ +
+# reports/train_multigeom-<RUN>.{json,md} + леджджер-строка.
+
+train_multigeom:
+  # --- входы ---
+  pool: data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet
+  f4: data/processed/features_v4/F4/v1/f4.parquet
+  econ: reports/touch-grid-RUN-20261205-touchgrid1-econ.json
+
+  # --- архитектура / обучение (MultiGeomConfig) ---
+  hidden_dims: [256]
+  embedding_dim: 128
+  dropout: 0.15
+  max_epochs: 30
+  lr: 0.001
+  weight_decay: 0.00001
+  batch_size: 256
+  device: cuda
+  amp_bf16: true
+  use_deterministic_algorithms: true
+  seeds: [7, 11, 15, 19, 23]
+  quantile_levels: [0.1, 0.25, 0.5, 0.75, 0.9]
+  use_sample_weights: true
+  head_weights: {pinball: 0.1, bce: 1.0}   # квантили = только диагностика
+  include_na_flags: true
+
+  # --- решение (TRIALS W4 #3/#4) ---
+  min_cell_train_n_cost_ok: 300
+  max_cost_r: 0.10            # = MAX_COST_R (ADR-0018), архив/утверждение
+
+  # --- WFCV диагностика (fit на полном train — финальная модель) ---
+  walk_forward:
+    folds: 7
+    purge_trading_days: 7
+    embargo_trading_days: 5
+    min_train_fraction: 0.10
+    require_used_folds: 6
+
+  # --- контрольная геометрия (frozen 1.0/1.65/H30, база ΔL, TRIALS W4 #8) ---
+  control: {k_sl: 1.0, k_tp: 1.65, h: 30}
+
+  # --- судья (eval_harness.py, threshold, EV на c_R_cash) ---
+  judge:
+    segment: val
+    protocol: threshold
+    max_trades_per_month: 10.0
+    cost_r_max: 0.10
+    holding: 7
+    max_positions: 3
+    score: p_raw                # ранжирование по EV_hat (не p_calibrated)
+    holding_ts_col: t1_ts
+    selectivity: 0.025          # архив/forced_k back-compat
+
+  # --- множественные сравнения ---
+  n_trials_deflate: 576
+  bootstrap: {n_boot: 2000, seed: 20261206}
+
+  # --- исключение test (ни в коем случае не читается как цель) ---
+  exclude_test: true            # кодируется в скрипте через SEG_VAL_BOUND

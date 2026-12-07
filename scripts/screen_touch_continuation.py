@@ -15,8 +15,10 @@ no store writes.
 """
 from __future__ import annotations
 
+import glob
 import json
 from pathlib import Path
+
 
 import numpy as np
 import pandas as pd
@@ -37,6 +39,24 @@ VAL_END = pd.Timestamp("2025-09-26")
 HOLD = 30
 HMAX = 60
 K_TP = (1.65, 2.0, 2.5, 3.0, 3.5, 4.0)
+V3 = Path("data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily")
+
+
+def vol_series(files: dict[str, Path], sec: str) -> tuple[np.ndarray, np.ndarray] | None:
+    """Per-bar (VOLUME z-score vs 20d median, turnover VOLUME/OI) from v3."""
+    fp = files.get(sec)
+    if fp is None:
+        return None
+    x = pd.read_parquet(fp)
+    x["TRADEDATE"] = pd.to_datetime(x["TRADEDATE"], errors="coerce").dt.normalize()
+    x = x.dropna(subset=["TRADEDATE"]).sort_values("TRADEDATE")
+    x = x.drop_duplicates("TRADEDATE", keep="first")
+    v = pd.to_numeric(x["VOLUME"], errors="coerce")
+    oi = pd.to_numeric(x.get("OPENPOSITION"), errors="coerce")
+    vz = (v / v.rolling(20, min_periods=10).median()).to_numpy(float)
+    turn = (v / oi.where(oi > 0)).to_numpy(float)
+    return vz, turn
+
 
 
 def seg_of(d: pd.Timestamp) -> str:
@@ -58,6 +78,8 @@ def main() -> int:
                                   "cOk_1.00"]]
     pool["day"] = pd.to_datetime(pool["day"]).dt.normalize()
     cost = pool.set_index(["contract_id", "day", "side"])
+    vfiles = {Path(p).stem: p for p in glob.glob(str(V3 / "*.parquet"))}
+
 
     recs: list[dict] = []
     for cid, g in front.groupby("secid", sort=True):
@@ -76,6 +98,8 @@ def main() -> int:
         fam = front[front["asset"] == g["asset"].iloc[0]]
         fidx = _build_front_index(fam, cid, cfg.roll_days_before_expiry)
         pos_of = {pd.Timestamp(t).normalize(): i for i, t in enumerate(dayv)}
+        vs = vol_series(vfiles, cid)
+
         for row in g.itertuples():
             d = pd.Timestamp(row.day).normalize()
             p = pos_of.get(d)
@@ -93,7 +117,13 @@ def main() -> int:
                 rec = _row(cid, row.asset, d, side, o[p + 1], a0, hw, lw, e,
                            fidx, dayv, p, slip)
                 if rec is not None:
+                    if vs is not None:
+                        j = p + rec["a"] - 1        # touch day minus one (PIT)
+                        if 0 <= j < len(vs[0]):
+                            rec["vz_prev"] = float(vs[0][j])
+                            rec["turn_prev"] = float(vs[1][j])
                     recs.append(rec)
+
     df = pd.DataFrame(recs)
     df.to_parquet(".tmp/probe_ttm2_rows.parquet", index=False)
     print(f"rows: {len(df)}  contracts: {df.contract_id.nunique()}  "
@@ -164,11 +194,34 @@ def report(df: pd.DataFrame, months: float) -> int:
             print(f"  {yr}: n={len(gg):5d} p={gg['c2.5'].mean():.4f} "
                   f"lift={gg['c2.5'].mean()/0.4:.3f}")
     print("\nby asset (val, k=2.5, n>=25):")
+
     for a, gg in df[df.segment == "val"].groupby("asset"):
         if len(gg) >= 25:
             print(f"  {a:4s} n={len(gg):4d} p={gg['c2.5'].mean():.4f} "
                   f"lift={gg['c2.5'].mean()/0.4:.3f}")
+    for feat in ("vz_prev", "turn_prev"):
+        if feat not in df.columns:
+            continue
+        for k in (2.5, 3.0):
+            x = df[feat]
+            tr = (df.segment == "train") & x.notna()
+            if int(tr.sum()) < 300:
+                continue
+            edges = np.nanquantile(x[tr], [1.0 / 3.0, 2.0 / 3.0])
+            q = np.digitize(x.fillna(np.inf).to_numpy(), edges)
+            q = np.where(x.notna(), q, -1)
+            print(f"\n--- {feat} terciles x k={k} (p0={1.0/k:.4f}) "
+                  f"train edges {np.round(edges, 3).tolist()} ---")
+            for j in range(3):
+                for seg in ("train", "val"):
+                    mm = (df.segment == seg).to_numpy() & (q == j)
+                    if int(mm.sum()) < 50:
+                        continue
+                    pp = float(df.loc[mm, f"c{k}"].mean())
+                    print(f"  q{j} {seg:5s} n={int(mm.sum()):5d} p={pp:.4f} "
+                          f"lift={pp*k:.3f}")
     print("\nempty-window rows:", int((df["e"] <= 0).sum()) if "e" in df else "-")
+
     out["_meta"] = dict(rows=int(len(df)), days=int(df.day.nunique()),
                         supply_per_mo=float(len(df) / months))
     Path("reports/probe-ttm2-screen.json").write_text(

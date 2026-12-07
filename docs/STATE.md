@@ -806,5 +806,13 @@ T-20261207-01..04.
   (labels/F4/pool/touch_grid/RN) не тронуты; живая торговля запрещена (G7/G8).
 - **Следующий ход: P1-a (T-20261207-03)** — кросс-секционная относительная U' (спред сильный/слабый);
   при FAIL — P1-b (T-04), затем P0-a (структурный T'); pre-reg в TRIALS ДО измерения.
+  **P1-a PRE-REGISTERED (2026-12-07, коммит `50e40bf`):** «long сильная половина дня / short слабая»,
+  композит mean(перцентиль-ранг дня: `carry_z_252`, `x_ret_21_raw`) из F4-стора, PIT ≤ D−1;
+  популяция = все val T-пары (без `rd>k` — сигнал PIT); **null = геометрия барьеров (x=0)**:
+  p_long = sl/(sl+tp) = 0.37736, p_short = 0.62264; гейт: день-CI 95 % excess=U'−U0(geo) LB > 0 ∧
+  WFCV ≥ 4/5 (per-fold excess>0) ∧ экономика p_comp = T'_saw·U' ≥ 0.5548 (закон ≥ 7.5) для PASS;
+  медианный сплит (дециль плана дегенеративен при ~6.5 пар/день), терциль — report-only;
+  FAIL → P1-b (T-04). Реализация `scripts/train_cross_rank.py` + `configs/train_cross_rank.yaml` +
+  `tests/test_cross_rank.py`.
 
 

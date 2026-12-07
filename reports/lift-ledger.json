@@ -357,7 +357,7 @@
     "wave": "P1b-rr",
     "channel": "options risk-reversal o_rr_25d directional rank (LOW rr=call skew -> LONG / HIGH rr=put skew -> SHORT; within-day pct-rank median split, feed -(rr))",
     "seg": "val",
-    "base": 0.4840,
+    "base": 0.484,
     "lift": 1.0635,
     "ci": "[-0.0161, +0.0775]",
     "null_p": null,
@@ -368,5 +368,21 @@
     "f": 0.935,
     "rate": null,
     "state": "FAIL (U' 0.5148 > U0geo 0.4840, excess +0.0308 but day-CI [-0.0161,+0.0775] contains 0, z +1.17; WFCV 3/5; law lhs 2.00 << 7.5 -> U'>=0.659 required; coverage 365/1557 val T (23.4%); smile_corr spearman -0.067 perm_p 0.974 NS; combo_rr_smile excess +0.0375 CI contains 0; tercile excess +0.0672 CI [0.0016,+0.1303] marginal report-only - not gating, direction NOT flipped; O_*/q_rn register confirmed dead; test not read)"
+  },
+  {
+    "wave": "P0a-trend",
+    "channel": "structural first-passage T' (sklearn LR 21p: 5 cont + 15 family dummies + tau fixed, PIT D-1, daily moex_iss_v3, top-13% rank select)",
+    "seg": "val",
+    "base": 0.7365,
+    "lift": 0.9897,
+    "ci": "[-0.0562, +0.0520]",
+    "null_p": 0.6336,
+    "wfcv": "0/5",
+    "by_year": "2024:0.755(n106) 2025:0.713(n167)",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": 29.1,
+    "state": "FAIL (conforming amendment-1 model: 21 params family-dummies + fixed tau; T'@13% 0.7289 < 0.87, LB 0.6727 < 0.80, WFCV 0/5, null p 0.6336 > 0.05, Brier skill -0.0092 < 0; beta_width sign -0.379 vs pre-reg >=0 recorded (never re-defined on val); anti-selects vs always-T 0.7365/random 0.7359; revert static saw anchor T'=0.8421; test not read)"
   }
 ]

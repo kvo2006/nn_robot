@@ -1,0 +1,66 @@
+# P0-a structural first-passage T' kill-test (PLAN-20261207 goal-path, T-20261207-01).
+#
+# TRIALS amendment is the law (sklearn-only estimator, beta_width >= 0, rank-based
+# top-13% selection).  These values mirror the pre-registration; do not tune.
+#
+# Gate (all bits on the same val adm population, primary 13%):
+#   (a) T'@13% >= 0.87
+#   (b) day-block bootstrap LB >= 0.80   (B=2000, seed 20261206)
+#   (c) WFCV >= 4/5                      (5 chrono val-day folds, fixed model,
+#                                         fold PASS <=> k_i>=13 and n_i>=100 and T'>=0.80)
+#   (d) within-day null p <= 0.05        (999 perm, seed 20261206, same selected rows)
+#   (e) Brier skill > 0 vs ATR-only      (all val adm rows, pairwise-finite)
+# Verdict: PASS (all) / PARTIAL (0.84<=T'<0.87 and LB>=0.80) / FAIL (T'<0.84 or LB<0.80).
+
+pool: data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet
+daily_lake: data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily
+
+h: 30
+k_sl: 1.0
+k_tp: 1.65
+har_h: 30
+
+frac: 0.13
+n_boot: 2000
+seed: 20261206
+n_null: 999
+n_perm_maxcell: 199
+
+wfcv_folds: 5
+wfcv_n_pass_min: 4
+wfcv_k_min: 13
+wfcv_n_min: 100
+wfcv_fold_t_min: 0.80
+
+gate_t_pass: 0.87
+gate_t_partial_lo: 0.84
+gate_lb_ok: 0.80
+gate_null_alpha: 0.05
+
+val_end: "2025-09-26"
+
+estimator:
+  class: sklearn.linear_model.LogisticRegression
+  penalty: l2
+  C: 1000.0
+  solver: lbfgs
+  max_iter: 5000
+  random_state: 0
+  n_jobs: 1
+
+family_dummies: true   # TRIALS amendment 1: full-rank (16-1)=15 family dummies
+                       # + fixed tau; replaces the 2-param Bayesian pooling of
+                       # the base pre-reg (which is NOT optional - see TRIALS).
+tau_fixed: 1.0         # FIXED, NOT estimated (no shrinkage hyperparameter fit)
+
+# anchors (must reproduce; abs tol 1 on counts, 2e-3 on T)
+anchors:
+  n_train_adm: 8769
+  n_val_adm: 2114
+  t_train: 0.7406
+  t_val: 0.7365
+  n_val_t: 1557
+
+# controls / report-only anchors
+saw_control: 0.8421     # saw-channel T'@13% (EXP-20261207-001), static, NOT recomputed
+always_t_val: 0.7365

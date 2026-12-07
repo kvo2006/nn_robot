@@ -885,4 +885,29 @@ cross_rank.py:84-87) + unit-тест test_intraday_confirm.py:225. **Следу�
 `T'@13% ≥ 0.87` ∧ LB≥0.80 ∧ WFCV≥4/5 ∧ null p≤0.05 ∧ Brier skill > 0 vs ATR-only; PASS/partial
 0.84–0.87 продолжаем, FAIL <0.84 → вернуть `T'=0.8421`).**
 
+**P0-a (T-20261207-01) — ЗАВЕРШЕН честным FAIL (все 5 гейт-бит, 2026-12-07, `wip/decomposition`, тег `goal-P0a-done`, VER-20261207-009 reduced-scope 2/2):**
+структурная first-passage модель `T'` на конформной spec-модели аменды 1 — sklearn `LogisticRegression`
+(LBFGS, C=1000) **21 параметр** = 5 continuous (log_width/jump_share/vr_5_21/vol_of_vol/xcorr_21,
+PIT ≤ D−1, daily-лейк `moex_iss_v3`, HAR-RV σ̂_H H=30 через `np.linalg.lstsq`, width = atr_pct/σ̂_H) +
+**15 family dummies (16−1, reference AF, sorted)** + **фиксированная τ=1.0 (НЕ оценивается)**.
+Источник ТОЛЬКО `moex_iss_v3/RUN-20261202-114407-209a008/daily` (assert 522/522) + pool-пары; 1m/опционы/
+F4 НЕ читаются; test не читался. **Гейт — все 5 бит FAIL:** T'@13% **0.7289** < 0.87 (n 273, rate
+29.1/мес, coverage 0.9943), day-block LB **0.6727** < 0.80 (B=2000 seed 20261206, diff_CI
+[−0.0562,+0.0520]), WFCV **0/5** (0.710/0.784/0.632/0.700/0.783; k 62/51/38/60/60), within-day null
+p **0.6336** (random 0.7359±0.0250), Brier skill **−0.0092** (main 0.19616 vs atr-only 0.19437, n 2102);
+β_width пре-reg ≥ 0 → знак **−0.3793** (записан честно, на val не переопределялся); by_year 2024
+0.7547 (n106)/2025 0.7126 (n167) (0/2 ≥ 0.80); max-cell null p 0.01 (маргинальный след); **anti-select
+vs always-T 0.7365/random 0.7359**. **Не-canonical:** первый 6-param прогон (без dummies, T' 0.7216)
+отклонён по аменде 1 (числа не канонические); конформная 21-param модель даёт тот же FAIL. Детерминизм:
+`TREND-P0a`/`TREND-P0a-repro` байт-идентичны modulo run_id (json sha `8EEE4683…`/`7C845B20…`);
+EXP-20261207-008, MDL-20261207-002, TRIALS T-20261207-01 → выполнено (FAIL), леджер `P0a-trend` FAIL
+(L 0.9897) + re-render; pytest **1502 passed exit 0**; test не читался/не сжигался
+(0 test-строк); цель/риск/сплит/геометрия не менялись; frozen не тронуты; живая торговля запрещена.
+**Чтение:** дневная волатильностная структура (RV/BV/jump/width, даже с family dummies) не ранжирует
+first-passage-факт; W0.5 saw-канал T' = **0.8421** остаётся лучшим «T'-инструментом» (ниже 0.87);
+стена в информации фич (oracle T0.3 0.9324 — потолок достижим). **Возврат T' = 0.8421**; P0-a как модель
+не финансируется. **Следующий ход:** P1-fill (наполнение портфеля отобранной популяцией под лимиты) /
+пере-таргет-развилка (ceiling-DECOMPOSITION); goal-path-волна P0-b/P1-a/P1-b/P0-a закрыта FAIL (кумулятивно
+4 волны — стена подтверждена в любой постановке).
+
 

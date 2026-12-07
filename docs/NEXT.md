@@ -15,7 +15,8 @@
 F1 | честный fill: dd_envelope по H {5,7,10,30} x слоты {8,12,16} x кластер {1/asset,1/family,<=2/family} | done_when: honest fill >= 39/мес при DD p5 >= -3% и c_R<=0.10 (FAIL < 29 -> U_req остаётся 0.659) | repro: .\scripts\run.ps1 scripts\dd_envelope.py --long-labels <...> --short-labels <...> --front <...> --econ-json <...> --run-id DDFILL-s? --ns 13,20,30 --out-dir reports | sha: (после коммита)
 ```
 
-**Действующий план (с 2026-12-07, решение владельца): [PLAN-20261207c-shares](research/PLAN-20261207c-shares.md)** —
+**Действующий план (с 2026-12-07, решение владельца): [PLAN-20261207c-shares](research/PLAN-20261207c-shares.md)**,
+**промпт исполнителю: [PROMPT-20261207c-shares](research/PROMPT-20261207c-shares.md)** —
 переключение на **акции MOEX** (рублёвый `value` есть: SBER 9.60 млрд ₽/день 2019, 2.95 млрд 2026; TQBR 511
 бумаг; **тариф «Трейдер» окончательно: 0.05 %/сторона (биржа включена)** ⇒ `c_R` 0.019 @стоп 10.8 % (только
 комиссия+слиппедж; плата 390 ₽/мес и НДФЛ 13 % — отдельные строки ПОСЛЕ цели); двусторонняя 30 ног — gross

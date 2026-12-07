@@ -885,7 +885,7 @@ cross_rank.py:84-87) + unit-тест test_intraday_confirm.py:225. **Следу�
 `T'@13% ≥ 0.87` ∧ LB≥0.80 ∧ WFCV≥4/5 ∧ null p≤0.05 ∧ Brier skill > 0 vs ATR-only; PASS/partial
 0.84–0.87 продолжаем, FAIL <0.84 → вернуть `T'=0.8421`).**
 
-**P0-a (T-20261207-01) — ЗАВЕРШЕН честным FAIL (все 5 гейт-бит, 2026-12-07, `wip/decomposition`, тег `goal-P0a-done`, VER-20261207-009 reduced-scope 2/2):**
+**P0-a (T-20261207-01) — ЗАВЕРШЕН честным FAIL (все 5 гейт-бит, 2026-12-07, `wip/decomposition`, тег `goal-P0a-done`, VER-20261207-009 reduced-scope 2/2; **независимое подтверждение оркестратора A1′+A2′ — 2/2 PASS, авторская самопроверка в `fb8eda1` аннотирована как инцидент RULES §1**):**
 структурная first-passage модель `T'` на конформной spec-модели аменды 1 — sklearn `LogisticRegression`
 (LBFGS, C=1000) **21 параметр** = 5 continuous (log_width/jump_share/vr_5_21/vol_of_vol/xcorr_21,
 PIT ≤ D−1, daily-лейк `moex_iss_v3`, HAR-RV σ̂_H H=30 через `np.linalg.lstsq`, width = atr_pct/σ̂_H) +

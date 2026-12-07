@@ -1,0 +1,185 @@
+{
+  "anchors": {
+    "dy_balance_val_T": 0.50417469492614,
+    "n_pairs_adm": 10883,
+    "n_val_T": 1557
+  },
+  "cfg": {
+    "b_net": 1.569043,
+    "boot_seed": 20261206,
+    "f4": "data/processed/features_v4/O/v1/o.parquet",
+    "feature_store": "data/processed/features_v4/O/v1/o.parquet",
+    "fill8": 17.62,
+    "goal_law": 7.5,
+    "h_control": 30,
+    "k_sl": 1.0,
+    "k_tp": 1.65,
+    "n_boot": 2000,
+    "out_root": "data/processed/cross_rank/v1",
+    "pool": "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet",
+    "reports_root": "reports",
+    "signal_features": [
+      "o_rr_25d"
+    ],
+    "t_saw": 0.8421,
+    "val_end": "2025-09-26",
+    "version": "P1B/T-20261207-04",
+    "wfcv_folds": 5,
+    "wfcv_n_pass_min": 4
+  },
+  "config_file": "configs\\train_cross_rank_p1b.yaml",
+  "coverage": {
+    "coverage_rate": 0.23442517662170842,
+    "finite_features": 365,
+    "val_T": 1557
+  },
+  "decisions_parquet": "data\\processed\\cross_rank\\v1\\P1B-20261207-verA1\\decisions.parquet",
+  "decisions_sha256": "c0a3664be5bef5e85da0e93fd0a5d1ab0e1fc7cca61b0ba595789987c1b911c3",
+  "gate": {
+    "b_net": 1.569043,
+    "boot_seed": 20261206,
+    "ci_lb": -0.016120715912978898,
+    "ci_ub": 0.07748943195843981,
+    "contains_zero": true,
+    "econ_ok": false,
+    "excess": 0.030758066316847077,
+    "fill8": 17.62,
+    "goal_law": 7.5,
+    "h_control": 30,
+    "k_sl": 1.0,
+    "k_tp": 1.65,
+    "law": {
+      "fill": 17.62,
+      "lhs": 2.003365494812316,
+      "need": 7.5,
+      "ok": false,
+      "p_comp": 0.43350710059171593,
+      "p_comp_pass": 0.5549353075925092,
+      "t_saw": 0.8421,
+      "u_prime": 0.514792899408284,
+      "u_required": 0.6589897964523326
+    },
+    "n_abstain_dy0": 0,
+    "n_abstain_nan_feat": 1192,
+    "n_abstain_single_pair_day": 27,
+    "n_boot": 2000,
+    "n_correct": 174,
+    "n_days": 96,
+    "n_pop": 338,
+    "p_comp": 0.43350710059171593,
+    "p_long_geo": 0.37735849056603776,
+    "p_short_geo": 0.6226415094339622,
+    "primary_ok": false,
+    "se": 0.026365605405783674,
+    "signal_features": [
+      "o_rr_25d"
+    ],
+    "t_saw": 0.8421,
+    "u0_geo": 0.4840348330914369,
+    "u_prime": 0.514792899408284,
+    "val_end": "2025-09-26",
+    "verdict": "FAIL",
+    "wfcv": {
+      "fold_excess": [
+        0.076764,
+        -0.045283,
+        0.175568,
+        0.048289,
+        -0.069706
+      ],
+      "folds_n": 5,
+      "gate_ok": false,
+      "n_pass": 3
+    },
+    "wfcv_folds": 5,
+    "wfcv_n_pass_min": 4,
+    "z": 1.1665981434319674
+  },
+  "git_sha": "35a3561",
+  "payload_sha256": "6cbe56051f8c1ad898415de0b3eceff5cec253886bf48389636d6f256e7cf336",
+  "plan": "PLAN-20261207-goal-path",
+  "report_only": {
+    "by_year": [
+      {
+        "n": 146,
+        "u_prime": 0.4931506849315068,
+        "year": 2024
+      },
+      {
+        "n": 192,
+        "u_prime": 0.53125,
+        "year": 2025
+      }
+    ],
+    "combo_rr_smile": {
+      "ci_lb": -0.016068199169137123,
+      "ci_ub": 0.09185856102670625,
+      "contains_zero": true,
+      "direction": "from rr only (smile non-directional)",
+      "excess": 0.03745673774701347,
+      "n_days": 96,
+      "n_pop": 338,
+      "signal": "mean(rank(neg o_rr_25d), rank(o_smile_25d))",
+      "u0_geo": 0.4477503628447025,
+      "u_prime": 0.48520710059171596,
+      "verdict_report_only": "FAIL",
+      "wfcv": {
+        "fold_excess": [
+          0.072629,
+          -0.006038,
+          0.136553,
+          -0.01567,
+          0.009434
+        ],
+        "folds_n": 5,
+        "gate_ok": false,
+        "n_pass": 3
+      }
+    },
+    "single_feature": {
+      "o_rr_25d_only": {
+        "ci_lb": -0.016120715912978898,
+        "ci_ub": 0.07748943195843981,
+        "contains_zero": true,
+        "excess": 0.030758066316847077,
+        "n_pop": 338,
+        "u0_geo": 0.4840348330914369,
+        "u_prime": 0.514792899408284,
+        "verdict_report_only": "FAIL"
+      }
+    },
+    "smile_corr": {
+      "n": 365,
+      "perm_p": 0.974,
+      "spearman": -0.06716021758941916
+    },
+    "tercile_split": {
+      "ci_lb": 0.0015997023809523896,
+      "ci_ub": 0.1302674587019494,
+      "contains_zero": false,
+      "excess": 0.0671799644639986,
+      "n": 223,
+      "n_days": 96,
+      "se": 0.03245963759013994,
+      "u0_geo": 0.4664523225315171,
+      "u_prime": 0.5336322869955157
+    }
+  },
+  "repro": {
+    "decisions_sha256_match": true,
+    "payload_sha256_match": true
+  },
+  "run_id": "P1B-20261207-verA1",
+  "signal": {
+    "features": [
+      "o_rr_25d"
+    ],
+    "negate": true,
+    "split": "median (primary)",
+    "tercile": "report-only"
+  },
+  "trial": "T-20261207-04",
+  "val_end": "2025-09-26",
+  "verdict": "FAIL",
+  "verdict_reason": "excess day-CI contains 0 (no info) -> P0-a (T-01)"
+}

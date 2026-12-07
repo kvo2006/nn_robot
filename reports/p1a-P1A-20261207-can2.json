@@ -1,0 +1,166 @@
+{
+  "anchors": {
+    "dy_balance_val_T": 0.50417469492614,
+    "n_pairs_adm": 10883,
+    "n_val_T": 1557
+  },
+  "cfg": {
+    "b_net": 1.569043,
+    "boot_seed": 20261206,
+    "f4": "data/processed/features_v4/F4/v1/f4.parquet",
+    "fill8": 17.62,
+    "goal_law": 7.5,
+    "h_control": 30,
+    "k_sl": 1.0,
+    "k_tp": 1.65,
+    "n_boot": 2000,
+    "out_root": "data/processed/cross_rank/v1",
+    "pool": "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet",
+    "reports_root": "reports",
+    "signal_features": [
+      "carry_z_252",
+      "x_ret_21_raw"
+    ],
+    "t_saw": 0.8421,
+    "val_end": "2025-09-26",
+    "version": "P1A/T-20261207-03",
+    "wfcv_folds": 5,
+    "wfcv_n_pass_min": 4
+  },
+  "config_file": "configs\\train_cross_rank.yaml",
+  "coverage": {
+    "coverage_rate": 0.7430956968529223,
+    "finite_features": 1157,
+    "val_T": 1557
+  },
+  "decisions_parquet": "data\\processed\\cross_rank\\v1\\P1A-20261207-can2\\decisions.parquet",
+  "decisions_sha256": "98b70f5de0d422119fd9d067f5cae11bd8bb2ade193f3eab99ed38a69fdfd694",
+  "gate": {
+    "b_net": 1.569043,
+    "boot_seed": 20261206,
+    "ci_lb": -0.04981302338834066,
+    "ci_ub": 0.013369168319590811,
+    "contains_zero": true,
+    "econ_ok": false,
+    "excess": -0.019505808097764032,
+    "fill8": 17.62,
+    "goal_law": 7.5,
+    "h_control": 30,
+    "k_sl": 1.0,
+    "k_tp": 1.65,
+    "law": {
+      "fill": 17.62,
+      "lhs": -0.052725261311615715,
+      "need": 7.5,
+      "ok": false,
+      "p_comp": 0.38808523131672595,
+      "p_comp_pass": 0.5549353075925092,
+      "t_saw": 0.8421,
+      "u_prime": 0.4608540925266904,
+      "u_required": 0.6589897964523326
+    },
+    "n_abstain_dy0": 0,
+    "n_abstain_nan_feat": 400,
+    "n_abstain_single_pair_day": 33,
+    "n_boot": 2000,
+    "n_correct": 518,
+    "n_days": 156,
+    "n_pop": 1124,
+    "p_comp": 0.38808523131672595,
+    "p_long_geo": 0.37735849056603776,
+    "p_short_geo": 0.6226415094339622,
+    "primary_ok": false,
+    "se": 0.014458157204645215,
+    "signal_features": [
+      "carry_z_252",
+      "x_ret_21_raw"
+    ],
+    "t_saw": 0.8421,
+    "u0_geo": 0.48035990062445444,
+    "u_prime": 0.4608540925266904,
+    "val_end": "2025-09-26",
+    "verdict": "FAIL",
+    "wfcv": {
+      "fold_excess": [
+        -0.073014,
+        -0.019162,
+        0.040554,
+        -0.016819,
+        -0.038729
+      ],
+      "folds_n": 5,
+      "gate_ok": false,
+      "n_pass": 1
+    },
+    "wfcv_folds": 5,
+    "wfcv_n_pass_min": 4,
+    "z": -1.3491213175837564
+  },
+  "git_sha": "2a3bd8f",
+  "payload_sha256": "1721e84e9e7c1e07a0194bdb3031f2dbea74db9ece50dda079a1b4dc56835071",
+  "plan": "PLAN-20261207-goal-path",
+  "report_only": {
+    "by_year": [
+      {
+        "n": 404,
+        "u_prime": 0.4381188118811881,
+        "year": 2024
+      },
+      {
+        "n": 720,
+        "u_prime": 0.4736111111111111,
+        "year": 2025
+      }
+    ],
+    "single_feature": {
+      "carry_only": {
+        "ci_lb": -0.0611761371021457,
+        "ci_ub": -0.0007134232058779936,
+        "contains_zero": false,
+        "excess": -0.03196132411199892,
+        "n_pop": 1124,
+        "u0_geo": 0.4919257369233868,
+        "u_prime": 0.4599644128113879,
+        "verdict_report_only": "FAIL"
+      },
+      "momentum_only": {
+        "ci_lb": -0.002557502649472067,
+        "ci_ub": 0.0640585490515972,
+        "contains_zero": true,
+        "excess": 0.03192081657902879,
+        "n_pop": 1525,
+        "u0_geo": 0.49332508506031547,
+        "u_prime": 0.5252459016393443,
+        "verdict_report_only": "FAIL"
+      }
+    },
+    "tercile_split": {
+      "ci_lb": -0.07990619395836235,
+      "ci_ub": 0.0033173074744838665,
+      "contains_zero": true,
+      "excess": -0.03781392322706567,
+      "n": 725,
+      "n_days": 144,
+      "se": 0.018002262699306455,
+      "u0_geo": 0.47919323357189325,
+      "u_prime": 0.4413793103448276
+    }
+  },
+  "repro": {
+    "decisions_sha256_match": true,
+    "payload_sha256_match": true
+  },
+  "run_id": "P1A-20261207-can2",
+  "signal": {
+    "features": [
+      "carry_z_252",
+      "x_ret_21_raw"
+    ],
+    "split": "median (primary)",
+    "tercile": "report-only"
+  },
+  "trial": "T-20261207-03",
+  "val_end": "2025-09-26",
+  "verdict": "FAIL",
+  "verdict_reason": "excess day-CI contains 0 (no info) -> P1-b (T-04)"
+}

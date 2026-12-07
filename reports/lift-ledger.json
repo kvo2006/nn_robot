@@ -336,5 +336,21 @@
     "f": 0.935,
     "rate": null,
     "state": "FAIL (reclassified): nominal gate PASS (U' 0.6330, LB 0.598) is a geometric artifact; obs == U0(geo) 0.6283, z +0.34, day-CI [-0.030,+0.039] contains 0; within-day null 0.001 is INVALID for rd>k-conditioned population (mechanical barrier asymmetry) -> correct null = gambler's ruin on frozen barriers; composite T'*U'=0.5330 -> lhs 6.51 < 7.5; test not read"
+  },
+  {
+    "wave": "P1a-cross-rank",
+    "channel": "cross-sectional carry+momentum rank (median split, long strong-half/short weak-half)",
+    "seg": "val",
+    "base": 0.4804,
+    "lift": 0.9594,
+    "ci": "[-0.0498, +0.0134]",
+    "null_p": null,
+    "wfcv": "1/5",
+    "by_year": "2024:0.438(n404) 2025:0.474(n720)",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "FAIL (U' 0.4609 < U0geo 0.4804; excess -0.0195, day-CI [-0.0498,+0.0134] contains 0, z -1.35; WFCV 1/5; law lhs -0.053 << 7.5; carry_only -0.0320 anti-rank, momentum_only +0.0319 NS; cross-sectional rank adds no info over barrier geometry; test not read)"
   }
 ]

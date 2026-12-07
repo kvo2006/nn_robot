@@ -815,4 +815,25 @@ T-20261207-01..04.
   FAIL → P1-b (T-04). Реализация `scripts/train_cross_rank.py` + `configs/train_cross_rank.yaml` +
   `tests/test_cross_rank.py`.
 
+**P1-a (T-20261207-03) — ЗАВЕРШЕН честным FAIL (все гейт-биты, 2026-12-07, `wip/decomposition`, тег `goal-P1a-done`):**
+`src/nn_robot/data/cross_rank.py` (within_day_composite — ранг дня по both-finite-подмножеству,
+assign_sides — медианный сплит, cross_sectional_gate — гео-null/день-CI/WFCV/экономика/вердикт,
+tercile_split/by_year_u report-only), `scripts/train_cross_rank.py` (CLI: pool→pair_frame, cell_mask
+1.0/1.65/H30, якоря fail-fast 10883/1557/0.5042, merge F4 side-0 PIT, ban-assert отсутствия y/t1/c_R,
+day≤VAL_END assert, `--repro` байт-детерминизм), `configs/train_cross_rank.yaml`,
+`tests/test_cross_rank.py` (**12 тестов**); полный pytest **1459 passed exit 0** (1447+12).
+**Канон `P1A-20261207-can2` + репро байт-идентичны** (payload `1721e84e…`, decisions `98b70f5d…`).
+**Гейт (все биты FAIL):** coverage 1157/1557 (0.743; abstain NaN 400 + single-pair 33), n_pop **1124**/156 дн,
+**U' 0.4609 < U0(geo) x=0 0.4804** → excess **−0.0195** (se 0.0145, z −1.35), день-CI 95 %
+**[−0.0498, +0.0134] ∋ 0** → PRIMARY FAIL; **WFCV 1/5**; экономика p_comp 0.3881, закон **−0.053 ≪ 7.5**.
+**Report-only:** by_year 2024 0.4381/2025 0.4736 (оба < U0geo); `carry_only` excess **−0.0320** (анти-ранжирует);
+`momentum_only` +0.0319 (CI ∋ 0, NS); терциль −0.0378 (CI ∋ 0). **Вывод:** кросс-секционный ранг
+carry+momentum НЕ добавляет информации над геометрией барьеров; кумулятивно с W2-race/статической
+стороной/P0-b — направленный скоринг по daily-приорам не ранжирует; стена в **информации фич** (oracle
+T0.3 0.9324 — потолок достижим). EXP-20261207-006; TRIALS T-03 → выполнено (FAIL); леджедр-строка
+**FAIL** (L 0.9594); verification **VER-20261207-006 2/2** (после тега); test не читался/не сжигался
+(0 test-строк); цель/риск/сплит/геометрия не менялись; frozen не тронуты; живая торговля запрещена.
+**Следующий ход: P1-b (T-20261207-04)** — Δskew/Δкривизна опционной поверхности как направленный ранкер
+стороны; при отказе — P0-a (T-01).
+
 

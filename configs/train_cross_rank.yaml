@@ -1,0 +1,58 @@
+# P1-a cross-sectional relative U' (PLAN-20261207, T-20261207-03) — конфиг.
+#
+# Вопрос (pre-registered до измерения): на frozen-control T-парах
+# (1.0/1.65/H30, adm_30 обеих сторон, ровно одна сторона выигрывает в H=30
+# от entry-open) несёт ли **кросс-секционный относительный ранг** фьючерсов
+# по carry+моментуму (в рамках дня = торговая кросс-секция front-календаря)
+# информацию о победителе в форм-факторе «long сильная половина дня / short
+# слабая половина» (другой эстиманд, чем абсолютный знак — мёртв: W2-race
+# 0.4978, P0-b артефакт)?
+#
+# Сигнал (PIT, <= D-1, F4-стор, side-идентичны): внутридневные перцентиль-
+# ранги (average-rank, [0,1]) `carry_z_252` и `x_ret_21_raw`; композит =
+# mean(двух рангов); side = LONG при композите >= 0.5, SHORT при < 0.5.
+# Primary = медианный сплит (дециль плана дегенеративен при ~6.5 пар/день);
+# терциль и одиночные фичи — report-only.
+#
+# Популяция: ВСЕ val T-пары (d_y != 0 & adm_30 & val & day <= val_end &
+# конечные обе фичи), БЕЗ фильтра rd > k (сигнал PIT <= D-1; внутриоконного
+# 1m-движения нет — механическая асимметрия не возникает; гео-null сам
+# учитывает барьерную геометрию). Абстиненция: NaN фичи / день < 2 пар.
+#
+# Нуль (PRIMARY, урок P0-b — процессная модель, не «монетка»): аналитическая
+# геометрия барьеров при назначенной стороне и x=0 (вход = open(D+1)):
+# p_long = sl/(sl+tp) = 1.0/2.65 = 0.37736, p_short = 0.62264;
+# U0(geo) = mean(p_i); SE = sqrt(mean(p(1-p))/n); день-CI 95 % остатка
+# correct_i - p_i (B=2000, seed=20261206). excess = U' - U0(geo).
+#
+# Гейт (зафиксирован ДО):
+#   PRIMARY: день-CI 95 % excess не содержит 0 (LB > 0);
+#   WFCV >= 4/5: 5 хронологических day-фолдов, per-fold excess > 0;
+#   Экономика: p_comp = T'_saw * U'; закон F*((1+b_net)*p - 1) >= 7.5
+#     при честном fill F=17.62 => PASS требует p_comp >= 0.5548
+#     <=> U' >= 0.6589 (T'_saw=0.8421);
+#   PASS: excess CI LB > 0 ∧ WFCV >= 4/5 ∧ закон >= 7.5 -> P0-a/P1-fill;
+#   PARTIAL: excess CI LB > 0 ∧ (WFCV < 4/5 ∨ закон < 7.5) -> P1-b;
+#   FAIL: excess CI содержит 0 -> P1-b. FAIL коммитится (ADR-0024).
+cross_rank:
+  version: "P1A/T-20261207-03"
+  h_control: 30
+  k_sl: 1.0
+  k_tp: 1.65
+  signal_features: ["carry_z_252", "x_ret_21_raw"]
+  n_boot: 2000
+  boot_seed: 20261206
+  wfcv_folds: 5
+  wfcv_n_pass_min: 4
+  t_saw: 0.8421          # saw-channel T' (W0.5), PIT, pinned
+  b_net: 1.569043        # frozen b_net (control cell)
+  fill8: 17.62           # honest greedy fill @8 slots (dd_envelope)
+  goal_law: 7.5          # F * ((1+b_net)*p - 1) >= 7.5
+  val_end: "2025-09-26"  # PIT-assert: val использует day <= val_end
+
+  # --- входные пути (использует только CLI scripts/train_cross_rank.py);
+  # входы ТОЛЬКО pool + F4-стор (1m-лейк не читается). ----------------------
+  pool: "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet"
+  f4: "data/processed/features_v4/F4/v1/f4.parquet"
+  reports_root: "reports"
+  out_root: "data/processed/cross_rank/v1"

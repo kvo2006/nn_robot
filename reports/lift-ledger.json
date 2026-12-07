@@ -288,5 +288,21 @@
     "f": 0.935,
     "rate": 9.914,
     "state": "FAIL (acc 0.4978 < 0.53; dL -0.013 < 0.05; null_p 0.214 > 0.05; judge EV -0.110R CI spans 0; stress x1.5 -0.170/x2 -0.101)"
+  },
+  {
+    "wave": "W3-cgeom",
+    "channel": "composite conditional-geometry ceiling (T'_saw 0.8421 x coin U' 0.50)",
+    "seg": "val",
+    "base": 0.3699,
+    "lift": 1.1383,
+    "ci": "n/a (analytic fold; T' day-LB 0.7853 W0.5)",
+    "null_p": 0.214,
+    "wfcv": "5/5 (W2 side)",
+    "by_year": "-",
+    "ev": 0.0817,
+    "ev_ci": "[analytic, no sampling CI]",
+    "f": 0.935,
+    "rate": 29.0,
+    "state": "FAIL by construction: p 0.421 < p* at ANY N (0.4866..0.6812); EV +0.082R; N_min 91.8 > N_max 29.0 (8 slots); P1/P2/P3 converge (0 mismatch)"
   }
 ]

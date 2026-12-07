@@ -1,0 +1,278 @@
+{
+  "anchors": {
+    "dy_balance_val_T": 0.50417469492614,
+    "missing_1m_contracts": [],
+    "n_pairs_adm": 10883,
+    "n_val_T": 1557,
+    "naive_ref_val_T": 0.5092
+  },
+  "blocks": {
+    "k1": {
+      "by_year": [
+        {
+          "n": 402,
+          "u_prime": 0.6467661691542289,
+          "year": 2024
+        },
+        {
+          "n": 745,
+          "u_prime": 0.625503355704698,
+          "year": 2025
+        }
+      ],
+      "coverage_rate": 0.9974309569685292,
+      "gate": {
+        "acc_naive": 0.5047951176983435,
+        "ci_lb": 0.5978713245533761,
+        "ci_ok": true,
+        "ci_ub": 0.6672505010305896,
+        "dL": 0.2538860103626942,
+        "dl_ok": true,
+        "k": 1,
+        "n_days": 175,
+        "n_pop": 1147,
+        "naive_majority_ref": 0.5047951176983435,
+        "null_mean": 0.5447435229475334,
+        "null_ok": true,
+        "null_p": 0.001,
+        "null_std": 0.011999387444286276,
+        "pass": true,
+        "pinned_side": 1,
+        "u_ok": true,
+        "u_prime": 0.6329555361813426,
+        "wfcv": {
+          "fold_u": [
+            0.6694915254237288,
+            0.6060606060606061,
+            0.7096774193548387,
+            0.5833333333333334,
+            0.6141732283464567
+          ],
+          "folds_n": 5,
+          "gate_ok": true,
+          "n_pass": 5
+        },
+        "wfcv_ok": true
+      },
+      "geo": {
+        "ci_lb": -0.030303085068133492,
+        "ci_ub": 0.03900460544244216,
+        "contains_zero": true,
+        "excess": 0.004616088053951306,
+        "n": 1147,
+        "n_days": 175,
+        "note": "u0 = analytic gambler's-ruin P(win|geometry), no free params",
+        "obs": 0.6329555361813426,
+        "se": 0.013553506755716795,
+        "sl_distance": 1.0,
+        "tp_distance": 1.65,
+        "u0": 0.6283394481273913,
+        "z": 0.3405825619265852
+      },
+      "k": 1,
+      "n_abstain_no_bars": 4,
+      "n_abstain_ret0": 15,
+      "n_covered": 1553,
+      "n_honest_pop": 1147,
+      "unfiltered_n": 1538,
+      "unfiltered_u_prime": 0.6950585175552666,
+      "val_T": 1557
+    },
+    "k2": {
+      "by_year": [
+        {
+          "n": 260,
+          "u_prime": 0.6807692307692308,
+          "year": 2024
+        },
+        {
+          "n": 470,
+          "u_prime": 0.6042553191489362,
+          "year": 2025
+        }
+      ],
+      "coverage_rate": 0.9948619139370585,
+      "gate": {
+        "acc_naive": 0.5205479452054794,
+        "ci_lb": 0.5856035759627591,
+        "ci_ok": true,
+        "ci_ub": 0.6790290136895577,
+        "dL": 0.2131578947368422,
+        "dl_ok": true,
+        "k": 2,
+        "n_days": 157,
+        "n_pop": 730,
+        "naive_majority_ref": 0.5205479452054794,
+        "null_mean": 0.530800663677376,
+        "null_ok": true,
+        "null_p": 0.001,
+        "null_std": 0.013939057944708604,
+        "pass": true,
+        "pinned_side": 1,
+        "u_ok": true,
+        "u_prime": 0.6315068493150685,
+        "wfcv": {
+          "fold_u": [
+            0.7062937062937062,
+            0.6291390728476821,
+            0.6379310344827587,
+            0.6033519553072626,
+            0.5886524822695035
+          ],
+          "folds_n": 5,
+          "gate_ok": true,
+          "n_pass": 5
+        },
+        "wfcv_ok": true
+      },
+      "geo": {
+        "ci_lb": -0.06343316140847713,
+        "ci_ub": 0.02800019847313238,
+        "contains_zero": true,
+        "excess": -0.017009780461684332,
+        "n": 730,
+        "n_days": 157,
+        "note": "u0 = analytic gambler's-ruin P(win|geometry), no free params",
+        "obs": 0.6315068493150685,
+        "se": 0.016657611101379876,
+        "sl_distance": 1.0,
+        "tp_distance": 1.65,
+        "u0": 0.6485166297767528,
+        "z": -1.0211416485930136
+      },
+      "k": 2,
+      "n_abstain_no_bars": 8,
+      "n_abstain_ret0": 5,
+      "n_covered": 1549,
+      "n_honest_pop": 730,
+      "unfiltered_n": 1544,
+      "unfiltered_u_prime": 0.7810880829015544,
+      "val_T": 1557
+    },
+    "k3": {
+      "by_year": [
+        {
+          "n": 167,
+          "u_prime": 0.6826347305389222,
+          "year": 2024
+        },
+        {
+          "n": 295,
+          "u_prime": 0.6474576271186441,
+          "year": 2025
+        }
+      ],
+      "coverage_rate": 0.9942196531791907,
+      "gate": {
+        "acc_naive": 0.5497835497835498,
+        "ci_lb": 0.6047516198704104,
+        "ci_ok": true,
+        "ci_ub": 0.7180646776131357,
+        "dL": 0.2007874015748031,
+        "dl_ok": true,
+        "k": 3,
+        "n_days": 136,
+        "n_pop": 462,
+        "naive_majority_ref": 0.5497835497835498,
+        "null_mean": 0.5691210691210692,
+        "null_ok": true,
+        "null_p": 0.001,
+        "null_std": 0.016342872641573913,
+        "pass": true,
+        "pinned_side": 1,
+        "u_ok": true,
+        "u_prime": 0.6601731601731602,
+        "wfcv": {
+          "fold_u": [
+            0.7472527472527473,
+            0.6136363636363636,
+            0.684931506849315,
+            0.6229508196721312,
+            0.6477272727272727
+          ],
+          "folds_n": 5,
+          "gate_ok": true,
+          "n_pass": 5
+        },
+        "wfcv_ok": true
+      },
+      "geo": {
+        "ci_lb": -0.04481628982618293,
+        "ci_ub": 0.06988524412179982,
+        "contains_zero": true,
+        "excess": 0.012188380137278076,
+        "n": 462,
+        "n_days": 136,
+        "note": "u0 = analytic gambler's-ruin P(win|geometry), no free params",
+        "obs": 0.6601731601731602,
+        "se": 0.020909442770173096,
+        "sl_distance": 1.0,
+        "tp_distance": 1.65,
+        "u0": 0.6479847800358821,
+        "z": 0.5829127189685112
+      },
+      "k": 3,
+      "n_abstain_no_bars": 9,
+      "n_abstain_ret0": 1,
+      "n_covered": 1548,
+      "n_honest_pop": 462,
+      "unfiltered_n": 1547,
+      "unfiltered_u_prime": 0.8448610213316096,
+      "val_T": 1557
+    }
+  },
+  "cfg": {
+    "boot_seed": 20261206,
+    "candles_roots": [
+      "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b",
+      "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+    ],
+    "ci_lb_floor": 0.5,
+    "decision_hhmm": "16:05",
+    "dl_target": 0.05,
+    "k_ablations": [
+      2,
+      3
+    ],
+    "k_primary": 1,
+    "n_boot": 2000,
+    "n_perm": 999,
+    "null_p_max": 0.05,
+    "out_root": "data/processed/touch_grid/v1/RUN-20261205-touchgrid1",
+    "perm_seed": 20261206,
+    "pool": "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet",
+    "reports_root": "reports",
+    "u_target": 0.55,
+    "val_end": "2025-09-26",
+    "version": "ICONF/P0b",
+    "wfcv_floor": 0.52,
+    "wfcv_folds": 5,
+    "wfcv_n_pass_min": 4
+  },
+  "composite_report_only": {
+    "composite_p": 0.5330118570183086,
+    "f_fill": 17.62,
+    "lhs": 6.507601298945799,
+    "need": 7.5,
+    "ok": false,
+    "t_prime": 0.8421,
+    "u_prime": 0.6329555361813426
+  },
+  "config_file": "configs\\train_intraday_confirm.yaml",
+  "decisions_parquet": "data\\processed\\intraday_confirm\\v1\\ICONF-P0bG\\decisions.parquet",
+  "decisions_sha256": "90bfbb4775d94613e8193faf8420f45e43ed869614ec2b4f2bd435eef8b35f7b",
+  "git_sha": "650767e",
+  "nominal_gate_pass": true,
+  "payload_sha256": "6562450e4a554a9edc3dec4dab0ab1fe0aec0c510cd63d35c5568be32f6e40a2",
+  "plan": "PLAN-20261207-goal-path",
+  "reclassified": true,
+  "reclassified_reason": "nominal gate PASS is within noise of the barrier-geometry null (gambler's ruin on frozen barriers 1.0/1.65 from measured x1); the rd>k-conditioned population has mechanically asymmetric near/far barrier odds, so a coin/within-day null is invalid; observed == geometric null -> no information edge -> honest FAIL",
+  "repro": {
+    "decisions_sha256_match": true,
+    "payload_sha256_match": true
+  },
+  "run_id": "ICONF-P0bG",
+  "trial": "T-20261207-02",
+  "val_end": "2025-09-26",
+  "verdict": "FAIL"
+}

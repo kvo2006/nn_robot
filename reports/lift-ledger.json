@@ -320,5 +320,21 @@
     "f": 0.9503,
     "rate": 22.7,
     "state": "FAIL (T'@13% 0.8122, LB 0.7521, wfcv 0/5, null p 0.1830; ceiling: EV +0.043R, N_min 173/mo, @29 +1.51%/q; PASS=ceiling-only, W4 only by owner)"
+  },
+  {
+    "wave": "P0b-iconf",
+    "channel": "intraday entry-confirm sign(ret_k)==winner, honest rd>k (frozen 1.0/1.65/H30)",
+    "seg": "val",
+    "base": 0.6283,
+    "lift": 1.0073,
+    "ci": "[-0.030, +0.039]",
+    "null_p": 0.001,
+    "wfcv": "5/5 (nominal)",
+    "by_year": "2024:0.647(n402) 2025:0.626(n745)",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "FAIL (reclassified): nominal gate PASS (U' 0.6330, LB 0.598) is a geometric artifact; obs == U0(geo) 0.6283, z +0.34, day-CI [-0.030,+0.039] contains 0; within-day null 0.001 is INVALID for rd>k-conditioned population (mechanical barrier asymmetry) -> correct null = gambler's ruin on frozen barriers; composite T'*U'=0.5330 -> lhs 6.51 < 7.5; test not read"
   }
 ]

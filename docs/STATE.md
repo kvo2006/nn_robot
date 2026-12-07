@@ -770,4 +770,37 @@ MDL-20261206-004, леджджер 2 строки `meta-portfolio` FAIL; pytest 
   orderbook+I2 в paper — W3-сбор ADR-0022 фоном, не гейт); паузы нет (ADR-0024): информационные
   источники доступных данных исчерпаны (кумулятивно W2/W3/W4/W5/W6 + W2-race + W3-cgeom + T13).
 
+## PLAN-20261207-goal-path — P0-b: интрадей-конфирмация входа `U'` (T-20261207-02) — ЗАВЕРШЕНО FAIL (реклассификация из nominal PASS, 2026-12-07, `wip/decomposition`, тег `goal-P0b-done`)
+
+Новый план [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) (цель не менялась): заменить
+предсказание 30-дн. знака (мартингал) уточнением эстиманда — P0-b (интрадей-конфирмация `U'`), P1-a
+(кросс-секция `U'`), P0-a (структурный `T'`), P1-fill, P2 (EV-портфель tier-1 paper). Пре-reg — TRIALS
+T-20261207-01..04.
+
+- **Код:** `src/nn_robot/data/intraday_confirm.py` (confirm_decisions/session_window_stats/
+  contract_calendar/resolution_day/u_prime_metrics/geometric_null_u/geometric_null_summary),
+  `scripts/train_intraday_confirm.py` (CLI, якоря fail-fast 10883/1557/0.5042, later-wins 1m-loader,
+  honest-гейт per-k, geo-блок, by-year с правильным знаменателем, `--repro` vs персистённый run.json),
+  `configs/train_intraday_confirm.yaml`, `tests/test_intraday_confirm.py` (**17 тестов**);
+  полный pytest **1447 passed exit 0** (1430 + 17).
+- **Канон `ICONF-P0bG` + репро — байт-идентичны** (payload sha `6562450e…`, decisions sha `90bfbb47…`).
+- **Номинальный гейт PASS** (k1, honest n=1147): U' **0.6330** ≥ 0.55, day-LB **0.598** > 0.50,
+  ΔL +0.254, within-day null p 0.001, WFCV 5/5 — **но это геометрический артефакт**.
+- **Реклассификация (честная поправка null):** pre-registered «монетка»-null невалиден для популяции
+  `rd>k` (механическая асимметрия барьеров); правильный нуль — аналитический gambler's ruin на frozen
+  1.0/1.65 от `x1=ret_k/atr_pct`: **obs 0.6330 = U0(geo) 0.6283** (excess +0.0046, z +0.34, day-CI
+  [−0.030,+0.039] ∋ 0) → **информации сверх геометрии нет → честный FAIL**. k=2 (n 730, 0.6315 vs 0.6485),
+  k=3 (n 462, 0.6602 vs 0.6480) — CI ∋ 0. By-year (honest): 2024 0.6468 (n 402) / 2025 0.6255 (n 745) —
+  исправлен баг by-year первого отчёта (знаменатель val 1557 → honest 1147).
+- **Composite (report-only):** T'·U' = 0.8421·0.6330 = 0.5330, F·(2.569·p−1) = 6.51 < 7.5 → путь не
+  закрывается и при номинальном PASS.
+- **docs:** EXP-20261207-005; TRIALS T-20261207-02 → выполнено (FAIL, реклассификация задокументирована);
+  леджедр-строка `P0b-iconf` **FAIL** (L 1.007 vs U0geo, CI ∋ 0);
+  **VER-20261207-005 (reduced-scope 2/2)** — PENDING, A1+A2 запускаются ПОСЛЕ commit+tag;
+  journal 2026-12-07; NEXT обновлён.
+- test не читался/не сжигался (0 test-строк); цель/риск/сплит/геометрия не менялись; frozen
+  (labels/F4/pool/touch_grid/RN) не тронуты; живая торговля запрещена (G7/G8).
+- **Следующий ход: P1-a (T-20261207-03)** — кросс-секционная относительная U' (спред сильный/слабый);
+  при FAIL — P1-b (T-04), затем P0-a (структурный T'); pre-reg в TRIALS ДО измерения.
+
 

@@ -1,0 +1,49 @@
+# P0-b intraday-entry-confirmation (PLAN-20261207, T-20261207-02) — конфиг.
+#
+# Вопрос (pre-registered до измерения): на frozen-control T-парах
+# (1.0/1.65/H30, adm_30 обеих сторон, ровно одна сторона выигрывает в течение
+# H=30 от entry-open) несёт ли **ранняя реализованная сторона** скрытого
+# движения информацию о победителе? Честный гейт: `rd = min(t1_L, t1_S) > k`,
+# чтобы выигрыш нельзя было «прочитать» из 1m-паттерна внутри окна наблюдения.
+#
+# Сигнал (1m, PIT, `begin < 16:05 UTC` — то же окно, что у M_*/G4/Q_*):
+#   P_0 = open первого 1m-бара сессии D+1 (entry-open, как first_passage);
+#   P_k = close последнего 1m-бара сессии D+k;
+#   ret_k = P_k/P_0 - 1, dec_k = sign(ret_k); абстиненция при нет/NaN/ret==0.
+# Первичное k=1; k=2,3 — report-only абляции (НЕ отдельные триалы).
+#
+# Гейт (все биты на одной val-популяции `T & adm_30 & val & dec != 0 & rd > k`,
+# первичное k=1):
+#   U' >= 0.55 ∧ day-block 95% CI LB > 0.50 ∧ dL := (U' - acc_naive)/acc_naive
+#   >= 0.05 (монетка = train-пиннинг мажоритарной стороны, acc_naive на ТЕХ ЖЕ
+#   строках) ∧ within-day null p <= 0.05 (999, seed 20261206) ∧ WFCV >= 4/5
+#   (5 хронологических day-фолдов, per-fold U' >= 0.52).
+# Вердикт: PASS (все биты) / PARTIAL (0.52 <= U' < 0.55, LB > 0.50) /
+# FAIL (U' < 0.52). FAIL коммитится (ADR-0024).
+intraday_confirm:
+  version: "ICONF/P0b"
+  decision_hhmm: "16:05"        # UTC instant, общий с labels_v2/G4/M_*/Q_*
+  k_primary: 1
+  k_ablations: [2, 3]
+  n_boot: 2000
+  boot_seed: 20261206
+  n_perm: 999
+  perm_seed: 20261206
+  wfcv_folds: 5
+  wfcv_floor: 0.52
+  wfcv_n_pass_min: 4
+  u_target: 0.55
+  ci_lb_floor: 0.50
+  dl_target: 0.05
+  null_p_max: 0.05
+  val_end: "2025-09-26"         # PIT-assert: val использует day <= val_end
+
+  # --- входные пути (использует только CLI scripts/train_intraday_confirm.py);
+  # 1m-кандели: поздний (канонический v2) root имеет приоритет (later-wins,
+  # как features_v2._load_intraday). --------------------------------
+  pool: "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet"
+  candles_roots:
+    - "data/raw/moex_iss/candles/RUN-20261128-211210-3fe426b"
+    - "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  reports_root: "reports"
+  out_root: "data/processed/touch_grid/v1/RUN-20261205-touchgrid1"

@@ -1,0 +1,255 @@
+{
+  "run_id": null,
+  "pool": "D:\\Projects\\nn_robot\\data\\processed\\touch_grid\\v1\\RUN-20261205-touchgrid1\\pool.parquet",
+  "f4": "D:\\Projects\\nn_robot\\data\\processed\\features_v4\\F4\\v1\\f4.parquet",
+  "mgrid": "D:\\Projects\\nn_robot\\data\\processed\\features_v4\\M\\grid\\mgrid.parquet",
+  "git_sha": "7a771384aa950e5362a781ac1d7287216e7ff33f",
+  "h": 30,
+  "k_sl": 1.0,
+  "k_tp": 1.65,
+  "val_end": "2025-09-26",
+  "frac_main": 0.13,
+  "n_boot": 2000,
+  "seed": 20261206,
+  "n_null": 999,
+  "thr_fold": 0.84,
+  "wfcv_folds": 5,
+  "pairs": {
+    "n_total": 23362,
+    "n_train_adm": 8769,
+    "n_val_adm": 2114
+  },
+  "base": {
+    "T_train": 0.7405633481582848,
+    "T_val": 0.7365184484389783,
+    "either_pooled": 0.7398
+  },
+  "anchors_ok": true,
+  "saw_control": {
+    "features": [
+      "ret_vol_corr_21",
+      "x_vol_percentile_252"
+    ],
+    "thr_train": 0.24802396414303152,
+    "n_selected": 190,
+    "rate_frac": 0.08987701040681173,
+    "rate_month": 20.253807106598984,
+    "T_prime": 0.8421052631578947,
+    "lift_to_val_base": 1.1433593617956257,
+    "lift_to_pooled_either": 1.1382877306811228,
+    "lb": 0.7853107344632768,
+    "diff_ci": [
+      -0.056794528694617874,
+      0.050942865184351316
+    ],
+    "null_p": 0.008,
+    "by_year": {
+      "2024": {
+        "n": 55,
+        "T_prime": 0.7636363636363637
+      },
+      "2025": {
+        "n": 135,
+        "T_prime": 0.8740740740740741
+      }
+    }
+  },
+  "scores": {
+    "primary": {
+      "features": [
+        "ret_vol_corr_21",
+        "x_vol_percentile_252",
+        "htz"
+      ],
+      "thr_train": 0.31235005592901366,
+      "n_selected": 213,
+      "rate_frac": 0.10075685903500473,
+      "rate_month": 22.705583756345177,
+      "T_prime": 0.812206572769953,
+      "lift_to_val_base": 1.1027647365675532,
+      "lift_to_pooled_either": 1.09787317216809,
+      "lb": 0.7521494695236114,
+      "diff_ci": [
+        -0.060057103246341614,
+        0.052909706299814396
+      ],
+      "null_p": 0.183,
+      "by_year": {
+        "2024": {
+          "n": 64,
+          "T_prime": 0.734375
+        },
+        "2025": {
+          "n": 149,
+          "T_prime": 0.8456375838926175
+        }
+      }
+    },
+    "control": {
+      "features": [
+        "ret_vol_corr_21",
+        "x_vol_percentile_252"
+      ],
+      "thr_train": 0.24802396414303152,
+      "n_selected": 190,
+      "rate_frac": 0.08987701040681173,
+      "rate_month": 20.253807106598984,
+      "T_prime": 0.8421052631578947,
+      "lift_to_val_base": 1.1433593617956257,
+      "lift_to_pooled_either": 1.1382877306811228,
+      "lb": 0.7853107344632768,
+      "diff_ci": [
+        -0.056794528694617874,
+        0.050942865184351316
+      ],
+      "null_p": 0.008,
+      "by_year": {
+        "2024": {
+          "n": 55,
+          "T_prime": 0.7636363636363637
+        },
+        "2025": {
+          "n": 135,
+          "T_prime": 0.8740740740740741
+        }
+      }
+    },
+    "alt1_hazard_distance": {
+      "features": [
+        "e_tp_over_exp_park"
+      ],
+      "thr_train": 0.12998433168615162,
+      "n_selected": 230,
+      "rate_frac": 0.10879848628192999,
+      "rate_month": 24.517766497461928,
+      "T_prime": 0.7,
+      "lift_to_val_base": 0.9504174694926139,
+      "lift_to_pooled_either": 0.9462016761286833,
+      "lb": 0.6288586156111929,
+      "diff_ci": [
+        -0.07114138438880704,
+        0.06624832566536602
+      ],
+      "null_p": 0.725,
+      "by_year": {
+        "2024": {
+          "n": 74,
+          "T_prime": 0.7567567567567568
+        },
+        "2025": {
+          "n": 156,
+          "T_prime": 0.6730769230769231
+        }
+      }
+    },
+    "alt2_intraday_speed": {
+      "features": [
+        "time_to_first_1pct_move_ma21"
+      ],
+      "thr_train": 0.12962857142857145,
+      "n_selected": 0,
+      "rate_frac": 0.0,
+      "rate_month": 0.0,
+      "T_prime": NaN,
+      "lift_to_val_base": NaN,
+      "lift_to_pooled_either": NaN,
+      "lb": NaN,
+      "diff_ci": [
+        NaN,
+        NaN
+      ],
+      "null_p": NaN,
+      "by_year": {
+        "2024": {
+          "n": 0,
+          "T_prime": NaN
+        },
+        "2025": {
+          "n": 0,
+          "T_prime": NaN
+        }
+      }
+    }
+  },
+  "wfcv": {
+    "fold_stats": [
+      {
+        "fold": 0,
+        "n_selected": 117,
+        "T_prime": 0.7777777777777778,
+        "base": 0.7426523297491039,
+        "T_prime_ok": false,
+        "reason": null
+      },
+      {
+        "fold": 1,
+        "n_selected": 306,
+        "T_prime": 0.7222222222222222,
+        "base": 0.752346570397112,
+        "T_prime_ok": false,
+        "reason": null
+      },
+      {
+        "fold": 2,
+        "n_selected": 65,
+        "T_prime": 0.7230769230769231,
+        "base": 0.6933760683760684,
+        "T_prime_ok": false,
+        "reason": null
+      },
+      {
+        "fold": 3,
+        "n_selected": 313,
+        "T_prime": 0.7284345047923323,
+        "base": 0.7565011820330969,
+        "T_prime_ok": false,
+        "reason": null
+      },
+      {
+        "fold": 4,
+        "n_selected": 172,
+        "T_prime": 0.7151162790697675,
+        "base": 0.7326565143824028,
+        "T_prime_ok": false,
+        "reason": null
+      }
+    ],
+    "n_used": 5,
+    "n_pass": 0,
+    "n_folds": 5,
+    "thr_fold": 0.84,
+    "gate_ok": false
+  },
+  "gate": {
+    "T_prime_ge_0_87": false,
+    "lb_ge_0_80": false,
+    "wfcv_4_of_5": false,
+    "null_p_le_0_05": false,
+    "pass_": false
+  },
+  "ceiling": {
+    "u_prime": 0.5,
+    "p_composite": 0.4061032863849765,
+    "L": 1.09787317216809,
+    "F": 0.9502731,
+    "ev_flow_R": 0.04327934272300471,
+    "n_min_month": 173.29283505993376,
+    "n_max_8_slots": 29.0,
+    "quarter_pct_at_29": 1.506121126760564,
+    "quarter_pct_at_20": 1.0387042253521133,
+    "path_to_goal": false
+  },
+  "verdict": {
+    "gate_T13": "FAIL",
+    "T_prime_13": 0.812206572769953,
+    "lb_13": 0.7521494695236114,
+    "null_p": 0.183,
+    "wfcv_pass_used": "0/5",
+    "note": "FAIL -> стоп: ceiling-decomposition + развилка владельцу (W4 НЕ запускается)"
+  },
+  "shas": {
+    "pool": "c27a2f9e0a5f6df6",
+    "f4": "6046ecd4abc72c60",
+    "mgrid": "26ab5ef4bf2f678a"
+  }
+}

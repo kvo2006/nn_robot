@@ -739,4 +739,31 @@ MDL-20261206-004, леджджер 2 строки `meta-portfolio` FAIL; pytest 
   test не читался/не сжигался (0 test-строк); цель/риск/сплит/геометрия не менялись; frozen
   (labels/F4/pool/touch_grid/RN) не тронуты; живая торговля запрещена (G7/G8).
 
+### PLAN-20261206b T-20261206-13 — W4-GATE-скрин «hazard-trend» (2026-12-07, вердикт FAIL, тег `decomp-T13-done`)
+
+- **Pre-reg в TRIALS ДО измерения val** (score `ret_vol_corr_21`+`x_vol_percentile_252`+`htz`
+  `=−|ret_21|/(atr_pct·√21)`, все low; control saw fail-fast 0.8421/190; WFCV per-fold ≥0.84 → ≥4/5;
+  ban outcome-колонок `race_times` + F4 `hazard`; assert day ≤ 2025-09-26; гейт `T'@13% ≥ 0.87` ∧
+  LB ≥ 0.80 ∧ within-day null p ≤ 0.05; **PASS = только ceiling-обновление, W4 — по решению владельца**).
+- `scripts/hazard_trend_screen.py` + `tests/test_hazard_trend_screen.py` (**19 тестов**); полный pytest
+  **1430 passed exit 0**. Прогоны ×3 (`HTS-1/2/3`) — **JSON байт-идентичен** (sha `3F0B8895…`, run-id
+  вне payload); якоря 8769/2114, T 0.7406/0.7365 и **control saw 0.8421/190/LB 0.7853 воспроизведены
+  точно**.
+- **Гейт FAIL по всем 4 битам:** PRIMARY `T'@13%` **0.8122** < 0.87 (n 213), day-LB **0.7521** < 0.80,
+  within-day null p **0.183** > 0.05, WFCV **0/5** (per-fold 0.78/0.72/0.72/0.73/0.72 < 0.84);
+  **`htz` ухудшает ядро saw** (0.8122 < 0.8421); ALT-1 hazard-дистанция 0.7000 (анти-ранжирует);
+  ALT-2 внутридневная скорость — вырожденное покрытие (776/23 362 не-NaN, 76 в val) → 0 отобранных.
+- **Экономический потолок (отдельно от вердикта, сторона монетка U'=0.50):** L 1.098, EV **+0.0433R**,
+  N_min **173/мес ≫ 29** (8 слотов), %/кв @29 **+1.51 %**, path_to_goal **false** → даже при полном
+  PASS (0.87) потолок ~4.1 %/кв далёк от цели 9 %/кв — дешёвый hazard-trend score не даёт пути к цели
+  и **W4-модель НЕ финансируется**.
+- **docs:** EXP-20261207-004; TRIALS T-13 → выполнено (FAIL); леджедр-строка `W4-gate-screen` **FAIL**
+  (L 1.0979, EV +0.0433R, f 0.9503) + `lift-ladder-W4gate-render` пере-рендер; журнал 2026-12-07;
+  reduced-scope 2/2 (A1+A2) — оркестратор после commit+tag. test не читался/не сжигался (0 test-строк);
+  цель/риск/сплит/геометрия не менялись; frozen не тронуты; живая торговля запрещена (G7/G8).
+- **commit `exp(decomposition): W4-GATE screen …` на `wip/decomposition` (без push). Стоп-ветка
+  гейта:** ceiling-decomposition + развилка владельцу (пере-таргет / другой класс сделки /
+  orderbook+I2 в paper — W3-сбор ADR-0022 фоном, не гейт); паузы нет (ADR-0024): информационные
+  источники доступных данных исчерпаны (кумулятивно W2/W3/W4/W5/W6 + W2-race + W3-cgeom + T13).
+
 

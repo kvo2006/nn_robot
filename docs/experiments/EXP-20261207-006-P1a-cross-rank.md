@@ -49,8 +49,8 @@ cross-section front-календаря по carry+моментуму и брат
   `geometric_null_u/summary`, день-CI остатка, WFCV per-fold excess, экономика, вердикт),
   `tercile_split`/`by_year_u` (report-only), `CrossRankConfig`.
 - `scripts/train_cross_rank.py` — CLI: pool → pair_frame (train+val, test assert), cell_mask
-  (1.0/1.65/H30), якоря fail-fast (10883/1557/0.5042), merge F4 по (contract_id, day) side-0, ban-assert
-  отсутствия y/t1/c_R, coverage, канон+`--repro` (байт-детерминизм), `decisions.parquet`+`run.json`+sha,
+  (1.0/1.65/H30), якоря fail-fast (10883/1557/0.5042), merge F4 по (contract_id, day) side-0, запрет
+  y/t1/c_R в сигнале (структурная селекция колонок), coverage, канон+`--repro` (байт-детерминизм), `decisions.parquet`+`run.json`+sha,
   json/md отчёты `reports/p1a-<id>.{json,md}`.
 - `configs/train_cross_rank.yaml` — routes / k_sl 1.0 / k_tp 1.65 / h 30 / сигнал / n_boot 2000 /
   seed 20261206 / wfcv 5/≥4 / T'_saw 0.8421 / b_net 1.569043 / fill8 17.62 / закон 7.5 / val_end.

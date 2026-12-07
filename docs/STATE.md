@@ -819,8 +819,8 @@ T-20261207-01..04.
 `src/nn_robot/data/cross_rank.py` (within_day_composite — ранг дня по both-finite-подмножеству,
 assign_sides — медианный сплит, cross_sectional_gate — гео-null/день-CI/WFCV/экономика/вердикт,
 tercile_split/by_year_u report-only), `scripts/train_cross_rank.py` (CLI: pool→pair_frame, cell_mask
-1.0/1.65/H30, якоря fail-fast 10883/1557/0.5042, merge F4 side-0 PIT, ban-assert отсутствия y/t1/c_R,
-day≤VAL_END assert, `--repro` байт-детерминизм), `configs/train_cross_rank.yaml`,
+1.0/1.65/H30, якоря fail-fast 10883/1557/0.5042, merge F4 side-0 PIT, запрет y/t1/c_R в сигнале
+(структурная селекция колонок), day≤VAL_END assert, `--repro` байт-детерминизм), `configs/train_cross_rank.yaml`,
 `tests/test_cross_rank.py` (**12 тестов**); полный pytest **1459 passed exit 0** (1447+12).
 **Канон `P1A-20261207-can2` + репро байт-идентичны** (payload `1721e84e…`, decisions `98b70f5d…`).
 **Гейт (все биты FAIL):** coverage 1157/1557 (0.743; abstain NaN 400 + single-pair 33), n_pop **1124**/156 дн,

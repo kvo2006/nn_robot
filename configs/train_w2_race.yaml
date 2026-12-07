@@ -1,0 +1,72 @@
+# W2 race-of-times (PLAN-20261206b, T-20261206-09) — конфиг обучения (спецификация МЕДИ-6).
+# Версия переработана по SpecAudit (коммит 47d4969): МОДЕЛЬ — **классификатор** на T-either парах
+# (truth = y_control frozen 1.0/1.65/H30), НЕ Tobit-регрессия Δt (та — вспомогательная голова, report-only).
+#
+# Вход — touch-grid pool.parquet (56 052, front-календарь 2019–2026, контроль 1.0/1.65/H30)
+#   + PIT-фичи F4/v1 (long-строка; МЕД-6 whitelist {C,K,X,e} + saw-score W0.5) + frozen labels
+#   (r_multiple/t1_ts, long+short).
+# Гейт (все на одних и тех же val T-строках — M3: T-either, tie/both-censored исключаются с подсчётом):
+#   accuracy ≥ 0.53 ∧ day-block 95% CI LB > 0.50 ∧ ΔL := (acc_model − acc_naive)/acc_naive ≥ 0.05
+#   (монетка = train-пиннинг мажоритарной стороны, M2) ∧ within-day null p ≤ 0.05 (999, seed 20261206)
+#   ∧ purged WFCV ≥ 4/5 (наследование side_selector.wfcv_summary; MED-8).
+# ОТЧЁТНО (не гейт): max-cell rule-null (2 стороны × n_фич, MED-8 custom), экономика MED-7
+#   (p = T'_saw·U', EV_R, N_min = 7.5/EV_R, слоты {3,6,8}), судья v2 (EV_net, stress ×1.5/×2),
+#   Δt Tobit-голова (M1 auxiliary).
+# ПРОТИВОРЕЧИЯ: atr_pct/vol_ratio/O_*/RN/q_rn_ratio/y/y_control/t1_control/barrier_control/entry/
+#   cR_*/cOk_*/horizon/tp_1.00/sl_1.00/t1_ts/side — ЗАПРЕЩЕНЫ (ban-assert в коде, MED-6).
+# test не читается (day ≤ 2025-09-26); frozen labels/F2–F5/oracle не трогаются.
+# Детерминизм: xgboost deterministic_histogram + фикс. seed; byte-identity = повторный прогон.
+
+race:
+  h: 30                                  # контрольный горизонт (ADR-0020); M4: H фиксирован = 30
+  # XGB classifier (GPU, deterministic) — recipe наследован от side_selector
+  n_estimators: 500
+  learning_rate: 0.05
+  max_depth: 4
+  subsample: 0.85
+  colsample_bytree: 0.85
+  min_child_weight: 5.0
+  reg_lambda: 1.0
+  max_bin: 256
+  device: "cuda"                          # fail-fast: нет CUDA -> RuntimeError (RULES 6)
+  deterministic_histogram: true
+  seed: 20261207
+  # purged WFCV (MED-8: side_selector.wfcv_summary, 7 фолдов/purge 30/embargo 5)
+  folds: 7
+  purge_trading_days: 30                  # = H (консервативный purge)
+  embargo_trading_days: 5                 # как frozen split labels_v2
+  min_train_fraction: 0.30                # MED-8 (не 0.10 из side): 30% train-дней/фолд
+  require_used_folds: 4                   # "≥4 из 6" (документация; assert в CLI, wfcv_n_used_min=4)
+  fold_accuracy_floor: 0.50               # «фолд над полом» = accuracy > 0.50
+  wfcv_n_used_min: 4
+  wfcv_n_pass_min: 4
+  wfcv_pass_fraction: 0.8
+  # gate (T-20261206-09, amended M2/M3/M4 + MED-8)
+  accuracy_target: 0.53
+  ci_lb_floor: 0.50
+  dL_target: 0.05
+  null_p_max: 0.05
+  n_null_perm: 999
+  null_seed: 20261206
+  n_boot: 2000
+  boot_seed: 20261206
+  maxcell_reps: 199
+  maxcell_seed: 20261206
+  maxcell_min_cell_n: 50
+
+# МЕД-6 whitelist: ровно эти блоки F4 + saw-score (см. race_side.FEATURE_WHITELIST).
+# Блоки — фильтр кода (C/K/X/e константы в race_side.py), saw — PIT mean-перцентиль
+# (ret_vol_corr_21 + x_vol_percentile_252, train-эталон, NaN при NaN-входе — протокол W0.5).
+# O_*/RN/q_rn_ratio/atr_pct/vol_ratio в whitelist НЕ входят (ban-assert MED-6).
+features:
+  whitelist_blocks: ["C", "K", "X", "E", "saw"]
+  saw_signed: ["ret_vol_corr_21", "x_vol_percentile_252"]
+
+# входные пути (frozen, read-only)
+inputs:
+  pool: "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet"
+  f4: "data/processed/features_v4/F4/v1/f4.parquet"
+  long_labels: "data/processed/labels_v2/RUN-20261203-W02lab-1/long"
+  short_labels: "data/processed/labels_v2/RUN-20261203-W03lab-short/short"
+  front: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"
+  families: "configs/contract_families.yaml"

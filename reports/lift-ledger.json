@@ -272,5 +272,21 @@
     "f": 0.935,
     "rate": null,
     "state": "PAIRED (T'@13%=0.8421, day-LB 0.7853; 0.80<=T'<0.85 -> saw-channel only in pair W2/W4, W1 standalone NOT funded; LB-branch LEAD fails; single ret_vol_corr_21 0.8021; diff_CI [-0.0568,+0.0509]; test not read)"
+  },
+  {
+    "wave": "W2-race",
+    "channel": "classifier-side T-either (37 C/K/X/E+saw)",
+    "seg": "val",
+    "base": 0.5042,
+    "lift": 0.9873,
+    "ci": "[0.4616, 0.5312]",
+    "null_p": 0.214,
+    "wfcv": "5/5",
+    "by_year": "—",
+    "ev": -0.1104,
+    "ev_ci": "[-0.3521, 0.1455]",
+    "f": 0.935,
+    "rate": 9.914,
+    "state": "FAIL (acc 0.4978 < 0.53; dL -0.013 < 0.05; null_p 0.214 > 0.05; judge EV -0.110R CI spans 0; stress x1.5 -0.170/x2 -0.101)"
   }
 ]

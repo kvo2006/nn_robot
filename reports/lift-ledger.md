@@ -41,6 +41,7 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 | chop-coin oracle (T'=1.0, U'=0.50) — 8-slot ceiling | train+val | +0.370 | +1.352 | — | — | — | — | +0.284 | — | +0.935 | 29.000 | CEILING (chop-coin oracle: N_min 26.36 <= N_max 29.0 -> 8-slot path open; working-H=45, eligible [30,45,60]; DD p5@8s -1.474%)
 | RN q_travel (within-day rank, F4 pairs) | train+val | +0.740 | +1.000 | [-0.0019, +0.0401] | +0.029 | — | — | — | — | +0.935 | — | NO-RANKING (day-block CI spans 0; within-day null_p 0.029 weak, not claimed; q_dir -0.0124 -> RN unusable for W4 pivot, hazard instead; bias -0.0945)
 | kill-test saw-channel (mean ret_vol_corr_21 + x_vol_percentile_252, low) | val | +0.737 | +1.143 | — | — | — | — | — | — | +0.935 | — | PAIRED (T'@13%=0.8421, day-LB 0.7853; 0.80<=T'<0.85 -> saw-channel only in pair W2/W4, W1 standalone NOT funded; LB-branch LEAD fails; single ret_vol_corr_21 0.8021; diff_CI [-0.0568,+0.0509]; test not read)
+| classifier-side T-either (37 C/K/X/E+saw) | val | +0.504 | +0.987 | [0.4616, 0.5312] | +0.214 | 5/5 | — | -0.110 | [-0.3521, 0.1455] | +0.935 | +9.914 | FAIL (acc 0.4978 < 0.53; dL -0.013 < 0.05; null_p 0.214 > 0.05; judge EV -0.110R CI spans 0; stress x1.5 -0.170/x2 -0.101)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.
@@ -52,3 +53,4 @@ Read-only: test (day > 2025-09-26) не читается. Цель/риск/сп
 - `sig-path`: EV -0.091R @ 9.9/мес → остаток **+0.848R** = осталось +10.09%/кв
 - `sig-path`: EV -0.091R @ 9.9/мес → остаток **+0.848R** = осталось +10.09%/кв
 - `chop-coin oracle (T'=1.0, U'=0.50) — 8-slot ceiling`: EV +0.284R @ 29.0/мес → остаток **-0.026R** = ✓ цель достигнута
+- `classifier-side T-either (37 C/K/X/E+saw)`: EV -0.110R @ 9.9/мес → остаток **+0.867R** = осталось +10.31%/кв

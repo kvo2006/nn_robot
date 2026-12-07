@@ -662,3 +662,43 @@ MDL-20261206-004, леджджер 2 строки `meta-portfolio` FAIL; pytest 
   WFCV ≥ 4/5; saw-канал (score W0.5) — фича; FAIL → сторона монетка (`U'=0.50`), путь через `T'=0.97`
   @N=30. W1 не финансируется; W4 hazard — пара/fallback при разрыве.
 
+### PLAN-20261206b W2 — race-of-times side classifier (2026-12-07, вердикт FAIL, тег `decomp-W2-done`)
+
+- **Контракт (SpecAudit-аменда, TRIALS T-20261206-09, коммит `47d4969`):** классификатор-первичный
+  P(long win | T-either); truth `y_control` (frozen 1.0/1.65/H30); популяция = T-пары 10 883/1 053 дн
+  (chop/none/both исключены из accuracy и обучения, M3-счётчики честно); whitelist MED-6
+  `{C,K,X,e}+saw` = **37 фич** (ban-assert), H=30 фиксирован; gate acc ≥ 0.53 ∧ day-CI LB > 0.50 ∧
+  ΔL ≥ 0.05 (монетка = train-пиннинг) ∧ within-day null p ≤ 0.05 ∧ purged WFCV ≥ 4/5
+  (7 фолдов/purge 30/embargo 5/min_train_frac 0.30, наследие `side_selector`); max-cell rule-null и
+  MED-7 экономика — report-only.
+- **Код:** `src/nn_robot/data/race_times.py` (гонка времён 1.0-ATR, h=30/obs_limit=60, цензурные флаги),
+  `src/nn_robot/models/race_side.py` (whitelist/ban, `saw_score`, `assemble_features`, `RaceConfig`,
+  `race_wfcv`, `race_gate`, `maxcell_rule_null` (custom 2 стороны × n_фич × 3 quantile, 199 perms,
+  min_cell_n 50), `m3_counts`, `economic_summary`, `dt_aux_stats`), `scripts/train_w2_race.py`,
+  `configs/train_w2_race.yaml`; тесты `test_race_side`/`test_race_times` (**47**);
+  полный pytest **1389 passed exit 0** (1342 + 47).
+- **Прогон `RUN-20261207-W2` (GPU) + репро `RUN-20261207-W2REPRO2` — байт-идентичны**
+  (pred sha `30be70e5…`; gate/m3/maxcell/economics/stress 1-в-1). Популяция val T 1557, F4-покрытие 100 %.
+- **GATE FAIL (полный):** accuracy **0.4978** (day-CI [0.4616, 0.5312], LB 0.4616 < 0.50) vs
+  acc_naive **0.5042** (train-pinned) → **ΔL −0.0127 < 0.05**; within-day null **p 0.214 > 0.05**;
+  WFCV 5/5 (единственный PASS-бит). Судья v2 val (threshold cap 10/мес c_R≤0.10 t1_ts cluster=family):
+  prec **0.3441** ≈ random 0.3344±0.038 ≈ always_long 0.3344, **EV_net −0.110R** (CI [−0.352, +0.146]
+  ∋ 0), rate 9.91/мес, AUC-PR 0.3829; stress ×1.5 **−0.170R** / ×2 **−0.101R**; max-cell rule-null
+  p 0.005 (report; `carry_z_252:lo@0.75` 0.5986 vs null 0.550±0.0014 — маргинальный след, не лифт).
+  M3: n_T 1557, n_excl_neither 557, n_tie 0, n_cens 0. MED-7 (report): `p_composed` 0.4192,
+  E[r|win] +1.65 / E[r|lose] −1.011, EV gross +0.314R, N_min 23.9/мес.
+- **Вывод:** динамическая сторона из дневных PIT-признаков F4 (C/K/X/E + saw) НЕ ранжируется
+  (accuracy ≈ монетка; null p 0.214; судья анти-отбирает, EV < 0 со стрессом) — аккуратно подтверждает
+  мёртвую статическую сторону W0 (1.008×/0.998×); стена в информации фич, не в форм-факторе.
+  **FAIL → сторона остаётся монеткой (`U'=0.50`), путь через `T'`; W4 hazard НЕ триггерится (нет
+  кандидата).** test не читался/не сжигался (0 test-строк); цель/риск/сплит/геометрия не менялись;
+  frozen (labels/F4/pool/touch_grid) не тронуты; живая торговля запрещена (G7/G8).
+- **docs:** EXP-20261207-002, MDL-20261207-001, TRIALS T-09 → выполнено (FAIL), леджедр-строка
+  `W2-race` FAIL (L 0.9873, EV −0.110R) + `lift-ladder-*` пере-рендер, журнал;
+  **VER-20261207-002 — ЗАКРЫТ 2/2 PASS** (A1 байт-репро + независимый пере-счёт
+  acc/CI/naive/dL байт-идентично через production-`race_gate`; A2 10/10, 3 LOW приняты).
+  **commit+push+tag `decomp-W2-done` на `wip/decomposition`.**
+- **Следующий ход:** W3 (T-20261206-10) условная геометрия + портфель + ADR на 6 слотов; W4 hazard —
+  только при разрыве; W5 один test. Lеджер учитывает FAIL W2-race.
+
+

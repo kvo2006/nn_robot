@@ -372,6 +372,51 @@ def by_year_u(
     return rows
 
 
+def smile_rank_corr(
+    *,
+    day: Sequence[Any],
+    smile: Sequence[float],
+    dy: Sequence[float],
+    n_perm: int = 999,
+    seed: int = 1,
+) -> dict[str, float | int | None]:
+    """Report-only (P1-b pre-reg T-20261207-04): non-directional curvature.
+
+    ``o_smile_25d`` has no sign/direction, so it cannot be a directed side
+    ranker; the pre-reg registers it as reference only -- the Spearman
+    correlation of the *within-day* percentile rank of ``smile`` with the
+    winning side ``dy`` (on val T rows where smile is finite), plus a
+    within-day permutation null (shuffle ``dy`` within day) p-value.
+    Strictly informational; never gates.
+    """
+    days = pd.to_datetime(pd.Series(day), errors="coerce", utc=True) \
+        .dt.tz_convert(None).dt.normalize().to_numpy()
+    s = pd.to_numeric(pd.Series(smile), errors="coerce").to_numpy(dtype=float)
+    d = pd.to_numeric(pd.Series(dy), errors="coerce").to_numpy(dtype=float)
+    fin = np.isfinite(s) & np.isfinite(d) & (d != 0.0)
+    n = int(fin.sum())
+    if n < 4:
+        return {"n": n, "spearman": None, "perm_p": None}
+    sd = pd.DataFrame({"idx": np.flatnonzero(fin),
+                       "day": days[fin], "s": s[fin], "dy": d[fin]})
+    sd["rank"] = sd.groupby("day")["s"].rank(method="average").to_numpy(dtype=float)
+    r = sd["rank"].to_numpy(dtype=float)
+    dyy = sd["dy"].to_numpy(dtype=float)
+    rho = float(np.corrcoef(r, dyy)[0, 1])
+    days_u = sd["day"].to_numpy(dtype=days.dtype)
+    rng = np.random.default_rng(seed)
+    count = 0
+    for _ in range(n_perm):
+        perm_dy = np.empty_like(dyy)
+        for g in np.unique(days_u):
+            idx = np.flatnonzero(days_u == g)
+            perm_dy[idx] = rng.permutation(dyy[idx])
+        if np.corrcoef(r, perm_dy)[0, 1] >= rho:
+            count += 1
+    return {"n": n, "spearman": rho,
+            "perm_p": float((count + 1) / (n_perm + 1))}
+
+
 class CrossRankConfig(BaseModel):
     """P1-a config (``configs/train_cross_rank.yaml``).
 
@@ -408,5 +453,5 @@ __all__ = [
     "T_SAW", "B_NET", "FILL8", "GOAL_LAW", "P_COMP_PASS",
     "PAIRS_ADM", "VAL_T_ADM", "DY_BALANCE_VAL_T",
     "within_day_composite", "assign_sides", "cross_sectional_gate",
-    "tercile_split", "by_year_u", "CrossRankConfig",
+    "tercile_split", "by_year_u", "smile_rank_corr", "CrossRankConfig",
 ]

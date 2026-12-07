@@ -1,15 +1,23 @@
-"""P1-a -- cross-sectional relative U' (PLAN-20261207, T-20261207-03).
+"""P1-a / P1-b -- cross-sectional relative U' (PLAN-20261207, T-20261207-03/-04).
 
 Canonical CLI that measures ``U' = P(assigned side == winner)`` on the frozen
 control T-pairs (1.0/1.65/H30, adm_30 both sides, exactly one side wins)
 where the side is assigned by the **cross-sectional relative rank** of the
-front calendar within the day: LONG the composite-strong half (mean of
-within-day percentile ranks of ``carry_z_252`` and ``x_ret_21_raw`` >= 0.5),
-SHORT the weak half (< 0.5).
+front calendar within the day:
+
+* P1-a (T-20261207-03, default): LONG the composite-strong half (mean of
+  within-day percentile ranks of ``carry_z_252`` and ``x_ret_21_raw`` >= 0.5),
+  SHORT the weak half (< 0.5).
+* P1-b (T-20261207-04, ``--signal o_rr_25d --negate-signal ...``): the
+  directional risk-reversal measure ``o_rr_25d`` from the options surface
+  store (PIT <= D-1).  Direction fixed at pre-registration: LOW rr (call
+  skew) -> LONG, HIGH rr (put skew) -> SHORT.  Mechanically we feed
+  ``-(o_rr_25d)`` so that side = LONG at composite >= 0.5 exactly mirrors the
+  P1-a median split (equivalence documented in TRIALS T-04).
 
 Population (pre-registered): ALL val T-pairs (``d_y != 0 & adm_30 & val &
-day <= VAL_END`` & both features finite), WITHOUT the ``rd > k`` filter (the
-signal is PIT <= D-1 -- no intra-window move, no mechanical barrier
+day <= VAL_END`` & signal feature(s) finite), WITHOUT the ``rd > k`` filter
+(the signal is PIT <= D-1 -- no intra-window move, no mechanical barrier
 asymmetry).  Abstention: NaN feature or a day with < 2 eligible pairs.
 
 Gate (fixed before val): PRIMARY = day-block 95% CI of
@@ -18,22 +26,23 @@ barrier-geometry null at entry ``x = 0`` (p_long = 1.0/2.65 = 0.37736,
 p_short = 0.62264 -- P0-b lesson: the null must be a PROCESS model, not a
 coin); WFCV >= 4/5 (per-fold excess > 0); economics ``p_comp = T'_saw * U'``
 with the goal law ``F * ((1+b_net)*p_comp - 1) >= 7.5`` (PASS requires
-``p_comp >= 0.5548 <=> U' >= 0.6589``).  PASS -> P0-a/P1-fill; PARTIAL (info
-present, no path) -> P1-b; FAIL -> P1-b.  FAIL is committed (ADR-0024).
+``p_comp >= 0.5548 <=> U' >= 0.6589``).  PASS -> P2/P1-fill; PARTIAL (info
+present, no path) -> ledger + P0-a; FAIL -> P0-a (T-01).  FAIL is committed
+(ADR-0024).
 
 Inputs / outputs:
 
   data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet  (input)
-  data/processed/features_v4/F4/v1/f4.parquet                        (input)
+  <feature store> (--features): F4 store (P1-a) or O_* options store (P1-b)
   data/processed/cross_rank/v1/<run-id>/decisions.parquet            (+ run.json, sha256)
-  reports/p1a-<run-id>.{json,md}
+  reports/<prefix>-<run-id>.{json,md}
 
 Determinism: run twice with the same config/run-id -> byte-identical
 json/md/payload.  ``--repro`` compares the payload SHA256 to the first run.
 
 test (``day > VAL_END=2025-09-26``) is never read or used (assert); the pool
 is read, pairs built from train+val only (mirrors decomp_diag.pair_frame).
-No 1m lake is read (inputs are only pool + F4 store).
+No 1m lake is read (inputs are only pool + feature store).
 """
 
 from __future__ import annotations
@@ -56,6 +65,7 @@ from nn_robot.data.cross_rank import (
     CrossRankConfig,
     by_year_u,
     cross_sectional_gate,
+    smile_rank_corr,
     tercile_split,
     within_day_composite,
 )
@@ -117,18 +127,44 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--signal", default=None,
+                    help="comma-separated signal columns (overrides config; "
+                         "P1-b: o_rr_25d)")
+    ap.add_argument("--features", default=None,
+                    help="feature store path (overrides config `f4`; "
+                         "P1-b: O_*/v1/o.parquet)")
+    ap.add_argument("--negate-signal", action="store_true",
+                    help="feed -(signal) before ranking (P1-b direction: "
+                         "LOW rr -> LONG / HIGH rr -> SHORT, fixed pre-reg)")
+    ap.add_argument("--prefix", default="p1a",
+                    help="report filename prefix (P1-b: p1b)")
+    ap.add_argument("--trial", default=None,
+                    help="trial id (P1-b: T-20261207-04)")
+    ap.add_argument("--report-extra", default=None,
+                    help="comma-separated report-only columns loaded from the "
+                         "store (P1-b: o_smile_25d -- curvature reference, "
+                         "never gating)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--repro", action="store_true",
                     help="re-run and compare the payload SHA256 to run.json")
     return ap.parse_args(argv)
 
 
-def _load_f4_features(f4_path: Path, cols: Sequence[str]) -> pd.DataFrame:
-    """F4 long-row signal features deduped on (contract_id, day)."""
+def _load_signal_features(path: Path, cols: Sequence[str]) -> pd.DataFrame:
+    """Signal feature rows deduped on (contract_id, day).
+
+    Works for both the F4 store (has a ``side`` column, side-identical
+    features -- we keep the long row) and the O_* options store (no ``side``
+    column, one row per (contract_id, day)).
+    """
     need = [c for c in cols if c not in ("contract_id", "day")]
-    f = pd.read_parquet(f4_path, columns=["contract_id", "day", "side"] + need)
-    f = f[f["side"] == 0]   # features are side-identical (verified) -- long row
-    f = f[["contract_id", "day"] + need].copy()
+    probe = pd.read_parquet(path, columns=None)
+    read_cols = ["contract_id", "day"] + [c for c in need if c in probe.columns]
+    f = pd.read_parquet(path, columns=read_cols)
+    if "side" in f.columns:
+        f = f[f["side"] == 0]  # side-identical features -- long row
+    f = f[["contract_id", "day"] + [c for c in read_cols
+                                    if c not in ("contract_id", "day")]].copy()
     f["_day"] = pd.DatetimeIndex(pd.to_datetime(f["day"], errors="coerce")) \
         .normalize().as_unit("ns")
     f = f.drop_duplicates(subset=["contract_id", "_day"])
@@ -147,6 +183,23 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     val_end = pd.Timestamp(cfg["val_end"])
     signal = tuple(cfg.get("signal_features", list(SIGNAL)))
+    if args.signal:
+        signal = tuple(s.strip() for s in args.signal.split(",") if s.strip())
+    if not signal:
+        raise ValueError("signal is empty; pass --signal or configure signal_features")
+    store_path = Path(args.features) if args.features else \
+        ROOT / Path(cfg.get("feature_store", routes["f4"]))
+    negate = bool(args.negate_signal)
+    prefix = args.prefix or "p1a"
+    trial = args.trial or TRIALS_TRIAL
+    report_extra = [s.strip() for s in (args.report_extra or "").split(",")
+                    if s.strip()]
+
+    # Single-column signal (P1-b): append a constant column so the composite
+    # reduces to the feature's own cross-sectional rank (median split).
+    signal_cols = list(signal)
+    if len(signal_cols) == 1:
+        signal_cols.append("__const")
 
     # ---- load pool / pairs / control masks (test never used) ----
     pool = pd.read_parquet(ROOT / Path(routes["pool"]))
@@ -159,7 +212,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     seg = pair["segment_L"].astype(str).to_numpy()
     day = pair["_day"].to_numpy(dtype="datetime64[ns]")
     val = (seg == "val") & (day <= np.datetime64(str(val_end.date())))
-    train = seg == "train"
     val_T = val & T
 
     # ---- anchors (fail-fast, same as P0-b) ----
@@ -174,18 +226,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise ValueError(f"anchors changed: val T dy-balance {dy_bal}"
                          f" != {DY_BALANCE_VAL_T}")
 
-    # ---- merge F4 signal features onto the pair frame (PIT <= D-1) ----
-    f4 = _load_f4_features(ROOT / Path(routes["f4"]), signal)
+    # ---- merge signal features onto the pair frame (PIT <= D-1) ----
+    need_all = list(signal) + list(report_extra)
+    loaded = _load_signal_features(store_path, need_all)
     pair["_day"] = day
     feat = pair[["contract_id", "_day"]].merge(
-        f4, on=["contract_id", "_day"], how="left", validate="one_to_one",
-        suffixes=("", "_f4"))
-    for c in signal:
-        if c + "_f4" in feat.columns:
-            feat[c] = feat[c + "_f4"]
-    feat = feat[["contract_id", "_day"] + list(signal)]
-    fin = np.isfinite(pd.to_numeric(feat[signal[0]], errors="coerce").to_numpy()) \
-        & np.isfinite(pd.to_numeric(feat[signal[1]], errors="coerce").to_numpy())
+        loaded, on=["contract_id", "_day"], how="left", validate="one_to_one",
+        suffixes=("", "_src"))
+    for c in need_all:
+        if c + "_src" in feat.columns:
+            feat[c] = feat[c + "_src"]
+    feat = feat[["contract_id", "_day"] + need_all]
+    # direction: P1-b feeds -(o_rr_25d) so LOW rr -> composite>=0.5 -> LONG
+    neg_col = signal[0] if negate else None
+    if neg_col is not None:
+        v = pd.to_numeric(feat[neg_col], errors="coerce").to_numpy(dtype=float)
+        feat[neg_col] = pd.Series(np.where(np.isfinite(v), -v, np.nan), index=feat.index)
+    fin = np.isfinite(pd.to_numeric(feat[signal[0]], errors="coerce").to_numpy())
     coverage = {
         "val_T": int(len(np.flatnonzero(val_T))),
         "finite_features": int((val_T & fin).sum()),
@@ -196,17 +253,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     idx_vt = np.flatnonzero(val_T)
     v_day = [pair["_day"].iloc[i] for i in idx_vt]
     v_dy = dy[idx_vt]
-    v_feat = pd.DataFrame({
-        str(signal[0]): pd.to_numeric(feat.iloc[idx_vt][signal[0]], errors="coerce")
-        .to_numpy(dtype=float),
-        str(signal[1]): pd.to_numeric(feat.iloc[idx_vt][signal[1]], errors="coerce")
-        .to_numpy(dtype=float),
-    })
+    v_feat = pd.DataFrame()
+    for c in signal_cols:
+        if c == "__const":
+            v_feat[str(c)] = np.ones(len(idx_vt), dtype=float)
+        else:
+            v_feat[str(c)] = pd.to_numeric(feat.iloc[idx_vt][c], errors="coerce") \
+                .to_numpy(dtype=float)
+    v_feat = v_feat[list(signal_cols)]
+    v_extra = {c: pd.to_numeric(feat.iloc[idx_vt][c], errors="coerce")
+               .to_numpy(dtype=float) for c in report_extra}
 
     cfgmod = CrossRankConfig.from_yaml(str(args.config))
     main_gate = cross_sectional_gate(
         day=v_day, features=v_feat, dy=v_dy,
-        signal_cols=signal,
+        signal_cols=signal_cols,
         n_boot=cfgmod.n_boot, boot_seed=cfgmod.boot_seed,
         wfcv_folds=cfgmod.wfcv_folds, wfcv_n_pass_min=cfgmod.wfcv_n_pass_min)
     gate = dict(cfgmod.model_dump())
@@ -214,15 +275,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # ---- report-only ablations (never gating) ----
     tercile = tercile_split(day=v_day, features=v_feat, dy=v_dy,
-                            signal_cols=signal)
+                            signal_cols=signal_cols)
     by_year = by_year_u(day=v_day, features=v_feat, dy=v_dy,
-                        signal_cols=signal)
+                        signal_cols=signal_cols)
     report_only = {"tercile_split": tercile, "by_year": by_year}
-    # single-feature variants (report-only): rank by carry only / momentum only.
-    # The second ("__const") column is constant (rank 0.5), so the composite
-    # reduces to the single feature's own cross-sectional rank, median split.
+    # single-feature variants (report-only): rank by the real column only
+    # (e.g. P1-a carry_only / momentum_only; P1-b primary only is trivially
+    # equal to the main gate, so we skip it).  The second ("__const") column is
+    # constant (rank 0.5), so the composite reduces to the single feature's own
+    # cross-sectional rank, median split.
     single_feat = {}
-    for name, col in (("carry_only", signal[0]), ("momentum_only", signal[1])):
+    for name, col in ((f"{signal[0]}_only", signal[0]),):
+        if col == "__const":
+            continue
         g1 = cross_sectional_gate(
             day=v_day,
             features=pd.DataFrame({
@@ -241,10 +306,39 @@ def main(argv: Sequence[str] | None = None) -> int:
         }
     report_only["single_feature"] = single_feat
 
+    # ---- P1-b report-only options-surface references (never gating): the
+    # non-directional curvature o_smile_25d and the rr+smile combo (direction
+    # only from rr).  Registered in pre-reg T-20261207-04 as reference. ----
+    if report_extra and negate and prefix == "p1b":
+        smile_col = report_extra[0]
+        smile_raw = v_extra[smile_col]
+        report_only["smile_corr"] = smile_rank_corr(
+            day=v_day, smile=smile_raw, dy=v_dy, n_perm=999, seed=20261207)
+        # combo: composite = mean(rank(neg rr), rank(smile)); direction from rr.
+        combo_feat = pd.DataFrame({
+            str(signal[0]): pd.to_numeric(v_feat[str(signal[0])],
+                                          errors="coerce").to_numpy(dtype=float),
+            str(smile_col): smile_raw,
+        })
+        g_combo = cross_sectional_gate(
+            day=v_day, features=combo_feat, dy=v_dy,
+            signal_cols=(str(signal[0]), str(smile_col)),
+            n_boot=cfgmod.n_boot, boot_seed=cfgmod.boot_seed,
+            wfcv_folds=cfgmod.wfcv_folds, wfcv_n_pass_min=cfgmod.wfcv_n_pass_min)
+        report_only["combo_rr_smile"] = {
+            "signal": f"mean(rank(neg {signal[0]}), rank({smile_col}))",
+            "direction": "from rr only (smile non-directional)",
+            "n_pop": g_combo["n_pop"], "n_days": g_combo["n_days"],
+            "u_prime": g_combo["u_prime"], "u0_geo": g_combo["u0_geo"],
+            "excess": g_combo["excess"], "ci_lb": g_combo["ci_lb"],
+            "ci_ub": g_combo["ci_ub"], "contains_zero": g_combo["contains_zero"],
+            "wfcv": g_combo["wfcv"], "verdict_report_only": g_combo["verdict"],
+        }
+
     verdict = gate["verdict"]
     payload = {
         "run_id": run_id,
-        "trial": TRIALS_TRIAL,
+        "trial": trial,
         "plan": TRIALS_PLAN,
         "git_sha": repo_git_sha(),
         "val_end": str(val_end.date()),
@@ -253,7 +347,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "anchors": {"n_pairs_adm": n_pairs_adm, "n_val_T": n_val_T,
                     "dy_balance_val_T": dy_bal},
         "signal": {"features": list(signal), "split": "median (primary)",
-                   "tercile": "report-only"},
+                   "tercile": "report-only", "negate": negate},
         "coverage": coverage,
         "gate": gate,
         "report_only": report_only,
@@ -261,24 +355,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         "verdict_reason": {
             "PASS": "excess day-CI LB > 0 AND WFCV >= 4/5 AND law >= 7.5",
             "PARTIAL": "excess day-CI LB > 0 but (WFCV < 4/5 OR law < 7.5)",
-            "FAIL": "excess day-CI contains 0 (no info) -> P1-b (T-04)",
+            "FAIL": "excess day-CI contains 0 (no info) -> P0-a (T-01)",
         }[verdict],
     }
 
     # -- persist decisions parquet (A1 reproducibility) --
     env = ROOT / "data" / "processed" / "cross_rank" / "v1" / run_id
     env.mkdir(parents=True, exist_ok=True)
-    comp, n_pd, elig = within_day_composite(v_feat, v_day, signal)
-    dec_df = pd.DataFrame({
-        "contract_id": [str(pair["contract_id"].iloc[i]) for i in idx_vt],
-        "day": [pd.Timestamp(d).normalize() for d in v_day],
-        "d_y": v_dy,
-        "composite": comp,
-        "n_pairs_day": n_pd,
-        "eligible": elig,
-        str(signal[0]): v_feat[str(signal[0])].to_numpy(),
-        str(signal[1]): v_feat[str(signal[1])].to_numpy(),
-    })
+    comp, n_pd, elig = within_day_composite(v_feat, v_day, signal_cols)
+    dec_cols = {"contract_id": [str(pair["contract_id"].iloc[i]) for i in idx_vt],
+                "day": [pd.Timestamp(d).normalize() for d in v_day],
+                "d_y": v_dy,
+                "composite": comp,
+                "n_pairs_day": n_pd,
+                "eligible": elig}
+    for c in signal:
+        dec_cols[str(c)] = v_feat[str(c)].to_numpy()
+    dec_df = pd.DataFrame(dec_cols)
     dec_path = env / "decisions.parquet"
     dec_df.to_parquet(dec_path, index=False)
     dec_sha = _sha256_file(dec_path)
@@ -307,11 +400,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"repro: payload_sha256_match={same} "
               f"decisions_sha256_match={same_dec}")
 
-    report_path = out_dir / f"p1a-{run_id}.json"
+    report_path = out_dir / f"{prefix}-{run_id}.json"
     report_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
         + "\n", encoding="utf-8")
-    _write_md(out_dir / f"p1a-{run_id}.md", payload, report_path=report_path)
+    _write_md(out_dir / f"{prefix}-{run_id}.md", payload, report_path=report_path)
 
     print(json.dumps({"run_id": run_id, "verdict": verdict,
                       "u_prime": gate["u_prime"], "n_pop": gate["n_pop"],
@@ -322,15 +415,18 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _write_md(path: Path, p: dict, *, report_path: Path) -> None:
     g = p["gate"]
+    tag = "P1-a" if "o_rr_25d" not in p["signal"]["features"] else "P1-b"
     lines = [
-        f"# P1-a cross-sectional relative U' — {p['run_id']}",
+        f"# {tag} cross-sectional directional U' — {p['run_id']}",
         "",
         f"- trial: **{p['trial']}** · plan: {p['plan']} · git `{p['git_sha'][:8]}`",
         f"- val_end (PIT assert): `{p['val_end']}` · config: `{p['config_file']}`",
         f"- anchors: adm pairs {p['anchors']['n_pairs_adm']}, val T "
         f"{p['anchors']['n_val_T']}, dy-balance {p['anchors']['dy_balance_val_T']:.4f}",
-        f"- signal: {', '.join(p['signal']['features'])} · primary split: "
-        f"{p['signal']['split']}",
+        f"- signal: {', '.join(p['signal']['features'])}"
+        + (f" (feed **−(signal)**, direction fixed pre-reg: LOW rr → LONG / "
+           f"HIGH rr → SHORT)" if p["signal"]["negate"] else "")
+        + f" · primary split: {p['signal']['split']}",
         f"- coverage: {p['coverage']['finite_features']}/{p['coverage']['val_T']} "
         f"val T-pairs ({p['coverage']['coverage_rate']:.4f})",
         "",
@@ -382,6 +478,29 @@ def _write_md(path: Path, p: dict, *, report_path: Path) -> None:
         lines.append(
             f"| {name} | {s['n_pop']} | {s['u_prime']:.4f} | {s['u0_geo']:.4f} | "
             f"{s['excess']:+.4f} | [{s['ci_lb']:+.4f}, {s['ci_ub']:+.4f}] |")
+    if "smile_corr" in p["report_only"]:
+        sc = p["report_only"]["smile_corr"]
+        sp = f"{sc['spearman']:.4f}" if sc["spearman"] is not None else "—"
+        lines += [
+            "",
+            "## Report-only: o_smile_25d (кривизна, не направленная) — "
+            "Spearman(внутридневной ранг, dy)",
+            "",
+            "| n | spearman | within-day perm p (999) |",
+            "|---|---:|---:|",
+            f"| {sc['n']} | {sp} | {sc['perm_p']:.4f} |",
+        ]
+    if "combo_rr_smile" in p["report_only"]:
+        cb = p["report_only"]["combo_rr_smile"]
+        lines += [
+            "",
+            "## Report-only: комбо (rr+smile; направление только из rr)",
+            "",
+            f"| n | U' | U0(geo) | excess | CI |",
+            "|---|---:|---:|---:|---:|",
+            f"| {cb['n_pop']} | {cb['u_prime']:.4f} | {cb['u0_geo']:.4f} | "
+            f"{cb['excess']:+.4f} | [{cb['ci_lb']:+.4f}, {cb['ci_ub']:+.4f}] |",
+        ]
     lines += [
         "",
         "## Артефакты",
@@ -389,7 +508,7 @@ def _write_md(path: Path, p: dict, *, report_path: Path) -> None:
         f"- payload: sha `{p['payload_sha256']}` · json: "
         f"`{report_path.relative_to(ROOT)}`",
         f"- воспроизведение: `.\\.venv\\Scripts\\python.exe "
-        f"scripts\\train_cross_rank.py --config configs/train_cross_rank.yaml "
+        f"scripts\\train_cross_rank.py --config {p['config_file']} "
         f"--run-id {p['run_id']} --repro`",
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

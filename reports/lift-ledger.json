@@ -352,5 +352,21 @@
     "f": 0.935,
     "rate": null,
     "state": "FAIL (U' 0.4609 < U0geo 0.4804; excess -0.0195, day-CI [-0.0498,+0.0134] contains 0, z -1.35; WFCV 1/5; law lhs -0.053 << 7.5; carry_only -0.0320 anti-rank, momentum_only +0.0319 NS; cross-sectional rank adds no info over barrier geometry; test not read)"
+  },
+  {
+    "wave": "P1b-rr",
+    "channel": "options risk-reversal o_rr_25d directional rank (LOW rr=call skew -> LONG / HIGH rr=put skew -> SHORT; within-day pct-rank median split, feed -(rr))",
+    "seg": "val",
+    "base": 0.4840,
+    "lift": 1.0635,
+    "ci": "[-0.0161, +0.0775]",
+    "null_p": null,
+    "wfcv": "3/5",
+    "by_year": "2024:0.493(n146) 2025:0.531(n192)",
+    "ev": null,
+    "ev_ci": "—",
+    "f": 0.935,
+    "rate": null,
+    "state": "FAIL (U' 0.5148 > U0geo 0.4840, excess +0.0308 but day-CI [-0.0161,+0.0775] contains 0, z +1.17; WFCV 3/5; law lhs 2.00 << 7.5 -> U'>=0.659 required; coverage 365/1557 val T (23.4%); smile_corr spearman -0.067 perm_p 0.974 NS; combo_rr_smile excess +0.0375 CI contains 0; tercile excess +0.0672 CI [0.0016,+0.1303] marginal report-only - not gating, direction NOT flipped; O_*/q_rn register confirmed dead; test not read)"
   }
 ]

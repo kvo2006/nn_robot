@@ -25,6 +25,7 @@ from nn_robot.data.cross_rank import (
     assign_sides,
     by_year_u,
     cross_sectional_gate,
+    smile_rank_corr,
     tercile_split,
     within_day_composite,
 )
@@ -234,3 +235,83 @@ def test_tercile_split_report_only() -> None:
     assert t["n"] == 60
     assert t["u_prime"] == pytest.approx(1.0)
     assert t["excess"] > 0.3
+
+
+# ---------------------------------------------------------------------------
+# P1-b (T-20261207-04): single-column options-side signal o_rr_25d with the
+# "__const" column (composite reduces to the feature's own cross-sectional
+# rank -> median split) and the fixed direction (LOW rr -> LONG / HIGH rr ->
+# SHORT) implemented as feeding -(o_rr_25d).
+# ---------------------------------------------------------------------------
+
+def test_p1b_single_col_const_reduces_to_feature_rank() -> None:
+    """With a single real column + ``__const`` (rank 0.5), composite is the
+    feature's own within-day normalized rank shifted to [0.25, 0.75]; the
+    median split at 0.5 is equivalent to rank >= 0.5."""
+    f = pd.DataFrame({
+        "o_rr_25d": [0.3, 0.1, 0.9, 0.5],
+        "__const": [1.0] * 4,
+    })
+    day = np.array([_day(0)] * 4)
+    comp, n_pd, elig = within_day_composite(f, day, ("o_rr_25d", "__const"))
+    r = np.array([1.0 / 3.0, 0.0, 1.0, 2.0 / 3.0])   # rank of 0.1/0.3/0.9/0.5
+    assert np.allclose(comp, 0.5 * (r + 0.5))
+    assert n_pd.tolist() == [4] * 4
+    assert elig.tolist() == [True] * 4
+
+
+def test_p1b_negation_reverses_rank_and_direction() -> None:
+    """P1-b implementation: feed -(o_rr_25d) so LOW rr (call skew) -> LONG.
+    Negation must reverse the within-day normalized rank (distinct values) and
+    hence flip which half is LONG; the gate must read correctness against the
+    assigned side, so the same (dy == assigned) data yields U'=1 through the
+    negated ranking and U'=0 through the un-negated ranking."""
+    rr = np.array([0.3, 0.1, 0.9, 0.5])          # distinct within the day
+    day = np.array([_day(0)] * 4 + [_day(1)] * 4)
+    rr2 = np.tile(rr, 2)
+    f_pos = pd.DataFrame({"o_rr_25d": rr2, "__const": np.ones(8, dtype=float)})
+    f_neg = pd.DataFrame({"o_rr_25d": -rr2, "__const": np.ones(8, dtype=float)})
+    comp_pos, _, _ = within_day_composite(f_pos, day, ("o_rr_25d", "__const"))
+    comp_neg, _, _ = within_day_composite(f_neg, day, ("o_rr_25d", "__const"))
+    assert np.allclose(comp_neg, 1.0 - comp_pos)      # rank reversal
+    dec_neg = assign_sides(comp_neg)                  # LOW rr -> LONG
+    assert (dec_neg[rr2 <= 0.3] == SIDE_LONG).all()
+    assert (dec_neg[rr2 >= 0.5] == SIDE_SHORT).all()
+    dy = dec_neg.astype(float)                        # assigned == correct
+    g = cross_sectional_gate(day=day, features=f_neg, dy=dy,
+                             signal_cols=("o_rr_25d", "__const"),
+                             n_boot=200, boot_seed=1)
+    assert g["n_pop"] == 8
+    assert g["u_prime"] == pytest.approx(1.0)
+    assert g["excess"] > 0.3
+    g_pos = cross_sectional_gate(day=day, features=f_pos, dy=dy,
+                                 signal_cols=("o_rr_25d", "__const"),
+                                 n_boot=200, boot_seed=1)
+    assert g_pos["u_prime"] == pytest.approx(0.0)
+
+
+def test_smile_rank_corr_nondirectional() -> None:
+    """Report-only curvature measure: within-day rank vs dy Spearman + a
+    within-day permutation null.  A synthetically rank-correlated smile must
+    come out significant; a shuffle must not (perm p near 1)."""
+    rng = np.random.default_rng(7)
+    n_day, n_row = 40, 8
+    # smile rank strongly correlated with the winner within each day
+    smile = np.tile(np.arange(n_row, dtype=float), n_day)
+    day = _syn_day(n_day=n_day, rows_per_day=n_row)
+    dy = np.where(smile >= n_row // 2, 1.0, -1.0)   # high-rank smile -> long win
+    c = smile_rank_corr(day=day, smile=smile, dy=dy,
+                        n_perm=99, seed=5)
+    assert c["n"] == n_day * n_row
+    assert c["spearman"] is not None and c["spearman"] > 0.85
+    assert c["perm_p"] is not None and c["perm_p"] <= 0.02
+    # shuffle dy across everything (destroying within-day coupling) -> NS
+    noise = rng.permutation(dy)
+    c0 = smile_rank_corr(day=day, smile=smile, dy=noise,
+                         n_perm=99, seed=6)
+    assert c0["spearman"] is not None and abs(c0["spearman"]) < 0.2
+    # NaN/insufficient rows -> None fields
+    c_nan = smile_rank_corr(day=day[:3], smile=smile[:3], dy=dy[:3],
+                            n_perm=9, seed=7)
+    assert c_nan["n"] == 3
+    assert c_nan["spearman"] is None and c_nan["perm_p"] is None

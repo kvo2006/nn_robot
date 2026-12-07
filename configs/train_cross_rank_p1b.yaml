@@ -1,0 +1,52 @@
+# P1-b directional risk-reversal side ranker (PLAN-20261207, T-20261207-04) —
+# конфиг. Тот же harness (scripts/train_cross_rank.py), что P1-a; различие —
+# источник фич (O_* опционный стор, без side-колонки) и одиночный сигнал
+# o_rr_25d с инверсией знака (направление, зафиксировано pre-reg).
+#
+# Вопрос (pre-registered ДО измерения, TRIALS T-20261207-04): несёт ли
+# направленный риск-ревёрсал опционной поверхности PIT (<= D-1) информацию о
+# победителе на frozen-control T-парах (1.0/1.65/H30, adm_30 обеих сторон,
+# ровно одна сторона выигрывает в H=30 от entry-open)?
+#
+# Сигнал (PIT, O_*-стор): o_rr_25d = IV(25d put) - IV(25d call). Направление
+# зафиксировано ДО прогона: НИЗКИЙ rr (call-скью) -> LONG, ВЫСОКИЙ rr
+# (put-скью) -> SHORT. Механически подаём -(o_rr_25d): при композите >= 0.5
+# (медианный сплит) -> LONG ровно для низкого rr.
+#
+# Единственная колонка -> к композиту добавляется константа "__const"
+# (ранг 0.5), композит = собственный внутридневной перцентиль-ранг сигнала
+# (эквивалентность P1-a медианному сплиту задокументирована).
+#
+# Популяция: ВСЕ val T-пары (dy != 0 & adm_30 & val & day <= val_end &
+# фича конечна), БЕЗ фильтра rd > k (сигнал PIT <= D-1). Абстиненция: NaN /
+# день < 2 пар. O_*-стор не зависит от side (1 строка на (contract_id, day)).
+#
+# Нуль и гейт — verbatim P1-a (см. train_cross_rank.yaml): PRIMARY день-CI 95 %
+# excess = U' - U0(geo) LB > 0 (U0geo при x=0: 0.37736/0.62264); WFCV >= 4/5;
+# экономика закон F*((1+b_net)*p-1) >= 7.5 => U' >= 0.6589.
+#   PASS -> P2/P1-fill; PARTIAL -> ledger + P0-a (T-01); FAIL -> P0-a (T-01).
+#   FAIL коммитится (ADR-0024); направление НЕ переворачивается постфактум
+#   (смена знака = новый триал).
+cross_rank:
+  version: "P1B/T-20261207-04"
+  h_control: 30
+  k_sl: 1.0
+  k_tp: 1.65
+  signal_features: ["o_rr_25d"]
+  n_boot: 2000
+  boot_seed: 20261206
+  wfcv_folds: 5
+  wfcv_n_pass_min: 4
+  t_saw: 0.8421          # saw-channel T' (W0.5), PIT, pinned
+  b_net: 1.569043        # frozen b_net (control cell)
+  fill8: 17.62           # honest greedy fill @8 slots (dd_envelope)
+  goal_law: 7.5          # F * ((1+b_net)*p - 1) >= 7.5
+  val_end: "2025-09-26"  # PIT-assert: val использует day <= val_end
+
+  # --- входные пути (использует только CLI scripts/train_cross_rank.py);
+  # входы ТОЛЬКО pool + O_*-стор (1m-лейк и rd>k не читаются). --------------
+  pool: "data/processed/touch_grid/v1/RUN-20261205-touchgrid1/pool.parquet"
+  feature_store: "data/processed/features_v4/O/v1/o.parquet"
+  f4: "data/processed/features_v4/O/v1/o.parquet"   # fallback-поле routes
+  reports_root: "reports"
+  out_root: "data/processed/cross_rank/v1"

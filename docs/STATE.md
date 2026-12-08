@@ -14,7 +14,10 @@
   Sharpe/PBO) + **cross-sectional set-transformer** (loss = −Sharpe портфеля, heads rank/vol/abstention, MoE
   по режимам) + cost-aware портфель на измеренном спреде. Волны W0 (сплит+панель) → W1 (фабрика) → W2 (модель)
   → W3 (портфель/исполнение/DD) → W4 (один `test`). Пре-регистрация: TRIALS T-20261208-01..05.
-  **W0 ЗАКРЫТ (2026-12-08, `wip/xsec-alpha-factory`, тег `xsec-W0-done`, commit `…`):** дефект S0 исправлен —
+  **W0 ЗАКРЫТ (2026-12-08, `wip/xsec-alpha-factory`, тег `xsec-W0-done`, commit `04f87f4`; verification
+  **reduced-scope 2/2 [VER-20261208-002](verification/VER-20261208-002-W0-xsec-panel.md) ЗАКРЫТ 2/2 PASS**
+  — A1 байт-репро с нуля (sha `a04866cd…` == frozen, 0 различающихся ячеек, все числа 1-в-1) + A2
+  code-review (0 BLOCKER; **MED-1** унификация сплит-календаря build_split↔панель к S1 / LOW-1/2 — трекер)):** дефект S0 исправлен —
   `split.py::split_day_grid` (глобальная day-axis 70/15/15, `chrono_split`, purge **11**/embargo **5**, гейт
   `chronology_ok`; `build_split`/`_split_summary`/`qa_report` переведены на него, `val_ok`/`test_ok` — на
   day-долях); **frozen panel `data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet` — 583 260 строк /

@@ -1,0 +1,68 @@
+{
+  "run_id": "xsec-factory-SMOKE",
+  "artifact": "xsec_factory_grid",
+  "schema_version": "1.0",
+  "config": {
+    "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+    "lake": "data/raw/moex_shares/RUN-20261207-224128-ca68936",
+    "imoex": "data/raw/imoex/RUN-20261208-imoex-full/imoex_daily.parquet",
+    "smoke_days": 400,
+    "segments": [
+      "train"
+    ],
+    "costs": [
+      0.001
+    ]
+  },
+  "grid": {
+    "n_real": 2240,
+    "n_placebo": 2240,
+    "n_months": 21,
+    "n_years": 2,
+    "month_grid": [
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-07",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2022-12",
+      "2023-01",
+      "2023-02",
+      "2023-03",
+      "2023-04",
+      "2023-05",
+      "2023-06",
+      "2023-07",
+      "2023-08",
+      "2023-09"
+    ],
+    "year_grid": [
+      2022,
+      2023
+    ],
+    "gate": {},
+    "deflated": {},
+    "pbo": {},
+    "best": null,
+    "ci": {}
+  },
+  "sync": {
+    "sim_first": "2022-01-18",
+    "sim_last": "2023-09-12",
+    "sim_days": 400,
+    "active_days": 400,
+    "n_features": 90,
+    "n_secids": 494
+  },
+  "structure_ok": true,
+  "generated_utc": "2026-12-08T15:06:24.759971+00:00",
+  "git_sha": "fed7ee1",
+  "cells": "data\\reference\\xsec_factory\\xsec-factory-SMOKE/cells.json",
+  "placebo_cells": "data\\reference\\xsec_factory\\xsec-factory-SMOKE/cells.json"
+}

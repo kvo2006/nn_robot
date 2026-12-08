@@ -28,6 +28,16 @@
   байт-стабилен, gates.all_pass=true**. pytest **1527 passed** (было 1517; +10 новые split/xsec-тесты,
   батч 39 passed). Отчёт `reports/xsec-panel-RUN-20261208-xsec1.json`. **Следующий шаг — W1 (альфа-фабрика,
   2 240 ячеек, N_trials фиксируется в TRIALS до прогона).**
+- **W1/B2 (2026-12-08, `wip/xsec-alpha-factory`):** grid-движок
+  `src/nn_robot/data/xsec_grid.py` (wide `[n_day,n_secid]`, z/rank/tz/minr scores, regime-tone×0.5 weights,
+  quint/rw top+bottom 20%, radix-gate ≥40, conditions train-only, monthly 0-fill stats, dayblock CI B=2000
+  seed 20261208, gate: real≥1 ∧ placebo 0 ∧ sr>sr_star(2240) ∧ psr≥0.95 ∧ ≥6/10 годов, дефлейтинг встроен,
+  smoke-пропуск gate/PBO) + CLI `scripts/xsec_factory.py` (B1-фичи → wide + `fwd_ret_*` из frozen-panel,
+  frozen-артефакты + `payload_sha256`, `--reuse`→exit 1, PBO report-only subsample ≤512) + 16 тестов.
+  **pytest 34 passed exit 0** (B1 не тронут). **Smoke ×2 (`--smoke-days 400`, CPU ~51 с): окно
+  2022-01-18…2023-09-12, 2240×2240, structure_ok=True, payload sha `0669653e8b…` байт-идентичен (2 data-root),
+  exit 0.** Исправлено до smoke: fwd из panel (B1 не эмитит), `gate["pass"]`-guards в smoke-mode, primary-cost
+  в `gate_verdict`. test не читался; канонический full-run — по решению оркестратора (train-окно 400 дн, CI уже встроен).
 - **Замеры 2026-12-08, ПОСЛЕ рекчекa (`scripts/probe_xsec_panel.py` → `reports/probe-xsec-panel.json`), train-only:**
   панель **583 262 строки / 496 имён / 2 749 дней** (2016-01-04…2026-12-07), но **торгуемая вселенная —
   40–80 ликвидных имён в дне** (среднее 48.8, медиана 41; дней с ≥ 40 имён — **1475/2749 = 53.7 %**; по годам

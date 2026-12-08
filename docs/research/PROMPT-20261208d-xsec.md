@@ -1,5 +1,53 @@
 # PROMPT-20261208d «xsec-alpha-factory» — короткий промпт исполнителю (копировать целиком)
 
+## КОРОТКАЯ ВЕРСИЯ (copy-paste)
+
+```text
+Роль: исполнитель цикла «xsec-alpha-factory», d:\Projects\nn_robot, ветка wip/xsec-alpha-factory.
+Читай: docs/STATE.md → docs/NEXT.md → docs/research/PLAN-20261208d-xsec-alpha-factory.md.
+Продолжай с «следующего шага», не пере-планируй и не обсуждай достижимость.
+
+Цель (не менять): 9 %/квартал ДО налогов и платы за тариф (net после комиссий/слиппеджа), DD ≥ −3 %/мес,
+депозит 250 000 ₽, сплит 70/15/15, test — один раз. Закон: F·EV ≥ 7.5.
+Закон цели: 3 %/мес ∧ DD p5 ≥ −3 % ⇒ σ ≤ 3.65 %/мес ⇒ net-Sharpe ≥ 0.822/мес; плечо не помогает — только Sharpe.
+Измерено 2026-12-08 (не перепроверять): лучший из 18 наивных сигналов mom_5 +0.194 %/мес (t 1.88 < порога 2.9
+для 18 триалов); плацебо −0.108 %/мес = чистые издержки; торгуемая вселенная 40–80 ликвидных имён/день;
+разрыв до цели 4.2×. Закрыто числами: дневные PIT-направления на фьючерсах, 576 геометрий, IV/скью/RN,
+1m Q_*/M_*, сигнатуры пути, события индексов IMOEX/RTSI (7 включений t 0.73) — не повторять.
+
+СЕЙЧАС W0 (блокирующая): build_split в src/nn_robot/data/ingest_shares.py:936-940 делит 70/15/15 ВНУТРИ
+каждого имени ⇒ 413/415 test-дней и 98.9 % test-строк делят день с train. Переписать на глобальную
+хронологию через data/split.py::chrono_split + purge_embargo (purge 11 / embargo 5), добавить гейт
+chronology_ok (overlap=0, block_changes≤2) и тест-регрессию; собрать frozen panel.parquet (OHLC/VALUE/
+VOLUME/NUMTRADES/WAPRICE + forward h∈{1,3,5,10,21} + bad_event/age_days/liquid20).
+done_when: overlap test∩train = 0 ∧ rows ≥ 550 000 ∧ coverage ≥ 0.95 (h ≤ 10) ∧ sha стабилен.
+
+Далее по порядку (гейты пре-регистрированы, TRIALS T-20261208-01..05):
+W1 фабрика: 2240 ячеек (+плацебо), вселенная ≥40 ликвидных имён/день, квинтили top/bottom 20 %, warmup 120 дн,
+транши по активным дням, метрика = денежный путь (net %/мес, day-block CI B=2000, per-year, DD p5, deflated
+Sharpe, PBO). Гейт: ≥1 ячейка net-Sharpe ≥ 0.35 ∧ CI LB > 0 после дефляции ∧ ≥6/10 лет «+» ∧ плацебо не проходит.
+W2 модель: GBDT-ranker + cross-sectional set-transformer (внимание между бумагами дня, loss = −Sharpe портфеля,
+heads rank/vol/abstention, MoE по 4 режимам, purged WFCV 8 фолдов). Гейт: OOF net-Sharpe ≥ 0.55, Δ к W1 ≥ +0.15.
+W3 портфель: sector/beta-нейтральность, измеренный спред Corwin–Schultz вместо 0.10 %, regime-abstention,
+dd_envelope. Гейт: val net ≥ +1.5 %/мес ∧ DD p5 ≥ −3 % ∧ стресс ×1.5 > 0 ∧ PBO ≤ 0.5.
+W4 приёмка: один test. Гейт: net ≥ 3.0 %/мес ∧ DD p5 ≥ −3 % ∧ n ≥ 100 ∧ CI LB > 0.
+
+Запреты: test не читать до W4; цель/риск/сплит/purge не менять; frozen не перезаписывать; никаких пост-хок
+«лучшего варианта»; ≤2 субагента; автор не проверяет себя; один GPU-джоб через scripts\run.ps1; секреты только
+из .env; ничего вне d:\Projects\nn_robot; живая торговля — после G7+G8.
+
+Git/непрерывность: коммит = волна (код+конфиги+тесты+reports+EXP/MDL/TRIALS+STATE+journal+строка леджера) →
+push origin wip/xsec-alpha-factory → тег xsec-W<n>-done; провал коммитится так же. После волны — строка в
+NEXT.md (волна | шаг | done_when | repro_cmd | sha). Контекст кончается → git status → NEXT+STATE+journal →
+commit → push → только потом стоп; новая сессия продолжает со «следующего шага» по NEXT.md.
+
+Ответ: таблица волна → n / net %/мес (CI) / Sharpe / DD p5 / %кв / вердикт; что запушено (ветка, SHA, тег);
+строка леджера; обновлённый NEXT.md; следующий шаг. Только команды, вывод, file:line, числа.
+```
+
+## Полная версия
+
+
 > Полный план — [PLAN-20261208d-xsec-alpha-factory](PLAN-20261208d-xsec-alpha-factory.md). Правила — `docs/RULES.md`,
 > `AGENTS.md`. Возобновление — `docs/STATE.md` → `docs/NEXT.md`. Ты **продолжаешь**, а не пере-планируешь.
 

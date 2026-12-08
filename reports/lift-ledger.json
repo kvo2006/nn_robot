@@ -384,5 +384,21 @@
     "f": 0.935,
     "rate": 29.1,
     "state": "FAIL (conforming amendment-1 model: 21 params family-dummies + fixed tau; T'@13% 0.7289 < 0.87, LB 0.6727 < 0.80, WFCV 0/5, null p 0.6336 > 0.05, Brier skill -0.0092 < 0; beta_width sign -0.379 vs pre-reg >=0 recorded (never re-defined on val); anti-selects vs always-T 0.7365/random 0.7359; revert static saw anchor T'=0.8421; test not read)"
+  },
+  {
+    "wave": "S0-data",
+    "channel": "TQBR 1m coverage — free-ISS availability gate (s0, TRIALS T-20261207-12); names with >=0.95 of trading days >=50 bars/2019-2026",
+    "seg": "2019-2026",
+    "base": 142.0,
+    "lift": 0.71,
+    "ci": "[n/a]",
+    "null_p": null,
+    "wfcv": "data",
+    "by_year": "day thick-rate 2019 0.435..2026 0.700; 2023-2026 window 162/300",
+    "ev": null,
+    "ev_ci": null,
+    "f": 1.0,
+    "rate": null,
+    "state": "DATA-BLOCKED: names_1m_coverage 142/300 < 200 (gate min); 4/5 bits PASS (board TQBR, VALUE>0 1.0, 0 unexplained/1136, split 0.706/0.1466/0.1474 sha 2ca591b9 reused); free-ISS TQBR 1m scarcity proven by live probe (lake==ISS bar-by-bar, 0 fetch-gap) and bounded-selection argument; not a code/selection bug; S1/S2 gated pending owner decision (EXP-20261208-001 S3a; A=retarget <=142 ADR/B=2023-2026 window still FAIL/C=paid 1m); test not read"
   }
 ]

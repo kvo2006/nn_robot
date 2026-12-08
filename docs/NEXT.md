@@ -8,9 +8,9 @@
 
 **Промпт исполнителю: [PROMPT-20261208e-ic-first](research/PROMPT-20261208e-ic-first.md)** (копируется целиком, ~125 строк).
 Объект — **net-Sharpe после издержек**; цель = `Σ IR² ≥ 0.676` (≈ 5–6 компонент по 0.3). Измеренная база на frozen panel:
-`lowturn` (rank-IC train +0.0241 t3.86 / val +0.0341 t4.23; монотонность +0.333/+0.527; оборот 0.312/день;
-**net-Sharpe 0.116/0.133** при cost 7 бп); `lowrange`/`lowvol` — downside-beta (не нейтральная альфа); `mom_1` — сигнала нет.
-Волны: **S0** судья-квадруплет (эталон воспроизвести) → **S2a** оборот ≤0.10/день при net≥0.25 → **S2b** ≥6 компонент
+`lowturn` (rank-IC train +0.0241 t3.86 / val +0.0341 t4.23; монотонность +0.333/+0.527; оборот 0.3159/0.3055;
+**net-Sharpe 0.110/0.144** при cost 7 бп); `lowrange`/`lowvol` — downside-beta (не нейтральная альфа); `mom_1` — сигнала нет.
+Волны: **S0 ✓** судья-квадруплет (PASS, ниже) → **S2a** оборот ≤0.10/день при net≥0.25 → **S2b** ≥6 компонент
 (div-yield, базис, IV-склон, 1m-поток, ставка, календарь) → **S3** портфель (OOF ≥0.70) → **S4** GPU (Δ≥+0.15) →
 **S5** один `test` (net ≥3.0 %/мес, DD p5 ≥ −3 %). `test` не читается до S5.
 
@@ -34,9 +34,8 @@
 четырёх. **Запрет** цензуры |r|>25 %→NaN (bad_event — флаг, сплиты через corporate actions) и отбора по
 одному rank-IC/pooled-децилям.
 
-**База `lowturn` (единственный выживший кандидат):** rank-IC **.0263/.0342**, монотонность **+.24/+.54**,
-спред **+2.0/+9.5 bps/день**, без переворота по направлению рынка, beta-нейтраль; **Sharpe 0.16 train /
-0.35–0.47 val, 7/7 лет**. Дефицит: 1 компонента ≈ 0.35 (IR²) ⇒ нужно ещё **4–5 ортогональных (|corr|≤0.3)**.
+**База `lowturn` (единственный выживший кандидат; канон `reports/xsec-s0-baseline.json`):** rank-IC **+0.0241/+0.0341** (t 3.86/4.23), монотонность **+0.333/+0.527**,
+gross **3.25/3.38 bps/день**, без переворота по направлению рынка (down/up +8.13/−1.37 / +3.83/+2.79), **net-Sharpe 0.110 train / 0.144 val, знак IC в каждом году >0**. Дефицит: 1 компонента ≈ 0.35 (IR²) ⇒ нужно ещё **4–5 ортогональных (|corr|≤0.3)**.
 
 **Стадии (гейты числовые, пре-рег TRIALS T-20261208-06..11):**
 ```
@@ -51,6 +50,22 @@ S5 | приёмка: один test | done_when: net>=3.0 %/мес ∧ DD p5>=-3 
 **W0 (данные+сплит) — закрыт ранее (`xsec-W0-done`):** frozen panel `data/reference/xsec_panel/
 RUN-20261208-xsec1/panel.parquet` — 583 260 строк / 494 имён / 2 749 дней, sha `a04866cda044…`, chronology_ok,
 fwd-coverage h≤10 ≥0.95, day-доли 0.1499/0.1499. **Это вход S0.**
+
+**S0 (судья-квадруплет) — ЗАКРЫТ PASS (`s0-done`, 2026-12-09):** канон = `scripts/xsec_eval_baseline.py` →
+`reports/xsec-s0-baseline.json` (рецепт владельца, `2b20b5b`). Production-судья
+`src/nn_robot/data/xsec_eval.py` + `scripts/xsec_eval.py` + `configs/xsec_eval.yaml` +
+`tests/test_xsec_eval.py` (10 тестов: IC==spearmanr 1e-12, numpy-маска vs `df&series`, mono по-дням≠pooled,
+excluded в обороте, P&L только `close.pct_change().shift(-1)`) — **diff к канону на всех трёх жёстких
+метриках = 0.0 (train+val), месячные серии 45/20 мес 1-в-1, детерминизм байт-в-байт**. Отчёт
+`reports/xsec-eval-RUN-20261208-221547-2b20b5b.{json,md}`, verdict **PASS** (baseline_ok ∧ anti_test);
+test не читался (audit-бит `n_test_days_read_but_never_used=412`). Анти-контроль `lowrange` даёт train
+mono **−0.782**, flip down/up **+14.28/−27.9** → прибор исправен. Проверка 2 критика (blinded, ≤2): +
+CRITIC-A (независимый репро byte-identical + code-review PIT/no-lookahead, 12 конвенций канона корректны) +
+CRITIC-B (red-team/leakage: 2-D маски, excluded в обороте, net=gross−cost·turn, test-не-читается на границах
+траншей) — оба PASS; 2 LOW исправлены (audit-бит `n_test_days…`, `train_end` 2023-09-12 информативно).
+TRIALS T-20261208-06 → выполнено (PASS); EXP-20261208-003; полный pytest **1574 passed exit 0**.
+**ВОЛНА S0 / ВЕРДИКТ PASS / СЛЕДУЮЩИЙ ШАГ: S2a (ранговый буфер 0.25–0.75, EWMA 3–5d, hold 10–15;
+done_when оборот ≤0.10/день ∧ netSh ≥0.25 в обоих сегментах; иначе ceiling-отчёт → S2b) / COMMIT: <sha после S0>**
 
 **W1 (фабрика 2240 ячеек) — закрыт честным FAIL (история, `xsec-W1-done`):** max_sharpe 0.260 < 0.35,
 deflated LB −0.0145 %/мес, PBO 0.625; метод «поиск ячейки net-Sharpe ≥ 0.35» **заменён** на IC-first

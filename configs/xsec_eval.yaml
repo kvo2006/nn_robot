@@ -1,0 +1,36 @@
+# S0 judge (измерительный прибор) — quadrupel для компонент IC-first (PLAN-20261208e S0).
+# Рецепт = канон: scripts/xsec_eval_baseline.py (12 конвенций) -> reports/xsec-s0-baseline.json.
+# Этот конфиг задаёт ДЕФОЛТЫ CLI: судья воспроизводит эталон в допусках
+#   |ΔIC|<=0.0005, |ΔSharpe|<=0.005, |Δturn|<=0.002 (PROMPT §S0, жёстко — рецепт идентичен).
+# test НЕ читается (hard mask): evaluate_signal выдаёт только ключи train/val;
+#   n_test_days_read_but_never_used пишется в отчёт как audit-бит.
+
+xsec_eval:
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"  # frozen, только чтение
+  baseline_report: "reports/xsec-s0-baseline.json"                     # каноническая таблица
+  hold: 5                 # транши rolling(H) по активным дням
+  cost_one_way: 0.0007    # 7 бп за сторону (5 комиссия + 1-3 полспреда, Roll по 1m)
+  train_end: "2023-09-12" # ИНФОРМАЦИОННО: реальный последний train-день панели 2023-09-12;
+                          # срез сегментов — по колонке `segment` (train <= train_end, не используется)
+
+  # --- вселенная и статистики ------------------------------------------------
+  min_names_per_day: 40   # активный день: el.sum(axis=1) >= 40
+  min_names_for_stat: 20  # IC/дециль держат день при >= 20 имён
+  side_frac: 0.20         # книга: long rank>0.8, short rank<=0.2, ноги 0.5/0.5
+
+  # --- низкочастотные сигналы ------------------------------------------------
+  value_window: 20        # lowturn: rolling(20, min_periods=12) по каждому secid
+  value_min_periods: 12
+  range_window: 21        # lowrange (анти-тест): rolling(21, min_periods=15)
+  range_min_periods: 15
+
+  # --- сигналы, которые гоняет судья -----------------------------------------
+  signals:
+    - lowturn    # база цикла (приёмка в допусках)
+    - lowrange   # анти-тест «ставка на падение рынка» (обязан показать flip)
+
+  # --- допуски к канону (жёсткие по трём {rank_ic, net_sharpe_mo, turnover_day}) ---
+  tolerance:
+    rank_ic: 0.0005
+    net_sharpe_mo: 0.005
+    turnover_day: 0.002

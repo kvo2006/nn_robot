@@ -65,7 +65,7 @@ CRITIC-B (red-team/leakage: 2-D маски, excluded в обороте, net=gros
 траншей) — оба PASS; 2 LOW исправлены (audit-бит `n_test_days…`, `train_end` 2023-09-12 информативно).
 TRIALS T-20261208-06 → выполнено (PASS); EXP-20261208-003; полный pytest **1574 passed exit 0**.
 **ВОЛНА S0 / ВЕРДИКТ PASS / СЛЕДУЮЩИЙ ШАГ: S2a (ранговый буфер 0.25–0.75, EWMA 3–5d, hold 10–15;
-done_when оборот ≤0.10/день ∧ netSh ≥0.25 в обоих сегментах; иначе ceiling-отчёт → S2b) / COMMIT: <sha после S0>**
+done_when оборот ≤0.10/день ∧ netSh ≥0.25 в обоих сегментах; иначе ceiling-отчёт → S2b) / COMMIT: `85275ca`**
 
 **W1 (фабрика 2240 ячеек) — закрыт честным FAIL (история, `xsec-W1-done`):** max_sharpe 0.260 < 0.35,
 deflated LB −0.0145 %/мес, PBO 0.625; метод «поиск ячейки net-Sharpe ≥ 0.35» **заменён** на IC-first

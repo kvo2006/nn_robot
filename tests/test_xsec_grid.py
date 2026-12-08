@@ -19,10 +19,10 @@ from nn_robot.data.xsec_factory import (AUX_COLUMNS, FEATURE_NAMES,
                                         build_all_features, load_imoex_close)
 from nn_robot.data.xsec_grid import (CONDITIONS, DEFAULT_COSTS, FAMILIES_GRID,
                                      HS, N_TRIALS, TRANSFORMS, WEIGHTS,
-                                     GridData, cell_series, cell_stats,
-                                     condition_masks, gate_verdict,
-                                     make_scores, make_weights, radix_gate,
-                                     run_grid, smooth_tranches)
+                                     GridData, _run_pbo, cell_series, cell_stats,
+                                     condition_masks, eligible_wide,
+                                     gate_verdict, make_scores, make_weights,
+                                     radix_gate, run_grid, smooth_tranches)
 
 REGIME_SCALARS = {"imoex_ret5", "imoex_ret21", "imoex_sig20", "xsec_disp",
                   "breadth", "imoex_turnover"}
@@ -123,8 +123,7 @@ def _gdata_from_features(feats: pd.DataFrame, panel: pd.DataFrame) -> GridData:
     features = {n: _wide_frame(feats, n).reindex(index=days, columns=secids)
                 .to_numpy(dtype="float64")
                 for n in FEATURE_NAMES}
-    eligible = _wide_frame(feats, "eligible").reindex(
-        index=days, columns=secids).to_numpy(dtype="bool")
+    eligible = eligible_wide(feats, days, secids)
     fwd = {}
     for h in HS:
         col = f"fwd_ret_{h}"
@@ -338,6 +337,20 @@ def test_pbo_30x16():
     assert pbo["S"] == 30
 
 
+def test_pbo_cells_x_months_orientation():
+    # _run_pbo must feed pboc_cscv S x T = cells x months (regression: the old
+    # call passed sub.T -> "names (512) must match n strategies (93)", so the
+    # report PBO was never computed on the 2240-cell grid).
+    rng = np.random.default_rng(5)
+    M = rng.normal(0, 0.02, (512, 93))          # 512 cells x 93 train months
+    pbo = _run_pbo(M)
+    assert "error" not in pbo
+    assert pbo["S"] == 512
+    assert pbo["T"] == 93
+    assert 0.0 <= float(pbo["PBO_le_0.5"]) <= 1.0
+    assert "deflated_pbo" in pbo
+
+
 # ---------------------------------------------------------------------------
 # 7. gate verdicts
 # ---------------------------------------------------------------------------
@@ -380,7 +393,26 @@ def test_gate_rejects_insufficient_years():
     v = gate_verdict(real, [], n_trials=N_TRIALS, n_months=36)
     assert v["gate"]["n_pass_real"] == 0
     assert v["gate"]["pass"] is False
-    assert v["best"] is None
+    # best-under-deflation is reported over ALL real cells, independent of the
+    # gate (TRIALS.md:1294-1295: val = report-only of the single selected best;
+    # regression: on a FAIL grid best used to be None / -inf).
+    assert v["best"] is not None
+    assert v["best"]["sharpe_mo"] == 1.0
+
+
+def test_best_selected_over_all_cells_not_only_passing():
+    # cell b has higher Sharpe (-> higher deflated LB) but fails the years bit:
+    # the grid's best-under-deflation must still be b (all cells), while the
+    # gate only counts cells that pass every bit.
+    a = _filled_cell(sharpe=1.0, years_positive=3)   # fails years
+    b = _filled_cell(sharpe=1.5, years_positive=4, mean_pct=2.0)  # fails years
+    v = gate_verdict([a, b], [], n_trials=N_TRIALS, n_months=36)
+    assert v["gate"]["n_pass_real"] == 0
+    assert v["gate"]["pass"] is False
+    assert v["best"]["sharpe_mo"] == 1.5
+    assert v["best"]["index"] == 1
+    assert v["deflated"]["max_deflated_lb_pct"] == pytest.approx(
+        v["best"]["deflated_lb_pct"], abs=1e-9)
 
 
 # ---------------------------------------------------------------------------
@@ -423,7 +455,38 @@ def test_endtoend_b1_to_grid(synthetic):
 
 
 # ---------------------------------------------------------------------------
-# 10. score transform bounds
+# 11. eligible missing (day, secid) is False (regression: NaN -> True through
+#     to_numpy(dtype="bool") ballooned the universe to ~330 names/day)
+# ---------------------------------------------------------------------------
+def test_eligible_missing_day_secid_is_false():
+    days = pd.bdate_range("2024-01-01", periods=6)
+    secids = np.asarray(["S1", "S2", "S3"], dtype=object)
+    rows, ser = [], 0
+    for d in days:
+        for s in secids:
+            ser += 1
+            if d == days[-1] and s == "S3":   # this (day, secid) is absent
+                continue
+            rows.append({"day": d, "secid": s,
+                         "eligible": (np.nan if ser <= 2 else True)})
+    feats = pd.DataFrame(rows)
+    out = eligible_wide(feats, days, secids)
+    assert out.dtype == bool
+    assert out.shape == (len(days), len(secids))
+    # absent combo -> False (not NaN -> True)
+    assert not out[-1, 2]
+    # rows whose flags were NaN -> False
+    assert not out[0, 0]
+    assert not out[0, 1]
+    # genuinely eligible rows -> True (S3 opened the day-0 set of 3)
+    assert out[0, 2]
+    assert out[1, 0]
+    # a day with far fewer than MIN_ELIGIBLE names is simply not active
+    assert not radix_gate(out).any()
+
+
+# ---------------------------------------------------------------------------
+# 12. score transform bounds
 # ---------------------------------------------------------------------------
 def test_make_scores_rank_bounds_and_z_clip():
     gd = _mini_gdata(n_day=60, n_test=0, n_sec=6)

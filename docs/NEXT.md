@@ -22,7 +22,19 @@
 `a04866cda044…` == manifest, `--reuse` байт-стабилен, **все W0-гейты PASS**: overlap 0, chronology_ok=true,
 rows≥550k, fwd-coverage h≤10 ≥0.95, val/test day-доли 0.1499 ≤0.15). Халт-плейсхолдеры 2022-02-28…03-23
 исключены из split-календаря (`_ohlc_valid`); `build_split`/`_split_summary` заморожены (не перезаписывались).
-test не читался. Отчёт `reports/xsec-panel-RUN-20261208-xsec1.json`. **Следующий шаг — W1 (альфа-фабрика, 2 240 ячеек).**
+test не читался. Отчёт `reports/xsec-panel-RUN-20261208-xsec1.json`.
+
+**W1 «альфа-фабрика» — ЗАКРЫТ честным FAIL (2026-12-08, канон `xsec-factory-W1CANON2`, VER-20261208-003 2/2):
+гейт не достигнут.** Из 2240 реальных ячеек (и 2240 плацебо) ни одна не даёт net-Sharpe ≥ 0.35 с
+положительным дефляционным LB: **max_sharpe 0.260 < 0.35**, n_ge_sr_star 0 (sr_star 0.3626), deflated 95% LB
+**−0.0145 %/мес**, PBO 0.625 > 0.3 (report); best-по-дефляции index 1844 `risk/tz/h10/quint/reg3`
+(train +0.0131 %/мес, годы «+» 2/8; **val +0.033 %/мес, день-CI [−0.463, +0.602] ∋ 0** — report-only).
+Байт-детерминизм: payload_sha256 `d3c32087c196…` байт-идентичен на репро. Инцидент вселенной зафиксирован
+честно (старый канон `W1CANON` — сломанная маска 331.9 имён/день, max_sharpe 0.249 — superseded, не
+перезаписан). **Ветка §4.1 плана: дневные+1m-агрегаты исчерпаны ⇒ forward-микроструктура (ADR-0022,
+стакан/лента, собирается) и/или платные исторические данные (MOEX OrderLog/1m, пакет B 4 500 ₽/мес —
+решение владельца); W2 (T-03) не финансируется до решения.** EXP-20261208-002, TRIALS T-20261208-02 →
+выполнено (FAIL), леджедр `W1-xsec` FAIL. test не читался.
 
 **Измерено 2026-12-08 (после рекчекa — 3 бага пробника исправлены; `scripts/probe_xsec_panel.py` → `reports/probe-xsec-panel.json`):**
 панель **583 262 строк / 496 имён / 2 749 дней**, но **торгуемая вселенная 40–80 ликвидных имён в дне**
@@ -35,7 +47,7 @@ block_changes 1532); разрыв до цели — **4.2×**.
 
 ```
 W0 | (DONE 2026-12-08, sha `a04866cd…`): глобальный хронологический сплит (split_day_grid, purge 11/emb 5) + frozen panel.parquet | done_when met: overlap test∩train=0 ∧ chronology_ok=true ∧ rows=583260>=550000 ∧ coverage>={0.9948,0.9894,0.9843,0.9721}@h{1,3,5,10}>=0.95 ∧ sha стабилен (--reuse) | repro: .\scripts\run.ps1 scripts\build_xsec_panel.py --lake data\raw\moex_shares\RUN-20261207-224128-ca68936 --run-id RUN-20261208-xsec1 --reuse | sha: a04866cd
-W1 | альфа-фабрика N_trials=2240 + плацебо + deflated Sharpe/PBO | done_when: >=1 ячейка net-Sharpe>=0.35 ∧ CI LB>0 ∧ >=6/10 лет + | sha: (после коммита)
+W1 | альфа-фабрика N_trials=2240 + плацебо + deflated Sharpe/PBO | (DONE 2026-12-08, FAIL) done_when НЕ met: max_sharpe 0.260<0.35 ∧ n_ge_sr_star 0 ∧ deflated LB −0.0145 ∧ PBO 0.625; best 1844 risk/tz/h10/quint/reg3 (train +0.0131 %/mo; val +0.033 %/mo CI ∋ 0) | repro: .\scripts\run.ps1 .tmp\val_report_best_cell.py; канон: .\scripts\run.ps1 scripts\xsec_factory.py --run-id xsec-factory-W1CANON2 --segments train --costs "0.0010,0.0007" | payload_sha d3c32087
 W2 | cross-sectional set-transformer (loss = -Sharpe портфеля) + GBDT-ranker ансамбль | done_when: OOF net-Sharpe>=0.55, Δ к W1>=+0.15 | sha: (после коммита)
 W3 | cost-aware портфель + измеренный спред (Corwin-Schultz) + regime-abstention + dd_envelope | done_when: val net>=+1.5 %/мес ∧ DD p5>=-3 % ∧ stress x1.5>0 | sha: (после коммита)
 W4 | приёмка: один test | done_when: net>=3.0 %/мес ∧ DD p5>=-3 % ∧ n>=100 ∧ CI LB>0 ∧ PBO<=0.5 | sha: (после коммита)

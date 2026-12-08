@@ -43,7 +43,8 @@ Cell semantics (binding, TRIALS.md:1253-1299 / W1 docstring):
   deflated LB > 0 (``sharpe_mo > sr_star``) and ``psr >= 0.95`` and >= 6 of the
   last min(10, n_years) calendar years are positive; the same filter applied to
   the placebo cells must select none.  ``val`` is reported only for the single
-  best (highest deflated LB) passing cell; ``test`` is never read.
+  best (highest deflated LB) real cell (independent of the gate); ``test`` is
+  never read.
 """
 
 from __future__ import annotations
@@ -194,6 +195,28 @@ def _nanmin_stack(members: Sequence[np.ndarray]) -> np.ndarray:
     with np.errstate(invalid="ignore"), warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         return np.nanmin(np.stack(members, axis=0), axis=0)
+
+
+def eligible_wide(frame: pd.DataFrame, day: pd.DatetimeIndex,
+                  secid: np.ndarray) -> np.ndarray:
+    """Wide ``[n_day, n_secid]`` *bool* eligible from the long B1 frame.
+
+    A ``(day, secid)`` combo absent from the long frame is **not** eligible
+    (False) -- this is the binding universe semantics (TRIALS.md:1258-1259:
+    VALUE20 >= 50 M RUB and age >= 120 d and liquid20; missing means the name
+    is not in the tradable panel that day).  Regression: ``to_numpy(dtype="bool")``
+    casts NaN -> True, which silently ballooned the universe to ~330 names/day
+    (all 2 749 days "active") on the frozen panel instead of ~50 names/day /
+    800 of 1 925 train days -- fixed 2026-12-08 (incident, W1-canon superseded).
+    """
+    pivot = (pd.DataFrame({"day": frame["day"].values,
+                           "secid": frame["secid"].values,
+                           "v": frame["eligible"].to_numpy(dtype="float64")})
+             .pivot(index="day", columns="secid", values="v")
+             .sort_index().sort_index(axis=1)
+             .reindex(index=day, columns=secid))
+    filled = np.nan_to_num(pivot.to_numpy(dtype="float64"), nan=0.0)
+    return filled.astype(bool)
 
 
 # ---------------------------------------------------------------------------
@@ -655,7 +678,11 @@ def _run_pbo(real_mat: np.ndarray, *,
         names = [str(i) for i in range(n_cells)]
     sub = np.nan_to_num(sub, nan=0.0)
     try:
-        return pboc_cscv(sub.T, n_splits_cv=n_splits_cv, n_trials=n_trials,
+        # pboc_cscv expects S x T (strategies x folds): here cells x months.
+        # (orientation bug: passing sub.T made T = #cells and names mismatched
+        #  -> "names (512) must match n strategies (93)", PBO never computed;
+        #  fixed 2026-12-08)
+        return pboc_cscv(sub, n_splits_cv=n_splits_cv, n_trials=n_trials,
                          seed=seed, names=names)
     except ValueError as exc:  # pragmatic fallback (never silently pass)
         return {"error": str(exc), "reason": "not-computed"}
@@ -714,13 +741,20 @@ def gate_verdict(cells: Sequence[dict[str, Any]],
         "pass": bool(len(real_pass) >= 1 and len(pla_pass) == 0),
     }
 
+    # best-under-deflation is reported over **all** real cells
+    # (TRIALS.md:1294-1295: val = report-only of the single selected best),
+    # independently of the gate: with 0 passing cells the val anchor is still
+    # the grid's best cell (regression: best was -inf/None on a FAIL grid).
     best: dict[str, Any] | None = None
     best_lb = -np.inf
-    for i in real_pass:
-        c = cells[i]
-        stats = c["costs"][primary]
+    for i, c in enumerate(cells):
+        stats = c["costs"].get(primary)
+        if not stats or stats.get("sharpe_mo") is None:
+            continue                      # no finite Sharpe -> no deflation
         mean = float(stats["mean_mo_pct"]) / 100.0
         sd_pct = float(stats["sd_mo_pct"]) / 100.0
+        if not (np.isfinite(sd_pct) and sd_pct > 0.0):
+            continue
         defl_lb = mean - sr_star * sd_pct
         if defl_lb > best_lb:
             best_lb = defl_lb
@@ -743,7 +777,8 @@ def gate_verdict(cells: Sequence[dict[str, Any]],
             "n_trials": n_trials, "n_months": n_months,
             "sr_star_common": float(sr_star), "sigma_sharpe": float(sigma_sr),
             "max_sharpe": round(float(np.max(sr_all)), 6),
-            "max_deflated_lb_pct": round(float(best_lb), 6),
+            "max_deflated_lb_pct": (round(100.0 * best_lb, 6)
+                                    if best is not None else None),
             "n_ge_sr_star": int(sum(1 for s in sr_all if s > sr_star)),
         }
     pbo = (_run_pbo(real_mat) if (real_mat is not None and run_pbo) else {})

@@ -34,7 +34,7 @@ from nn_robot.data.xsec_factory import (AUX_COLUMNS, FEATURE_NAMES,
                                         load_panel)
 from nn_robot.data.xsec_grid import (CONDITIONS, DEFAULT_COSTS, FAMILIES_GRID,
                                      HS, TRANSFORMS, WEIGHTS, GridData,
-                                     run_grid)
+                                     eligible_wide, run_grid)
 
 SCHEMA_VERSION = "1.0"
 DEFAULT_PANEL = "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"
@@ -71,8 +71,7 @@ def build_gdata(panel: pd.DataFrame, lake: Path, imoex: pd.DataFrame,
     for name in FEATURE_NAMES:
         features[name] = _wide_frame(feats, name).reindex(
             index=days, columns=secids).to_numpy(dtype="float64")
-    eligible = _wide_frame(feats, "eligible").reindex(
-        index=days, columns=secids).to_numpy(dtype="bool")
+    eligible = eligible_wide(feats, days, secids)
 
     # forward returns are never emitted by B1 (target hygiene) -- they come
     # from the frozen panel itself, aligned to the same (day, secid) grid.

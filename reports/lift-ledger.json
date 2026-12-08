@@ -400,5 +400,21 @@
     "f": 1.0,
     "rate": null,
     "state": "DATA-BLOCKED: names_1m_coverage 142/300 < 200 (gate min); 4/5 bits PASS (board TQBR, VALUE>0 1.0, 0 unexplained/1136, split 0.706/0.1466/0.1474 sha 2ca591b9 reused); free-ISS TQBR 1m scarcity proven by live probe (lake==ISS bar-by-bar, 0 fetch-gap) and bounded-selection argument; not a code/selection bug; S1/S2 gated pending owner decision (EXP-20261208-001 S3a; A=retarget <=142 ADR/B=2023-2026 window still FAIL/C=paid 1m); test not read"
+  },
+  {
+    "wave": "W1-xsec",
+    "channel": "xsec alpha-factory 2240 cells (8 fam x 4 transform x 5 h x 2 weight x 7 cond; net %/mo @ cost 0.0010/0.0007; deflated Sharpe+PBO; ++2240 placebo shared-rank rng20261208)",
+    "seg": "train",
+    "base": null,
+    "lift": null,
+    "ci": "day-CI best cell [train -0.048, +2.97]e-2 %/mo; val [-0.463, +0.602]",
+    "null_p": "placebo 0/2240 pass same filter",
+    "wfcv": "-",
+    "by_year": "best cell 2/8 years pos (2020, 2021)",
+    "ev": 0.0131,
+    "ev_ci": "val CI contains 0",
+    "f": null,
+    "rate": null,
+    "state": "FAIL (canon xsec-factory-W1CANON2, active 800/1925 train days): max_sharpe 0.260 < 0.35; n_ge_sr_star 0 (sr_star 0.3626); deflated 95% LB -0.0145 %/mo; PBO_le_0.5 0.625 > 0.3 (report); best=index 1844 risk/tz/h10/quint/reg3 net +0.0131 %/mo, sharpe 0.172, t 1.66; val +0.033 %/mo sharpe 0.028 CI contains 0 (report-only) -> daily+1m cross-section aggregates exhausted -> PLAN 4.1: forward-ms ADR-0022 + paid data (owner); W2 (T-03) not funded until decision; test not read; superseded W1CANON (broken universe 331.9 names/day, bug-1 NaN-eligible) kept as history; sha panel a04866cd frozen)"
   }
 ]

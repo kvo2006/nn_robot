@@ -15,6 +15,23 @@ val_day_min 2023-09-13, overlap test∩val∩train **0**, block_changes **2**). 
 Дефект S0 исправлен (глобальная хронология вместо per-secid 70/15/15; test-строки больше не делят день с
 train). test не читался; цель/риск/сплит/purge не менялись; frozen-сторы S0/labels/F2–F5 не тронуты.
 
+## 0а. W1 — xsec alpha-factory (PLAN-20261208d, канон `xsec-factory-W1CANON2`, 2026-12-08)
+
+- Сетка **2240 real + 2240 placebo** (8 семейств × 4 преобразования × h{1,3,5,10,21} × 2 веса × 7 условий),
+  train-only селекция (sim 2016-01-04…2023-09-12, **active 800/1925 дней**, 93 мес / 8 лет),
+  net one-way 0.10 %/0.07 %, day-block CI B=2000 seed 20261208, **deflated Sharpe за N_trials=2240** + PBO.
+- **gate.pass=false: real 0 / placebo 0.** **max_sharpe 0.260** (top-1 `mom/minr/h1/quint/reg1`) < 0.35,
+  **n_ge_sr_star 0** (sr_star 0.3626), **deflated 95 % LB −0.0145 %/мес**, **PBO 0.625 > 0.3** (report).
+- **Best-по-дефляции = index 1844 `risk/tz/h10/quint/reg3`**: train net **+0.0131 %/мес**, sharpe 0.172,
+  years «+» 2/8 (2020/2021), день-CI [−0.048, +2.97]·10⁻² %/мес; **val (report-only) net +0.033 %/мес,
+  sharpe 0.028, день-CI [−0.463, +0.602] ∋ 0**, dd p5 −1.95 % ⇒ шум, FAIL подтверждён.
+- Детерминизм: репро того же run-id → **payload_sha256 `d3c32087c196…` байт-идентичен**. Первый канон
+  `W1CANON` (**сломанная вселенная 331.9 имён/день**, баг-1 NaN-eligible, max_sharpe 0.249) — superseded,
+  сохранён как история; 3 фикса (universe-NaN→False / PBO `.T` / best по всем 2240) + 3 регрессионных теста.
+- test не читался (0 test-строк); цель/риск/сплит не менялись; frozen panel `a04866cd…` не тронута;
+  **далее — ветка §4.1 плана** (forward-микроструктура ADR-0022 и/или платные данные — решение владельца);
+  W2 (T-03) не финансируется до решения.
+
 ## 1. Карта геометрий (576 клеток)
 - n_cells **576**, gate_ok **278**, рабочая область (k_sl≥1, timeout≤10%%): **151**
 - F = base·(1+b_net): среднее рабочей области **0.9350** ⇒ EV ≈ L−1
@@ -62,6 +79,7 @@ train). test не читался; цель/риск/сплит/purge не мен
 | options risk-reversal o_rr_25d directional rank (LOW rr=call skew -> LONG / HIGH rr=put skew -> SHORT; within-day pct-rank median split, feed -(rr)) | val | +0.484 | +1.063 | [-0.0161, +0.0775] | — | 3/5 | 2024:0.493(n146) 2025:0.531(n192) | — | — | +0.935 | — | FAIL (U' 0.5148 > U0geo 0.4840, excess +0.0308 but day-CI [-0.0161,+0.0775] contains 0, z +1.17; WFCV 3/5; law lhs 2.00 << 7.5 -> U'>=0.659 required; coverage 365/1557 val T (23.4%); smile_corr spearman -0.067 perm_p 0.974 NS; combo_rr_smile excess +0.0375 CI contains 0; tercile excess +0.0672 CI [0.0016,+0.1303] marginal report-only - not gating, direction NOT flipped; O_*/q_rn register confirmed dead; test not read)
 | structural first-passage T' (sklearn LR 21p: 5 cont + 15 family dummies + tau fixed, PIT D-1, daily moex_iss_v3, top-13% rank select) | val | +0.737 | +0.990 | [-0.0562, +0.0520] | +0.634 | 0/5 | 2024:0.755(n106) 2025:0.713(n167) | — | — | +0.935 | 29.100 | FAIL (conforming amendment-1 model: 21 params family-dummies + fixed tau; T'@13% 0.7289 < 0.87, LB 0.6727 < 0.80, WFCV 0/5, null p 0.6336 > 0.05, Brier skill -0.0092 < 0; beta_width sign -0.379 vs pre-reg >=0 recorded (never re-defined on val); anti-selects vs always-T 0.7365/random 0.7359; revert static saw anchor T'=0.8421; test not read)
 | TQBR 1m coverage — free-ISS availability gate (s0, TRIALS T-20261207-12); names with >=0.95 of trading days >=50 bars/2019-2026 | 2019-2026 | 142.000 | +0.710 | [n/a] | — | data | day thick-rate 2019 0.435..2026 0.700; 2023-2026 window 162/300 | — | — | +1.000 | — | DATA-BLOCKED: names_1m_coverage 142/300 < 200 (gate min); 4/5 bits PASS (board TQBR, VALUE>0 1.0, 0 unexplained/1136, split 0.706/0.1466/0.1474 sha 2ca591b9 reused); free-ISS TQBR 1m scarcity proven by live probe (lake==ISS bar-by-bar, 0 fetch-gap) and bounded-selection argument; not a code/selection bug; S1/S2 gated pending owner decision (EXP-20261208-001 S3a; A=retarget <=142 ADR/B=2023-2026 window still FAIL/C=paid 1m); test not read
+| xsec alpha-factory 2240 cells (deflated Sharpe+PBO, 2240 placebo; train select, val report-only) | train | — | — | day-CI best [−0.050, +0.297]e-2 %/mo; val [−0.463, +0.602] ∋ 0 | placebo 0/2240 | — | best cell 2/8 pos (2020, 2021) | +0.0131 | val CI ∋ 0 | — | — | FAIL (max_sharpe 0.260<0.35; n_ge_sr_star 0; deflated LB −0.0145 %/mo; PBO 0.625>0.3; best=1844 risk/tz/h10/quint/reg3; val +0.033 %/mo CI ∋ 0 → PLAN §4.1: forward-ms ADR-0022 + paid data (owner); W2 not funded; test not read)
 
 ## 4. Остаток пути
 Для каждого измерения с `ev` и `rate`: остаток в R = 7.5/N − EV; в %/кв = 0.4%·3N·остаток.
@@ -76,3 +94,4 @@ train). test не читался; цель/риск/сплит/purge не мен
 - `classifier-side T-either (37 C/K/X/E+saw)`: EV -0.110R @ 9.9/мес → остаток **+0.867R** = осталось +10.31%/кв
 - `composite conditional-geometry ceiling (T'_saw 0.8421 x coin U' 0.50)`: EV +0.082R @ 29.0/мес → остаток **+0.177R** = осталось +6.16%/кв
 - `hazard-trend screen (ret_vol_corr_21+x_vol_percentile_252+htz, low)`: EV +0.043R @ 22.7/мес → остаток **+0.287R** = осталось +7.82%/кв
+- `xsec alpha-factory (W1)`: best cell val net +0.033 %/мес (CI ∋ 0) → до цели 3.0 %/мес осталось **+2.97 %/мес**; путь закрыт в форм-факторе дневных+1m-агрегатов → ветка §4.1 (forward-микроструктура ADR-0022 и/или платные данные, решение владельца)

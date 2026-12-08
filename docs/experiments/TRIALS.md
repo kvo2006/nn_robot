@@ -1250,5 +1250,53 @@ bottom-decile по композиту (оборот + VWAP-девиация + mo
 **Приёмка цикла** — только T-05 (после T-01…T-04). Порог Sharpe не ослабляется: 0.822/мес получен из цели и
 DD арифметически (3.0/3.65) и инвариантен к плечу; снижение порога = изменение цели через ADR.
 
+**W1 — ПРЕ-РЕГИСТРАЦИЯ СЕТКИ ЦЕЛИКОМ (2026-12-08, ДО прогона; T-20261208-02).** Ячейка =
+`(family 8 × transform 4 × h 5 × weight 2 × condition 7) = 2 240` (+2 240 плацебо). N_trials **2 240 фиксировано**.
+Вход: frozen panel `data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet` (fwd_ret_h raw + mkt для
+h∈{1,3,5,10,21}); 1m-лейк `data/raw/moex_shares/RUN-20261207-224128-ca68936/candles/<SECID>/` (300 имён, бары
+`begin < 16:05 UTC` дня D); IMOEX `data/raw/imoex/RUN-20261208-imoex-full/imoex_daily.parquet`. Все признаки PIT
+(данные ≤ D); fwd_ret_* — таргеты, не фичи. Вселенная как §0.0: медианный VALUE20 ≥ 50 млн ₽ ∧ age ≥ 120 дн
+∧ liquid20; день активен при ≥ 40 eligible имён; «test» (segment) в сетку НЕ включается.
+
+**Семейства (8, всего ≥ 90 фич; реестр фич фиксируется в `run.json` отчёта — после прогона не менять):**
+`mom` доходности 1/2/3/5/10/21/42/63 raw + 3/5/10/21/63 mkt-adj + ret_12_1/ret_6_1; `onin` overnight/intraday
+(O/C−1, C/O−1, 5/21-накопления, отношение on/id); `liq` ликвидность/внимание (log VALUE, VALUE z20/60,
+NUMTRADES z20/60, Amihud 5/21/63, turnover-прокси, vwap_dev=daily CLOSE/WAPRICE−1); `risk` риск (σ20/63,
+MAX21, MIN21, скью 21/63, эксцесс 21/63, Parkinson 20, Garman–Klass 20, range 21/63, semivol, maxDD21);
+`pos` позиция цены (close-loc 21/63, near 126/252-max, MA5/21/63-dev, 52w-range-pos, 21d-63d slope);
+`gap` гэп/аукцион (1m): gap=O/C_prev−1, gap_fill, first-30min range и ret, close-vs-open, intraday range/σ,
+mid-day reversal; `volpro` профиль объёма (1m): first/last-30min volume share, 1m CLOSE/WAPRICE−1,
+tick-rule signed volume share, POC-distance, HHI 30-min buckets, vwap-dev-z, close-imbalance; `regime`
+(рынок, НЕ кросс-секция): imoex_ret21, imoex_ret5, imoex_sig20, xsec_dispersion (mean |z21| в день),
+breadth (доля r1>0), imoex_turnover.
+
+**Преобразования → дневной score (4):** `z` = mean per-day кросс-секционных z-score членов семьи (eligible,
+clip |z|≤20; NaN-члены пропускаются, ≥1 обязателен); `rank` = mean per-day percentile рангов; `tz` = член
+сначала own-history z (252д, min 126), затем per-day кросс-секционный z, mean; `minr` = min per-day рангов
+(«все сигналы семьи согласны»). Семейство `regime` даёт день-уровневый скаляр (вес = tone·0.5 для всех
+eligible; tone = sign(score) при z/tz, 1 при score>0.5 для rank/minr) — market-timing клетки.
+
+**Веса (2):** `quint` — top/bottom 20 % квинтили (0.5 long/0.5 short, gross 1.0), транши HOLD=10 по активным
+дням (как probe); `rw` — ранк-вес: линейный (rank−0.8)/Σ для rank>0.8, (0.2−rank)/Σ для rank<0.2, gross 1.0,
+те же транши.
+
+**h (горизонт таргета):** per-day rate `r_t = (Σ_i W_{i,t}·fwd_ret_h_{i,t})/h`; издержки
+`net_t = r_t − cost·turnover_t`, `turnover_t = |W_t−W_{t−1}|.sum(axis=1)` (активные дни); cost ∈ {0.0010, 0.0007}.
+
+**Условия (7):** `none` все активные дни; `reg1..reg4` — режим рынка PIT: bull=imoex_ret21>0, hi_vol=
+imoex_sig20 > медиана train ⇒ (bull,lo),(bull,hi),(bear,lo),(bear,hi); `disp_lo`/`disp_hi` — дни с
+кросс-секционной дисперсией (mean |z21| по eligible) ниже нижнего / выше верхнего терциля train.
+
+**Метрика/гейт (на train, селекция):** net %/мес, Sharpe/мес, day-block CI (B=2000, seed 20261208), per-year,
+доля +мес, DD p5, turnover; **deflated Sharpe** за N_trials=2240 (Bailey–López de Prado, широта=2240) и **PBO**
+по всей сетке; плацебо тем же кодом (тот же seed-ранг, rng seed 20261208).
+**done_when:** ∃ ячейка с net-Sharpe ≥ 0.35 (≥1.3 %/мес ≈ 3.9 %/кв) ∧ **CI LB > 0 после дефляции за 2 240** ∧
+≥6/10 лет «+» ∧ плацебо не проходит тот же фильтр. val — только отчёт единственной выбранной (лучшей под
+дефляцией) ячейки; **test не читается**. FAIL ⇒ честный FAIL + ветка §4 плана.
+**Артефакт:** `reports/xsec-factory-<run>.{json,md}` (все 2240 ячеек + 2240 плацебо + итог гейта) +
+`data/reference/xsec_factory/<run>/run.json` (seed, sha входа, реестр фич, git_sha) + manifest.
+Рестрикции: один канонический прогон; байт-детерминизм (репро-прогон); после прогона семейства/преобразования/
+веса/условия/h не меняются (никаких пост-хок выборов); test не читать до W4.
+
 
 

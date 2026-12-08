@@ -31,12 +31,12 @@ Sharpe_total = sqrt(Σ Sharpe_k²)   ⇒   цель: Σ IR² ≥ 0.676
 
 | Что | Значение | Статус |
 |---|---|---|
-| `lowturn` rank-IC | train **+0.0241 (t +3.86)**, val **+0.0341 (t +4.23)**, **7/7 лет «+»** | подтверждено |
-| `lowturn` монотонность децилей (day-equal) | train **+0.333**, val **+0.527** | подтверждено |
-| `lowturn` прибыль | **+3.3 / +3.4 бп/день** (train/val) | подтверждено |
-| `lowturn` оборот | **0.312/день** (медиана 0.308) | подтверждено |
-| `lowturn` net-Sharpe при cost 7 бп | **+0.116 / +0.133** | подтверждено |
-| `lowturn` gross-Sharpe при cost 0 | +0.351 / +0.374 | подтверждено |
+| `lowturn` rank-IC | train **+0.0241 (t +3.86)**, val **+0.0341 (t +4.23)**, **7/7 лет «+»** | подтверждено скриптом |
+| `lowturn` монотонность децилей (day-equal) | train **+0.333**, val **+0.527** | подтверждено скриптом |
+| `lowturn` прибыль (gross) | **+3.25 / +3.38 бп/день** (train/val) | подтверждено скриптом |
+| `lowturn` оборот | **0.316 / 0.306 в день** (разный по сегментам!) | подтверждено скриптом |
+| `lowturn` net-Sharpe при cost 7 бп | **+0.110 / +0.144** | подтверждено скриптом |
+| `lowturn` net %/мес | +0.183 / +0.245 | подтверждено скриптом |
 | `lowrange` / `lowvol` | монотонность train **−0.78**, прибыль переворачивается (рост/падение рынка) ⇒ **ставка на падение рынка**, не нейтральная альфа | подтверждено |
 | `mom_1` | rank-IC train −0.0143, val −0.0377 (2/7 лет) ⇒ сигнала нет | **опровергнут прежний тезис** |
 | Издержка one-way | **6–8 бп** = 5 бп комиссия + 1–3 бп полспреда | подтверждено |
@@ -83,11 +83,14 @@ beta-контроль: b = cov(r, mkt)/var(mkt) по 250 дн (min 120, clip 0.2
 ## 4. Волны
 
 ### S0 — измерительный прибор (1 день, CPU) — блокирующая
-- `src/nn_robot/data/xsec_eval.py` (чистые функции), `scripts/xsec_eval.py` (CLI `--signal --hold --cost --report`),
-  `configs/xsec_eval.yaml`, `tests/test_xsec_eval.py`, `docs/architecture/xsec-eval.md`,
-  `docs/experiments/EXP-20261208-003-S0-quadruple.md`.
-- **done_when:** воспроизведён эталон §1 на frozen panel с допуском |ΔIC| ≤ 0.001 и |ΔSharpe| ≤ 0.05;
-  анти-тест `lowrange` показывает «ставку на рынок»; 5 тестов судьи зелёные; pytest exit 0; `test` не читался.
+- **Канон рецепта уже в репозитории:** `scripts/xsec_eval_baseline.py` (+ отчёт `reports/xsec-s0-baseline.json`).
+  Он печатает эталонные числа §1 и помесячные ряды. Обобщить его в `src/nn_robot/data/xsec_eval.py`
+  (чистые функции) + `scripts/xsec_eval.py` (CLI `--signal --hold --cost --report`), `configs/xsec_eval.yaml`,
+  `tests/test_xsec_eval.py`, `docs/architecture/xsec-eval.md`, `docs/experiments/EXP-20261208-003-S0-quadruple.md`.
+- **done_when:** `scripts/xsec_eval.py` воспроизводит `scripts/xsec_eval_baseline.py` с допуском
+  |ΔIC| ≤ 0.0005 и |ΔSharpe| ≤ 0.005 (это один и тот же рецепт, поэтому допуск жёсткий; расхождение
+  локализуется сверкой помесячных рядов из JSON); анти-тест `lowrange` показывает «ставку на рынок»;
+  5 тестов судьи зелёные; pytest exit 0; `test` не читался.
 - **5 обязательных тестов:** (1) IC-вектор == `scipy.spearmanr` (1e-12); (2) маска дня через numpy, не `df & series`;
   (3) day-equal монотонность ≠ pooled; (4) `excluded` учтён в обороте; (5) P&L только по `close.pct_change().shift(-1)`.
 

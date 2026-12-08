@@ -24,10 +24,11 @@ import numpy as np
 import pandas as pd
 
 DEFAULT_LAKE = "data/raw/moex_shares/RUN-20261207-224128-ca68936"
-MIN_VALUE_20 = 50e6
+MIN_VALUE_20 = 50e6      # медианный рублёвый оборот за 20 дней
+MIN_HISTORY = 120        # прогрев истории (дней) — 250 убивало весь 2016 год
+SIDE_FRAC = 0.20         # long top-20 % / short bottom-20 % (квинтили)
+MIN_ELIGIBLE = 40        # минимум ЛИКВИДНЫХ имён в дне (не выбранных!)
 HOLD = 10
-DECILE = 0.10
-MIN_NAMES = 40
 TRAIN_FRAC, VAL_FRAC = 0.70, 0.15
 COSTS = (0.0010, 0.0007)
 
@@ -79,18 +80,25 @@ def split_defect(lake: Path) -> dict:
 
 
 def build_weights(feat: pd.DataFrame, eligible: pd.DataFrame, hold: int,
-                  n_min: int = MIN_NAMES) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Long/short децили (gross=1.0: 0.5 long + 0.5 short) с усреднением HOLD траншей."""
+                  n_min: int = MIN_ELIGIBLE) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Long/short квинтили (gross=1.0: 0.5 long + 0.5 short), усреднение HOLD траншей.
+
+    n_min — минимум ЛИКВИДНЫХ имён в дне; вёдра строятся по SIDE_FRAC от числа ликвидных.
+    """
+    elig_n = eligible.sum(axis=1)
+    ok = (elig_n >= n_min).to_numpy()
     rank = feat.where(eligible).rank(axis=1, pct=True, na_option="keep")
-    lw = (rank >= 1 - DECILE).astype(float)
-    sw = (rank <= DECILE).astype(float)
+    lw = (rank >= 1 - SIDE_FRAC).astype(float)
+    sw = (rank <= SIDE_FRAC).astype(float)
     lw = lw.div(lw.sum(axis=1).replace(0, np.nan), axis=0) * 0.5
     sw = sw.div(sw.sum(axis=1).replace(0, np.nan), axis=0) * 0.5
-    n_names = lw.notna().sum(axis=1) + sw.notna().sum(axis=1)
-    keep = np.repeat((n_names >= n_min).to_numpy()[:, None], lw.shape[1], axis=1)
+    keep = np.repeat(ok[:, None], lw.shape[1], axis=1)
     lw, sw = lw.where(keep, 0.0), sw.where(keep, 0.0)
-    Wl = lw.rolling(hold, min_periods=1).mean()
-    Ws = sw.rolling(hold, min_periods=1).mean()
+    # транши усредняем по АКТИВНЫМ дням (день с достаточной вселенной), иначе нулевые дни
+    # разбавляют экспозицию и занижают и доходность, и издержки
+    act = eligible.sum(axis=1) >= n_min
+    Wl = lw[act].rolling(hold, min_periods=1).mean().reindex(lw.index).fillna(0.0)
+    Ws = sw[act].rolling(hold, min_periods=1).mean().reindex(sw.index).fillna(0.0)
     return Wl, Ws, Wl - Ws
 
 
@@ -138,7 +146,8 @@ def main() -> None:
     r_next = ret1.shift(-1).where(~bad.shift(-1).fillna(False).astype(bool))
     v20 = V.rolling(20, min_periods=12).median()
     eligible = (v20 >= MIN_VALUE_20) & C.notna()
-    eligible &= C.notna().rolling(250, min_periods=250).sum() >= 250
+    eligible &= C.notna().rolling(MIN_HISTORY, min_periods=MIN_HISTORY).sum() >= MIN_HISTORY
+    elig_per_day = eligible.sum(axis=1)
     valz = np.log(V.where(V > 0))
     vz20 = valz.rolling(20, min_periods=12)
 
@@ -184,12 +193,23 @@ def main() -> None:
         "math": ("mean 3 %/mo and DD p5 >= -3 % => sigma <= 3.65 %/mo "
                  "=> net monthly Sharpe >= 0.822 (invariant to gross)"),
     }
+    universe = {
+        "eligible_per_day_mean": round(float(elig_per_day.mean()), 1),
+        "eligible_per_day_median": int(elig_per_day.median()),
+        "days_ge_min_eligible": int((elig_per_day >= MIN_ELIGIBLE).sum()),
+        "days_total": int(len(elig_per_day)),
+        "by_year_mean_eligible": {int(k): round(float(v), 1) for k, v in
+                                  elig_per_day.groupby(elig_per_day.index.year).mean().items()},
+    }
     payload = {
         "panel": {"rows": int(len(raw)), "secids": int(raw["SECID"].nunique()),
                   "days": int(n), "date_min": str(days.min().date()),
                   "date_max": str(days.max().date()),
                   "train_end": str(train_end.date()), "val_end": str(val_end.date()),
-                  "hold_days": HOLD, "decile": DECILE, "min_value_20": MIN_VALUE_20},
+                  "hold_days": HOLD, "side_frac": SIDE_FRAC,
+                  "min_value_20": MIN_VALUE_20, "min_history": MIN_HISTORY,
+                  "min_eligible": MIN_ELIGIBLE},
+        "universe": universe,
         "split_defect": split_defect(lake),
         "power": power, "results": results,
     }
@@ -197,6 +217,7 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print("panel:", payload["panel"])
+    print("universe:", json.dumps(universe, ensure_ascii=False))
     print("split_defect:", json.dumps(payload["split_defect"], ensure_ascii=False))
     print("power:", json.dumps(power, ensure_ascii=False))
     for tag, cost in (("0.10%", COSTS[0]), ("0.07%", COSTS[1])):

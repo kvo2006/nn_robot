@@ -2,6 +2,19 @@
 
 Read-only: test (day > 2025-09-26) не читается. Цель/риск/сплит не меняются.
 
+## 0. W0 — xsec-alpha-factory (PLAN-20261208d): данные + сплит (заморожено 2026-12-08)
+
+Frozen panel `data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet`:
+rows **583 260** / secids **494** / days **2749** (2016-01-04…2026-12-07), purge **11** / embargo **5**.
+Сплит — глобальная day-axis 70/15/15 (`split.py::split_day_grid`, `chrono_split`): **day_fractions
+0.7003 / 0.1499 / 0.1499** (val_ok ✓ test_ok ✓), `chronology_ok=true` (train_day_max 2023-09-12 <
+val_day_min 2023-09-13, overlap test∩val∩train **0**, block_changes **2**). Calendar = валидные OHLC-дни
+(`_ohlc_valid`; халт-плейсхолдеры 2022-02-28…03-23 исключены). Forward-coverage h∈{1,3,5,10,21} =
+0.9948/0.9894/0.9843/0.9721/0.9472 (h≤10 ≥0.95 ✓). **sha `a04866cda044…` == manifest, `--reuse`
+байт-стабилен; gates.all_pass=true** (W0 done_when met). Отчёт `reports/xsec-panel-RUN-20261208-xsec1.json`.
+Дефект S0 исправлен (глобальная хронология вместо per-secid 70/15/15; test-строки больше не делят день с
+train). test не читался; цель/риск/сплит/purge не менялись; frozen-сторы S0/labels/F2–F5 не тронуты.
+
 ## 1. Карта геометрий (576 клеток)
 - n_cells **576**, gate_ok **278**, рабочая область (k_sl≥1, timeout≤10%%): **151**
 - F = base·(1+b_net): среднее рабочей области **0.9350** ⇒ EV ≈ L−1

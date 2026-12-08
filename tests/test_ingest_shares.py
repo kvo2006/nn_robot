@@ -94,7 +94,7 @@ def _make_run(tmp_path: Path, stub: StubSharesIss, run_overrides=None,
         "daily_years": [2016, 2017],
         "candle_years": [2019, 2020],
         "max_candles_securities": 2,
-        "purge": 1,
+        "purge": 11,
         "embargo": 5,
         **config_overrides,
     })
@@ -310,23 +310,61 @@ def test_build_split_fractions_and_purge_embargo(tmp_path: Path) -> None:
     run = _make_run(tmp_path, StubSharesIss())
     daily = run._daily_root()
     daily.mkdir(parents=True)
-    days = _weekdays("2018-01-01", 100)
+    days = _weekdays("2018-01-01", 200)
     (_daily_frame("AAA", days).to_parquet(daily / "AAA.parquet", index=False))
     (_daily_frame("BBB", days).to_parquet(daily / "BBB.parquet", index=False))
 
     res = run.build_split()
     split = pd.read_parquet(run._split_dir() / "split.parquet")
-    assert res["rows"] == 200
+    assert res["rows"] == 400
     kept = split[~split["excluded"]]
     frac = kept["segment"].value_counts(normalize=True).to_dict()
     assert res["val_ok"] is True and res["test_ok"] is True
     for seg in ("val", "test"):
         assert frac[seg] <= 0.15 + 1e-9
+    # purge=11 must NOT swallow the whole val/test segments on a 200-day grid
+    assert (kept["segment"] == "val").sum() > 0
+    assert (kept["segment"] == "test").sum() > 0
+    # global day-axis split: chronology gate passes, no calendar overlap
+    assert res["chronology_ok"] is True
+    assert res["n_test_days_overlap_train"] == 0
+    assert res["n_val_days_overlap_train"] == 0
+    assert res["train_day_max"] < res["val_day_min"]
     # purge/embargo boundaries are non-empty and chronological
     by_day = kept.sort_values(["secid", "day"])
     assert (by_day.groupby("secid")["segment"].first() == "train").all()
     assert (by_day.groupby("secid")["segment"].last() == "test").all()
     assert (run._split_dir() / "run.json").exists()
+    assert res["reused"] is False
+
+
+def test_build_split_chronological_short_histories(tmp_path: Path) -> None:
+    """A name with a short history must not leak its rows into a later
+    segment than its calendar position: global day-axis split means a
+    50-day name on a 100-day calendar is train-only, so test days never
+    intersect train days. The old per-secid 70/15/15 split gave BBB its own
+    test block (calendar days shared with AAA's train) -> this test fails on
+    that code and passes on split_day_grid."""
+    run = _make_run(tmp_path, StubSharesIss())
+    daily = run._daily_root()
+    daily.mkdir(parents=True)
+    days = _weekdays("2018-01-01", 100)
+    (_daily_frame("AAA", days).to_parquet(daily / "AAA.parquet", index=False))
+    (_daily_frame("BBB", days[:50]).to_parquet(
+        daily / "BBB.parquet", index=False))
+
+    res = run.build_split()
+    assert res["chronology_ok"] is True
+    assert res["n_test_days_overlap_train"] == 0
+    assert res["block_changes"] <= 2
+    split = pd.read_parquet(run._split_dir() / "split.parquet")
+    # global test block exists only for AAA (BBB history ends mid-train)
+    bbb = split[split["secid"] == "BBB"]
+    assert (bbb["segment"] == "test").sum() == 0
+    assert (bbb["segment"] == "train").sum() > 0
+    aaa_test = split[(split["secid"] == "AAA") & (split["segment"] == "test")]["day"]
+    train_days = set(split.loc[split["segment"] == "train", "day"])
+    assert train_days.isdisjoint(set(aaa_test))
 
 
 def test_build_split_orders_segments_chronologically(tmp_path: Path) -> None:

@@ -16,8 +16,10 @@ candle_candidate_metric: value_sum   # value_sum | traded_days
 # Измерено 2026-12-08: 1 → 0.76 win/s, 4 → 3.35 win/s (4.4x, без IP-троттла).
 max_workers: 4
 
-# Границы сплита (churnливая оболочка S1): purge/embargo в торговых днях.
-purge: 1
+# Границы сплита (xsec-панель W0, PLAN-20261208d): purge = H + 1 торговых дней
+# (H = 10 — горизонт forward-доходности панели), embargo 5. Глобальный
+# day-axis сплит (split.py::split_day_grid), гейт chronology_ok.
+purge: 11
 embargo: 5
 
 # QA-гейты S0 (TRIALS T-20261207-12).

@@ -14,6 +14,17 @@
   Sharpe/PBO) + **cross-sectional set-transformer** (loss = −Sharpe портфеля, heads rank/vol/abstention, MoE
   по режимам) + cost-aware портфель на измеренном спреде. Волны W0 (сплит+панель) → W1 (фабрика) → W2 (модель)
   → W3 (портфель/исполнение/DD) → W4 (один `test`). Пре-регистрация: TRIALS T-20261208-01..05.
+  **W0 ЗАКРЫТ (2026-12-08, `wip/xsec-alpha-factory`, тег `xsec-W0-done`, commit `…`):** дефект S0 исправлен —
+  `split.py::split_day_grid` (глобальная day-axis 70/15/15, `chrono_split`, purge **11**/embargo **5**, гейт
+  `chronology_ok`; `build_split`/`_split_summary`/`qa_report` переведены на него, `val_ok`/`test_ok` — на
+  day-долях); **frozen panel `data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet` — 583 260 строк /
+  494 имён / 2 749 дней** (2016-01-04…2026-12-07), day_fractions 0.7003/0.1499/0.1499, `chronology_ok=true`
+  (train_day_max 2023-09-12 < val_day_min 2023-09-13, overlap 0, block_changes 2), fwd-coverage h≤10 ≥0.95
+  (1:0.9948…10:0.9721), n_excluded 7462; split-календарь = только валидные OHLC-дни (халт-плейсхолдеры
+  2022-02-28…03-23 исключены — иначе 415/2767=0.151 > 0.15); **sha `a04866cda044…` == manifest, `--reuse`
+  байт-стабилен, gates.all_pass=true**. pytest **1527 passed** (было 1517; +10 новые split/xsec-тесты,
+  батч 39 passed). Отчёт `reports/xsec-panel-RUN-20261208-xsec1.json`. **Следующий шаг — W1 (альфа-фабрика,
+  2 240 ячеек, N_trials фиксируется в TRIALS до прогона).**
 - **Замеры 2026-12-08, ПОСЛЕ рекчекa (`scripts/probe_xsec_panel.py` → `reports/probe-xsec-panel.json`), train-only:**
   панель **583 262 строки / 496 имён / 2 749 дней** (2016-01-04…2026-12-07), но **торгуемая вселенная —
   40–80 ликвидных имён в дне** (среднее 48.8, медиана 41; дней с ≥ 40 имён — **1475/2749 = 53.7 %**; по годам

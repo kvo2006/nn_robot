@@ -1,0 +1,65 @@
+{
+  "run_id": "RUN-20261208-xsec1",
+  "artifact": "xsec_panel",
+  "panel.parquet": "data\\reference\\xsec_panel\\RUN-20261208-xsec1\\panel.parquet",
+  "sha256": "a04866cda0442063573f5fc8c356b58d7b36d03575810d407e6757109ebaa9b0",
+  "imoex": {
+    "path": "data\\raw\\imoex\\RUN-20261208-imoex-full\\imoex_daily.parquet",
+    "sha256": "d15ea8886dd4a7f0013599a088d8e7f3076620118c74b1a057abb750c9305f77",
+    "rows": 2750,
+    "first": "2016-01-04 00:00:00",
+    "last": "2026-12-07 00:00:00"
+  },
+  "rows": 583260,
+  "secids": 494,
+  "days": 2749,
+  "date_min": "2016-01-04",
+  "date_max": "2026-12-07",
+  "purge": 11,
+  "embargo": 5,
+  "n_excluded": 7462,
+  "fractions": {
+    "train": 0.6241,
+    "val": 0.1594,
+    "test": 0.2166
+  },
+  "day_fractions": {
+    "train": 0.7003,
+    "val": 0.1499,
+    "test": 0.1499
+  },
+  "val_ok": true,
+  "test_ok": true,
+  "train_day_max": "2023-09-12",
+  "val_day_min": "2023-09-13",
+  "n_test_days": 412,
+  "n_test_days_overlap_train": 0,
+  "n_val_days_overlap_train": 0,
+  "day_axis_block_changes": 2,
+  "block_changes": 2,
+  "block_changes_max_per_name": 2,
+  "chronology_ok": true,
+  "forward_coverage": {
+    "1": 0.9948,
+    "3": 0.9894,
+    "5": 0.9843,
+    "10": 0.9721,
+    "21": 0.9472
+  },
+  "forward_coverage_ok": {
+    "1": true,
+    "3": true,
+    "5": true,
+    "10": true
+  },
+  "gates": {
+    "overlap_zero": true,
+    "chronology_ok": true,
+    "rows_ge": true,
+    "forward_coverage_ok": true,
+    "sha_stable": true,
+    "all_pass": true
+  },
+  "generated_utc": "2026-12-08T08:35:36.904460+00:00",
+  "git_sha": "cc7c4c1"
+}

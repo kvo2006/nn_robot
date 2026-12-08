@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field
 
 from nn_robot.data.ingest import make_run_id, month_windows, write_manifest_json
 from nn_robot.data.moex_iss import MoexIssClient
+from nn_robot.data.split import split_day_grid
 from nn_robot.data.transport import (
     PROJECT_ROOT,
     DataError,
@@ -114,7 +115,7 @@ class SharesIngestConfig(BaseModel):
     # idempotent, so the output is byte-identical regardless of workers (test).
     max_workers: int = Field(default=1, ge=1)
     # Lua/YAML: purge + embargo at the validation/test boundaries in days.
-    purge: int = Field(default=1, ge=0)
+    purge: int = Field(default=11, ge=0)
     embargo: int = Field(default=5, ge=0)
     coverage_min: float = Field(default=COVERAGE_MIN, ge=0.0, le=1.0)
     min_names_coverage: int = Field(default=MIN_NAMES_COVERAGE, ge=1)
@@ -878,13 +879,90 @@ class SharesIngestRun:
             "per_name": per_name,
         }
 
-    def build_split(self) -> dict[str, Any]:
-        """Chronological 70/15/15 tag on the per-name trading grid with
-        purge/embargo at the boundaries (reference artifact for S1 labels).
+    def _split_summary(self, split: pd.DataFrame, digest: str, *,
+                       reused: bool) -> dict[str, Any]:
+        """Metric summary of a frozen day-axis split (S0 gate + chronology)."""
+        split = split.copy()
+        split["day"] = pd.to_datetime(split["day"]).dt.normalize()
+        kept = split[~split["excluded"]] if len(split) else split
+        counts = (kept["segment"].value_counts().to_dict()
+                  if len(kept) else {})
+        total = int(len(kept))
+        frac = {k: (round(v / total, 4) if total else 0.0)
+                for k, v in counts.items()}
+        seg = split["segment"].astype(str)
+        days = {s: set(split.loc[seg == s, "day"])
+                for s in ("train", "val", "test")}
+        # The 70/15/15 caps are on the *time* axis (days) -- the row share of a
+        # segment can legitimately drift with universe growth (16/22% in the
+        # full S0 lake). val_ok/test_ok gate the day fractions.
+        all_days = split["day"].drop_duplicates()
+        day_frac = {s: (round(float(all_days.isin(days[s]).mean()), 4)
+                        if len(all_days) else 0.0)
+                    for s in ("train", "val", "test")}
+        val_ok = day_frac.get("val", 0.0) <= VALIDATION_FRACTION + 1e-9
+        test_ok = day_frac.get("test", 0.0) <= TEST_FRACTION + 1e-9
+        train_days, val_days, test_days = (
+            days["train"], days["val"], days["test"])
+        max_train = max(train_days) if train_days else None
+        min_val = min(val_days) if val_days else None
+        train_val_ok = ((max_train is None or min_val is None)
+                        or max_train < min_val)
+        n_test_overlap = len(test_days & train_days)
+        n_val_overlap = len(val_days & train_days)
+        # monotonicity: a correct day-axis split has exactly 2 transitions on
+        # the global day axis and max 2 per name (the S0 per-secid split gave
+        # many). Gate `block_changes` = the worst of the two.
+        dseq = split.sort_values("day", kind="mergesort")["segment"]
+        dcodes = dseq.astype("category").cat.codes.to_numpy()
+        day_axis_block_changes = (
+            int((dcodes[1:] != dcodes[:-1]).sum()) if len(dcodes) else 0)
+        order = split.sort_values(["secid", "day"], kind="mergesort")
+        max_block_changes, total_block_changes = 0, 0
+        for _, gr in order.groupby("secid", sort=False):
+            codes = gr["segment"].astype("category").cat.codes.to_numpy()
+            n = (int((codes[1:] != codes[:-1]).sum()) if len(codes) else 0)
+            max_block_changes = max(max_block_changes, n)
+            total_block_changes += n
+        block_changes = max(day_axis_block_changes, max_block_changes)
+        chronology_ok = bool(train_val_ok and n_test_overlap == 0
+                             and block_changes <= 2)
+        return {
+            "rows": int(len(split)),
+            "secids": int(split["secid"].nunique()),
+            "n_excluded": int(len(split) - len(kept)),
+            "fractions": frac, "day_fractions": day_frac,
+            "val_ok": val_ok, "test_ok": test_ok,
+            "gate_passes": bool(val_ok and test_ok),
+            "split_sha": digest,
+            "train_day_max": (str(max_train.date())
+                              if max_train is not None else None),
+            "val_day_min": (str(min_val.date())
+                            if min_val is not None else None),
+            "n_test_days": len(test_days),
+            "n_test_days_overlap_train": n_test_overlap,
+            "n_val_days_overlap_train": n_val_overlap,
+            "day_axis_block_changes": day_axis_block_changes,
+            "block_changes": block_changes,
+            "block_changes_max_per_name": max_block_changes,
+            "chronology_ok": chronology_ok,
+            "reused": reused,
+        }
 
-        Rows on the train tail of a boundary (last ``purge`` days) and on the
-        val/test head (first ``embargo`` days) are tagged ``excluded=True`` but
-        kept in the parquet; the gate fractions are computed on kept rows only.
+    def build_split(self) -> dict[str, Any]:
+        """Chronological 70/15/15 on the *global* trading-day calendar with
+        purge/embargo day windows (reference artifact for the xsec panel &
+        S1 labels; PLAN-20261208d W0 fixes the S0 per-secid split defect).
+
+        The ``(secid, day)`` grid over all daily files is tagged by
+        ``split.py::split_day_grid`` keyed on the union of trading days, so
+        ``max(train_day) < min(val_day)``, train/val/test never share a
+        calendar day, and each name's segment sequence is monotone
+        (``block_changes <= 2``) -- the new ``chronology_ok`` gate bit.
+
+        Rows in the purge (train/val tail before a boundary) and embargo
+        (val/test head after a boundary) windows are tagged ``excluded=True``
+        but kept in the parquet; the gate fractions are computed on kept rows.
 
         Idempotent: if the split manifest already exists for this run_id (an
         earlier ``--stage qa`` already built it), the frozen artifact is reused
@@ -904,23 +982,8 @@ class SharesIngestRun:
                     f"split.parquet sha {digest} != manifest "
                     f"{mdoc.get('sha256')}: {target} corrupt/out-of-date")
             split = pd.read_parquet(target)
-            kept = split[~split["excluded"]] if len(split) else split
-            counts = (kept["segment"].value_counts().to_dict()
-                      if len(kept) else {})
-            total = int(len(kept))
-            frac = {k: (round(v / total, 4) if total else 0.0)
-                    for k, v in counts.items()}
-            val_ok = frac.get("val", 0.0) <= VALIDATION_FRACTION + 1e-9
-            test_ok = frac.get("test", 0.0) <= TEST_FRACTION + 1e-9
-            return {"rows": int(len(split)),
-                    "secids": int(split["secid"].nunique()),
-                    "n_excluded": int(len(split) - len(kept)),
-                    "fractions": frac, "val_ok": val_ok,
-                    "test_ok": test_ok, "gate_passes": bool(
-                        val_ok and test_ok),
-                    "split_sha": digest, "reused": True}
-        rows: list[dict[str, Any]] = []
-        per_secid: list[dict[str, Any]] = []
+            return self._split_summary(split, digest, reused=True)
+        frames: list[pd.DataFrame] = []
         for path in sorted(self._daily_root().glob("*.parquet")):
             secid = path.stem
             if secid.endswith("_parts"):
@@ -931,37 +994,22 @@ class SharesIngestRun:
                 continue
             if not len(df):
                 continue
-            unique_days = sorted(df["TRADEDATE"].dt.normalize().dropna().unique())
-            n = len(unique_days)
-            n_val = int(round(n * VALIDATION_FRACTION))
-            n_test = int(round(n * TEST_FRACTION))
-            n_train = n - n_val - n_test
-            segments = (["train"] * n_train + ["val"] * n_val
-                        + ["test"] * n_test)
-            val_start = n_train
-            test_start = n_train + n_val
-            for i, day in enumerate(unique_days):
-                seg = segments[i]
-                excluded = bool(
-                    # purge: train tail before val / train+val tail before test
-                    (seg == "train" and i >= val_start - cfg.purge)
-                    or (seg in ("train", "val") and i >= test_start - cfg.purge)
-                    # embargo: head of the next segment
-                    or (seg == "val" and i < val_start + cfg.embargo)
-                    or (seg == "test" and i < test_start + cfg.embargo)
-                )
-                rows.append({"secid": secid, "day": day, "segment": seg,
-                             "excluded": bool(excluded)})
-            per_secid.append({"secid": secid, "n_days": n,
-                              "n_train": n_train, "n_val": n_val,
-                              "n_test": n_test})
-        split = pd.DataFrame(rows)
+            days = pd.to_datetime(df["TRADEDATE"]).dt.normalize().dropna()
+            if not len(days):
+                continue
+            frames.append(pd.DataFrame(
+                {"secid": secid, "day": days.drop_duplicates()}))
+        grid = (pd.concat(frames, ignore_index=True)
+                if frames else pd.DataFrame(columns=["secid", "day"]))
+        grid = grid.sort_values(["secid", "day"], kind="mergesort")
+        split = split_day_grid(grid, purge=cfg.purge, embargo=cfg.embargo)
         out_dir.mkdir(parents=True, exist_ok=True)
         split.to_parquet(target, index=False)
         digest = sha256_file(target)
         write_manifest(
             out_dir, source="ingest_shares", dataset="shares_split",
             url="local", params={"run_id": self.run_id,
+                                 "split_mode": "day_axis",
                                  "purge": cfg.purge, "embargo": cfg.embargo,
                                  "val_frac": VALIDATION_FRACTION,
                                  "test_frac": TEST_FRACTION},
@@ -971,27 +1019,19 @@ class SharesIngestRun:
             sha256=digest, schema_version=SCHEMA_VERSION,
             git_sha=repo_git_sha(),
         )
-        # validate fractions across kept (non-excluded) rows
-        kept = split[~split["excluded"]] if len(split) else split
-        counts = (kept["segment"].value_counts().to_dict()
-                  if len(kept) else {})
-        total = int(len(kept))
-        frac = {k: (round(v / total, 4) if total else 0.0)
-                for k, v in counts.items()}
-        val_ok = frac.get("val", 0.0) <= VALIDATION_FRACTION + 1e-9
-        test_ok = frac.get("test", 0.0) <= TEST_FRACTION + 1e-9
+        summary = self._split_summary(split, digest, reused=False)
         (out_dir / "run.json").write_text(json.dumps({
             "artifact": "shares_split", "run_id": self.run_id,
+            "split_mode": "day_axis",
             "split.parquet": {"sha256": digest, "rows": int(len(split))},
-            "fractions_kept": frac, "n_excluded": int(len(split) - len(kept)),
+            "fractions_kept": summary["fractions"],
+            "n_excluded": summary["n_excluded"],
             "purge": cfg.purge, "embargo": cfg.embargo,
+            "chronology_ok": summary["chronology_ok"],
+            "n_test_days_overlap_train": summary["n_test_days_overlap_train"],
             "git_sha": repo_git_sha(),
         }, ensure_ascii=False, indent=2), encoding="utf-8")
-        return {"rows": int(len(split)), "secids": len(per_secid),
-                "n_excluded": int(len(split) - len(kept)),
-                "fractions": frac, "val_ok": val_ok, "test_ok": test_ok,
-                "gate_passes": bool(val_ok and test_ok),
-                "split_sha": digest}
+        return summary
 
     # -- driver -------------------------------------------------------------
 
@@ -1049,9 +1089,11 @@ class SharesIngestRun:
                 "value_positive_99": daily["value_ok"],
                 "board_tqbr": daily["board_ok"],
                 "split_70_15_15": split["gate_passes"],
+                "split_chronology_ok": split["chronology_ok"],
                 "all_pass": bool(cand["gate_passes"] and corp["gate_passes"]
                                  and daily["value_ok"] and daily["board_ok"]
-                                 and split["gate_passes"]),
+                                 and split["gate_passes"]
+                                 and split["chronology_ok"]),
             },
             "failed": self.failed,
         }
@@ -1073,7 +1115,9 @@ class SharesIngestRun:
             f"  candles  : {cand['candles_names']} names, "
             f"{cand['names_above']} with coverage >= {cand['coverage_min']} "
             f"(>= {self.config.min_names_coverage}: {cand['gate_passes']})",
-            f"  split    : {split['rows']} rows, fractions {split['fractions']}",
+            f"  split    : {split['rows']} rows, fractions {split['fractions']},"
+            f" chronology_ok={split['chronology_ok']}, "
+            f"n_test_days_overlap_train={split['n_test_days_overlap_train']}",
             f"  GATE     : {'PASS' if report['gate']['all_pass'] else 'BLOCKED'}",
         ]
         md = out_dir / "qa_report.md"

@@ -37,6 +37,11 @@ MAX_TEST_FRACTION = 0.15
 
 DEFAULT_EMBARGO_TRADING_DAYS = 5  # configs/labels.yaml split.embargo_trading_days
 
+# PLAN-20261208d W0 (xsec-alpha-factory): purge = H + 1 trading days, where
+# H = 10 is the panel forward-return / hold horizon -> 11. Mirrors
+# configs/ingest_shares.yaml (pin test enforces equality).
+DEFAULT_PURGE_TRADING_DAYS = 11
+
 DEFAULT_WF_FOLDS = 6              # configs/validation.yaml walk_forward.folds
 DEFAULT_WF_STEP = "1M"            # walk_forward.step  (month-end window)
 DEFAULT_WF_MIN_TRAIN_FRACTION = 0.40  # walk_forward.min_train_fraction
@@ -156,6 +161,80 @@ def chrono_split(
     if np.any(train_mask) and np.any(val_mask):
         assert a[train_mask].max() <= a[val_mask].min()
     return train_mask, val_mask, test_mask
+
+
+def split_day_grid(
+    grid: Any,
+    *,
+    purge: int = DEFAULT_PURGE_TRADING_DAYS,
+    embargo: int = DEFAULT_EMBARGO_TRADING_DAYS,
+    train_fraction: float = DEFAULT_TRAIN_FRACTION,
+    validation_fraction: float = DEFAULT_VALIDATION_FRACTION,
+    test_fraction: float = DEFAULT_TEST_FRACTION,
+) -> pd.DataFrame:
+    """Global trading-day 70/15/15 split with purge/embargo *day windows*.
+
+    Lays the chronological split (:func:`chrono_split`) on the union of
+    trading days across every ``secid`` row -- the *global* calendar -- then
+    tags each ``(secid, day)`` row with its day's ``segment`` and
+    ``excluded`` flag (PLAN-20261208d W0; fixes the S0 defect where the share
+    split was computed 70/15/15 *per secid* and train/test shared calendar
+    days -> cross-sectional leakage).
+
+    Parameters
+    ----------
+    grid : data with columns ``secid`` (per-name key) and ``day`` (normalized
+        trading days, any datetime-like, one row per ``(secid, day)`` --
+        the caller dedupes; extra feature columns are carried through).
+    purge : number of trading days withheld from the train (resp. train+val)
+        tail *before* the val (resp. test) boundary. Day window on the global
+        calendar (purge = H + 1 where H is the forward-return / label
+        horizon) -- deliberately NOT the ``t1 > boundary`` label-window purge
+        of :func:`purge_embargo`, which is row/calendar-based.
+    embargo : number of trading days withheld from the head of val/test after
+        the respective boundary.
+
+    Returns a copy of ``grid`` plus ``segment`` (``train|val|test``) and
+    ``excluded`` (bool) columns -- the frozen ``split.parquet`` schema. By
+    construction the split is chronological on the day axis:
+    ``max(train_day) < min(val_day)``, ``train``/``val``/``test`` never share
+    a calendar day, and each name's day-sorted segment sequence is monotone
+    (at most 2 transitions, so ``block_changes <= 2``).
+    """
+    _validate_fractions(train_fraction, validation_fraction, test_fraction)
+    if purge < 0:
+        raise ValueError(f"purge must be >= 0, got {purge}")
+    if embargo < 0:
+        raise ValueError(f"embargo must be >= 0, got {embargo}")
+    g = pd.DataFrame(grid)
+    if not {"secid", "day"}.issubset(g.columns):
+        raise ValueError("grid must carry 'secid' and 'day' columns")
+    day = pd.to_datetime(g["day"], errors="raise").dt.normalize()
+    if day.isna().any():
+        raise ValueError("grid['day'] contains NaT -- normalize days first")
+    cal = pd.DatetimeIndex(pd.unique(day)).sort_values().to_numpy(
+        dtype="datetime64[ns]")
+    if len(cal) < 3:
+        raise ValueError(
+            f"split_day_grid needs >= 3 unique trading days, got {len(cal)}")
+    train_mask, val_mask, test_mask = chrono_split(
+        cal, train_fraction, validation_fraction, test_fraction)
+    idx = np.searchsorted(cal, day.to_numpy(dtype="datetime64[ns]"))
+    seg = np.where(train_mask[idx], "train",
+                   np.where(val_mask[idx], "val", "test"))
+    val_start = int(train_mask.sum())
+    test_start = int(train_mask.sum() + val_mask.sum())
+    excluded = (
+        ((seg == "train") & (idx >= val_start - purge))
+        | ((seg != "test") & (idx >= test_start - purge))
+        | ((seg == "val") & (idx < val_start + embargo))
+        | ((seg == "test") & (idx < test_start + embargo))
+    )
+    out = g.copy()
+    out["day"] = day  # normalized datetime64[ns] (stable schema)
+    out["segment"] = seg
+    out["excluded"] = excluded.astype(bool)
+    return out
 
 
 def purge_embargo(
@@ -346,10 +425,12 @@ __all__ = [
     "MAX_VALIDATION_FRACTION",
     "MAX_TEST_FRACTION",
     "DEFAULT_EMBARGO_TRADING_DAYS",
+    "DEFAULT_PURGE_TRADING_DAYS",
     "DEFAULT_WF_FOLDS",
     "DEFAULT_WF_STEP",
     "DEFAULT_WF_MIN_TRAIN_FRACTION",
     "chrono_split",
+    "split_day_grid",
     "purge_embargo",
     "walk_forward_folds",
 ]

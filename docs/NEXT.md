@@ -16,6 +16,14 @@
 Смена объекта: цель измеряется как **денежный путь** (`net %/мес`, DD p5), а не per-trade hit.
 **Арифметика цели:** `3 %/мес` ∧ `DD p5 ≥ −3 %` ⇒ `σ ≤ 3.65 %/мес` ⇒ **net-Sharpe ≥ 0.822/мес** (инвариант к плечу).
 
+**W0 «данные+сплит» — ЗАКРЫТ (2026-12-08, тег `xsec-W0-done`):** дефект S0 исправлен (`split_day_grid`,
+глобальная day-axis 70/15/15, purge 11/emb 5, гейт `chronology_ok`); frozen panel
+`data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet` (583 260×495, 494 имён, 2749 дней, sha
+`a04866cda044…` == manifest, `--reuse` байт-стабилен, **все W0-гейты PASS**: overlap 0, chronology_ok=true,
+rows≥550k, fwd-coverage h≤10 ≥0.95, val/test day-доли 0.1499 ≤0.15). Халт-плейсхолдеры 2022-02-28…03-23
+исключены из split-календаря (`_ohlc_valid`); `build_split`/`_split_summary` заморожены (не перезаписывались).
+test не читался. Отчёт `reports/xsec-panel-RUN-20261208-xsec1.json`. **Следующий шаг — W1 (альфа-фабрика, 2 240 ячеек).**
+
 **Измерено 2026-12-08 (после рекчекa — 3 бага пробника исправлены; `scripts/probe_xsec_panel.py` → `reports/probe-xsec-panel.json`):**
 панель **583 262 строк / 496 имён / 2 749 дней**, но **торгуемая вселенная 40–80 ликвидных имён в дне**
 (среднее 48.8, медиана 41; дней с ≥ 40 — 1475/2749); train ≤ 2023-09-11, val ≤ 2025-04-23;
@@ -26,7 +34,7 @@
 block_changes 1532); разрыв до цели — **4.2×**.
 
 ```
-W0 | глобальный хронологический сплит (chrono_split+purge_embargo, purge 11/emb 5) + frozen panel.parquet | done_when: overlap test∩train=0 ∧ chronology_ok=true ∧ rows>=550000 ∧ coverage>=0.95(h<=10) ∧ sha стабилен | repro: .\scripts\run.ps1 scripts\probe_xsec_panel.py --out reports\probe-xsec-panel.json (baseline) | sha: (после коммита)
+W0 | (DONE 2026-12-08, sha `a04866cd…`): глобальный хронологический сплит (split_day_grid, purge 11/emb 5) + frozen panel.parquet | done_when met: overlap test∩train=0 ∧ chronology_ok=true ∧ rows=583260>=550000 ∧ coverage>={0.9948,0.9894,0.9843,0.9721}@h{1,3,5,10}>=0.95 ∧ sha стабилен (--reuse) | repro: .\scripts\run.ps1 scripts\build_xsec_panel.py --lake data\raw\moex_shares\RUN-20261207-224128-ca68936 --run-id RUN-20261208-xsec1 --reuse | sha: a04866cd
 W1 | альфа-фабрика N_trials=2240 + плацебо + deflated Sharpe/PBO | done_when: >=1 ячейка net-Sharpe>=0.35 ∧ CI LB>0 ∧ >=6/10 лет + | sha: (после коммита)
 W2 | cross-sectional set-transformer (loss = -Sharpe портфеля) + GBDT-ranker ансамбль | done_when: OOF net-Sharpe>=0.55, Δ к W1>=+0.15 | sha: (после коммита)
 W3 | cost-aware портфель + измеренный спред (Corwin-Schultz) + regime-abstention + dd_envelope | done_when: val net>=+1.5 %/мес ∧ DD p5>=-3 % ∧ stress x1.5>0 | sha: (после коммита)

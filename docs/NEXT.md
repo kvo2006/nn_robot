@@ -9,11 +9,27 @@
 волна | следующий_конкретный_шаг | done_when (числа) | reproduce_cmd | git_sha
 ```
 
-## Текущее состояние (обновлено 2026-12-07: PLAN-20261207b «fill-and-flow» — новый действующий план; P0-a ЗАКРЫТ честным FAIL)
+## Текущее состояние (обновлено 2026-12-08: действующий план — PLAN-20261208d «xsec-alpha-factory»)
+
+**Действующий план (с 2026-12-08): [PLAN-20261208d-xsec-alpha-factory](research/PLAN-20261208d-xsec-alpha-factory.md)**,
+**промпт исполнителю: [PROMPT-20261208d-xsec](research/PROMPT-20261208d-xsec.md)**.
+Смена объекта: цель измеряется как **денежный путь** (`net %/мес`, DD p5), а не per-trade hit.
+**Арифметика цели:** `3 %/мес` ∧ `DD p5 ≥ −3 %` ⇒ `σ ≤ 3.65 %/мес` ⇒ **net-Sharpe ≥ 0.822/мес** (инвариант к плечу).
+
+**Измерено 2026-12-08** (`scripts/probe_xsec_panel.py` → `reports/probe-xsec-panel.json`):
+панель **583 262 строк / 496 имён / 2 749 дней**; train ≤ 2023-09-11, val ≤ 2025-04-23;
+лучший наивный сигнал `mom_12_1` **+0.546 %/мес** (Sharpe 0.152); плацебо **−0.270 %/мес** (= издержки);
+CI ±0.18…0.71 %/мес на train и **±1.57 %** на val/test; оборот 1× капитала/день = 1.05 %/мес комиссии;
+**дефект S0: 413/415 test-дней присутствуют в train** (`ingest_shares.py:936-940`, block_changes 1532).
 
 ```
-F1 | честный fill: dd_envelope по H {5,7,10,30} x слоты {8,12,16} x кластер {1/asset,1/family,<=2/family} | done_when: honest fill >= 39/мес при DD p5 >= -3% и c_R<=0.10 (FAIL < 29 -> U_req остаётся 0.659) | repro: .\scripts\run.ps1 scripts\dd_envelope.py --long-labels <...> --short-labels <...> --front <...> --econ-json <...> --run-id DDFILL-s? --ns 13,20,30 --out-dir reports | sha: (после коммита)
+W0 | глобальный хронологический сплит (chrono_split+purge_embargo, purge 11/emb 5) + frozen panel.parquet | done_when: overlap test∩train=0 ∧ chronology_ok=true ∧ rows>=550000 ∧ coverage>=0.95(h<=10) ∧ sha стабилен | repro: .\scripts\run.ps1 scripts\probe_xsec_panel.py --out reports\probe-xsec-panel.json (baseline) | sha: (после коммита)
+W1 | альфа-фабрика N_trials=2240 + плацебо + deflated Sharpe/PBO | done_when: >=1 ячейка net-Sharpe>=0.35 ∧ CI LB>0 ∧ >=6/10 лет + | sha: (после коммита)
+W2 | cross-sectional set-transformer (loss = -Sharpe портфеля) + GBDT-ranker ансамбль | done_when: OOF net-Sharpe>=0.55, Δ к W1>=+0.15 | sha: (после коммита)
+W3 | cost-aware портфель + измеренный спред (Corwin-Schultz) + regime-abstention + dd_envelope | done_when: val net>=+1.5 %/мес ∧ DD p5>=-3 % ∧ stress x1.5>0 | sha: (после коммита)
+W4 | приёмка: один test | done_when: net>=3.0 %/мес ∧ DD p5>=-3 % ∧ n>=100 ∧ CI LB>0 ∧ PBO<=0.5 | sha: (после коммита)
 ```
+
 
 **Действующий план (с 2026-12-07, решение владельца): [PLAN-20261207c-shares](research/PLAN-20261207c-shares.md)**,
 **промпт исполнителю: [PROMPT-20261207c-shares](research/PROMPT-20261207c-shares.md)** —

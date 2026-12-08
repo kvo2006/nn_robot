@@ -10,7 +10,7 @@
 
 - **Действующий план (с 2026-12-08): [PLAN-20261208d-xsec-alpha-factory](research/PLAN-20261208d-xsec-alpha-factory.md)** +
   [PROMPT-20261208d-xsec](research/PROMPT-20261208d-xsec.md). Смена объекта: принимается **денежный путь**
-  (`net %/мес`, DD p5), а не per-trade hit; поиск — **фабрика** (~3 000 ячеек, плацебо в каждой, deflated
+  (`net %/мес`, DD p5), а не per-trade hit; поиск — **фабрика** (**2 240** ячеек, плацебо в каждой, deflated
   Sharpe/PBO) + **cross-sectional set-transformer** (loss = −Sharpe портфеля, heads rank/vol/abstention, MoE
   по режимам) + cost-aware портфель на измеренном спреде. Волны W0 (сплит+панель) → W1 (фабрика) → W2 (модель)
   → W3 (портфель/исполнение/DD) → W4 (один `test`). Пре-регистрация: TRIALS T-20261208-01..05.

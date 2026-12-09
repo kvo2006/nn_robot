@@ -1,0 +1,20 @@
+{
+  "run_id": "RUN-20261209-153338-86195cf",
+  "store_root": "D:\\Projects\\nn_robot\\data\\raw\\dividends\\RUN-20261209-153338-86195cf",
+  "panel": "D:\\Projects\\nn_robot\\data\\reference\\xsec_panel\\RUN-20261208-xsec1\\panel.parquet",
+  "panel_sha256": "a04866cda0442063573f5fc8c356b58d7b36d03575810d407e6757109ebaa9b0",
+  "n_panel_secids": 494,
+  "coverage": {
+    "n_matched": 251,
+    "n_with_ge1_event": 181,
+    "n_with_ge3_events": 139,
+    "gate_coverage_ok": false,
+    "per_class_code_hist": {
+      "TQBR": 251
+    }
+  },
+  "rows": 1220,
+  "dividends_parquet_sha256": "dc3536c7156584b899974935256df6b3e0515aeabde45db232331eb0f3db80d1",
+  "window": "2019-01-01T00:00:00Z..2026-12-31T00:00:00Z",
+  "source": "T-Invest GetDividends"
+}

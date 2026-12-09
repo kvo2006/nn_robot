@@ -58,6 +58,14 @@ SIDE_FRAC = 0.20                         # quintile book: long rank>0.8, short r
 VALUE_WINDOW, VALUE_MIN_PERIODS = 20, 12 # lowturn z-window (trading days)
 RANGE_WINDOW, RANGE_MIN_PERIODS = 21, 15 # lowrange anti-test window
 
+# --- S2a knobs (PLAN-20261208e S2a / PROM-§S2a, pre-reg T-20261208-12) ---------
+EWMA_SPANS = (3, 4, 5)                # EWMA-сглаживание сигнала (3-5 дней)
+BUFFER_HOLDS = (10, 15)               # hold (транши) для буферной книги
+BUFFER_EXIT_LOW = 0.25                # long exit / short-hold-низ (0.25)
+BUFFER_EXIT_HIGH = 0.75               # short exit / long-hold-верх (0.75)
+S2A_TURN_DAY_MAX = 0.10               # done_when: оборот <= 0.10/день
+S2A_NETSH_MO_MIN = 0.25               # done_when: net-Sharpe >= 0.25
+
 # tolerance vs the canonical baseline (PROMPT §S0: жёстко, recipe identical)
 TOL_IC = 0.0005
 TOL_SHARPE = 0.005
@@ -198,6 +206,102 @@ def build_book(signal: pd.DataFrame, el: pd.DataFrame, active: pd.Series,
     return wl - ws
 
 
+def ewma_smooth(signal: pd.DataFrame, span: int,
+                min_periods: int = 2) -> pd.DataFrame:
+    """Per-secid EWMA smoothing of a wide ``[day x secid]`` signal (S2a).
+
+    ``ewm(span, adjust=False, ignore_na=True)`` -- past-only weights, NaN gaps
+    ignored (a missing day does not poison the window), ``min_periods`` guards
+    the warm-up.  Purely causal: row ``t`` depends only on rows ``<= t`` (this
+    is covered by ``test_rank_buffer_causal_no_lookahead``-style tests; see
+    also the judge spec in ``docs/architecture/xsec-eval.md``).  The S2a
+    pre-registration fixes ``span`` in {3,4,5} (T-20261208-12).
+    """
+    if span < 1:
+        raise ValueError(f"ewma span must be >= 1, got {span}")
+    if min_periods < 1:
+        raise ValueError(f"ewma min_periods must be >= 1, got {min_periods}")
+    return signal.ewm(span=span, adjust=False, min_periods=min_periods,
+                      ignore_na=True).mean()
+
+
+def _buffer_indicators(r: np.ndarray, m: np.ndarray,
+                       side: float, exit_low: float, exit_high: float,
+                       ) -> tuple[np.ndarray, np.ndarray]:
+    """Hysteresis long/short indicator matrices (per-secid state machine).
+
+    ``r``   : day-rank matrix (pct within day, NaN where no valid rank);
+    ``m``   : eligible-day mask (bool, same shape);
+    ``side``/``exit_low``/``exit_high``: entry/hold/exit thresholds
+              (long enter rank > 1-side, hold >= exit_low, exit < exit_low;
+               short enter rank <= side, hold <= exit_high, exit > exit_high).
+
+    State is updated only on eligible days with a finite rank and is purely
+    causal (row ``t`` depends only on rows ``<= t``); on ineligible or
+    NaN-signal days the weight is 0 while membership is preserved (freeze).
+    """
+    lw = np.zeros(r.shape, dtype=float)
+    sw = np.zeros(r.shape, dtype=float)
+    for j in range(r.shape[1]):
+        long_state, short_state = False, False
+        for i in range(r.shape[0]):
+            if not m[i, j]:
+                continue
+            v = r[i, j]
+            if np.isnan(v):
+                continue
+            if long_state:
+                if v < exit_low:
+                    long_state = False
+            elif v > 1.0 - side:
+                long_state = True
+            if short_state:
+                if v > exit_high:
+                    short_state = False
+            elif v < side:
+                short_state = True
+            lw[i, j] = 1.0 if long_state else 0.0
+            sw[i, j] = 1.0 if short_state else 0.0
+    return lw, sw
+
+
+def rank_buffer_book(signal: pd.DataFrame, el: pd.DataFrame,
+                     active: pd.Series, hold: int = DEFAULT_HOLD,
+                     side: float = SIDE_FRAC,
+                     exit_low: float = BUFFER_EXIT_LOW,
+                     exit_high: float = BUFFER_EXIT_HIGH) -> pd.DataFrame:
+    """Hysteresis (dead-band) long/short book, S2a "ранговый буфер".
+
+    Conventions 5-7 of the canonical recipe are preserved -- rank(pct=True)
+    inside the day over ``el``, each leg normalized to 0.5 *before* the
+    active-day mask, H-day tranches ``rolling(hold, min_periods=1)`` over
+    *active* days reindexed with 0-fill -- but the *selection* is a per-secid
+    state machine (:func:`_buffer_indicators`) instead of a fresh quintile cut
+    every day:
+
+      * long:  enter when rank > 1-side (0.8); hold while rank >= exit_low
+               (0.25); exit when rank < exit_low;
+      * short: enter when rank <= side (0.2); hold while rank <= exit_high
+               (0.75); exit when rank > exit_high.
+
+    The persistence is what cuts turnover vs :func:`build_book`; gross/spread
+    and net come from the same ``book * r_next`` path in :func:`evaluate_signal`.
+    """
+    rank = signal.where(el).rank(axis=1, pct=True, na_option="keep")
+    lw_np, sw_np = _buffer_indicators(rank.to_numpy(float), el.to_numpy(bool),
+                                      side, exit_low, exit_high)
+    lw = pd.DataFrame(lw_np, index=rank.index, columns=rank.columns)
+    sw = pd.DataFrame(sw_np, index=rank.index, columns=rank.columns)
+    lw = lw.div(lw.sum(axis=1).replace(0.0, np.nan), axis=0) * 0.5
+    sw = sw.div(sw.sum(axis=1).replace(0.0, np.nan), axis=0) * 0.5
+    keep = np.repeat(active.to_numpy()[:, None], lw.shape[1], axis=1)
+    lw = lw.where(keep, 0.0)
+    sw = sw.where(keep, 0.0)
+    wl = lw[active].rolling(hold, min_periods=1).mean().reindex(lw.index).fillna(0.0)
+    ws = sw[active].rolling(hold, min_periods=1).mean().reindex(sw.index).fillna(0.0)
+    return wl - ws
+
+
 def _mask_frame(mask: np.ndarray, index: pd.Index, columns: pd.Index) -> pd.DataFrame:
     """Wrap a 2-D numpy day-mask as a DataFrame aligned to ``signal/r_next``."""
     return pd.DataFrame(mask, index=index, columns=columns)
@@ -313,6 +417,7 @@ def evaluate_signal(signal: pd.DataFrame, r_next: pd.DataFrame,
                     cost: float = DEFAULT_COST_ONE_WAY,
                     hold: int = DEFAULT_HOLD,
                     min_names_for_stat: int = MIN_NAMES_FOR_STAT,
+                    book: pd.DataFrame | None = None,
                     ) -> dict[str, dict[str, Any]]:
     """Judge a signal for ``train`` and ``val`` (test never produced).
 
@@ -320,8 +425,15 @@ def evaluate_signal(signal: pd.DataFrame, r_next: pd.DataFrame,
     signal, extended with ``rank_ic_by_year`` and ``monotonicity_pooled``.
     Only the ``train``/``val`` keys are ever present -- ``test`` days enter
     no statistic.
+
+    ``book`` (optional, S2a): a caller-supplied book (e.g. the hysteresis
+    :func:`rank_buffer_book`); when omitted the canonical quintile
+    :func:`build_book` is used (identical to the S0 behaviour).  The judge
+    keeps the *signal* for IC/monotonicity and uses ``book`` only for
+    gross/turnover/net/down-up -- exactly what the S2a wave needs.
     """
-    book = build_book(signal, el, active, hold=hold, side=SIDE_FRAC)
+    if book is None:
+        book = build_book(signal, el, active, hold=hold, side=SIDE_FRAC)
     turn = (book - book.shift(1)).abs().sum(axis=1)
     gross = (book * r_next).sum(axis=1)
     net = gross - cost * turn

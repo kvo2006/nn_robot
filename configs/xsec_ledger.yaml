@@ -1,0 +1,39 @@
+# F0 ΣIR²-ledger (PLAN-20261209f): паспорт компонент + cost-ladder + corr + IR_p.
+# Источник истины приёмки: scoreboard строка F0 плана:
+#   lowturn регистрируется как компонента #1:
+#   gross IR 0.345/0.385 (train/val), net 0.110/0.144 @7бп,
+#   cost-ladder 7/5/3/2/1/0 бп, IR_p(14, 0.10) напечатан,
+#   ПРЯМОЙ счёт месячных сумм совпадает (gross 0.5704 %/мес, σ 1.6529, <=2%).
+# test НЕ читается (judge даёт только train/val; audit-бит
+#   n_test_days_read_but_never_used пишется в отчёт).
+# Прибор детерминирован: чистый счёт без RNG; повтор байт-идентичен
+#   modulo run_id / git_sha / generated_utc.
+
+xsec_ledger:
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"  # frozen, чтение
+  baseline_report: "reports/xsec-s0-baseline.json"                     # канон S0 (допуски)
+  hold: 5                 # транши rolling(H) по активным дням (канон)
+  cost_one_way: 0.0007    # базовые издержки паспорта (7 бп/сторона)
+  min_names_per_day: 40   # активный день: el.sum(axis=1) >= 40
+  min_names_for_stat: 20  # IC/дециль держат день при >= 20 имён
+  side_frac: 0.20         # книга: long rank>0.8, short rank<=0.2, ноги 0.5/0.5
+  value_window: 20        # lowturn: rolling(20, min_periods=12)
+  value_min_periods: 12
+  costs_bp: [7, 5, 3, 2, 1, 0]   # cost-ladder (прямой счёт месячных сумм)
+
+  # --- F0-гейт: прямой счёт vs план (§2.2), относительный допуск <= 2% ---
+  ladder_tol_rel: 0.02
+  ladder_reference:
+    train: {gross_pct_mo: 0.5704, sigma_pct_mo: 1.6529}
+    val:   {gross_pct_mo: 0.6688, sigma_pct_mo: 1.7370}
+
+  # --- инвариант цели и проекция IR_p (§1, §10) --------------------------
+  target_ir_p: 0.822        # 0.822^2 = 0.676 = ΣIR²  (DD-безопасный σ=3.65)
+  sigma_max_pct_mo: 3.65
+  ns: [10, 14, 16, 20, 24]      # проекция: n компонент
+  rhos: [0.05, 0.10, 0.15, 0.20] # проекция: средняя парная корреляция
+  appendix_a_n: 14              # Приложение A: первый транш
+  appendix_a_rho: 0.10
+  # средняя net IR_цель по 14 позициям = 0.2236 (сумма 3.13/14)
+  appendix_a_net_ir: [0.28, 0.25, 0.25, 0.20, 0.25, 0.20,
+                      0.20, 0.20, 0.20, 0.25, 0.30, 0.20, 0.20, 0.15]

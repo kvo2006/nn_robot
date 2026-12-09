@@ -1342,5 +1342,11 @@ beta-нейтраль; Sharpe 0.16 train / 0.35–0.47 val, 7/7 лет); деф�
 заменяется IC-first (поправка владельца); W2–W4 (T-03..05) — деприоритизированы: W2 set-transformer →
 S4 GPU-слой поверх компонент. `test` не читается до S5; val — только подтверждение.
 
+### TRIALS PLAN-20261209f (ΣIR²-леджер, `wip/ic-first`)
+
+| Trial | Что | Критерии (документированы ДО прогона) | N_trials | Результат (пре-reg, honest) | Артефакты |
+|---|---|---|---|---|---|
+| T-20261209-01 | F0 ΣIR²-леджер (компонента #1 `lowturn`) | **производственный леджер** `src/nn_robot/data/xsec_ledger.py` + CLI `scripts/xsec_ledger.py` + `configs/xsec_ledger.yaml` + тесты ≥6. Регистрирует lowturn: паспорт судьи S0 (train+val), **cost-ladder прямым счётом месячных сумм** (7/5/3/2/1/0 бп; `gross%`=mean месячных сумм P&L, `σ`=std месячных сумм ddof=1, `net=gross−cost·turn`; рецепт == `.tmp/ana_decomp.py`), corr-механику (daily rank-IC train+val, `ρ̄` off-diagonal), проекцию `IR_p=IR_c·sqrt(n/(1+(n−1)ρ̄))`, аудит бюджета §10 (Приложение A avg 0.2236 → IR_p(14,0.10)=0.5516 → 6.16 %/кв; требуемый avg net IR_c ≥0.3332), verdict fail-closed. **done_when (жёстко, PLAN §2.2):** verdict PASS ⇔ train прямой счёт **gross 0.5704 %/мес / σ 1.6529** (допуск ≤2 %) И `s0_baseline_ok` (|ΔIC|≤0.0005, |ΔSh|≤0.005, |Δturn|≤0.002 vs канон `reports/xsec-s0-baseline.json`) И test не в статистиках (audit 412) И повтор байт-идентичен (modulo run_id/git_sha/utc). Frozen-панель `a04866cd…` и канон read-only; F0 CPU-only; цель/риск/сплит не меняются | **1** (прямой счёт) | **выполнено (PASS)** — train gross 0.5704 / σ 1.6529 / grossIR 0.3451, val 0.6688 / 1.737 / 0.385 (rel diff 0.0 %); ladder netIR train 0.1104@7бп / 0.2781@2бп / 0.3116@1бп; `s0_baseline_ok=True` (Δ 0.0/0.0/0.0); audit 412; verdict PASS; полный pytest **1613 passed exit 0** (1589+13 леджер+11 S2b); байт-детерминизм ×2 подтверждён | `reports/xsec-ledger-F0.{json,md}`, EXP-20261209-001, VER-20261209-003 |
+
 
 

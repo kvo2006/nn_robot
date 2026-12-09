@@ -1,0 +1,37 @@
+# F3/R4 passive-limit fill measurement (PLAN-20261209f, wave F3).
+# Pre-registered protocol T-20261209-03. Frozen inputs are read-only.
+#
+# Conservative model: limit BUY at P = mid_t - h_t (PIT Roll half-spread),
+# fill only when low_{t+1} < P (market goes through), fill price = P,
+# edge = mean(mid_{t+2..t+6}) - P, in bps of P.
+# Gate evaluated on the *wide* tier (names with the widest PIT half-spreads):
+#   PASS     train mean edge >= +1.65 bp AND n_fills_train >= 5000 AND val >= +0.5 bp
+#   PARTIAL  train edge in [+1.0, +1.65) AND n_train >= 20 AND val edge > 0
+#   FAIL     train edge < +1.0  (door closed; R1 remains the only lever)
+# Futures/narrow/mid are report-only. test days are never loaded (filter at read).
+
+passive_fill:
+  shares_candles_root: "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles"
+  futures_candles_root: "data/raw/moex_iss_v2/RUN-20261130-214437-b199927/candles"
+  coverage_min: 0.95          # QA rule: names with >=95% 1m-covered days (expected 142)
+  coverage_min_bars: 50       # a day is "covered" if >=50 1m bars present
+  roll_window: 20             # trailing trading days of the same name for PIT h
+  roll_min_valid: 5           # min valid days in the window, else NaN (no candidate)
+  roll_cov_ddof: 1            # sample covariance ddof (Roll on intraday deltas)
+  roll_min_pairs: 2           # min (d, d+1) same-day delta pairs per day
+  residual_window: 5          # bars t+2..t+1+W used for the post-fill mid mean
+  residual_min_valid: 3       # min volume>0 residual bars for the mid mean
+  train_frac: 0.70            # (informational; split uses val_frac + test_frac 0.15)
+  val_frac: 0.15
+  bootstrap_b: 2000
+  bootstrap_seed: 20261209
+  gate_edge_train_bp: 1.65
+  gate_edge_val_bp: 0.5
+  gate_n_fills_train: 5000
+  partial_edge_bp: 1.0
+  partial_budget_n: 20
+  lowturn_turnover_units: 5.538
+  lowturn_sigma_pct_mo: 1.6529
+  lowturn_gross_pct_mo: 0.5704
+  max_rows_per_name: 5000000
+  max_fills_heap: 60000000

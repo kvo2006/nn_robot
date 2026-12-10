@@ -63,6 +63,8 @@ def test_http_base_url_rejected_fails_fast(monkeypatch) -> None:
 
 
 def test_token_resolved_from_env(monkeypatch) -> None:
+    # hermetic: shell may export TINKOFF_ACCOUNT_ID (local .env / IDE) -> account must be absent
+    monkeypatch.delenv("TINKOFF_ACCOUNT_ID", raising=False)
     monkeypatch.setenv("TINKOFF_READONLY_TOKEN", "env-token")
     c = TinkoffRestClient()  # no token arg -> env resolution (no I/O)
     assert c._token == "env-token"

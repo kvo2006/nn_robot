@@ -5,7 +5,8 @@
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
 ## Действующий план (с 2026-12-10): [PLAN-20261210h-event-first](research/PLAN-20261210h-event-first.md)
 
-**Промпт исполнителю: [PROMPT-20261210h-event-first](research/PROMPT-20261210h-event-first.md).**
+**Промпт исполнителю: [PROMPT-20261210h-event-first](research/PROMPT-20261210h-event-first.md)**
+(короткая версия: [PROMPT-20261210h-short](research/PROMPT-20261210h-short.md)).
 **План v2 «EV-FIRST» — полный и автономный** (волны E0–E4 + L0–L4, гейты, команды, дерево решений,
 график, git-протокол, DoD — всё в файле; вопросы владельцу запрещены кроме 4 триггеров).
 **Причина смены:** перепроверка нашла материальную ошибку — экс-дата MOEX = **`last_buy_date` + 1 день**

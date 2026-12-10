@@ -36,7 +36,20 @@ mean gap d_ex −1.14 %. Дубликаты `(secid,d_ex)`: 16 co-clearing (ле
 gap_rd −1.19 % ≈ гэп d_ex (rd==d_ex 699/784), НЕ воспроизводит «+0.25 %». Детерминизм `events.parquet`
 sha `1e77e246…` ×2 байт-идентичен (ключ — row-order лейка без сортировки; сортировка ломает CI/placebo).
 test не тронут; frozen не изменены; живая торговля запрещена (G7/G8).
-**Следующее — E1** (baseline/издержки/шорт-доступность/DD, T-20261210-09).
+**E1 ЗАКРЫТ PASS (`ev-E1-done`, EXP-20261210-003, TRIALS T-20261210-09, VER-20261210-002 2/2 PASS):**
+`src/nn_robot/data/event_baseline.py` + `scripts/event_baseline.py` + `configs/event_baseline.yaml` +
+`tests/test_event_baseline.py` (13 passed; полный pytest **1755 passed exit 0**). Отчёт
+`reports/event-baseline-E1-RUN-20261210-192322-4d4c39a.{json,md}` (payload `618e9577…`).
+**Baseline PASS 1-в-1** (re-computed из frozen-входов через `events.compute_events`): R **0.362** /
+hit **0.607** (train 0.322/0.624, val 0.469/0.562) в ±0.02; 784 события (574/210); audit test 293/0.
+**Издержки** (2×0.05 % + 2×Roll-PIT 1m, НДФЛ отдельно): 780/784 costed, спред round-trip mean **27.47 бп**
+(med 12.07/p95 93.12); net **R 0.151 / hit 0.533**; **Q5 (10.72 %) net R 0.558 / hit 0.679**
+(train 0.697 / val 0.618). **Шорт-доступность:** 67/138 событийных secid → 437/784 событий (55.74 %).
+**DD p5 (0.4 %/событие):** net costed **−3.56 % < −3 %** (полный слепой пул не DD-безопасен);
+**tradable (shortable∧costed) −1.86 % ✓ / Q5 −2.05 % ✓**. Costed-«пол» для E2 определён.
+**Следующее — E2** (T-20261210-10): LP-Event-Net на GPU (LightGBM baseline + NN), гейт OOF
+`hit ≥0.70 ∧ EV ≥0.72R ∧ n≥100 ∧ ECE≤0.05 ∧ CI LB(EV)>0.30 ∧ Δ≥+0.10R ∧ placebo q99`;
+kill E2 EV < 0.50R → событийный контур insufficient (ADR с числами).
 
 ## Предыдущий план (superseded 2026-12-10, числа §0.1/§2.1 отозваны): [PLAN-20261210g-lp-net](research/PLAN-20261210g-lp-net.md)
 

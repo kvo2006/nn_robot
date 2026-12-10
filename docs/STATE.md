@@ -28,6 +28,10 @@
   GPU-пути — §6.2); живая торговля запрещена (G7/G8). **Следующее — E2 LP-Event-Net (GPU, T-20261210-10):
   baseline LightGBM + NN, гейт OOF hit ≥0.70 ∧ EV ≥0.72R ∧ n≥100 ∧ ECE≤0.05 ∧ CI LB(EV)>0.30 ∧ Δ≥+0.10R ∧
   placebo q99; kill E2 EV <0.50R → контур insufficient (ADR).**
+  [VER-20261210-002](verification/VER-20261210-002-E1-event-baseline.md) — **ЗАКРЫТ 2/2 PASS**
+  (A1 независимый байт-репро: RERUN `RUN-20261210-194503-84ea39e`, 0 non-metadata diffs, snapshot sha
+  `aa06a3f5…` == канон, pytest 13; A2 слепое ревью 10/10, cost-идентичность/PIT/объект-bool/DD корректны,
+  0 BLOCKER, 2 LOW/INFO приняты).
 - **Дата:** 2026-12-10 (обновление-15, **E0 событийный леджер ЗАКРЫТ PASS**, `wip/lp-net`, тег `ev-E0-done`,
   EXP-20261210-002, TRIALS T-20261210-08 выполнено, [VER-20261210-001](verification/VER-20261210-001-E0-event-ledger.md)).
   `src/nn_robot/data/events.py` + `scripts/events_ledger.py` + `configs/events.yaml` + `tests/test_events.py`

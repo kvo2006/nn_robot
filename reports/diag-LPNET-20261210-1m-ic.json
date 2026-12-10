@@ -1,0 +1,200 @@
+{
+  "ic_late60": {
+    "train": {
+      "ic": -0.08177,
+      "t": -13.35,
+      "days": 789
+    },
+    "val": {
+      "ic": -0.07266,
+      "t": -10.08,
+      "days": 396
+    },
+    "by_year": {
+      "2019": -0.04089,
+      "2020": -0.09212,
+      "2021": -0.08368,
+      "2022": -0.07516,
+      "2023": -0.07162,
+      "2024": -0.07743,
+      "2025": -0.08586,
+      "2026": -0.07551
+    }
+  },
+  "ic_first60": {
+    "train": {
+      "ic": 0.00732,
+      "t": 1.11,
+      "days": 789
+    },
+    "val": {
+      "ic": 0.00793,
+      "t": 1.04,
+      "days": 396
+    },
+    "by_year": {
+      "2019": 0.0763,
+      "2020": 0.03033,
+      "2021": -0.00285,
+      "2022": 0.01227,
+      "2023": 0.00065,
+      "2024": -0.00051,
+      "2025": 0.0047,
+      "2026": -0.01495
+    }
+  },
+  "ic_vshare_tail": {
+    "train": {
+      "ic": -0.00193,
+      "t": -0.29,
+      "days": 789
+    },
+    "val": {
+      "ic": -0.01829,
+      "t": -2.33,
+      "days": 396
+    },
+    "by_year": {
+      "2019": -0.04135,
+      "2020": 0.00069,
+      "2021": -0.00982,
+      "2022": 0.00139,
+      "2023": -0.00774,
+      "2024": -0.0206,
+      "2025": 0.00226,
+      "2026": -0.00659
+    }
+  },
+  "ic_vwap_dev": {
+    "train": {
+      "ic": -0.03266,
+      "t": -4.62,
+      "days": 789
+    },
+    "val": {
+      "ic": -0.05745,
+      "t": -6.37,
+      "days": 396
+    },
+    "by_year": {
+      "2019": 0.04316,
+      "2020": -0.05028,
+      "2021": -0.04734,
+      "2022": -0.02958,
+      "2023": -0.00514,
+      "2024": -0.05776,
+      "2025": -0.06173,
+      "2026": -0.02932
+    }
+  },
+  "ic_close_loc": {
+    "train": {
+      "ic": -0.02359,
+      "t": -3.45,
+      "days": 789
+    },
+    "val": {
+      "ic": -0.04425,
+      "t": -5.72,
+      "days": 396
+    },
+    "by_year": {
+      "2019": 0.08042,
+      "2020": -0.03928,
+      "2021": -0.04306,
+      "2022": -0.02067,
+      "2023": 0.0035,
+      "2024": -0.04647,
+      "2025": -0.04268,
+      "2026": -0.03401
+    }
+  },
+  "book_late60": {
+    "train": {
+      "spread_bps_active": 24.97,
+      "t": 5.1,
+      "gross_bps_active": 12.49,
+      "turn_active": 1.502,
+      "net7_bps_active": 1.97,
+      "net5_bps_active": 4.98,
+      "net5_ir_mo_active": null,
+      "active_days": 789
+    },
+    "val": {
+      "spread_bps_active": 25.01,
+      "t": 4.66,
+      "gross_bps_active": 12.61,
+      "turn_active": 1.517,
+      "net7_bps_active": 1.99,
+      "net5_bps_active": 5.03,
+      "net5_ir_mo_active": null,
+      "active_days": 396
+    }
+  },
+  "book_vwap_dev": {
+    "train": {
+      "spread_bps_active": 7.94,
+      "t": 1.37,
+      "gross_bps_active": 3.95,
+      "turn_active": 1.252,
+      "net7_bps_active": -4.81,
+      "net5_bps_active": -2.31,
+      "net5_ir_mo_active": null,
+      "active_days": 789
+    },
+    "val": {
+      "spread_bps_active": 14.22,
+      "t": 2.28,
+      "gross_bps_active": 7.04,
+      "turn_active": 1.464,
+      "net7_bps_active": -3.21,
+      "net5_bps_active": -0.28,
+      "net5_ir_mo_active": null,
+      "active_days": 396
+    }
+  },
+  "book_close_loc": {
+    "train": {
+      "spread_bps_active": 1.42,
+      "t": 0.27,
+      "gross_bps_active": 0.94,
+      "turn_active": 1.539,
+      "net7_bps_active": -9.83,
+      "net5_bps_active": -6.75,
+      "net5_ir_mo_active": null,
+      "active_days": 789
+    },
+    "val": {
+      "spread_bps_active": 11.17,
+      "t": 2.22,
+      "gross_bps_active": 5.39,
+      "turn_active": 1.59,
+      "net7_bps_active": -5.74,
+      "net5_bps_active": -2.56,
+      "net5_ir_mo_active": null,
+      "active_days": 396
+    }
+  },
+  "book_vshare_tail": {
+    "train": {
+      "spread_bps_active": 10.1,
+      "t": 2.15,
+      "gross_bps_active": 4.77,
+      "turn_active": 1.125,
+      "net7_bps_active": -3.1,
+      "net5_bps_active": -0.85,
+      "net5_ir_mo_active": null,
+      "active_days": 789
+    },
+    "val": {
+      "spread_bps_active": -5.32,
+      "t": -1.02,
+      "gross_bps_active": -2.73,
+      "turn_active": 1.298,
+      "net7_bps_active": -11.81,
+      "net5_bps_active": -9.22,
+      "net5_ir_mo_active": null,
+      "active_days": 396
+    }
+  }
+}

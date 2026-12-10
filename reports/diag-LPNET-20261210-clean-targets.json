@@ -1,0 +1,444 @@
+{
+  "ic_late_main_cc": {
+    "train": {
+      "ic": 0.01788,
+      "t": 2.77,
+      "days": 787
+    },
+    "val": {
+      "ic": -0.00272,
+      "t": -0.37,
+      "days": 396
+    },
+    "by_year": {
+      "2019": -0.10123,
+      "2020": 0.03624,
+      "2021": 0.01183,
+      "2022": 0.03322,
+      "2023": -0.01017,
+      "2024": 0.00025,
+      "2025": -0.0011,
+      "2026": 0.00329
+    }
+  },
+  "ic_late_main_oc": {
+    "train": {
+      "ic": 0.00589,
+      "t": 0.93,
+      "days": 787
+    },
+    "val": {
+      "ic": -0.00575,
+      "t": -0.8,
+      "days": 396
+    },
+    "by_year": {
+      "2019": -0.08046,
+      "2020": 0.01956,
+      "2021": 0.00085,
+      "2022": 0.02171,
+      "2023": -0.01423,
+      "2024": -0.00347,
+      "2025": -0.00671,
+      "2026": 0.00044
+    }
+  },
+  "ic_late_main_oo": {
+    "train": {
+      "ic": 0.02032,
+      "t": 3.23,
+      "days": 787
+    },
+    "val": {
+      "ic": 0.00671,
+      "t": 1.04,
+      "days": 396
+    },
+    "by_year": {
+      "2019": -0.03222,
+      "2020": 0.03536,
+      "2021": 0.00079,
+      "2022": 0.0409,
+      "2023": 0.00615,
+      "2024": 0.00189,
+      "2025": 0.01914,
+      "2026": 0.00642
+    }
+  },
+  "ic_late_main_oo2": {
+    "train": {
+      "ic": 0.01383,
+      "t": 2.17,
+      "days": 787
+    },
+    "val": {
+      "ic": 0.00057,
+      "t": 0.08,
+      "days": 396
+    },
+    "by_year": {
+      "2019": -0.05589,
+      "2020": 0.02617,
+      "2021": 0.0086,
+      "2022": 0.0265,
+      "2023": -0.00402,
+      "2024": 0.00346,
+      "2025": -0.00704,
+      "2026": 0.00017
+    }
+  },
+  "ic_late_eve_cc": {
+    "train": {
+      "ic": 0.06836,
+      "t": 8.84,
+      "days": 571
+    },
+    "val": {
+      "ic": 0.08609,
+      "t": 11.04,
+      "days": 395
+    },
+    "by_year": {
+      "2020": 0.09799,
+      "2021": 0.05724,
+      "2022": 0.06677,
+      "2023": 0.07119,
+      "2024": 0.09401,
+      "2025": 0.08804,
+      "2026": 0.07402
+    }
+  },
+  "ic_late_eve_oc": {
+    "train": {
+      "ic": 0.04502,
+      "t": 5.8,
+      "days": 571
+    },
+    "val": {
+      "ic": 0.06014,
+      "t": 7.68,
+      "days": 395
+    },
+    "by_year": {
+      "2020": 0.05002,
+      "2021": 0.03368,
+      "2022": 0.04491,
+      "2023": 0.05617,
+      "2024": 0.06689,
+      "2025": 0.05702,
+      "2026": 0.04533
+    }
+  },
+  "ic_late_eve_oo": {
+    "train": {
+      "ic": 0.06071,
+      "t": 7.39,
+      "days": 571
+    },
+    "val": {
+      "ic": 0.0578,
+      "t": 7.5,
+      "days": 395
+    },
+    "by_year": {
+      "2020": 0.13366,
+      "2021": 0.06497,
+      "2022": 0.06443,
+      "2023": 0.02187,
+      "2024": 0.06151,
+      "2025": 0.11371,
+      "2026": 0.12259
+    }
+  },
+  "ic_late_eve_oo2": {
+    "train": {
+      "ic": 0.04487,
+      "t": 5.68,
+      "days": 571
+    },
+    "val": {
+      "ic": 0.06429,
+      "t": 8.15,
+      "days": 395
+    },
+    "by_year": {
+      "2020": 0.0485,
+      "2021": 0.03359,
+      "2022": 0.04314,
+      "2023": 0.05981,
+      "2024": 0.07042,
+      "2025": 0.05949,
+      "2026": 0.04871
+    }
+  },
+  "book_late_main_cc_h1": {
+    "train_net7": {
+      "bps": -10.07,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -6.98,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": -3.89,
+      "ir_mo": null
+    },
+    "train_gross_bps": 0.75,
+    "train_turn": 1.546,
+    "val_net7": {
+      "bps": -12.89,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -9.78,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": -6.67,
+      "ir_mo": null
+    },
+    "val_gross_bps": -2.01,
+    "val_turn": 1.555
+  },
+  "book_late_main_cc_h2": {
+    "train_net7": {
+      "bps": -4.67,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -3.1,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": -1.52,
+      "ir_mo": null
+    },
+    "train_gross_bps": 0.83,
+    "train_turn": 0.786,
+    "val_net7": {
+      "bps": -7.16,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -5.58,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": -4.01,
+      "ir_mo": null
+    },
+    "val_gross_bps": -1.65,
+    "val_turn": 0.786
+  },
+  "book_late_main_cc_h3": {
+    "train_net7": {
+      "bps": -3.92,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -2.87,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": -1.82,
+      "ir_mo": null
+    },
+    "train_gross_bps": -0.24,
+    "train_turn": 0.525,
+    "val_net7": {
+      "bps": -4.39,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -3.35,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": -2.31,
+      "ir_mo": null
+    },
+    "val_gross_bps": -0.74,
+    "val_turn": 0.522
+  },
+  "book_late_main_oc_h1": {
+    "train_net7": {
+      "bps": -11.96,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -8.87,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": -5.77,
+      "ir_mo": null
+    },
+    "train_gross_bps": -1.13,
+    "train_turn": 1.546,
+    "val_net7": {
+      "bps": -13.12,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -10.01,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": -6.9,
+      "ir_mo": null
+    },
+    "val_gross_bps": -2.24,
+    "val_turn": 1.555
+  },
+  "book_late_main_oc_h2": {
+    "train_net7": {
+      "bps": -6.59,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -5.02,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": -3.45,
+      "ir_mo": null
+    },
+    "train_gross_bps": -1.09,
+    "train_turn": 0.786,
+    "val_net7": {
+      "bps": -8.1,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -6.53,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": -4.96,
+      "ir_mo": null
+    },
+    "val_gross_bps": -2.6,
+    "val_turn": 0.786
+  },
+  "book_late_main_oc_h3": {
+    "train_net7": {
+      "bps": -5.14,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -4.09,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": -3.04,
+      "ir_mo": null
+    },
+    "train_gross_bps": -1.47,
+    "train_turn": 0.525,
+    "val_net7": {
+      "bps": -5.45,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -4.41,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": -3.37,
+      "ir_mo": null
+    },
+    "val_gross_bps": -1.8,
+    "val_turn": 0.522
+  },
+  "book_late_eve_oc_h1": {
+    "train_net7": {
+      "bps": -2.42,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -0.18,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": 2.05,
+      "ir_mo": null
+    },
+    "train_gross_bps": 5.41,
+    "train_turn": 1.118,
+    "val_net7": {
+      "bps": -3.08,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": -0.01,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": 3.07,
+      "ir_mo": null
+    },
+    "val_gross_bps": 7.68,
+    "val_turn": 1.538
+  },
+  "book_late_eve_oc_h2": {
+    "train_net7": {
+      "bps": -0.41,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": 0.73,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": 1.86,
+      "ir_mo": null
+    },
+    "train_gross_bps": 3.56,
+    "train_turn": 0.567,
+    "val_net7": {
+      "bps": -0.14,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": 1.41,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": 2.96,
+      "ir_mo": null
+    },
+    "val_gross_bps": 5.28,
+    "val_turn": 0.775
+  },
+  "book_late_eve_oc_h3": {
+    "train_net7": {
+      "bps": -1.09,
+      "ir_mo": null
+    },
+    "train_net5": {
+      "bps": -0.31,
+      "ir_mo": null
+    },
+    "train_net3": {
+      "bps": 0.47,
+      "ir_mo": null
+    },
+    "train_gross_bps": 1.63,
+    "train_turn": 0.389,
+    "val_net7": {
+      "bps": 0.31,
+      "ir_mo": null
+    },
+    "val_net5": {
+      "bps": 1.35,
+      "ir_mo": null
+    },
+    "val_net3": {
+      "bps": 2.39,
+      "ir_mo": null
+    },
+    "val_gross_bps": 3.95,
+    "val_turn": 0.521
+  }
+}

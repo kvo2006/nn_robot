@@ -1,0 +1,58 @@
+{
+  "rank_corr_signals": {
+    "mean": 0.0546,
+    "n_days": 1474,
+    "t": 13.1
+  },
+  "pnl_corr": 0.0259,
+  "lowturn_h5_net3": {
+    "ir_mo_all": 0.164,
+    "bps_day": 1.86,
+    "sigma_day_bps": 36.48,
+    "pct_mo": 0.221,
+    "dd_p5_mo": -1.91,
+    "worst_mo": -4.08,
+    "ir_mo_train": 0.165,
+    "pct_mo_train": 0.192,
+    "ir_mo_val": 0.282,
+    "pct_mo_val": 0.486
+  },
+  "late_eve_q20h2_net3": {
+    "ir_mo_all": 0.275,
+    "bps_day": 2.54,
+    "sigma_day_bps": 33.69,
+    "pct_mo": 0.304,
+    "dd_p5_mo": -0.84,
+    "worst_mo": -2.82,
+    "ir_mo_train": 0.166,
+    "pct_mo_train": 0.154,
+    "ir_mo_val": 0.423,
+    "pct_mo_val": 0.585
+  },
+  "combined_5050_net3": {
+    "ir_mo_all": 0.287,
+    "bps_day": 2.2,
+    "sigma_day_bps": 25.11,
+    "pct_mo": 0.263,
+    "dd_p5_mo": -0.96,
+    "worst_mo": -3.06,
+    "ir_mo_train": 0.244,
+    "pct_mo_train": 0.173,
+    "ir_mo_val": 0.431,
+    "pct_mo_val": 0.535
+  },
+  "combined_7030_net3": {
+    "ir_mo_all": 0.239,
+    "bps_day": 2.06,
+    "sigma_day_bps": 27.68,
+    "pct_mo": 0.246,
+    "dd_p5_mo": -1.36,
+    "worst_mo": -3.47,
+    "ir_mo_train": 0.216,
+    "pct_mo_train": 0.18,
+    "ir_mo_val": 0.374,
+    "pct_mo_val": 0.516
+  },
+  "sigma_ir2": 0.1025,
+  "ir_p_formula_rho0": 0.32
+}

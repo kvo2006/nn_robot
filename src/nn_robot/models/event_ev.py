@@ -440,7 +440,18 @@ def event_ev_loss(r, p, s, hit, net_r, hit_mask, net_mask, cost_r, b, cfg):
     """Masked multi-task loss -> dict of scalar tensors.
 
     ``hit/net_r/cost_r`` are (N,) tensors (NaN where undefined); masks are bool.
+
+    Network heads are produced under bf16 autocast -> cast to fp32 here so all
+    loss math is fp32 (torch's ``binary_cross_entropy`` requires matching
+    dtypes and is unsafe in-place under autocast; computing it outside the
+    autocast context in fp32 is the supported pattern).
     """
+    r = r.float()
+    p = p.float()
+    s = s.float()
+    hit = hit.float()
+    net_r = net_r.float()
+    cost_r = cost_r.float()
     am = net_mask  # rows with defined net_r (costed & entry & exit close)
     bm = hit_mask  # rows with a defined hit (entry exists)
 
@@ -554,15 +565,19 @@ def fit_fold(xtr: FoldTensors, xva: FoldTensors, *, cfg: NetConfig,
         with autocast_ctx(device):
             r, p, s = model(xtr.tab, xtr.day, xtr.dmask, xtr.eve, xtr.emask,
                             xtr.group_ids)
-            loss = event_ev_loss(r, p, s, xtr.hit, xtr.net_r, xtr.hit_mask,
-                                 xtr.net_mask, xtr.cost_r, b, tcfg)["total"]
+        # Loss OUTSIDE autocast: binary_cross_entropy is "unsafe to autocast"
+        # (torch policy); computing it without the autocast policy is correct
+        # and matches "autocast covers matmuls/norms, loss in fp32/bf16 math".
+        loss = event_ev_loss(r, p, s, xtr.hit, xtr.net_r, xtr.hit_mask,
+                             xtr.net_mask, xtr.cost_r, b, tcfg)["total"]
         loss.backward()
         opt.step()
         # early-stop on the fold's own validation window (pre-reg)
         model.eval()
-        with torch.no_grad(), autocast_ctx(device):
-            r, p, s = model(xva.tab, xva.day, xva.dmask, xva.eve, xva.emask,
-                            xva.group_ids)
+        with torch.no_grad():
+            with autocast_ctx(device):
+                r, p, s = model(xva.tab, xva.day, xva.dmask, xva.eve,
+                                xva.emask, xva.group_ids)
             vd = event_ev_loss(r, p, s, xva.hit, xva.net_r, xva.hit_mask,
                                xva.net_mask, xva.cost_r, b, tcfg)
         vtot = float(vd["total"].detach().cpu())
@@ -585,8 +600,9 @@ def predict_fold(model: EventEvNet, x: FoldTensors, device: str,
     model.eval()
     with torch.no_grad(), autocast_ctx(device):
         r, p, s = model(x.tab, x.day, x.dmask, x.eve, x.emask, x.group_ids)
-    return (r.detach().cpu().numpy(), p.detach().cpu().numpy(),
-            s.detach().cpu().numpy())
+    # heads are bf16 under autocast; numpy has no bf16 -> cast to fp32
+    return (r.float().detach().cpu().numpy(), p.float().detach().cpu().numpy(),
+            s.float().detach().cpu().numpy())
 
 
 # ---------------------------------------------------------------------------

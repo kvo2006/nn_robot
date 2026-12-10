@@ -37,7 +37,8 @@ def cmd_dataset(args: argparse.Namespace) -> int:
     reports_dir.mkdir(exist_ok=True)
     base = reports_dir / f"event-ev-dataset-{rid}"
     base.with_suffix(".json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
     md = render_md(report)
     base.with_suffix(".md").write_text(md, encoding="utf-8")
     print(f"[event-ev] dataset {rid}: n_trainval "
@@ -59,7 +60,8 @@ def cmd_train(args: argparse.Namespace) -> int:
     reports_dir.mkdir(exist_ok=True)
     base = reports_dir / f"event-ev-model-{rid}"
     base.with_suffix(".json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2, default=str),
+        encoding="utf-8")
     base.with_suffix(".md").write_text(render_model_md(report),
                                        encoding="utf-8")
 

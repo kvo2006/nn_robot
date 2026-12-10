@@ -1379,13 +1379,17 @@ net@3 IR 0.281, ρ(P&L) к `lowturn` 0.026.
 ## Цикл PLAN-20261210h «EV-FIRST» — событийный контур несущий (старт 2026-12-10, ветка `wip/lp-net`, ADR-0030)
 
 **Пре-регистрация ДО прогонов.** N фиксируется здесь. Вход измерен и перепроверен
-(`reports/verify-events-LPNET-20261210.md`): экс-дата = `last_buy_date`+1; 791 событие train/val
+(`reports/verify-events-LPNET-20261210.md`): экс-дата = `last_buy_date`+1; **784** события train/val
 (10.5/мес), слепой шорт `open→close` **R 0.362 / hit 0.607**; Q5 (yield 10.7 %) **R 0.776
 [CI95 0.526…1.026], hit 0.731, placebo p=0.002**; `hit_val` у Q5 = 0.618 (<0.70) — разрыв закрывает модель.
+> **Реконсилиация счётчика 791 → 784 (честно):** «791» в первых версиях плана/TRIALS — счёт
+> отозванного record-date-диагностика `div_trainval.py`; канонический committed
+> `reports/verify-events-LPNET-20261210.json` (метод verify5c, экс-дата `lb+1`) даёт **784**.
+> E0 воспроизводит канон 784 1-в-1 (reconcile field-for-field PASS), «791» в доках — superseded.
 
 | # | Триал | Гипотеза / цель | N | Статус | Артефакт |
 |---|---|---|---|---|---|
-| T-20261210-08 | E0 событийный леджер | `ex_date()=lb+1` воспроизводит гэп −3.69 %; 791 событие 1-в-1; 0 test-событий; sha256 ×2; pytest exit 0 | 1 | ожидает | `data/processed/events/<run>/`, `reports/events-E0.json` |
+| T-20261210-08 | E0 событийный леджер | `ex_date()=lb+1`; **784 события train/val 1-в-1 с каноном** (reconcile PASS, гэп d_ex −1.14 %); test-события 293 прочитаны, **0 в агрегатах** (audit-бит); sha256 ×2; pytest exit 0 | 1 | выполнено (PASS) | `data/processed/events/<run>/`, `reports/events-E0.json` |
 | T-20261210-09 | E1 baseline/издержки/DD | baseline **R 0.362 / hit 0.607** ±0.02; издержки в R; 73 шортуемых; DD p5 мес посчитан | 1 | ожидает | `reports/event-baseline-E1.*` |
 | T-20261210-10 | E2 **LP-Event-Net (GPU)** | OOF **hit ≥0.70 ∧ EV ≥0.72R ∧ n ≥100 ∧ ECE ≤0.05 ∧ CI LB(EV) >0.30 ∧ Δ ≥ +0.10R** ∧ placebo q99 | 5 сидов | ожидает | `artifacts/models/MDL-*-evdiv/` |
 | T-20261210-11 | E3 упаковка ≤10 сделок/мес | EV ≥0.72R ∧ DD p5 ≥ −3 % ∧ net ≥ 2.0 %/мес при 8–10 сделках/мес (OOF) | 1 | ожидает | `reports/event-pack-E3.*` |

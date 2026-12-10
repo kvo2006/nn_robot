@@ -1,0 +1,36 @@
+# E0 событийный леджер (PLAN-20261210h): дивидендные отсечки MOEX.
+#
+# Источник истины приёмки — КАНОНИЧЕСКИЙ отчёт `reports/verify-events-LPNET-20261210.json`
+# (committed, 784 события train/val): R 0.362 / hit 0.607 (train 0.322 / 0.624,
+# val 0.469 / 0.562); Q5 (yield 10.72 %) R 0.776 [CI95 0.526..1.026] / hit 0.731
+# (train 0.757 / 0.762, val 0.844 / 0.618); Spearman 0.1403; placebo 500 перм p 0.002
+# / q95 0.623. E0 воспроизводит канон 1-в-1 (округляемые поля совпадают точно).
+#
+# Каноническая семантика (verify5c):
+#   * ex_date() = следующий торговый день после last_buy_date (searchsorted side="left",
+#     guard i>=1 и i+1<len);
+#   * seg = first-per-day сегмент панели; маска seg∈{train,val} ДО любой агрегации;
+#   * sigma = pivoted close pct_change (clip ±0.25) rolling(20, min_periods=15).std().shift(1)
+#     на d_lb; принимаются события pre>0 ∧ o>0 ∧ sigma конечна >0;
+#   * dyield = dividend_net / pre; фильтр артефактов 0.3 % < yield < 20 %;
+#   * qcut(5, duplicates="drop") только на train/val; R = -ret/sigma;
+#   * RNG 20261210: 2000 bootstrap на квинтиль (q0..q4 по возрастанию), затем
+#     500 перестановок dyield -> max-квинтильный R (placebo).
+#
+# Календарь ребалансов/экспираций — заглушка BLOCKED-for-data (M3/M4 на E4).
+# test НЕ читается в отчёте: audit-бит n_test_events_read_but_never_used.
+
+events:
+  dividends: "data/raw/dividends/RUN-20261209-153338-86195cf/dividends.parquet"  # T-Invest PIT-лейк (frozen)
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"          # frozen панель (сегменты+цены)
+  canonical_report: "reports/verify-events-LPNET-20261210.json"                # канон для reconcile (fail-closed)
+
+  # фильтр артефактов (канонические границы)
+  yield_min: 0.003
+  yield_max: 0.20
+
+  # квинтили/CI/placebo (канонические параметры)
+  n_quintiles: 5
+  bootstrap_b: 2000
+  placebo_perm: 500
+  rng_seed: 20261210

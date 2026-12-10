@@ -24,6 +24,20 @@
 (placebo p<0.005, но t = 1.47 за 32 мес) → L0 EV1-стор → L1 леджер на T1 (net@3 0.261) →
 L2 стоимость/широта (IR_p ≥ 0.33) → L3 LP-Net (Δ ≥ +0.15) → **L4 один `test`**.
 
+**E0 ЗАКРЫТ PASS (`ev-E0-done`, EXP-20261210-002, TRIALS T-20261210-08, VER-20261210-001):**
+`src/nn_robot/data/events.py` + `scripts/events_ledger.py` + `configs/events.yaml` + `tests/test_events.py`
+(31 passed; полный pytest exit 0). Канон **784 train/val воспроизведён field-for-field** (reconcile PASS,
+issues 0; против committed `reports/verify-events-LPNET-20261210.json`): n_raw 1157 {train 628, val 236,
+test 293 (audit 0 в агрегатах)}; фильтр `0.3 %<yield<20 %` 864→784; **все R 0.362 / hit 0.607**;
+**Q5 (10.72 %) R 0.776 [0.526..1.026] / hit 0.731**; Spearman 0.1403; **placebo p 0.002 / q95 0.623**;
+mean gap d_ex −1.14 %. Дубликаты `(secid,d_ex)`: 16 co-clearing (легитимные разные дивиденды) + 1 истинный
+дубль лейка (AQUA) — канон БЕЗ дедупликации. **Реконсилиация 791→784 (честно):** канон = 784; «791» —
+счёт отозванного record-date-диагностика `div_trainval.py` (superseded). Record-date audit (справочно):
+gap_rd −1.19 % ≈ гэп d_ex (rd==d_ex 699/784), НЕ воспроизводит «+0.25 %». Детерминизм `events.parquet`
+sha `1e77e246…` ×2 байт-идентичен (ключ — row-order лейка без сортировки; сортировка ломает CI/placebo).
+test не тронут; frozen не изменены; живая торговля запрещена (G7/G8).
+**Следующее — E1** (baseline/издержки/шорт-доступность/DD, T-20261210-09).
+
 ## Предыдущий план (superseded 2026-12-10, числа §0.1/§2.1 отозваны): [PLAN-20261210g-lp-net](research/PLAN-20261210g-lp-net.md)
 
 **Промпт исполнителю: [PROMPT-20261210g-lp-net](research/PROMPT-20261210g-lp-net.md).**

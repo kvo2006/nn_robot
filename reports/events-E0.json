@@ -1,0 +1,281 @@
+{
+  "run_id": "RUN-20261210-165452-83b8f93",
+  "git_sha": "83b8f93",
+  "generated_utc": "2026-12-10T16:54:52.707878+00:00",
+  "ledger_version": "ev-e0-1",
+  "dividends": "data/raw/dividends/RUN-20261209-153338-86195cf/dividends.parquet",
+  "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+  "canonical_report": "reports/verify-events-LPNET-20261210.json",
+  "yield_filter": {
+    "yield_min": 0.003,
+    "yield_max": 0.2,
+    "n_pre_filter_trainval": 864,
+    "n_dropped": 80,
+    "n_dropped_le_min": 66,
+    "n_dropped_ge_max": 14
+  },
+  "artifacts": {
+    "events.parquet": "data/processed/events/RUN-20261210-165452-83b8f93/events.parquet",
+    "events_parquet_sha256": "1e77e246c7637129860a429738d7765b0f9731fa9f21edb8da17a6c8d486d05c",
+    "manifest.json": "data/processed/events/RUN-20261210-165452-83b8f93/manifest.json",
+    "manifest_sha256": "98aab07e8140b1e5d3ca2bfc0c3aec07da2458e2389bb806e7f5343c758a675e"
+  },
+  "n_raw_events": 1157,
+  "raw_seg_counts": {
+    "train": 628,
+    "test": 293,
+    "val": 236
+  },
+  "n_trainval": 784,
+  "tv_seg_counts": {
+    "train": 574,
+    "val": 210
+  },
+  "n_unique_secid_trainval": 138,
+  "mean_gap_pct": -1.14,
+  "mean_dyield_pct": 5.04,
+  "quintiles": {
+    "0": {
+      "n": 157,
+      "yield_pct": 1.25,
+      "R": 0.275,
+      "R_ci95": [
+        0.081,
+        0.463
+      ],
+      "hit": 0.592,
+      "R_train": 0.217,
+      "R_val": 0.412,
+      "hit_train": 0.6,
+      "hit_val": 0.574
+    },
+    "1": {
+      "n": 157,
+      "yield_pct": 2.65,
+      "R": 0.069,
+      "R_ci95": [
+        -0.19,
+        0.305
+      ],
+      "hit": 0.51,
+      "R_train": -0.081,
+      "R_val": 0.478,
+      "hit_train": 0.513,
+      "hit_val": 0.5
+    },
+    "2": {
+      "n": 156,
+      "yield_pct": 4.24,
+      "R": 0.227,
+      "R_ci95": [
+        -0.016,
+        0.465
+      ],
+      "hit": 0.59,
+      "R_train": 0.103,
+      "R_val": 0.533,
+      "hit_train": 0.577,
+      "hit_val": 0.622
+    },
+    "3": {
+      "n": 158,
+      "yield_pct": 6.37,
+      "R": 0.462,
+      "R_ci95": [
+        0.245,
+        0.701
+      ],
+      "hit": 0.614,
+      "R_train": 0.574,
+      "R_val": 0.152,
+      "hit_train": 0.655,
+      "hit_val": 0.5
+    },
+    "4": {
+      "n": 156,
+      "yield_pct": 10.72,
+      "R": 0.776,
+      "R_ci95": [
+        0.526,
+        1.026
+      ],
+      "hit": 0.731,
+      "R_train": 0.757,
+      "R_val": 0.844,
+      "hit_train": 0.762,
+      "hit_val": 0.618
+    }
+  },
+  "all": {
+    "R": 0.362,
+    "hit": 0.607,
+    "R_train": 0.322,
+    "R_val": 0.469,
+    "hit_train": 0.624,
+    "hit_val": 0.562
+  },
+  "spearman": 0.1403,
+  "placebo_top": {
+    "real": 0.776,
+    "mean": 0.499,
+    "q95": 0.623,
+    "p_real_ge": 0.002
+  },
+  "record_date_audit": {
+    "mean_gap_rd_pct": -1.19,
+    "n_gap_rd": 784,
+    "n_record_date_eq_d_ex": 699,
+    "n_record_date_eq_d_lb": 12,
+    "note": "audit-only, not a canonical statistic. In the frozen lake record_date coincides with d_ex for 699/784 and equals d_lb for 12; the rest are calendar-adjacent (often non-trading, e.g. the day after d_ex). Mapping record_date at-or-after the panel days with the same pre gives mean_gap_rd ~ -1.2 % ~ the d_ex gap (-1.14 %) -- it does NOT reproduce the withdrawn '+0.25 % on record_date' of div_trainval.py (superseded record-date mapping; intentionally not reproduced)."
+  },
+  "dupe_audit": {
+    "n_dupe_groups_raw": 23,
+    "n_dupe_groups_trainval": 17,
+    "n_distinct_co_clearing": 16,
+    "n_true_lake_dup": 1,
+    "groups": [
+      {
+        "secid": "AQUA",
+        "d_ex": "2021-07-09",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "AQUA",
+        "d_ex": "2024-07-08",
+        "n": 2,
+        "distinct": false
+      },
+      {
+        "secid": "CHMF",
+        "d_ex": "2020-06-16",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "CHMF",
+        "d_ex": "2021-06-01",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "CHMF",
+        "d_ex": "2024-06-18",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "EUTR",
+        "d_ex": "2024-07-09",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "KBSB",
+        "d_ex": "2022-07-14",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "LKOH",
+        "d_ex": "2022-12-21",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "MAGN",
+        "d_ex": "2021-06-17",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "MISB",
+        "d_ex": "2022-07-13",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "MISBP",
+        "d_ex": "2022-07-13",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "MRKU",
+        "d_ex": "2024-06-14",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "RTSB",
+        "d_ex": "2022-07-20",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "RTSBP",
+        "d_ex": "2022-07-20",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "TGKN",
+        "d_ex": "2024-06-04",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "VRSB",
+        "d_ex": "2022-07-14",
+        "n": 2,
+        "distinct": true
+      },
+      {
+        "secid": "VRSBP",
+        "d_ex": "2022-07-14",
+        "n": 2,
+        "distinct": true
+      }
+    ],
+    "true_lake_duplicates": [
+      {
+        "secid": "AQUA",
+        "declared_date": "2024-06-27",
+        "record_date": "2024-07-08",
+        "dividend_net": 10.0,
+        "n": 2
+      }
+    ],
+    "note": "Канонический воспроизвёд все 784 строки без дедупликации (как committed JSON). 16 групп (secid,d_ex) — это ДВЕ РАЗНЫЕ дивиденды (regular+special), приходящиеся на одну отсечку (легитимно; E1 суммирует yields для одной сделки); 1 группа — истинный дубликат лейка (AQUA 2024-07-08)."
+  },
+  "calendars": {
+    "rebalance": {
+      "status": "BLOCKED-for-data",
+      "n_events": 0,
+      "note": "M3 index-rebalance calendar is not publicly available via free ISS / T-Invest GetDividends; measured null in S2b (index events t 0.73/0.14). Delegated to E4."
+    },
+    "expiry": {
+      "status": "BLOCKED-for-data",
+      "n_events": 0,
+      "note": "M4 futures expiry/roll calendar; carry of the curve measured = 0 (Sh 0.069 train / -0.053 val). Delegated to E4."
+    }
+  },
+  "audit_bits": {
+    "n_test_events_read_but_never_used": 293,
+    "n_test_events_after_yield_filter": 285,
+    "test_events_in_report_aggregates": 0,
+    "tv_seg_counts": {
+      "train": 574,
+      "val": 210
+    },
+    "note": "test rows are read from the lake/panel but NEVER enter any statistic/report aggregate: segment mask is applied before any aggregation."
+  },
+  "canonical_reconcile": {
+    "pass": true,
+    "canonical_path": "reports/verify-events-LPNET-20261210.json",
+    "canonical_n_trainval": 784,
+    "issues": [],
+    "note": "E0 reproduces the committed canonical `reports/verify-events-LPNET-20261210.json` 1-to-1 (784 events train/val). The prose '791' (PLAN-20261210h §0.1, TRIALS T-20261210-08) came from the withdrawn record-date-based diagnostic and is superseded by the committed canonical 784; reconciliation is documented in EXP-20261210-010."
+  },
+  "verdict": "PASS"
+}

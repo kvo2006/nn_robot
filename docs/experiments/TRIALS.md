@@ -1390,7 +1390,7 @@ net@3 IR 0.281, ρ(P&L) к `lowturn` 0.026.
 | # | Триал | Гипотеза / цель | N | Статус | Артефакт |
 |---|---|---|---|---|---|
 | T-20261210-08 | E0 событийный леджер | `ex_date()=lb+1`; **784 события train/val 1-в-1 с каноном** (reconcile PASS, гэп d_ex −1.14 %); test-события 293 прочитаны, **0 в агрегатах** (audit-бит); sha256 ×2; pytest exit 0 | 1 | выполнено (PASS) | `data/processed/events/<run>/`, `reports/events-E0.json` |
-| T-20261210-09 | E1 baseline/издержки/DD | baseline **R 0.362 / hit 0.607** ±0.02; издержки в R; 73 шортуемых; DD p5 мес посчитан | 1 | ожидает | `reports/event-baseline-E1.*` |
+| T-20261210-09 | E1 baseline/издержки/DD | baseline **R 0.362 / hit 0.607** ±0.02 — **PASS 1-в-1**; издержки в R (net hit 0.533, Q5 net 0.679); шорт-доступность **67/138 событийных secid (55.74 % событий)**; DD p5 мес: net costed **−3.56 %** (shortable-подмножество **−1.86 %** ≥ −3 %) | 1 | выполнено (PASS) | `reports/event-baseline-E1-RUN-20261210-192322-4d4c39a.{json,md}` (payload `618e9577…`) |
 | T-20261210-10 | E2 **LP-Event-Net (GPU)** | OOF **hit ≥0.70 ∧ EV ≥0.72R ∧ n ≥100 ∧ ECE ≤0.05 ∧ CI LB(EV) >0.30 ∧ Δ ≥ +0.10R** ∧ placebo q99 | 5 сидов | ожидает | `artifacts/models/MDL-*-evdiv/` |
 | T-20261210-11 | E3 упаковка ≤10 сделок/мес | EV ≥0.72R ∧ DD p5 ≥ −3 % ∧ net ≥ 2.0 %/мес при 8–10 сделках/мес (OOF) | 1 | ожидает | `reports/event-pack-E3.*` |
 | T-20261210-12 | E4 механизмы M3/M4 | ≥3 механизма EV ≥ 0.6R, corr P&L ≤ 0.3 | 2 | ожидает | леджер событий |

@@ -2,6 +2,32 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-10 (обновление-16, **E1 событийный baseline ЗАКРЫТ PASS**, `wip/lp-net`, тег `ev-E1-done`,
+  EXP-20261210-003, TRIALS T-20261210-09 выполнено (PASS),
+  `src/nn_robot/data/event_baseline.py` + `scripts/event_baseline.py` + `configs/event_baseline.yaml` +
+  `tests/test_event_baseline.py` (**13 passed**; полный pytest exit 0). Отчёт
+  `reports/event-baseline-E1-RUN-20261210-192322-4d4c39a.{json,md}` (payload sha `618e9577…`).
+  **Baseline гейт PASS 1-в-1:** re-computed через `events.compute_events` из frozen-входов (без
+  processed-артефакта) — R **0.362** / hit **0.607** (train 0.322/0.624, val 0.469/0.562) в ±0.02; 784
+  события train/val (574/210); audit test 293 прочитанных, **0 в агрегатах**. **Издержки в R:** 780/784
+  costed (h-покрытие 0.9949, h_na 4, gaps 0); спред round-trip mean **27.47 бп** / med 12.07 / p95 93.12;
+  cost_R mean 0.2133; **нетто: R 0.151 / hit 0.533** (train 0.535 / val 0.529); **Q5 (yield 10.72 %, n 156):
+  gross R 0.776/hit 0.731 → net R 0.558 / hit 0.679** (train hit 0.697, val hit 0.618); НДФЛ 13 % отдельной
+  строкой. **Шорт-доступность** (T-Invest Shares read-only, snapshot sha `aa06a3f5…` as-of
+  2026-12-10T19:23:22Z; снимок gitignored, sha в отчёте): TQBR/SMAL 97 шортуемых; **67/138 событийных secid
+  шортуемы → 437/784 событий (55.74 %)**, 6.83 событий/мес; торгуемое (costed∧shortable, n=433): net R 0.093
+  / hit 0.524 (train 0.133/0.55, val −0.023/0.451). **Месячная DD (0.4 %/событие) vs −3 %:** net costed p5
+  **−3.56 %** (worst −6.43 %) < −3 % — полный слепой пул НЕ DD-безопасен; **торгуемое p5 −1.86 % ✓** и **Q5
+  p5 −2.05 % ✓**; gross −2.86 %; dedup −3.56 %; train −3.47 % / val −3.18 %. Честная ревизия «73 шортуемых»:
+  73 — оценка всей вселенной акций (probe), E1 меряет событийное покрытие 55.74 % (заём — future wave).
+  **Смысл для E2:** costed «пол» = Q5 net R 0.558/hit 0.679, торгуемое R 0.093/hit 0.524; риск DD найден —
+  E2 обязан держать DD p5 ≥ −3 %. Детерминизм: no-RNG (кроме E0-канона), per-имя 1m чтения в порядке
+  файлов; payload sha в коммитном JSON; снимок пишется один раз. Репро: `.\scripts\run.ps1
+  scripts\event_baseline.py` (без снимка — один live-fetch read-only). test не читался/не сжигался (audit
+  293/0); frozen (лейк/панель/канон) не тронуты; цель/риск 0.4 %/сплит не менялись; CPU ~8 мин (numpy, без
+  GPU-пути — §6.2); живая торговля запрещена (G7/G8). **Следующее — E2 LP-Event-Net (GPU, T-20261210-10):
+  baseline LightGBM + NN, гейт OOF hit ≥0.70 ∧ EV ≥0.72R ∧ n≥100 ∧ ECE≤0.05 ∧ CI LB(EV)>0.30 ∧ Δ≥+0.10R ∧
+  placebo q99; kill E2 EV <0.50R → контур insufficient (ADR).**
 - **Дата:** 2026-12-10 (обновление-15, **E0 событийный леджер ЗАКРЫТ PASS**, `wip/lp-net`, тег `ev-E0-done`,
   EXP-20261210-002, TRIALS T-20261210-08 выполнено, [VER-20261210-001](verification/VER-20261210-001-E0-event-ledger.md)).
   `src/nn_robot/data/events.py` + `scripts/events_ledger.py` + `configs/events.yaml` + `tests/test_events.py`

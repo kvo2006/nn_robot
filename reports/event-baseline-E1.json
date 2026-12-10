@@ -1,0 +1,223 @@
+{
+  "run_id": "RUN-20261210-192322-4d4c39a",
+  "git_sha": "4d4c39a",
+  "generated_utc": "2026-12-10T19:23:22.225575+00:00",
+  "ledger_version": "ev-e1-1",
+  "n_trainval": 784,
+  "tv_seg_counts": {
+    "train": 574,
+    "val": 210
+  },
+  "baseline": {
+    "canonical": {
+      "R": 0.362,
+      "hit": 0.607
+    },
+    "tolerance": {
+      "R": 0.02,
+      "hit": 0.02
+    },
+    "computed": {
+      "R": 0.362,
+      "hit": 0.607,
+      "R_train": 0.322,
+      "hit_train": 0.624,
+      "R_val": 0.469,
+      "hit_val": 0.562
+    },
+    "within_tolerance": {
+      "R": true,
+      "hit": true
+    },
+    "pass": true,
+    "note": "E1 baseline = re-computed canonical train/val frame (events.compute_events) -> must equal committed 0.362/0.607 within +/-0.02. Mismatch -> разбор/повтор; 2 failures -> ADR-0031 (данные)."
+  },
+  "costs": {
+    "method": "2*commission + 2*Roll-PIT half-spread (1m shares lake, PIT window of previous 20 trading days of the name, min_valid 5)",
+    "commission_pct_side": 0.0005,
+    "commission_round_trip_pct": 0.001,
+    "spread_round_trip_bp": {
+      "mean": 27.47,
+      "median": 12.07,
+      "p95": 93.12
+    },
+    "cost_frac_mean": 0.003747,
+    "cost_R": {
+      "mean": 0.2133,
+      "median": 0.1525,
+      "p95": 0.5799
+    },
+    "n_costed": 780,
+    "n_h_na": 4,
+    "h_coverage": 0.9949,
+    "gaps": [],
+    "gross_all": {
+      "R": 0.362,
+      "hit": 0.607,
+      "R_train": 0.322,
+      "R_val": 0.469,
+      "hit_train": 0.624,
+      "hit_val": 0.562
+    },
+    "gross_costed": {
+      "R": 0.364,
+      "hit": 0.606,
+      "R_train": 0.326,
+      "R_val": 0.469,
+      "hit_train": 0.623,
+      "hit_val": 0.562
+    },
+    "net_costed": {
+      "R": 0.151,
+      "hit": 0.533,
+      "R_train": 0.091,
+      "R_val": 0.315,
+      "hit_train": 0.535,
+      "hit_val": 0.529
+    },
+    "net_hit_costed": {
+      "hit": 0.533,
+      "hit_train": 0.535,
+      "hit_val": 0.529
+    },
+    "q5": {
+      "threshold_q": 4.0,
+      "n_all": 156,
+      "n_costed": 156,
+      "gross_all": {
+        "R": 0.776,
+        "hit": 0.731,
+        "R_train": 0.757,
+        "R_val": 0.844,
+        "hit_train": 0.762,
+        "hit_val": 0.618
+      },
+      "net_costed": {
+        "R": 0.558,
+        "hit": 0.679,
+        "R_train": 0.517,
+        "R_val": 0.705,
+        "hit_train": 0.697,
+        "hit_val": 0.618
+      },
+      "yield_pct_mean": 10.72,
+      "note": "Q5 (high-yield quintile) is the E2 target segment; here its gross and net (costed) economics are measured so the model lift is expressed against a costed baseline."
+    },
+    "ndfl": {
+      "rate": 0.13,
+      "note": "НДФЛ 13 % reported SEPARATELY (never folded into R); a per-trade after-tax R would be net_R*(1-0.13) only on the aggregate financial result -- not on a per-trade R."
+    }
+  },
+  "short_availability": {
+    "as_of_utc": "2026-12-10T19:23:22.158352+00:00",
+    "snapshot_path": "data/processed/events_baseline/shares_tqbr_smal.snapshot.parquet",
+    "snapshot_sha256": "aa06a3f509a620b36623e27021eff23b41f0146b34bd947f46c8915998f11542",
+    "n_shortable_tqbr_smal": 97,
+    "n_shortable_nonqual": 97,
+    "n_unique_secids_events": 138,
+    "n_matched_secids": 138,
+    "n_unmatched_secids": 0,
+    "n_shortable_covered_secids": 67,
+    "n_shortable_nonqual_covered_secids": 67,
+    "pct_events_on_shortable": 0.5574,
+    "n_events_on_shortable": 437,
+    "n_events_total": 784,
+    "note": "event secid == T-Invest TQBR/SMAL ticker (dividend-ingest convention). 'shortable' = shortEnabledFlag & apiTradeAvailableFlag; 'nonqual' additionally forQualInvestorFlag==False and no required tests.",
+    "tradable_costed": {
+      "n_events": 433,
+      "gross": {
+        "R": 0.233,
+        "hit": 0.589,
+        "R_train": 0.289,
+        "R_val": 0.074,
+        "hit_train": 0.628,
+        "hit_val": 0.478
+      },
+      "net": {
+        "R": 0.093,
+        "hit": 0.524,
+        "R_train": 0.133,
+        "R_val": -0.023,
+        "hit_train": 0.55,
+        "hit_val": 0.451
+      },
+      "net_hit": 0.524
+    }
+  },
+  "dd": {
+    "risk_fraction": 0.004,
+    "monthly_stop_target_pct": -3.0,
+    "gross_all": {
+      "n_months": 64,
+      "n_events": 784,
+      "mean_pct": 1.771,
+      "p5_pct": -2.856,
+      "worst_pct": -5.606,
+      "std_pct": 3.576
+    },
+    "net_costed": {
+      "n_months": 64,
+      "n_events": 780,
+      "mean_pct": 0.737,
+      "p5_pct": -3.562,
+      "worst_pct": -6.434,
+      "std_pct": 3.178
+    },
+    "net_costed_train": {
+      "n_months": 48,
+      "n_events": 570,
+      "mean_pct": 0.432,
+      "p5_pct": -3.465,
+      "worst_pct": -6.434,
+      "std_pct": 2.535
+    },
+    "net_costed_val": {
+      "n_months": 17,
+      "n_events": 210,
+      "mean_pct": 1.555,
+      "p5_pct": -3.18,
+      "worst_pct": -4.013,
+      "std_pct": 4.468
+    },
+    "net_costed_q5": {
+      "n_months": 31,
+      "n_events": 156,
+      "mean_pct": 1.123,
+      "p5_pct": -2.051,
+      "worst_pct": -4.006,
+      "std_pct": 2.169
+    },
+    "net_costed_dedup_one_trade_per_exdate": {
+      "n_months": 64,
+      "n_events": 763,
+      "mean_pct": 0.681,
+      "p5_pct": -3.562,
+      "worst_pct": -6.434,
+      "std_pct": 3.148
+    },
+    "net_tradable_costed": {
+      "n_months": 55,
+      "n_events": 433,
+      "mean_pct": 0.291,
+      "p5_pct": -1.858,
+      "worst_pct": -3.635,
+      "std_pct": 1.507
+    },
+    "p5_meets_stop": false,
+    "p5_meets_stop_q5": true,
+    "note": "monthly return = 0.4 % risk x sum(net_R) over the month's events (per-trade 0.4 %); p5 = 5th pct of monthly net returns; 'dedup' counts co-clearing (secid,d_ex) duplicates as one position (E0 note: E1 sums yields for one trade)."
+  },
+  "throughput": {
+    "n_events": 784,
+    "n_costed": 780,
+    "n_months": 64,
+    "events_per_month": 12.19,
+    "shortable_events_per_month": 6.83
+  },
+  "audit_bits": {
+    "n_test_events_read_but_never_used": 293,
+    "test_events_in_report_aggregates": 0
+  },
+  "verdict": "PASS",
+  "payload_sha256": "618e9577be7efd532dc6d22b3adad8132d08a3389b38ad0b382946dd9cf0db33"
+}

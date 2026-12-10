@@ -1,0 +1,39 @@
+# E1 событийный baseline (PLAN-20261210h, волна E1): baseline + издержки +
+# шорт-доступность + месячная DD — ДО старта GPU-модели E2.
+#
+# Канонический baseline (committed, 784 события train/val): R 0.362 / hit 0.607.
+# E1 пересчитывает этот фрейм из frozen-входов (events.compute_events) и требует
+# совпадения в +-0.02 (гейт плана; расхождение -> разбор/повтор, 2 раза -> ADR-0031).
+#
+# Издержки в R: 2*комиссия (0.05 %/сторона, тариф «Трейдер», биржа включена) +
+# 2*Roll half-spread (PIT из frozen 1m-лейка акций; окно = предыдущие
+# `roll_window_days` ТОРГОВЫХ дней имени, строго до d_ex; те же оценки, что уже
+# верифицированы в passive_fill: day_roll_half_spread + pit_h_per_bar).
+# НДФЛ 13 % — ОТДЕЛЬНОЙ строкой, в R не сворачивается.
+#
+# Шорт-доступность: T-Invest `Shares` (read-only) TQBR/SMAL shortEnabledFlag —
+# снимок пишется ОДИН раз (data/processed/events_baseline/shares_tqbr_smal.snapshot.parquet
+# + sidecar as_of); повторные прогоны читают снимок (детерминизм, A1-контракт);
+# live-fetch только если снимка нет (или --refresh-shares). Секреты не логируются.
+#
+# DD: месячная доходность = 0.4 % риска × сумм(net_R) по событиям месяца;
+# p5 месяца против стопа -3 %/мес. co-clearing (secid,d_ex) дубли = ОДНА позиция.
+
+event_baseline:
+  events_config: "configs/events.yaml"              # E0 конфиг (validator событий)
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"  # frozen панель
+  shares_candles_root: "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles"  # frozen 1m-лейк акций
+  shares_snapshot: "data/processed/events_baseline/shares_tqbr_smal.snapshot.parquet"
+
+  # издержки
+  commission_pct_side: 0.0005       # 0.05 %/сторона («Трейдер», биржа включена)
+  roll_window_days: 20              # PIT-окно: предыдущие ТОРГОВЫЕ дни имени (< d_ex)
+  roll_min_valid: 5                 # минимум валидных дней в окне
+  risk_fraction: 0.004              # риск на сделку 0.4 %
+  ndfl_rate: 0.13                   # НДФЛ — отдельной строкой (в R НЕ входит)
+
+  # канонический baseline-гейт (committed)
+  baseline_canon_R: 0.362
+  baseline_canon_hit: 0.607
+  baseline_tol_R: 0.02
+  baseline_tol_hit: 0.02

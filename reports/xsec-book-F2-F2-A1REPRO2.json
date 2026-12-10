@@ -1,0 +1,1717 @@
+{
+  "report_kind": "xsec-book-F2",
+  "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+  "hold": 5,
+  "tier": "liquid",
+  "side_frac": 0.2,
+  "cost_one_way": 0.0007,
+  "costs_bp": [
+    7.0,
+    5.0,
+    3.0,
+    2.0,
+    1.0,
+    0.0
+  ],
+  "gate_cost_bp": 3.0,
+  "components": [
+    "lowturn",
+    "month_end",
+    "maxret_20",
+    "low_vol",
+    "res_mom",
+    "mom_12_1"
+  ],
+  "clusters": {
+    "liquidity": [
+      "lowturn"
+    ],
+    "calendar": [
+      "month_end"
+    ],
+    "lottery": [
+      "maxret_20"
+    ],
+    "volatility": [
+      "low_vol"
+    ],
+    "momentum": [
+      "res_mom",
+      "mom_12_1"
+    ]
+  },
+  "n_components": 6,
+  "weights": {
+    "components": {
+      "lowturn": 0.2,
+      "month_end": 0.2,
+      "maxret_20": 0.2,
+      "low_vol": 0.2,
+      "res_mom": 0.1,
+      "mom_12_1": 0.1
+    },
+    "cluster_weights": {
+      "liquidity": 0.2,
+      "calendar": 0.2,
+      "lottery": 0.2,
+      "volatility": 0.2,
+      "momentum": 0.2
+    },
+    "cluster_names": [
+      "liquidity",
+      "calendar",
+      "lottery",
+      "volatility",
+      "momentum"
+    ],
+    "cov_meta": {
+      "n_days": 789,
+      "note": "np.cov (ddof=1), train-active days only",
+      "ipf_reason": "plain IPF risk-parity hits a non-positive risk contribution; min off-diag corr = -0.187, min eigval = 7.04e-06 (equal-cluster fallback, pre-reg)"
+    },
+    "fallback": "equal_cluster_weights (IPF degenerate on train)",
+    "ipf_converged": null,
+    "tail_cap": {
+      "capped": [],
+      "passes": 0
+    },
+    "n_components": 6
+  },
+  "component_passports": {
+    "lowturn": {
+      "mechanism": "low-turnover premium: -z20(ln(value)) (judge component #1)",
+      "cluster": "liquidity",
+      "ladder": {
+        "train": {
+          "months": 45,
+          "active_days_per_month": 17.53,
+          "gross_pct_mo": 0.5704,
+          "sigma_pct_mo": 1.6529,
+          "gross_IR_mo": 0.3451,
+          "annual_gross_IR": {
+            "2019": {
+              "months": 2,
+              "gross_pct_mo": 0.3805,
+              "sigma_pct_mo": 0.5009,
+              "gross_IR_mo": 0.7597
+            },
+            "2020": {
+              "months": 11,
+              "gross_pct_mo": 0.9438,
+              "sigma_pct_mo": 1.6558,
+              "gross_IR_mo": 0.57
+            },
+            "2021": {
+              "months": 12,
+              "gross_pct_mo": -0.0119,
+              "sigma_pct_mo": 1.6858,
+              "gross_IR_mo": -0.0071
+            },
+            "2022": {
+              "months": 12,
+              "gross_pct_mo": 0.7354,
+              "sigma_pct_mo": 1.9658,
+              "gross_IR_mo": 0.3741
+            },
+            "2023": {
+              "months": 8,
+              "gross_pct_mo": 0.7306,
+              "sigma_pct_mo": 1.34,
+              "gross_IR_mo": 0.5452
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3878,
+              "net_pct_mo": 0.1827,
+              "net_IR_mo": 0.1104,
+              "net_gross_ratio": 0.3202
+            },
+            "5bp": {
+              "cost_pct_mo": 0.277,
+              "net_pct_mo": 0.2935,
+              "net_IR_mo": 0.1775,
+              "net_gross_ratio": 0.5144
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1662,
+              "net_pct_mo": 0.4043,
+              "net_IR_mo": 0.2446,
+              "net_gross_ratio": 0.7087
+            },
+            "2bp": {
+              "cost_pct_mo": 0.1108,
+              "net_pct_mo": 0.4596,
+              "net_IR_mo": 0.2781,
+              "net_gross_ratio": 0.8058
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0554,
+              "net_pct_mo": 0.515,
+              "net_IR_mo": 0.3116,
+              "net_gross_ratio": 0.9029
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.5704,
+              "net_IR_mo": 0.3451,
+              "net_gross_ratio": 1.0
+            }
+          }
+        },
+        "val": {
+          "months": 20,
+          "active_days_per_month": 19.8,
+          "gross_pct_mo": 0.6688,
+          "sigma_pct_mo": 1.737,
+          "gross_IR_mo": 0.385,
+          "annual_gross_IR": {
+            "2023": {
+              "months": 4,
+              "gross_pct_mo": -0.047,
+              "sigma_pct_mo": 0.9287,
+              "gross_IR_mo": -0.0506
+            },
+            "2024": {
+              "months": 12,
+              "gross_pct_mo": 1.0678,
+              "sigma_pct_mo": 1.923,
+              "gross_IR_mo": 0.5553
+            },
+            "2025": {
+              "months": 4,
+              "gross_pct_mo": 0.1877,
+              "sigma_pct_mo": 1.749,
+              "gross_IR_mo": 0.1073
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.4234,
+              "net_pct_mo": 0.2454,
+              "net_IR_mo": 0.1438,
+              "net_gross_ratio": 0.3669
+            },
+            "5bp": {
+              "cost_pct_mo": 0.3024,
+              "net_pct_mo": 0.3664,
+              "net_IR_mo": 0.2137,
+              "net_gross_ratio": 0.5478
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1815,
+              "net_pct_mo": 0.4873,
+              "net_IR_mo": 0.2828,
+              "net_gross_ratio": 0.7287
+            },
+            "2bp": {
+              "cost_pct_mo": 0.121,
+              "net_pct_mo": 0.5478,
+              "net_IR_mo": 0.3171,
+              "net_gross_ratio": 0.8191
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0605,
+              "net_pct_mo": 0.6083,
+              "net_IR_mo": 0.3511,
+              "net_gross_ratio": 0.9096
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.6688,
+              "net_IR_mo": 0.385,
+              "net_gross_ratio": 1.0
+            }
+          }
+        }
+      }
+    },
+    "month_end": {
+      "mechanism": "month-end календарь: we_d*z20(ret5)",
+      "cluster": "calendar",
+      "ladder": {
+        "train": {
+          "months": 45,
+          "active_days_per_month": 17.53,
+          "gross_pct_mo": 0.2169,
+          "sigma_pct_mo": 1.5412,
+          "gross_IR_mo": 0.1407,
+          "annual_gross_IR": {
+            "2019": {
+              "months": 2,
+              "gross_pct_mo": -0.0061,
+              "sigma_pct_mo": 0.0086,
+              "gross_IR_mo": -0.7071
+            },
+            "2020": {
+              "months": 11,
+              "gross_pct_mo": 0.616,
+              "sigma_pct_mo": 0.6299,
+              "gross_IR_mo": 0.9778
+            },
+            "2021": {
+              "months": 12,
+              "gross_pct_mo": 0.768,
+              "sigma_pct_mo": 1.1154,
+              "gross_IR_mo": 0.6885
+            },
+            "2022": {
+              "months": 12,
+              "gross_pct_mo": -0.3485,
+              "sigma_pct_mo": 2.2549,
+              "gross_IR_mo": -0.1546
+            },
+            "2023": {
+              "months": 8,
+              "gross_pct_mo": -0.2547,
+              "sigma_pct_mo": 1.6825,
+              "gross_IR_mo": -0.1514
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.2075,
+              "net_pct_mo": 0.0093,
+              "net_IR_mo": 0.0061,
+              "net_gross_ratio": 0.0431
+            },
+            "5bp": {
+              "cost_pct_mo": 0.1482,
+              "net_pct_mo": 0.0686,
+              "net_IR_mo": 0.0447,
+              "net_gross_ratio": 0.3165
+            },
+            "3bp": {
+              "cost_pct_mo": 0.0889,
+              "net_pct_mo": 0.1279,
+              "net_IR_mo": 0.0832,
+              "net_gross_ratio": 0.5899
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0593,
+              "net_pct_mo": 0.1576,
+              "net_IR_mo": 0.1024,
+              "net_gross_ratio": 0.7266
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0296,
+              "net_pct_mo": 0.1872,
+              "net_IR_mo": 0.1216,
+              "net_gross_ratio": 0.8633
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.2169,
+              "net_IR_mo": 0.1407,
+              "net_gross_ratio": 1.0
+            }
+          }
+        },
+        "val": {
+          "months": 20,
+          "active_days_per_month": 19.8,
+          "gross_pct_mo": 0.0191,
+          "sigma_pct_mo": 1.1147,
+          "gross_IR_mo": 0.0171,
+          "annual_gross_IR": {
+            "2023": {
+              "months": 4,
+              "gross_pct_mo": -0.072,
+              "sigma_pct_mo": 1.2615,
+              "gross_IR_mo": -0.057
+            },
+            "2024": {
+              "months": 12,
+              "gross_pct_mo": -0.1084,
+              "sigma_pct_mo": 1.1192,
+              "gross_IR_mo": -0.0968
+            },
+            "2025": {
+              "months": 4,
+              "gross_pct_mo": 0.4927,
+              "sigma_pct_mo": 1.1445,
+              "gross_IR_mo": 0.4304
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.2248,
+              "net_pct_mo": -0.2057,
+              "net_IR_mo": -0.1826,
+              "net_gross_ratio": -10.7633
+            },
+            "5bp": {
+              "cost_pct_mo": 0.1605,
+              "net_pct_mo": -0.1414,
+              "net_IR_mo": -0.1259,
+              "net_gross_ratio": -7.4024
+            },
+            "3bp": {
+              "cost_pct_mo": 0.0963,
+              "net_pct_mo": -0.0772,
+              "net_IR_mo": -0.069,
+              "net_gross_ratio": -4.0414
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0642,
+              "net_pct_mo": -0.0451,
+              "net_IR_mo": -0.0404,
+              "net_gross_ratio": -2.3609
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0321,
+              "net_pct_mo": -0.013,
+              "net_IR_mo": -0.0116,
+              "net_gross_ratio": -0.6805
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.0191,
+              "net_IR_mo": 0.0171,
+              "net_gross_ratio": 1.0
+            }
+          }
+        }
+      }
+    },
+    "maxret_20": {
+      "mechanism": "шорт лотерейных MAX: -z20(max 20d ret)",
+      "cluster": "lottery",
+      "ladder": {
+        "train": {
+          "months": 45,
+          "active_days_per_month": 17.53,
+          "gross_pct_mo": -0.1959,
+          "sigma_pct_mo": 2.2005,
+          "gross_IR_mo": -0.089,
+          "annual_gross_IR": {
+            "2019": {
+              "months": 2,
+              "gross_pct_mo": 0.3411,
+              "sigma_pct_mo": 0.0076,
+              "gross_IR_mo": 44.6061
+            },
+            "2020": {
+              "months": 11,
+              "gross_pct_mo": -0.5045,
+              "sigma_pct_mo": 1.4558,
+              "gross_IR_mo": -0.3465
+            },
+            "2021": {
+              "months": 12,
+              "gross_pct_mo": -1.6176,
+              "sigma_pct_mo": 1.8266,
+              "gross_IR_mo": -0.8856
+            },
+            "2022": {
+              "months": 12,
+              "gross_pct_mo": 1.119,
+              "sigma_pct_mo": 2.3096,
+              "gross_IR_mo": 0.4845
+            },
+            "2023": {
+              "months": 8,
+              "gross_pct_mo": 0.2545,
+              "sigma_pct_mo": 2.6249,
+              "gross_IR_mo": 0.0969
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3157,
+              "net_pct_mo": -0.5116,
+              "net_IR_mo": -0.2294,
+              "net_gross_ratio": 2.6117
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2255,
+              "net_pct_mo": -0.4214,
+              "net_IR_mo": -0.1897,
+              "net_gross_ratio": 2.1512
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1353,
+              "net_pct_mo": -0.3312,
+              "net_IR_mo": -0.1497,
+              "net_gross_ratio": 1.6907
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0902,
+              "net_pct_mo": -0.2861,
+              "net_IR_mo": -0.1295,
+              "net_gross_ratio": 1.4605
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0451,
+              "net_pct_mo": -0.241,
+              "net_IR_mo": -0.1093,
+              "net_gross_ratio": 1.2302
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": -0.1959,
+              "net_IR_mo": -0.089,
+              "net_gross_ratio": 1.0
+            }
+          }
+        },
+        "val": {
+          "months": 20,
+          "active_days_per_month": 19.8,
+          "gross_pct_mo": 0.6057,
+          "sigma_pct_mo": 1.7291,
+          "gross_IR_mo": 0.3503,
+          "annual_gross_IR": {
+            "2023": {
+              "months": 4,
+              "gross_pct_mo": 0.8683,
+              "sigma_pct_mo": 2.481,
+              "gross_IR_mo": 0.35
+            },
+            "2024": {
+              "months": 12,
+              "gross_pct_mo": 1.0457,
+              "sigma_pct_mo": 1.4595,
+              "gross_IR_mo": 0.7165
+            },
+            "2025": {
+              "months": 4,
+              "gross_pct_mo": -0.9771,
+              "sigma_pct_mo": 0.8728,
+              "gross_IR_mo": -1.1195
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3324,
+              "net_pct_mo": 0.2733,
+              "net_IR_mo": 0.1599,
+              "net_gross_ratio": 0.4512
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2374,
+              "net_pct_mo": 0.3682,
+              "net_IR_mo": 0.2148,
+              "net_gross_ratio": 0.608
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1424,
+              "net_pct_mo": 0.4632,
+              "net_IR_mo": 0.2693,
+              "net_gross_ratio": 0.7648
+            },
+            "2bp": {
+              "cost_pct_mo": 0.095,
+              "net_pct_mo": 0.5107,
+              "net_IR_mo": 0.2964,
+              "net_gross_ratio": 0.8432
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0475,
+              "net_pct_mo": 0.5582,
+              "net_IR_mo": 0.3234,
+              "net_gross_ratio": 0.9216
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.6057,
+              "net_IR_mo": 0.3503,
+              "net_gross_ratio": 1.0
+            }
+          }
+        }
+      }
+    },
+    "low_vol": {
+      "mechanism": "премия за низкую волатильность: -z20(sd20 ret)",
+      "cluster": "volatility",
+      "ladder": {
+        "train": {
+          "months": 45,
+          "active_days_per_month": 17.53,
+          "gross_pct_mo": -0.1289,
+          "sigma_pct_mo": 1.8123,
+          "gross_IR_mo": -0.0711,
+          "annual_gross_IR": {
+            "2019": {
+              "months": 2,
+              "gross_pct_mo": 0.3028,
+              "sigma_pct_mo": 0.2436,
+              "gross_IR_mo": 1.2429
+            },
+            "2020": {
+              "months": 11,
+              "gross_pct_mo": -0.1894,
+              "sigma_pct_mo": 1.355,
+              "gross_IR_mo": -0.1398
+            },
+            "2021": {
+              "months": 12,
+              "gross_pct_mo": -0.6022,
+              "sigma_pct_mo": 1.8405,
+              "gross_IR_mo": -0.3272
+            },
+            "2022": {
+              "months": 12,
+              "gross_pct_mo": 0.1348,
+              "sigma_pct_mo": 2.0774,
+              "gross_IR_mo": 0.0649
+            },
+            "2023": {
+              "months": 8,
+              "gross_pct_mo": 0.161,
+              "sigma_pct_mo": 2.2915,
+              "gross_IR_mo": 0.0703
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3253,
+              "net_pct_mo": -0.4542,
+              "net_IR_mo": -0.248,
+              "net_gross_ratio": 3.5247
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2324,
+              "net_pct_mo": -0.3612,
+              "net_IR_mo": -0.1979,
+              "net_gross_ratio": 2.8033
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1394,
+              "net_pct_mo": -0.2683,
+              "net_IR_mo": -0.1474,
+              "net_gross_ratio": 2.082
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0929,
+              "net_pct_mo": -0.2218,
+              "net_IR_mo": -0.1221,
+              "net_gross_ratio": 1.7213
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0465,
+              "net_pct_mo": -0.1753,
+              "net_IR_mo": -0.0966,
+              "net_gross_ratio": 1.3607
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": -0.1289,
+              "net_IR_mo": -0.0711,
+              "net_gross_ratio": 1.0
+            }
+          }
+        },
+        "val": {
+          "months": 20,
+          "active_days_per_month": 19.8,
+          "gross_pct_mo": 0.6372,
+          "sigma_pct_mo": 2.1422,
+          "gross_IR_mo": 0.2974,
+          "annual_gross_IR": {
+            "2023": {
+              "months": 4,
+              "gross_pct_mo": 1.2508,
+              "sigma_pct_mo": 3.2767,
+              "gross_IR_mo": 0.3817
+            },
+            "2024": {
+              "months": 12,
+              "gross_pct_mo": 0.9036,
+              "sigma_pct_mo": 1.924,
+              "gross_IR_mo": 0.4697
+            },
+            "2025": {
+              "months": 4,
+              "gross_pct_mo": -0.7759,
+              "sigma_pct_mo": 1.1426,
+              "gross_IR_mo": -0.679
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3415,
+              "net_pct_mo": 0.2957,
+              "net_IR_mo": 0.1392,
+              "net_gross_ratio": 0.4641
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2439,
+              "net_pct_mo": 0.3933,
+              "net_IR_mo": 0.1847,
+              "net_gross_ratio": 0.6172
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1463,
+              "net_pct_mo": 0.4908,
+              "net_IR_mo": 0.23,
+              "net_gross_ratio": 0.7703
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0976,
+              "net_pct_mo": 0.5396,
+              "net_IR_mo": 0.2525,
+              "net_gross_ratio": 0.8469
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0488,
+              "net_pct_mo": 0.5884,
+              "net_IR_mo": 0.275,
+              "net_gross_ratio": 0.9234
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.6372,
+              "net_IR_mo": 0.2974,
+              "net_gross_ratio": 1.0
+            }
+          }
+        }
+      }
+    },
+    "res_mom": {
+      "mechanism": "residual momentum: +z20(12-1 ret - beta*mkt_12_1)",
+      "cluster": "momentum",
+      "ladder": {
+        "train": {
+          "months": 45,
+          "active_days_per_month": 17.53,
+          "gross_pct_mo": 0.1602,
+          "sigma_pct_mo": 2.4187,
+          "gross_IR_mo": 0.0662,
+          "annual_gross_IR": {
+            "2019": {
+              "months": 2,
+              "gross_pct_mo": 0.0009,
+              "sigma_pct_mo": 0.406,
+              "gross_IR_mo": 0.0022
+            },
+            "2020": {
+              "months": 11,
+              "gross_pct_mo": -1.0912,
+              "sigma_pct_mo": 1.7761,
+              "gross_IR_mo": -0.6144
+            },
+            "2021": {
+              "months": 12,
+              "gross_pct_mo": 0.0857,
+              "sigma_pct_mo": 2.6633,
+              "gross_IR_mo": 0.0322
+            },
+            "2022": {
+              "months": 12,
+              "gross_pct_mo": 1.4683,
+              "sigma_pct_mo": 2.4914,
+              "gross_IR_mo": 0.5894
+            },
+            "2023": {
+              "months": 8,
+              "gross_pct_mo": 0.0704,
+              "sigma_pct_mo": 2.4331,
+              "gross_IR_mo": 0.0289
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3189,
+              "net_pct_mo": -0.1587,
+              "net_IR_mo": -0.0656,
+              "net_gross_ratio": -0.9903
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2278,
+              "net_pct_mo": -0.0676,
+              "net_IR_mo": -0.0279,
+              "net_gross_ratio": -0.4216
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1367,
+              "net_pct_mo": 0.0236,
+              "net_IR_mo": 0.0097,
+              "net_gross_ratio": 0.147
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0911,
+              "net_pct_mo": 0.0691,
+              "net_IR_mo": 0.0286,
+              "net_gross_ratio": 0.4314
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0456,
+              "net_pct_mo": 0.1147,
+              "net_IR_mo": 0.0474,
+              "net_gross_ratio": 0.7157
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.1602,
+              "net_IR_mo": 0.0662,
+              "net_gross_ratio": 1.0
+            }
+          }
+        },
+        "val": {
+          "months": 20,
+          "active_days_per_month": 19.8,
+          "gross_pct_mo": 0.0635,
+          "sigma_pct_mo": 2.4816,
+          "gross_IR_mo": 0.0256,
+          "annual_gross_IR": {
+            "2023": {
+              "months": 4,
+              "gross_pct_mo": 1.1154,
+              "sigma_pct_mo": 4.1312,
+              "gross_IR_mo": 0.27
+            },
+            "2024": {
+              "months": 12,
+              "gross_pct_mo": 0.0511,
+              "sigma_pct_mo": 1.8898,
+              "gross_IR_mo": 0.027
+            },
+            "2025": {
+              "months": 4,
+              "gross_pct_mo": -0.9509,
+              "sigma_pct_mo": 2.4479,
+              "gross_IR_mo": -0.3884
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3368,
+              "net_pct_mo": -0.2732,
+              "net_IR_mo": -0.1106,
+              "net_gross_ratio": -4.2992
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2405,
+              "net_pct_mo": -0.177,
+              "net_IR_mo": -0.0715,
+              "net_gross_ratio": -2.7852
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1443,
+              "net_pct_mo": -0.0808,
+              "net_IR_mo": -0.0326,
+              "net_gross_ratio": -1.2711
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0962,
+              "net_pct_mo": -0.0327,
+              "net_IR_mo": -0.0132,
+              "net_gross_ratio": -0.5141
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0481,
+              "net_pct_mo": 0.0154,
+              "net_IR_mo": 0.0062,
+              "net_gross_ratio": 0.243
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.0635,
+              "net_IR_mo": 0.0256,
+              "net_gross_ratio": 1.0
+            }
+          }
+        }
+      }
+    },
+    "mom_12_1": {
+      "mechanism": "моментум 12-1: +z20(close.shift(21)/close.shift(252)-1)",
+      "cluster": "momentum",
+      "ladder": {
+        "train": {
+          "months": 45,
+          "active_days_per_month": 17.53,
+          "gross_pct_mo": 0.1182,
+          "sigma_pct_mo": 2.4996,
+          "gross_IR_mo": 0.0473,
+          "annual_gross_IR": {
+            "2019": {
+              "months": 2,
+              "gross_pct_mo": 0.3576,
+              "sigma_pct_mo": 0.0295,
+              "gross_IR_mo": 12.1312
+            },
+            "2020": {
+              "months": 11,
+              "gross_pct_mo": -0.9441,
+              "sigma_pct_mo": 1.3736,
+              "gross_IR_mo": -0.6873
+            },
+            "2021": {
+              "months": 12,
+              "gross_pct_mo": 0.1791,
+              "sigma_pct_mo": 3.277,
+              "gross_IR_mo": 0.0546
+            },
+            "2022": {
+              "months": 12,
+              "gross_pct_mo": 1.1963,
+              "sigma_pct_mo": 2.7211,
+              "gross_IR_mo": 0.4396
+            },
+            "2023": {
+              "months": 8,
+              "gross_pct_mo": -0.1894,
+              "sigma_pct_mo": 2.0421,
+              "gross_IR_mo": -0.0927
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3166,
+              "net_pct_mo": -0.1984,
+              "net_IR_mo": -0.0793,
+              "net_gross_ratio": -1.6784
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2262,
+              "net_pct_mo": -0.1079,
+              "net_IR_mo": -0.0432,
+              "net_gross_ratio": -0.9131
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1357,
+              "net_pct_mo": -0.0175,
+              "net_IR_mo": -0.007,
+              "net_gross_ratio": -0.1479
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0905,
+              "net_pct_mo": 0.0277,
+              "net_IR_mo": 0.0111,
+              "net_gross_ratio": 0.2347
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0452,
+              "net_pct_mo": 0.073,
+              "net_IR_mo": 0.0292,
+              "net_gross_ratio": 0.6174
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": 0.1182,
+              "net_IR_mo": 0.0473,
+              "net_gross_ratio": 1.0
+            }
+          }
+        },
+        "val": {
+          "months": 20,
+          "active_days_per_month": 19.8,
+          "gross_pct_mo": -0.1279,
+          "sigma_pct_mo": 2.4865,
+          "gross_IR_mo": -0.0514,
+          "annual_gross_IR": {
+            "2023": {
+              "months": 4,
+              "gross_pct_mo": 0.7516,
+              "sigma_pct_mo": 3.7036,
+              "gross_IR_mo": 0.2029
+            },
+            "2024": {
+              "months": 12,
+              "gross_pct_mo": -0.3559,
+              "sigma_pct_mo": 2.035,
+              "gross_IR_mo": -0.1749
+            },
+            "2025": {
+              "months": 4,
+              "gross_pct_mo": -0.3233,
+              "sigma_pct_mo": 2.9943,
+              "gross_IR_mo": -0.108
+            }
+          },
+          "costs": {
+            "7bp": {
+              "cost_pct_mo": 0.3308,
+              "net_pct_mo": -0.4587,
+              "net_IR_mo": -0.1845,
+              "net_gross_ratio": 3.5866
+            },
+            "5bp": {
+              "cost_pct_mo": 0.2363,
+              "net_pct_mo": -0.3642,
+              "net_IR_mo": -0.1465,
+              "net_gross_ratio": 2.8476
+            },
+            "3bp": {
+              "cost_pct_mo": 0.1418,
+              "net_pct_mo": -0.2697,
+              "net_IR_mo": -0.1085,
+              "net_gross_ratio": 2.1086
+            },
+            "2bp": {
+              "cost_pct_mo": 0.0945,
+              "net_pct_mo": -0.2224,
+              "net_IR_mo": -0.0895,
+              "net_gross_ratio": 1.739
+            },
+            "1bp": {
+              "cost_pct_mo": 0.0473,
+              "net_pct_mo": -0.1752,
+              "net_IR_mo": -0.0704,
+              "net_gross_ratio": 1.3695
+            },
+            "0bp": {
+              "cost_pct_mo": 0.0,
+              "net_pct_mo": -0.1279,
+              "net_IR_mo": -0.0514,
+              "net_gross_ratio": 1.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "book": {
+    "ladder": {
+      "train": {
+        "months": 45,
+        "active_days_per_month": 17.53,
+        "gross_pct_mo": 0.1204,
+        "sigma_pct_mo": 0.8604,
+        "gross_IR_mo": 0.1399,
+        "annual_gross_IR": {
+          "2019": {
+            "months": 2,
+            "gross_pct_mo": 0.2395,
+            "sigma_pct_mo": 0.1051,
+            "gross_IR_mo": 2.2777
+          },
+          "2020": {
+            "months": 11,
+            "gross_pct_mo": -0.0303,
+            "sigma_pct_mo": 0.8022,
+            "gross_IR_mo": -0.0378
+          },
+          "2021": {
+            "months": 12,
+            "gross_pct_mo": -0.2663,
+            "sigma_pct_mo": 0.6002,
+            "gross_IR_mo": -0.4436
+          },
+          "2022": {
+            "months": 12,
+            "gross_pct_mo": 0.5946,
+            "sigma_pct_mo": 0.8532,
+            "gross_IR_mo": 0.6969
+          },
+          "2023": {
+            "months": 8,
+            "gross_pct_mo": 0.1664,
+            "sigma_pct_mo": 1.1567,
+            "gross_IR_mo": 0.1438
+          }
+        },
+        "costs": {
+          "7bp": {
+            "cost_pct_mo": 0.2029,
+            "net_pct_mo": -0.0825,
+            "net_IR_mo": -0.0952,
+            "net_gross_ratio": -0.6857
+          },
+          "5bp": {
+            "cost_pct_mo": 0.1449,
+            "net_pct_mo": -0.0246,
+            "net_IR_mo": -0.0284,
+            "net_gross_ratio": -0.2041
+          },
+          "3bp": {
+            "cost_pct_mo": 0.087,
+            "net_pct_mo": 0.0334,
+            "net_IR_mo": 0.0387,
+            "net_gross_ratio": 0.2775
+          },
+          "2bp": {
+            "cost_pct_mo": 0.058,
+            "net_pct_mo": 0.0624,
+            "net_IR_mo": 0.0724,
+            "net_gross_ratio": 0.5184
+          },
+          "1bp": {
+            "cost_pct_mo": 0.029,
+            "net_pct_mo": 0.0914,
+            "net_IR_mo": 0.1061,
+            "net_gross_ratio": 0.7592
+          },
+          "0bp": {
+            "cost_pct_mo": 0.0,
+            "net_pct_mo": 0.1204,
+            "net_IR_mo": 0.1399,
+            "net_gross_ratio": 1.0
+          }
+        }
+      },
+      "val": {
+        "months": 20,
+        "active_days_per_month": 19.8,
+        "gross_pct_mo": 0.3797,
+        "sigma_pct_mo": 0.8509,
+        "gross_IR_mo": 0.4462,
+        "annual_gross_IR": {
+          "2023": {
+            "months": 4,
+            "gross_pct_mo": 0.5867,
+            "sigma_pct_mo": 0.92,
+            "gross_IR_mo": 0.6377
+          },
+          "2024": {
+            "months": 12,
+            "gross_pct_mo": 0.5513,
+            "sigma_pct_mo": 0.8812,
+            "gross_IR_mo": 0.6256
+          },
+          "2025": {
+            "months": 4,
+            "gross_pct_mo": -0.3419,
+            "sigma_pct_mo": 0.1502,
+            "gross_IR_mo": -2.2767
+          }
+        },
+        "costs": {
+          "7bp": {
+            "cost_pct_mo": 0.2184,
+            "net_pct_mo": 0.1613,
+            "net_IR_mo": 0.1933,
+            "net_gross_ratio": 0.4249
+          },
+          "5bp": {
+            "cost_pct_mo": 0.156,
+            "net_pct_mo": 0.2237,
+            "net_IR_mo": 0.2666,
+            "net_gross_ratio": 0.5892
+          },
+          "3bp": {
+            "cost_pct_mo": 0.0936,
+            "net_pct_mo": 0.2861,
+            "net_IR_mo": 0.3391,
+            "net_gross_ratio": 0.7535
+          },
+          "2bp": {
+            "cost_pct_mo": 0.0624,
+            "net_pct_mo": 0.3173,
+            "net_IR_mo": 0.3751,
+            "net_gross_ratio": 0.8357
+          },
+          "1bp": {
+            "cost_pct_mo": 0.0312,
+            "net_pct_mo": 0.3485,
+            "net_IR_mo": 0.4108,
+            "net_gross_ratio": 0.9178
+          },
+          "0bp": {
+            "cost_pct_mo": 0.0,
+            "net_pct_mo": 0.3797,
+            "net_IR_mo": 0.4462,
+            "net_gross_ratio": 1.0
+          }
+        }
+      }
+    },
+    "turn_ratio": {
+      "train": 0.6527937188536739,
+      "val": 0.6593935623294941
+    },
+    "monthly_net_pct_at_gate": {
+      "train": [
+        {
+          "month": "2019-07",
+          "net_pct": 0.1468
+        },
+        {
+          "month": "2019-12",
+          "net_pct": 0.2707
+        },
+        {
+          "month": "2020-01",
+          "net_pct": -1.7118
+        },
+        {
+          "month": "2020-02",
+          "net_pct": -0.2171
+        },
+        {
+          "month": "2020-03",
+          "net_pct": -1.1651
+        },
+        {
+          "month": "2020-04",
+          "net_pct": 0.8067
+        },
+        {
+          "month": "2020-05",
+          "net_pct": 0.5358
+        },
+        {
+          "month": "2020-06",
+          "net_pct": 0.079
+        },
+        {
+          "month": "2020-07",
+          "net_pct": -0.6574
+        },
+        {
+          "month": "2020-08",
+          "net_pct": 0.704
+        },
+        {
+          "month": "2020-09",
+          "net_pct": -0.3072
+        },
+        {
+          "month": "2020-11",
+          "net_pct": 0.5979
+        },
+        {
+          "month": "2020-12",
+          "net_pct": 0.082
+        },
+        {
+          "month": "2021-01",
+          "net_pct": -0.3657
+        },
+        {
+          "month": "2021-02",
+          "net_pct": -0.5058
+        },
+        {
+          "month": "2021-03",
+          "net_pct": -0.1736
+        },
+        {
+          "month": "2021-04",
+          "net_pct": -0.6331
+        },
+        {
+          "month": "2021-05",
+          "net_pct": 0.3516
+        },
+        {
+          "month": "2021-06",
+          "net_pct": -0.7748
+        },
+        {
+          "month": "2021-07",
+          "net_pct": -0.9262
+        },
+        {
+          "month": "2021-08",
+          "net_pct": 0.0283
+        },
+        {
+          "month": "2021-09",
+          "net_pct": -1.412
+        },
+        {
+          "month": "2021-10",
+          "net_pct": 0.8419
+        },
+        {
+          "month": "2021-11",
+          "net_pct": -0.6735
+        },
+        {
+          "month": "2021-12",
+          "net_pct": -0.1345
+        },
+        {
+          "month": "2022-01",
+          "net_pct": 0.9697
+        },
+        {
+          "month": "2022-02",
+          "net_pct": 1.6775
+        },
+        {
+          "month": "2022-03",
+          "net_pct": 0.6234
+        },
+        {
+          "month": "2022-04",
+          "net_pct": 2.4033
+        },
+        {
+          "month": "2022-05",
+          "net_pct": -0.0665
+        },
+        {
+          "month": "2022-06",
+          "net_pct": 0.1456
+        },
+        {
+          "month": "2022-07",
+          "net_pct": -0.4696
+        },
+        {
+          "month": "2022-08",
+          "net_pct": -0.4531
+        },
+        {
+          "month": "2022-09",
+          "net_pct": 0.5873
+        },
+        {
+          "month": "2022-10",
+          "net_pct": 0.6305
+        },
+        {
+          "month": "2022-11",
+          "net_pct": 0.0564
+        },
+        {
+          "month": "2022-12",
+          "net_pct": 0.0714
+        },
+        {
+          "month": "2023-01",
+          "net_pct": 0.9235
+        },
+        {
+          "month": "2023-02",
+          "net_pct": -0.8147
+        },
+        {
+          "month": "2023-03",
+          "net_pct": 1.5655
+        },
+        {
+          "month": "2023-04",
+          "net_pct": 0.0637
+        },
+        {
+          "month": "2023-05",
+          "net_pct": 0.7956
+        },
+        {
+          "month": "2023-06",
+          "net_pct": 0.1158
+        },
+        {
+          "month": "2023-07",
+          "net_pct": 0.0633
+        },
+        {
+          "month": "2023-08",
+          "net_pct": -2.1723
+        }
+      ],
+      "val": [
+        {
+          "month": "2023-09",
+          "net_pct": -0.1945
+        },
+        {
+          "month": "2023-10",
+          "net_pct": -0.3788
+        },
+        {
+          "month": "2023-11",
+          "net_pct": 1.2938
+        },
+        {
+          "month": "2023-12",
+          "net_pct": 1.2671
+        },
+        {
+          "month": "2024-01",
+          "net_pct": 0.0932
+        },
+        {
+          "month": "2024-02",
+          "net_pct": 1.0369
+        },
+        {
+          "month": "2024-03",
+          "net_pct": -0.2171
+        },
+        {
+          "month": "2024-04",
+          "net_pct": 0.9877
+        },
+        {
+          "month": "2024-05",
+          "net_pct": 1.1946
+        },
+        {
+          "month": "2024-06",
+          "net_pct": 0.5626
+        },
+        {
+          "month": "2024-07",
+          "net_pct": 1.1491
+        },
+        {
+          "month": "2024-08",
+          "net_pct": -1.2248
+        },
+        {
+          "month": "2024-09",
+          "net_pct": -0.1956
+        },
+        {
+          "month": "2024-10",
+          "net_pct": 1.6893
+        },
+        {
+          "month": "2024-11",
+          "net_pct": -0.6416
+        },
+        {
+          "month": "2024-12",
+          "net_pct": 0.9823
+        },
+        {
+          "month": "2025-01",
+          "net_pct": -0.2205
+        },
+        {
+          "month": "2025-02",
+          "net_pct": -0.4831
+        },
+        {
+          "month": "2025-03",
+          "net_pct": -0.4593
+        },
+        {
+          "month": "2025-04",
+          "net_pct": -0.5187
+        }
+      ]
+    },
+    "yearly_net_ir_at_gate": {
+      "train": {
+        "2019": {
+          "months": 2,
+          "net_pct_mo": 0.2087,
+          "net_IR_mo": 2.3818
+        },
+        "2020": {
+          "months": 11,
+          "net_pct_mo": -0.1139,
+          "net_IR_mo": -0.1411
+        },
+        "2021": {
+          "months": 12,
+          "net_pct_mo": -0.3648,
+          "net_IR_mo": -0.6064
+        },
+        "2022": {
+          "months": 12,
+          "net_pct_mo": 0.5147,
+          "net_IR_mo": 0.6057
+        },
+        "2023": {
+          "months": 8,
+          "net_pct_mo": 0.0675,
+          "net_IR_mo": 0.0586
+        }
+      },
+      "val": {
+        "2023": {
+          "months": 4,
+          "net_pct_mo": 0.4969,
+          "net_IR_mo": 0.5473
+        },
+        "2024": {
+          "months": 12,
+          "net_pct_mo": 0.4514,
+          "net_IR_mo": 0.5137
+        },
+        "2025": {
+          "months": 4,
+          "net_pct_mo": -0.4204,
+          "net_IR_mo": -3.1024
+        }
+      }
+    }
+  },
+  "lowturn_alone": {
+    "train": {
+      "months": 45,
+      "active_days_per_month": 17.53,
+      "gross_pct_mo": 0.5704,
+      "sigma_pct_mo": 1.6529,
+      "gross_IR_mo": 0.3451,
+      "annual_gross_IR": {
+        "2019": {
+          "months": 2,
+          "gross_pct_mo": 0.3805,
+          "sigma_pct_mo": 0.5009,
+          "gross_IR_mo": 0.7597
+        },
+        "2020": {
+          "months": 11,
+          "gross_pct_mo": 0.9438,
+          "sigma_pct_mo": 1.6558,
+          "gross_IR_mo": 0.57
+        },
+        "2021": {
+          "months": 12,
+          "gross_pct_mo": -0.0119,
+          "sigma_pct_mo": 1.6858,
+          "gross_IR_mo": -0.0071
+        },
+        "2022": {
+          "months": 12,
+          "gross_pct_mo": 0.7354,
+          "sigma_pct_mo": 1.9658,
+          "gross_IR_mo": 0.3741
+        },
+        "2023": {
+          "months": 8,
+          "gross_pct_mo": 0.7306,
+          "sigma_pct_mo": 1.34,
+          "gross_IR_mo": 0.5452
+        }
+      },
+      "costs": {
+        "7bp": {
+          "cost_pct_mo": 0.3878,
+          "net_pct_mo": 0.1827,
+          "net_IR_mo": 0.1104,
+          "net_gross_ratio": 0.3202
+        },
+        "5bp": {
+          "cost_pct_mo": 0.277,
+          "net_pct_mo": 0.2935,
+          "net_IR_mo": 0.1775,
+          "net_gross_ratio": 0.5144
+        },
+        "3bp": {
+          "cost_pct_mo": 0.1662,
+          "net_pct_mo": 0.4043,
+          "net_IR_mo": 0.2446,
+          "net_gross_ratio": 0.7087
+        },
+        "2bp": {
+          "cost_pct_mo": 0.1108,
+          "net_pct_mo": 0.4596,
+          "net_IR_mo": 0.2781,
+          "net_gross_ratio": 0.8058
+        },
+        "1bp": {
+          "cost_pct_mo": 0.0554,
+          "net_pct_mo": 0.515,
+          "net_IR_mo": 0.3116,
+          "net_gross_ratio": 0.9029
+        },
+        "0bp": {
+          "cost_pct_mo": 0.0,
+          "net_pct_mo": 0.5704,
+          "net_IR_mo": 0.3451,
+          "net_gross_ratio": 1.0
+        }
+      }
+    },
+    "val": {
+      "months": 20,
+      "active_days_per_month": 19.8,
+      "gross_pct_mo": 0.6688,
+      "sigma_pct_mo": 1.737,
+      "gross_IR_mo": 0.385,
+      "annual_gross_IR": {
+        "2023": {
+          "months": 4,
+          "gross_pct_mo": -0.047,
+          "sigma_pct_mo": 0.9287,
+          "gross_IR_mo": -0.0506
+        },
+        "2024": {
+          "months": 12,
+          "gross_pct_mo": 1.0678,
+          "sigma_pct_mo": 1.923,
+          "gross_IR_mo": 0.5553
+        },
+        "2025": {
+          "months": 4,
+          "gross_pct_mo": 0.1877,
+          "sigma_pct_mo": 1.749,
+          "gross_IR_mo": 0.1073
+        }
+      },
+      "costs": {
+        "7bp": {
+          "cost_pct_mo": 0.4234,
+          "net_pct_mo": 0.2454,
+          "net_IR_mo": 0.1438,
+          "net_gross_ratio": 0.3669
+        },
+        "5bp": {
+          "cost_pct_mo": 0.3024,
+          "net_pct_mo": 0.3664,
+          "net_IR_mo": 0.2137,
+          "net_gross_ratio": 0.5478
+        },
+        "3bp": {
+          "cost_pct_mo": 0.1815,
+          "net_pct_mo": 0.4873,
+          "net_IR_mo": 0.2828,
+          "net_gross_ratio": 0.7287
+        },
+        "2bp": {
+          "cost_pct_mo": 0.121,
+          "net_pct_mo": 0.5478,
+          "net_IR_mo": 0.3171,
+          "net_gross_ratio": 0.8191
+        },
+        "1bp": {
+          "cost_pct_mo": 0.0605,
+          "net_pct_mo": 0.6083,
+          "net_IR_mo": 0.3511,
+          "net_gross_ratio": 0.9096
+        },
+        "0bp": {
+          "cost_pct_mo": 0.0,
+          "net_pct_mo": 0.6688,
+          "net_IR_mo": 0.385,
+          "net_gross_ratio": 1.0
+        }
+      }
+    }
+  },
+  "gate": {
+    "gate_bits": {
+      "turn_ratio_train_le_080": true,
+      "turn_ratio_val_le_080": true,
+      "ir_p_val_ge_070": false,
+      "delta_lowturn_ge_035": false,
+      "ci_lb_gt_0": false
+    },
+    "gate_pass": false,
+    "ir_p_train@3bp": 0.0387,
+    "ir_p_val@3bp": 0.3391,
+    "lowturn_alone_ir_p_val@3bp": 0.2828,
+    "delta_lowturn": 0.0563,
+    "turn_ratio": {
+      "train": 0.6527937188536739,
+      "val": 0.6593935623294941
+    },
+    "bootstrap": {
+      "n_months": 20,
+      "B": 2000,
+      "q": 0.05,
+      "seed": 20261209,
+      "mean_pct": 0.2861,
+      "lb_pct": -0.006,
+      "median_pct": 0.2869,
+      "p95_pct": 0.6029,
+      "lb_gt_0": false,
+      "note": "mean of resampled calendar-month net profits (raw %), B-final"
+    },
+    "verdict": "FAIL <0.55 -> R3 (breadth across classes/events) is the only handle; R1-netting exhausted by measurement"
+  },
+  "placebo": {
+    "n_iters": 200,
+    "n_valid": 200,
+    "seed": 20261209,
+    "cost_bp": 3.0,
+    "flipped": [
+      "month_end",
+      "maxret_20",
+      "low_vol",
+      "res_mom",
+      "mom_12_1"
+    ],
+    "observed_ir_p": 0.3391,
+    "mean_null_ir_p": 0.0685,
+    "median_null_ir_p": 0.0929,
+    "q05_null_ir_p": -0.2848,
+    "p_null_ge_observed": 0.105,
+    "pct_null_ge_observed": 10.5,
+    "note": "report-only (N_trials=1 -> deflated PBO N/A); flips the 5 non-lowturn books with the fixed pre-reg weights"
+  },
+  "corr_matrix": {
+    "names": [
+      "lowturn",
+      "month_end",
+      "maxret_20",
+      "low_vol",
+      "res_mom",
+      "mom_12_1"
+    ],
+    "matrix": [
+      [
+        1.0,
+        -0.255406,
+        0.260607,
+        0.324339,
+        0.011374,
+        0.016133
+      ],
+      [
+        -0.255406,
+        1.0,
+        -0.178545,
+        0.038572,
+        -0.146974,
+        -0.044283
+      ],
+      [
+        0.260607,
+        -0.178545,
+        1.0,
+        0.606534,
+        0.112789,
+        0.063853
+      ],
+      [
+        0.324339,
+        0.038572,
+        0.606534,
+        1.0,
+        -0.02024,
+        0.025746
+      ],
+      [
+        0.011374,
+        -0.146974,
+        0.112789,
+        -0.02024,
+        1.0,
+        0.729842
+      ],
+      [
+        0.016133,
+        -0.044283,
+        0.063853,
+        0.025746,
+        0.729842,
+        1.0
+      ]
+    ],
+    "rho_bar": 0.102956,
+    "n_common_days": 172,
+    "note": "Pearson corr of daily rank-IC, 6 components"
+  },
+  "rho_bar_measured": 0.102956,
+  "projection": {
+    "n": 6,
+    "rho_bar_used": 0.102956,
+    "avg_net_ir_val": 0.0953,
+    "ir_p_projected": 0.1897,
+    "note": "report-only: ir_p(avg net IR_c @3bp val, n=6, rho_bar)"
+  },
+  "budget_audit": {
+    "n": 6,
+    "rho": 0.102956,
+    "n_comps": 6,
+    "avg_net_ir_c": 0.0953,
+    "ir_p_projected": 0.1897,
+    "pct_mo": 0.6925,
+    "pct_quarter_pct": 2.09,
+    "required_avg_ir": 0.413,
+    "gap_pct": 333.24,
+    "target_met": false,
+    "note": "Appendix A is the FIRST tranche only; closing the budget needs second tranche (R3) + selection |IR_c|>=0.30 + R4 passive fills"
+  },
+  "n_test_days_read_but_never_used": 412,
+  "run_id": "F2-A1REPRO2",
+  "git_sha": "68a9d6a",
+  "generated_utc": "2026-12-10T07:36:06.374837+00:00",
+  "canonical": false,
+  "deterministic_payload_sha256": "bab0b07410e1f7e0616848d521a3dec4254e0929ae01c19a5e26beefa0b3fb05"
+}

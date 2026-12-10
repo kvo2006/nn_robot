@@ -1,0 +1,55 @@
+# F2 ΣIR²-ledger (PLAN-20261209f, wave F2): эмпирическая НЕТТО-книга.
+# Источник истины приёмки: пре-рег T-20261209-04 (docs/experiments/TRIALS.md).
+#   Книга B = sum_i w_i * book_i по 6 компонентам (знаки встроены, не переворачивать):
+#     liquidity {lowturn} / calendar {month_end} / lottery {maxret_20}
+#     / volatility {low_vol} / momentum {res_mom, mom_12_1}.
+#   Веса: риск-паритет по КЛАСТЕРАМ (IPF, ковариация P&L (book_c*r_next).sum(axis=1)
+#     ТОЛЬКО на train-активных днях), внутри кластера равные доли, tail-cap 0.35,
+#     fallback = равные кластерные веса при сингулярности. Веса OOF (train-only).
+#   Cost-ladder 7/5/3/2/1/0 бп прямым счётом месячных сумм; гейт-база 3 бп.
+#   Гейт (5 бит fail-closed): turn_net/sum_turn<=0.8 оба сегмента;
+#     эмпирический OOF IR_p(val,@3бп)>=0.70; Δ к lowturn-alone(val,@3бп)>=+0.35;
+#     month-block bootstrap (B=2000, seed 20261209) 95% LB средней месячной
+#     net-прибыли@3бп на val > 0; test не в статистиках (audit-бит).
+#   Anti-overfit (report-only, N_trials=1 -> deflation N/A): sign-перестановочный
+#     placebo (5 не-lowturn книг, фикс-веса, 200 слэшей, seed 20261209).
+# test НЕ читается (книга измеряется только на train/val; audit-бит
+#   n_test_days_read_but_never_used пишется в отчёт).
+# Прибор детерминирован: чистый счёт + RNG только с фикс-сидами bootstrap/placebo;
+#   повтор байт-идентичен modulo run_id / git_sha / generated_utc.
+
+xsec_f2:
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"  # frozen, чтение
+  hold: 5                 # транши rolling(H) по активным дням (канон S0/F1)
+  cost_one_way: 0.0007    # паспортная база (7 бп/сторона, report)
+  min_names_per_day: 40   # активный день: el.sum(axis=1) >= 40
+  min_names_for_stat: 20  # IC-статистика держит день при >= 20 имён
+  side_frac: 0.20         # книга: long rank>0.8, short rank<=0.2 (канон)
+  value_window: 20        # lowturn z-окно
+  value_min_periods: 12   # lowturn min_periods
+  tier: "liquid"          # primary вселенная (канон F1/F3)
+
+  costs_bp: [7.0, 5.0, 3.0, 2.0, 1.0, 0.0]   # лестница издержек (report)
+
+  # --- F2 gate (PLAN §5; T-20261209-04) ------------------------------------
+  gate_cost_bp: 3.0       # база гейта (издержка книги@3 бп)
+  gate_ir_p: 0.70         # бит 2: OOF IR_p(val,@3бп) >= 0.70
+  gate_delta_lowturn: 0.35  # бит 3: Δ к lowturn-alone(val,@3бп) >= +0.35
+  turn_ratio_max: 0.80    # бит 1: turn_net/sum_turn <= 0.80 (оба сегмента)
+
+  # --- weighting (train-only ковариация, OOF-веса) -------------------------
+  tail_cap: 0.35          # кэп веса компоненты (избыток пропорц. по не-капнутым)
+  tail_cap_max_passes: 10
+  ipf_max_iter: 1000      # IPF риск-паритет: число итераций
+  ipf_tol: 1e-12          # IPF: допуск сходимости
+
+  # --- bootstrap (бит 4) + placebo (report-only) ---------------------------
+  bootstrap_b: 2000       # month-block bootstrap: число слэшей
+  bootstrap_q: 0.05       # 95% LB средней месячной net-прибыли
+  bootstrap_seed: 20261209
+  placebo_n: 200          # sign-перестановочный placebo: слэши
+  placebo_seed: 20261209
+
+  # --- target/budget (report-only) -----------------------------------------
+  target_ir_p: 0.822      # BUDGET_TARGET_IR_P (инвариант ΣIR² >= 0.676)
+  sigma_max_pct_mo: 3.65  # DD-безопасная сигма (SIGMA_MAX_PCT_MO)

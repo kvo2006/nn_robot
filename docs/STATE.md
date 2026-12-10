@@ -2,6 +2,31 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-11 (обновление-17, **E2 LP-Event-Net ЗАКРЫТ KILL — событийный контур insufficient**,
+  `wip/lp-net`, тег `ev-E2-done`, EXP-20261210-004, TRIALS T-20261210-10 выполнено (KILL),
+  [ADR-0031](decisions/ADR-0031-e2-event-contour-insufficient.md) c числами,
+  MDL-20261210-001. GPU-канон `reports/event-ev-model-RUN-20261211-020535-ev2net.{json,md}`
+  (git `ddf2af7`, датасет `RUN-20261210-E2DS2`: 784 train/val {574/210}, n_costed 780, audit test 293/0).
+  **20 конфигов = 5 сидов {7,11,15,19,23} × b{1.0,1.5} × exit{main,eve} — все отрисованы; выбор
+  b/exit по OOF max EV (пре-решенно): `b1.0_main` n 47 (rate 3.24/мес), hit **0.2128**, EV **+0.0149R
+  ≪ 0.50R**, ECE 0.3252, CI LB(EV) −0.1754 (day-block B=2000 seed 20261210), Δ к слепому (тот же
+  1m-touch движок, blind_ev −0.0736) **+0.0885 < +0.10R**, placebo 0.2128/0.2128 **вырожден** (p=1.0 —
+  выбор детерминирован по p̂). Max OOF EV по всем 20 = **+0.0149R**; остальные конфиги EV<0
+  (b1.0_eve −0.1383, b1.5_main −0.0608, b1.5_eve −0.1173); hit модели **хуже слепого** (0.2128 vs
+  0.3905); ECE 0.25–0.33 (калибровка не выучена, p̂∈[0.45,0.56]); LGBM-baseline местами выше
+  (b1.5_main +0.0801, gate False). Гейт-биты: только n≥100 у b1.5 (145) и вырожденный placebo; все
+  остальные False в 20/20. **Kill по pre-reg (EV<0.50R) → ADR-0031: E3/E4 не финансируются; `test`
+  не тратится; единственный путь к «решающему вкладу» — новые данные (M6 forward ADR-0022, идёт
+  фоном, история ≈0; I2-эмбеддинги) или платные (fork владельца PLAN §7.3); второй контур L0–L4
+  остаётся (test только при E- или L-гейте IR_p ≥0.80 ∧ CI LB ≥0.55).** Фиксы GPU до канона:
+  loss в fp32 вне autocast (BCE unsafe), predict bf16→fp32 перед numpy, `default=str` в сериализаторе
+  (pd.Timestamp в sel_preview); end-to-end GPU-smoke PASS; determinism (seeds + deterministic_algorithms)
+  — числа воспроизводимы. test не читался/не сжигался (audit 293/0); frozen (лейк/панель/канон) не
+  тронуты; цель/риск 0.4 %/сплит не менялись; живая торговля запрещена (G7/G8).
+  **Следующее — verification 2/2 VER-20261210-003 (A1+A2 слепые, после тега `ev-E2-done`), затем
+  no-idle (ADR-0024): I2 (1m-window-эмбеддинги) / M6-forward / L0-старт (frozen 1m-стор EV1);
+  TODO владельцу — fork §7.3 (платные данные).**
+
 - **Дата:** 2026-12-10 (обновление-16, **E1 событийный baseline ЗАКРЫТ PASS**, `wip/lp-net`, тег `ev-E1-done`,
   EXP-20261210-003, TRIALS T-20261210-09 выполнено (PASS),
   `src/nn_robot/data/event_baseline.py` + `scripts/event_baseline.py` + `configs/event_baseline.yaml` +

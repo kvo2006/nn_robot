@@ -1,0 +1,56 @@
+# R3 second-tranche breadth (PLAN-20261209f, wave R3, ``wip/ic-first``).
+# Источник истины приёмки: пре-рег TRIALS T-20261209-05 (docs/experiments/TRIALS.md):
+#   5 компонент с ЗАФИКСИРОВАННЫМИ знаками (экзогенные публичные приоры),
+#   отбор в книгу net IR_c >= +0.30 ОБОИХ сегментах (tier liquid, @7 бп),
+#   гейт R3: >=2 кандидата |IR_c|>=0.30 оба И avg выбранных >=0.30 И
+#   rho_bar (к lowturn + 6-F2-книга) <= 0.15; rho>0.15 -> ортогонализация остатков.
+# Все источники R3 — read-only (frozen панель/каноны не трогаются). test не читается.
+# Детерминизм: pure/no-RNG -> payload sha256 по stable-ключу; канон == репро.
+
+xsec_r3:
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"  # frozen
+  front_calendar: "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet"  # frozen
+  daily_lake_root: "data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily"  # v3 (1404 контракта)
+  rate_proxy: "data/raw/w1_basis/RUN-20261203-184000-w1bv/rgbi.parquet"   # RGBI (2019+)
+  fx_proxy: "data/raw/w1_basis/RUN-20261203-184000-w1bv/usd.parquet"      # USD/RUB (2019+)
+  oil_proxy: "data/raw/external/w_venue/RUN-20261205-w1w/brn.parquet"     # Brent (2018+)
+  issuesize: "data/raw/iss_securities/RUN-20261209-095130-8a75259/securities_size.parquet"
+
+  hold: 5                 # транши rolling(H) по активным дням (канон)
+  cost_one_way: 0.0007    # базовые издержки паспорта (7 бп/сторона, tier liquid)
+  min_names_per_day: 40   # активный день: el.sum(axis=1) >= 40
+  min_names_for_stat: 20  # IC/дециль держат день при >= 20 имён
+  side_frac: 0.20         # книга: long rank>0.8, short rank<=0.2 (ноги 0.5/0.5)
+  value_window: 20        # z-окно (каноническое lowturn)
+  value_min_periods: 12
+  costs_bp: [7, 5, 3, 2, 1, 0]   # cost-ladder прямым счётом месячных сумм
+
+  # beta construction (пре-рег T-20261209-05): rolling cov/var 126/63 + shift(1) PIT,
+  # финальная per-secid z20/12 (sd=0 -> NaN); size_small — константа без z.
+  beta_window: 126
+  beta_min_periods: 63
+  beta_z_window: 20
+  beta_z_min: 12
+
+  # R3 gate (пре-рег T-20261209-05)
+  gate_abs_ir: 0.30        # |net IR_c| >= 0.30 ОБОИХ сегментах (в книгу)
+  gate_avg_ir: 0.30        # avg net IR_c выбранных (train и val) >= 0.30
+  rho_gate: 0.15           # rho_bar (к lowturn + 6-F2-книга) <= 0.15
+
+  # budget (PLAN §1 / §10)
+  target_ir_p: 0.822       # 0.822^2 = 0.676 (месячный IR_p-таргет)
+  sigma_max_pct_mo: 3.65   # sigma, удерживающая месячный DD p5 >= -3 %
+  n_budget: 14             # Приложение A: 14 позиций
+  rho_budget: 0.10         # rho Приложения A
+
+  # F2-канон (reports/xsec-book-F2.json): avg net IR_c @3bp val = 0.0953, n=6,
+  # rho_bar = 0.102956 -> IR_p 0.1897 -> 2.09 %/кв, required_avg_ir(6) 0.413,
+  # gap 333.24%. Воспроизводится в отчёте (book-recon guard), не пере-измеряется.
+  f2_reference:
+    n: 6
+    rho: 0.102956
+    avg_net_ir_c: 0.0953
+    gate_bp: 3.0
+    pct_quarter_pct: 2.09
+    required_avg_ir: 0.413
+    gap_pct: 333.24

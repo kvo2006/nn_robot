@@ -1,0 +1,64 @@
+{
+  "intraday": {
+    "mean_pct": -0.682,
+    "median_pct": -0.535,
+    "absmedian_pct": 1.375,
+    "share_neg": 0.614,
+    "mean_in_sd": -0.428
+  },
+  "o2o": {
+    "mean_pct": -0.663,
+    "median_pct": -0.494,
+    "absmedian_pct": 1.428,
+    "share_neg": 0.603,
+    "mean_in_sd": -0.414
+  },
+  "o2o2": {
+    "mean_pct": -1.156,
+    "median_pct": -0.906,
+    "absmedian_pct": 2.09,
+    "share_neg": 0.643,
+    "mean_in_sd": -0.67
+  },
+  "d1_intraday": {
+    "mean_pct": -0.622,
+    "median_pct": -0.52,
+    "absmedian_pct": 1.217,
+    "share_neg": 0.622,
+    "mean_in_sd": -0.308
+  },
+  "blind_short_intraday": {
+    "mean_R": 0.428,
+    "hit": 0.614
+  },
+  "blind_short_o2o": {
+    "mean_R": 0.414,
+    "hit": 0.603
+  },
+  "by_yield_quartile": {
+    "0": {
+      "n": 291,
+      "yield_mean_pct": 0.94,
+      "intraday_mean_pct": -0.234,
+      "o2o_mean_pct": -0.028
+    },
+    "1": {
+      "n": 291,
+      "yield_mean_pct": 2.98,
+      "intraday_mean_pct": -0.337,
+      "o2o_mean_pct": -0.321
+    },
+    "2": {
+      "n": 291,
+      "yield_mean_pct": 5.53,
+      "intraday_mean_pct": -0.974,
+      "o2o_mean_pct": -0.971
+    },
+    "3": {
+      "n": 291,
+      "yield_mean_pct": 149.43,
+      "intraday_mean_pct": -1.183,
+      "o2o_mean_pct": -1.331
+    }
+  }
+}

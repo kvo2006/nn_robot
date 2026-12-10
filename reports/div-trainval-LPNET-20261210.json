@@ -1,0 +1,71 @@
+{
+  "events_by_segment_before_filter": {
+    "train": 636,
+    "test": 291,
+    "val": 237
+  },
+  "by_yield_quintile": {
+    "0": {
+      "n": 159,
+      "yield_pct": 1.26,
+      "R_all": 0.227,
+      "R_train": 0.114,
+      "R_val": 0.504,
+      "hit_all": 0.579,
+      "hit_train": 0.566,
+      "hit_val": 0.609
+    },
+    "1": {
+      "n": 158,
+      "yield_pct": 2.65,
+      "R_all": 0.174,
+      "R_train": 0.023,
+      "R_val": 0.575,
+      "hit_all": 0.538,
+      "hit_train": 0.504,
+      "hit_val": 0.628
+    },
+    "2": {
+      "n": 158,
+      "yield_pct": 4.26,
+      "R_all": 0.263,
+      "R_train": 0.173,
+      "R_val": 0.49,
+      "hit_all": 0.601,
+      "hit_train": 0.593,
+      "hit_val": 0.622
+    },
+    "3": {
+      "n": 158,
+      "yield_pct": 6.4,
+      "R_all": 0.366,
+      "R_train": 0.394,
+      "R_val": 0.289,
+      "hit_all": 0.608,
+      "hit_train": 0.638,
+      "hit_val": 0.524
+    },
+    "4": {
+      "n": 158,
+      "yield_pct": 10.84,
+      "R_all": 0.467,
+      "R_train": 0.377,
+      "R_val": 0.798,
+      "hit_all": 0.722,
+      "hit_train": 0.726,
+      "hit_val": 0.706
+    }
+  },
+  "all": {
+    "n": 791,
+    "events_per_month": 10.5,
+    "R_all": 0.299,
+    "R_train": 0.22,
+    "R_val": 0.52,
+    "hit_all": 0.609,
+    "hit_train": 0.608,
+    "hit_val": 0.614,
+    "share_abs_ge1pct": 0.561,
+    "months": 64
+  }
+}

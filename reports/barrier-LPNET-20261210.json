@@ -1,0 +1,234 @@
+{
+  "ktp0.3_ksl0.45": {
+    "tail2": {
+      "n": 1303,
+      "hit_rate": 0.57,
+      "mean_R": -0.022,
+      "per_month": 17.8,
+      "hit_train": 0.563,
+      "hit_val": 0.585
+    },
+    "tail5": {
+      "n": 3818,
+      "hit_rate": 0.592,
+      "mean_R": -0.006,
+      "per_month": 52.3,
+      "hit_train": 0.586,
+      "hit_val": 0.613
+    },
+    "tail10": {
+      "n": 8474,
+      "hit_rate": 0.603,
+      "mean_R": 0.002,
+      "per_month": 116.1,
+      "hit_train": 0.594,
+      "hit_val": 0.627
+    },
+    "all": {
+      "n": 50934,
+      "hit_rate": 0.61,
+      "mean_R": 0.007,
+      "per_month": 697.7,
+      "hit_train": 0.606,
+      "hit_val": 0.622
+    }
+  },
+  "ktp0.4_ksl0.6": {
+    "tail2": {
+      "n": 1207,
+      "hit_rate": 0.577,
+      "mean_R": -0.023,
+      "per_month": 16.5,
+      "hit_train": 0.56,
+      "hit_val": 0.586
+    },
+    "tail5": {
+      "n": 3522,
+      "hit_rate": 0.61,
+      "mean_R": 0.01,
+      "per_month": 48.2,
+      "hit_train": 0.599,
+      "hit_val": 0.633
+    },
+    "tail10": {
+      "n": 7822,
+      "hit_rate": 0.616,
+      "mean_R": 0.016,
+      "per_month": 107.2,
+      "hit_train": 0.602,
+      "hit_val": 0.645
+    },
+    "all": {
+      "n": 46651,
+      "hit_rate": 0.621,
+      "mean_R": 0.021,
+      "per_month": 639.1,
+      "hit_train": 0.619,
+      "hit_val": 0.633
+    }
+  },
+  "ktp0.6_ksl0.9": {
+    "tail2": {
+      "n": 957,
+      "hit_rate": 0.615,
+      "mean_R": 0.023,
+      "per_month": 13.1,
+      "hit_train": 0.564,
+      "hit_val": 0.674
+    },
+    "tail5": {
+      "n": 2803,
+      "hit_rate": 0.633,
+      "mean_R": 0.049,
+      "per_month": 38.4,
+      "hit_train": 0.616,
+      "hit_val": 0.671
+    },
+    "tail10": {
+      "n": 6220,
+      "hit_rate": 0.641,
+      "mean_R": 0.061,
+      "per_month": 85.2,
+      "hit_train": 0.625,
+      "hit_val": 0.675
+    },
+    "all": {
+      "n": 36260,
+      "hit_rate": 0.647,
+      "mean_R": 0.07,
+      "per_month": 496.7,
+      "hit_train": 0.641,
+      "hit_val": 0.66
+    }
+  },
+  "ktp0.8_ksl1.2": {
+    "tail2": {
+      "n": 699,
+      "hit_rate": 0.661,
+      "mean_R": 0.122,
+      "per_month": 9.6,
+      "hit_train": 0.615,
+      "hit_val": 0.722
+    },
+    "tail5": {
+      "n": 2056,
+      "hit_rate": 0.67,
+      "mean_R": 0.139,
+      "per_month": 28.2,
+      "hit_train": 0.663,
+      "hit_val": 0.692
+    },
+    "tail10": {
+      "n": 4617,
+      "hit_rate": 0.675,
+      "mean_R": 0.15,
+      "per_month": 63.2,
+      "hit_train": 0.663,
+      "hit_val": 0.706
+    },
+    "all": {
+      "n": 26536,
+      "hit_rate": 0.674,
+      "mean_R": 0.149,
+      "per_month": 363.5,
+      "hit_train": 0.673,
+      "hit_val": 0.687
+    }
+  },
+  "side_ktp0.3_ksl0.45": {
+    "by_side": {
+      "long": {
+        "n": 24756,
+        "hit": 0.544,
+        "mean_R": -0.042
+      },
+      "short": {
+        "n": 26178,
+        "hit": 0.672,
+        "mean_R": 0.054
+      }
+    },
+    "by_segment": {
+      "train": {
+        "hit": 0.606,
+        "mean_R": 0.005
+      },
+      "val": {
+        "hit": 0.622,
+        "mean_R": 0.017
+      }
+    }
+  },
+  "side_ktp0.4_ksl0.6": {
+    "by_side": {
+      "long": {
+        "n": 22526,
+        "hit": 0.549,
+        "mean_R": -0.051
+      },
+      "short": {
+        "n": 24125,
+        "hit": 0.688,
+        "mean_R": 0.088
+      }
+    },
+    "by_segment": {
+      "train": {
+        "hit": 0.619,
+        "mean_R": 0.019
+      },
+      "val": {
+        "hit": 0.633,
+        "mean_R": 0.033
+      }
+    }
+  },
+  "side_ktp0.6_ksl0.9": {
+    "by_side": {
+      "long": {
+        "n": 17230,
+        "hit": 0.576,
+        "mean_R": -0.035
+      },
+      "short": {
+        "n": 19030,
+        "hit": 0.71,
+        "mean_R": 0.165
+      }
+    },
+    "by_segment": {
+      "train": {
+        "hit": 0.641,
+        "mean_R": 0.061
+      },
+      "val": {
+        "hit": 0.66,
+        "mean_R": 0.089
+      }
+    }
+  },
+  "side_ktp0.8_ksl1.2": {
+    "by_side": {
+      "long": {
+        "n": 12502,
+        "hit": 0.603,
+        "mean_R": 0.006
+      },
+      "short": {
+        "n": 14034,
+        "hit": 0.738,
+        "mean_R": 0.275
+      }
+    },
+    "by_segment": {
+      "train": {
+        "hit": 0.673,
+        "mean_R": 0.146
+      },
+      "val": {
+        "hit": 0.687,
+        "mean_R": 0.174
+      }
+    }
+  }
+}

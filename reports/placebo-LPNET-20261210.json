@@ -1,0 +1,36 @@
+{
+  "real": {
+    "ir_all": 0.276,
+    "ir_train": 0.259,
+    "ir_val": 0.65,
+    "mean_ic": 0.04278
+  },
+  "placebo": {
+    "n": 200,
+    "mean": -0.412,
+    "sd": 0.121,
+    "q95": -0.211,
+    "max": -0.025,
+    "p_real_ge": 0.0
+  },
+  "placebo_ic": {
+    "n": 200,
+    "mean": 0.00032,
+    "sd": 0.00353,
+    "q95": 0.00569,
+    "p_real_ge": 0.0
+  },
+  "power": {
+    "months_train_approx": 91,
+    "t_real_train": 2.63,
+    "t_real_all": 3.15,
+    "months_needed_for_t2_at_ir": {
+      "0.261": 59,
+      "0.45": 20,
+      "0.6": 12,
+      "0.822": 6
+    },
+    "ir_needed_for_t2_in_24_months": 0.408,
+    "ir_needed_for_t2_in_36_months": 0.333
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "n_events": 1182,
+  "yield_median_pct": 4.05,
+  "r_exday_mean_pct": -2.44,
+  "r_exday_median_pct": -1.36,
+  "r_exday_abs_median_pct": 2.02,
+  "r_exday_mean_in_sd": -1.553,
+  "corr_yield_vs_exdayret": 0.022,
+  "corr_runup_vs_exdayret": -0.039,
+  "share_r_exday_gt_1pct": 0.696
+}

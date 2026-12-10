@@ -3,7 +3,7 @@
 - **Артефакт:** код + воспроизведение канона (`src/nn_robot/data/events.py`,
   `scripts/events_ledger.py`, `configs/events.yaml`, `tests/test_events.py`; отчёт
   `reports/events-E0.json`/`.md`; леджер `data/processed/events/<run>/`)
-- **Git SHA:** (тег `ev-E0-done`, ветка `wip/lp-net`; заполняется после коммита)
+- **Git SHA:** `bef7ef9` (тег `ev-E0-done`, ветка `wip/lp-net`; generation HEAD `83b8f93`)
 - **Автор (не проверяет):** opencode (оркестратор — автор; проверка субагентами A1/A2 слепая)
 - **Оркестратор:** opencode
 - **Критерии приёмки:** TRIALS T-20261210-08 (пре-рег), PLAN-20261210h §3 (E0 спека), §5/§8/§9

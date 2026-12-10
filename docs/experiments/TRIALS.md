@@ -1387,6 +1387,54 @@ net@3 IR 0.281, ρ(P&L) к `lowturn` 0.026.
 > `reports/verify-events-LPNET-20261210.json` (метод verify5c, экс-дата `lb+1`) даёт **784**.
 > E0 воспроизводит канон 784 1-в-1 (reconcile field-for-field PASS), «791» в доках — superseded.
 
+### E2 пре-регистрация (T-20261210-10, LP-Event-Net на GPU) — ДО любых прогонов
+
+**Панель/1m/сток подтверждены (проубы 2026-12-10, read-only, frozen не тронуты):** все 784 train/val
+события имеют 1m бары на **d_lb (пред-экс торг. день)** и **d_ex (день экс-даты)** — 784/784; вечерняя
+сессия (≥2 баров 19–23:50 MSK) на d_lb — **24.5 %** (разрежена → путь с маской, честно);
+событий/день: mean 2.05, median 1, max 13 (≥2 событий на 190/382 днях — кросс-секционное внимание
+дня тонкое, но не пустое); панельные PIT-признаки на d_lb (value/volume/numtrades/liquid20, σ20,
+пред-рост 5/20д, dist-52wk, mkt_ret_20/mkt_vol_20) — **coverage 1.0**.
+
+**Вход (на событие, все PIT ≤ d_lb; `gap` на экс-открытии — ТОЛЬКО признак входа, не таргет):**
+`dyield`, `regularity`, `ln(ISSUESIZE)`, ликвидность 20д (value/volume/numtrades/amihud/liquid20),
+`sigma20`, пред-рост 5/20д, `dist52` (≤52-нед. максимума), режим рынка (`mkt_ret_20`, `mkt_vol_20`),
+`ex_month`/`ex_dow`, `eve_avail`/`main_ret_dlb`, 1m-путь дня d_lb (path_day[128] + path_eve[64],
+маска вечера). Кластер = {регулярность, корзина ISSUESIZE, ликвидностный тир} — документировано.
+
+**Таргеты (per имя d_ex, first-touch по 1m):** две геометрии `b ∈ {1.0, 1.5}`:
+`TP = +b·sigma`, `SL = −1·sigma` (шорт: TP при падении на b·σ, SL при росте на 1·σ; one-bar both →
+**SL консервативно**); нет касания → `r_mult = (entry/close_d_ex −1)/sigma`; `entry` = open первого
+1m-бара d_ex; `net_r_b = r_mult_b − cost_R` (cost_R = (2·0.0005+2·h_frac)/sigma, E1-конвенция,
+PIT Roll 20д до d_ex; НДФЛ 13 % — отдельной строкой, не в R). `hit_b = TP раньше SL`.
+
+**Слепой anchor Δ (apples-to-apples, НА ТОМ ЖЕ движке):** шорт ВСЕХ costed-событий по тем же геометриям
+на том же 1m-touch-движке → `EV_b_blind = mean(r_mult_b − cost_R)`, `hit_b_blind`; сравнивается с E1
+(нетто R 0.151 / hit 0.533, Q5 0.558/0.679) — обе цифры в отчёт.
+
+**CV/OOF:** purged CPCV **K=5** по времени (хронологический сплит по d_ex); embargo: train-события с
+`d_lb >= fold_val_min_d_ex` исключены из фолда (max feature-day события = d_lb < 1-й торговый день
+валидации; консервативно, документируется). OOF = конкатенация по фолдам.
+
+**Модель:** (a) **LightGBM baseline** на табличных фичах (BCE на `hit_b`, тот же решающий правило);
+(b) **LP-Event-Net (torch, CUDA)** — MLP-эмбеддинг события + TCN по path_day/path_eve + кросс-секционное
+внимание по событиям дня (max 13; для дня-синглетона — identity) + 3 головы (`R̂`, `p̂=σ̂(p hit)`,
+`σ̂`); loss = λ_ev·hinge-EV + λ_bce·BCE(p̂,hit) + λ_r·MSE(R̂,net_r) + λ_sg·MSE(σ̂²,(net_r−R̂)²) +
+λ_ece·soft-ECE; bf16 AMP, `torch.use_deterministic_algorithms(True)`, seed **5** {7,11,15,19,23},
+early-stop по OOF-fold, небольшой архитект. бюджетом (n=784 → парам. ≲ 1M), determinism check.
+**Решение:** `EV̂ = p̂·b − (1−p̂) − ĉ > 0`, ранг `EV̂/σ̂`. Выбор `b` и цены выхода (main/eve close) —
+**по OOF, не по val** (план §6.3).
+
+**Гейт (OOF train+val, вся выбранная портфельная кучка):** `hit ≥ 0.70 ∧ EV ≥ 0.72R ∧ n ≥ 100 ∧
+ECE ≤ 0.05 ∧ CI LB(EV) > 0.30 (day-block bootstrap, B=2000, seed=20261210) ∧ Δ к слепому ≥ +0.10R ∧
+placebo (перестановка `hit` внутри дня) real hit ≥ q99`. **Kill:** EV < 0.50R → событийный контур
+insufficient (ADR с числами; дальше только M6/fork владельца); EV 0.50–0.72R → E4 (M3/M4) + фичи,
+повтор E2, 2 круга → стоп-ADR. **N_trials = 5** (сиды) × 2 (b) × 2 (exit) = **20** конфигов — ВСЕ
+рендерятся, никакого post-hoc выбора сида/b/exit без OOF. Frozen (лейк/панель/канон) — только чтение;
+test не читается (audit-бит, 293 прочитано/0 в агрегатах); цель/риск 0.4 %/сплит не меняются; живая
+торговля запрещена (G7/G8).
+
+
 | # | Триал | Гипотеза / цель | N | Статус | Артефакт |
 |---|---|---|---|---|---|
 | T-20261210-08 | E0 событийный леджер | `ex_date()=lb+1`; **784 события train/val 1-в-1 с каноном** (reconcile PASS, гэп d_ex −1.14 %); test-события 293 прочитаны, **0 в агрегатах** (audit-бит); sha256 ×2; pytest exit 0 | 1 | выполнено (PASS) | `data/processed/events/<run>/`, `reports/events-E0.json` |

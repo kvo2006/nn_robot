@@ -1,0 +1,88 @@
+# E2 LP-Event-Net (PLAN-20261210h, волна E2): датасет событий + модель EV.
+#
+# Датасет строится ТОЛЬКО из frozen-входов (E0-кадр с маской test ДО агрегации,
+# панель, 1m-лейк акций, дивидендный лейк, снапшот ISSUESIZE). Никакого RNG.
+# Таргеты: first-passage (шорт, вход = open первого 1m-бара d_ex) для геометрий
+# `geometries` (TP=+b*sigma, SL=-1*sigma); выход при timeout — close (main 18:50
+# MSK / evening 23:50 MSK, варианты `exit_variants`); издержки в R — E1-конвенция
+# (2*commission + 2*PIT Roll half-spread к d_ex) / sigma; НДФЛ 13 % — отдельной строкой.
+#
+# Общие поля (модель читает их из плоского `event_ev`): geometry/cost/path/share-root.
+# Только-модельные поля — вложенный блок `event_ev.model` (EventEvModelConfig).
+#
+# Вход на событие (все PIT <= d_lb; gap на экс-открытии — ТОЛЬКО признак входа):
+#   dyield, regularity_code, ln_isssize, value_20, volume_20, numtrades_20,
+#   amihud_20, liquid20, sigma, pre_g5, pre_g20, dist52, mkt_ret_20, mkt_vol_20,
+#   ex_month, ex_dow, mn_cal, gap_1m, eve_avail + 1m-пути дня d_lb
+#   (path_day[128] + path_eve[64] c масками).
+#
+# Гейт (OOF train+val, выбранная по OOF геометрия/вариант выхода):
+#   hit >= 0.70 ∧ EV >= 0.72R ∧ n >= 100 ∧ ECE <= 0.05 ∧ CI LB(EV) > 0.30 ∧
+#   Δ к слепому >= +0.10R ∧ placebo (перестановка hit внутри дня) real >= q99.
+# Kill: EV < 0.50R -> событийный контур insufficient (ADR; дальше только
+# forward-данные/M6/fork владельца). N_trials = 5 сидов × 2 геометрии × 2 выхода
+# = 20 конфигов — все рендерятся (пре-reg T-20261210-10).
+events:
+  # (переиспользует configs/events.yaml)
+
+event_ev:
+  # dataset (EventEvDatasetConfig) — плоские общие поля
+  events_config: "configs/events.yaml"
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"
+  shares_candles_root: "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles"
+  dividends: "data/raw/dividends/RUN-20261209-153338-86195cf/dividends.parquet"
+  securities_size: "data/raw/iss_securities/RUN-20261209-095130-8a75259/securities_size.parquet"
+  baseline_shares_snapshot: "data/processed/events_baseline/shares_tqbr_smal.snapshot.parquet"
+
+  commission_pct_side: 0.0005
+  roll_window_days: 20
+  roll_min_valid: 5
+  geometries: [1.0, 1.5]
+  exit_variants: ["main", "eve"]
+  path_day_len: 128
+  path_eve_len: 64
+
+  # model (EventEvModelConfig) — вложенный блок
+  model:
+    dataset_run: "RUN-20261210-E2DS2"
+    n_seeds: 5
+    seeds: [7, 11, 15, 19, 23]
+    cv:
+      n_folds: 5
+      # пре-reg T-20261210-10 точная формулировка: train-события с
+      # d_lb >= fold_val_min_d_ex исключены (max feature-day = d_lb < 1-й
+      # торговый день валидации) => purge_days = 0.
+      purge_days: 0
+    net:
+      mlp_hidden: 64
+      d_model: 64
+      tcn_channels: 32
+      tcn_layers: 4
+      tcn_kernel: 5
+      dropout: 0.1
+    train:
+      lr: 0.001
+      weight_decay: 0.00001
+      epochs: 60
+      early_stop_patience: 8
+      lambda_ev: 1.0
+      lambda_bce: 1.0
+      lambda_r: 1.0
+      lambda_sig: 0.5
+      lambda_ece: 1.0
+      ece_n_bins: 10
+      ece_tau: 0.1
+    gate:
+      hit_min: 0.70
+      ev_min: 0.72
+      n_min: 100
+      ece_max: 0.05
+      ci_lb_low: 0.30
+      ci_boot_b: 2000
+      ci_seed: 20261210
+      delta_blind_low: 0.10
+      placebo_perm: 1000
+    kill_ev_low: 0.50
+    cap_per_day: 3
+    rate_per_month: 10.0
+    device: cuda

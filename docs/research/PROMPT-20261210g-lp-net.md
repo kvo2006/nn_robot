@@ -6,25 +6,31 @@
 
 ## Что уже измерено (не перепроверяй, если код воспроизводит числа)
 
-`reports/diag-LPNET-20261210.md` + `reports/diag-LPNET-20261210-*.json`:
-фейд последнего часа **вечерней** сессии предсказывает `open(D+1)→close(D+1)`:
-IC **+0.0450 (t 5.80) train / +0.0601 (t 7.68) val**, положителен в каждом году 2020–2026;
-VWAP-версия 0.0330/0.0464 (t 4.09/5.99); gross IR книги **0.469**; net@3 бп IR **0.281**
-(train 0.166 / val 0.423); ρ(P&L) к `lowturn` **0.026**; книга 50/50 net@3 — **IR 0.287**,
-σ_дн 25.1 бп, DD p5 мес −0.96 %. Дневные прокси (`close_loc`, overnight-gap) — **шум** (train t 0.27).
+`reports/verify-LPNET-20261210.md` (+ `reports/diag-LPNET-20261210.md`) — **проверенные** числа
+(таргет `T1` = open(первый бар ≥10:00) D+1 → close(последний бар ≤18:50) D+1, всё из 1m):
+фейд последнего часа **вечерней** сессии: IC **+0.0407 (t 5.70) train / +0.0726 (t 9.80) val**;
+lag-placebo train **+0.0020 (t 0.27)**; PIT-вселенная (32 имени по train) **+0.0362/+0.0787**;
+VWAP-версия **+0.0177 (t 2.40) / +0.0369** (слабее — не доказательство); net@3 q20 h2:
+**train IR 0.261 / val 0.644**, худший мес **−3.13 %**; книга 50/50 с `lowturn` на T1 — **0.221**
+(train 0.190 / val 0.631), corr P&L **−0.171**; `ΣIR²` train **0.0686**.
+ВАЖНО: `close` панели = **вечернее** закрытие (23:50); 1m-лейк в ликвидной вселенной = 69 имён,
+в train наблюдаемы только 32; панель adjusted, 1m — нет (только отношения, не уровни).
 
 ## Задача (по волнам; каждая завершается commit+tag+push)
 
 - **L0** — `src/nn_robot/data/ev1.py`: frozen 1m-стор `EV1` (clock-anchored + volume-clock пути
   32×6 и 16×6, сессионные агрегаты, stale-флаг; QA: расписание сессий 2019/2020/2022, тонкие дни),
-  манифест + sha256, ≥15 тестов, pytest exit 0. Гейт: `late_eve` воспроизведён 1-в-1 (±0.0005 к IC выше).
-- **L1** — компонента `late_eve` (q20, h2, net@3) в леджер: паспорт канонным судьёй
-  (`src/nn_robot/data/xsec_eval.py`), cost-ladder, IR по годам, корреляция к `lowturn`, MDL-карточка.
+  манифест + sha256, ≥15 тестов, pytest exit 0. **+ задача вселенной: в train 1m даёт только 32 имени
+  (PIT) / 69 в ликвидной вселенной — расширить лейк или принять узкую книгу.**
+  Гейт: `late_eve` воспроизведён 1-в-1 **на T1** (IC +0.0407/+0.0726 ±0.0005).
+- **L1** — компонента `late_eve` (q20, h2, net@3, **таргет T1**) в леджер: паспорт канонным судьёй
+  (`src/nn_robot/data/xsec_eval.py`), cost-ladder, IR по годам, корреляция к `lowturn` **на том же T1**
+  (+ перерегистрация `lowturn` на T1 — на `close→close` была ошибка сравнения), MDL-карточка.
 - **L2** — **LP-Net v1 на GPU** строго по §3 плана (volume-clock TCN+GRU, cross-sectional set-transformer,
   4 головы `r̂/σ̂/p̂/ĉ`, differentiable soft-top-k, loss = −IR + cost·turnover + variance + decorrelation
   + ECE + era-adversarial). purged CPCV K=6 (purge 11 / embargo 5), 5 сидов, bf16 AMP,
-  `torch.use_deterministic_algorithms(True)`. Гейт: **OOF net IR ≥ 0.45** @3 бп ∧ CI LB ≥ 0.25 ∧
-  Δ к линейному baseline (0.281) **≥ +0.15**; GPU util ≥70 %. Δ < +0.05 → kill NN (см. §5).
+  `torch.use_deterministic_algorithms(True)`. Гейт: **OOF train net IR ≥ 0.45** @3 бп ∧ CI LB ≥ 0.25 ∧
+  **Δ к линейному baseline 0.261 ≥ +0.15**; GPU util ≥70 %. Δ < +0.05 → kill NN (см. §5).
 - **L3→L6** — как в §4 плана (неттинг, фьючерсная нога 2.1 бп, мета-голова ≤10 сделок/мес,
   широта до ΣIR² ≥ 0.676, затем **один** test).
 

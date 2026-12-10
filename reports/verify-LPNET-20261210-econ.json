@@ -1,0 +1,257 @@
+{
+  "universe": {
+    "pit_names": 32,
+    "full_period_names": 69
+  },
+  "diag_pit_h1": {
+    "n_exposure_days": 1478,
+    "gross_bps_expoday": 4.32,
+    "turn_expoday": 1.53,
+    "names_per_day_median": 32
+  },
+  "book_pit_h1_net5": {
+    "all": {
+      "ir": -0.342,
+      "mean_pct": -0.675,
+      "n_months": 73,
+      "worst_pct": -4.92
+    },
+    "train": {
+      "ir": -0.267,
+      "mean_pct": -0.479,
+      "n_months": 33,
+      "worst_pct": -4.7
+    },
+    "val": {
+      "ir": 0.313,
+      "mean_pct": 0.519,
+      "n_months": 20,
+      "worst_pct": -3.0
+    }
+  },
+  "book_pit_h1_net3": {
+    "all": {
+      "ir": -0.028,
+      "mean_pct": -0.055,
+      "n_months": 73,
+      "worst_pct": -4.28
+    },
+    "train": {
+      "ir": 0.085,
+      "mean_pct": 0.15,
+      "n_months": 33,
+      "worst_pct": -4.04
+    },
+    "val": {
+      "ir": 0.651,
+      "mean_pct": 1.129,
+      "n_months": 20,
+      "worst_pct": -2.79
+    }
+  },
+  "diag_pit_h2": {
+    "n_exposure_days": 1481,
+    "gross_bps_expoday": 2.16,
+    "turn_expoday": 0.77,
+    "names_per_day_median": 32
+  },
+  "book_pit_h2_net5": {
+    "all": {
+      "ir": -0.243,
+      "mean_pct": -0.342,
+      "n_months": 73,
+      "worst_pct": -5.15
+    },
+    "train": {
+      "ir": -0.182,
+      "mean_pct": -0.245,
+      "n_months": 33,
+      "worst_pct": -2.72
+    },
+    "val": {
+      "ir": 0.081,
+      "mean_pct": 0.11,
+      "n_months": 20,
+      "worst_pct": -2.4
+    }
+  },
+  "book_pit_h2_net3": {
+    "all": {
+      "ir": -0.021,
+      "mean_pct": -0.03,
+      "n_months": 73,
+      "worst_pct": -4.8
+    },
+    "train": {
+      "ir": 0.052,
+      "mean_pct": 0.07,
+      "n_months": 33,
+      "worst_pct": -2.41
+    },
+    "val": {
+      "ir": 0.297,
+      "mean_pct": 0.417,
+      "n_months": 20,
+      "worst_pct": -2.29
+    }
+  },
+  "diag_all_h1": {
+    "n_exposure_days": 1389,
+    "gross_bps_expoday": 5.77,
+    "turn_expoday": 1.531,
+    "names_per_day_median": 74
+  },
+  "book_all_h1_net5": {
+    "all": {
+      "ir": -0.192,
+      "mean_pct": -0.363,
+      "n_months": 72,
+      "worst_pct": -4.92
+    },
+    "train": {
+      "ir": -0.051,
+      "mean_pct": -0.095,
+      "n_months": 32,
+      "worst_pct": -4.91
+    },
+    "val": {
+      "ir": 0.189,
+      "mean_pct": 0.342,
+      "n_months": 20,
+      "worst_pct": -2.96
+    }
+  },
+  "book_all_h1_net3": {
+    "all": {
+      "ir": 0.121,
+      "mean_pct": 0.228,
+      "n_months": 72,
+      "worst_pct": -4.26
+    },
+    "train": {
+      "ir": 0.253,
+      "mean_pct": 0.465,
+      "n_months": 32,
+      "worst_pct": -4.23
+    },
+    "val": {
+      "ir": 0.516,
+      "mean_pct": 0.952,
+      "n_months": 20,
+      "worst_pct": -2.29
+    }
+  },
+  "diag_all_h2": {
+    "n_exposure_days": 1402,
+    "gross_bps_expoday": 4.13,
+    "turn_expoday": 0.766,
+    "names_per_day_median": 74
+  },
+  "book_all_h2_net5": {
+    "all": {
+      "ir": 0.045,
+      "mean_pct": 0.059,
+      "n_months": 72,
+      "worst_pct": -3.45
+    },
+    "train": {
+      "ir": 0.061,
+      "mean_pct": 0.085,
+      "n_months": 32,
+      "worst_pct": -3.45
+    },
+    "val": {
+      "ir": 0.401,
+      "mean_pct": 0.482,
+      "n_months": 20,
+      "worst_pct": -2.36
+    }
+  },
+  "book_all_h2_net3": {
+    "all": {
+      "ir": 0.273,
+      "mean_pct": 0.357,
+      "n_months": 72,
+      "worst_pct": -3.13
+    },
+    "train": {
+      "ir": 0.261,
+      "mean_pct": 0.367,
+      "n_months": 32,
+      "worst_pct": -3.13
+    },
+    "val": {
+      "ir": 0.644,
+      "mean_pct": 0.79,
+      "n_months": 20,
+      "worst_pct": -2.01
+    }
+  },
+  "corr_pnl_lowturn_late": -0.171,
+  "lowturn_h5_net3_T1": {
+    "all": {
+      "ir": 0.07,
+      "mean_pct": 0.066,
+      "n_months": 84,
+      "worst_pct": -3.25
+    },
+    "train": {
+      "ir": 0.023,
+      "mean_pct": 0.016,
+      "n_months": 44,
+      "worst_pct": -1.78
+    },
+    "val": {
+      "ir": 0.314,
+      "mean_pct": 0.344,
+      "n_months": 20,
+      "worst_pct": -1.54
+    }
+  },
+  "late_h2_net3_T1": {
+    "all": {
+      "ir": 0.273,
+      "mean_pct": 0.357,
+      "n_months": 72,
+      "worst_pct": -3.13
+    },
+    "train": {
+      "ir": 0.261,
+      "mean_pct": 0.367,
+      "n_months": 32,
+      "worst_pct": -3.13
+    },
+    "val": {
+      "ir": 0.644,
+      "mean_pct": 0.79,
+      "n_months": 20,
+      "worst_pct": -2.01
+    }
+  },
+  "combined_5050_net3_T1": {
+    "all": {
+      "ir": 0.221,
+      "mean_pct": 0.186,
+      "n_months": 84,
+      "worst_pct": -1.72
+    },
+    "train": {
+      "ir": 0.19,
+      "mean_pct": 0.141,
+      "n_months": 44,
+      "worst_pct": -1.72
+    },
+    "val": {
+      "ir": 0.631,
+      "mean_pct": 0.567,
+      "n_months": 20,
+      "worst_pct": -1.01
+    }
+  },
+  "bootstrap_val_late_h2_net3": {
+    "point_ir": 0.644,
+    "boot_mean_ir": 0.698,
+    "lb_5pct": 0.294,
+    "n_months": 20
+  }
+}

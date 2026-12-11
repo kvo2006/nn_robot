@@ -1,0 +1,317 @@
+{
+  "run_id": "RUN-20261211-145056-80d4a4f",
+  "git_sha": "80d4a4f",
+  "generated_utc": "2026-12-11T14:50:56.236500+00:00",
+  "ledger_version": "1.0",
+  "gpu": "CPU",
+  "configs": {
+    "shared": {
+      "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+      "m1_ev_path": "data/processed/ff_f0/RUN-20261211-112752-0adeadc/ev.parquet",
+      "z_gate": 0.4,
+      "corr_gate": 0.3,
+      "bootstrap_b": 2000,
+      "rng_seed": 20261211,
+      "sigma_window": 20,
+      "sigma_min_periods": 15
+    },
+    "m2": {
+      "shares_candles_root": "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles",
+      "win_min": 1115,
+      "win_max": 1124,
+      "print_m": 1125,
+      "open_m_primary": 599,
+      "open_m_fallback": 600,
+      "min_window_bars": 5,
+      "min_day_bars": 30
+    },
+    "m3": {
+      "front_calendar": "data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet",
+      "v3_daily_root": "data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily",
+      "min_window_days": 2
+    }
+  },
+  "coverage": {
+    "m2": {
+      "n_files": 300,
+      "n_event_rows_before_seg": 135235,
+      "n_names_with_events": 284
+    },
+    "m3": {
+      "n_switch_events_total": 516,
+      "n_price_missing_or_no_window": 12,
+      "n_event_rows_before_seg": 302,
+      "per_asset": {
+        "AF": 2,
+        "BR": 70,
+        "CR": 18,
+        "EU": 24,
+        "GD": 24,
+        "GZ": 2,
+        "LK": 2,
+        "MMI": 4,
+        "NA": 16,
+        "PD": 24,
+        "PT": 22,
+        "RI": 23,
+        "SF": 21,
+        "SR": 2,
+        "SV": 24,
+        "Si": 24
+      },
+      "n_families_with_events": 16
+    }
+  },
+  "m2": {
+    "verdict": "PASS",
+    "gate": {
+      "z_gate": 0.4,
+      "corr_gate": 0.3,
+      "z_ge_gate": true,
+      "corr_le_gate": true,
+      "pass": true
+    },
+    "stats": {
+      "z": 3.5346,
+      "n": 94748,
+      "n_days": 1557,
+      "mean": 0.0078,
+      "hit": 0.4675,
+      "naive_t": 3.5384,
+      "ci95": [
+        0.0043,
+        0.0155
+      ],
+      "lb": 0.0043
+    },
+    "signed_share": {
+      "mean": -0.0011,
+      "median": 0.0
+    },
+    "by_year": {
+      "2019": {
+        "n": 8465,
+        "mean": 0.0215,
+        "hit": 0.4601
+      },
+      "2020": {
+        "n": 11832,
+        "mean": 0.0204,
+        "hit": 0.4793
+      },
+      "2021": {
+        "n": 13889,
+        "mean": 0.0101,
+        "hit": 0.4717
+      },
+      "2022": {
+        "n": 12829,
+        "mean": 0.0072,
+        "hit": 0.4508
+      },
+      "2023": {
+        "n": 20807,
+        "mean": 0.006,
+        "hit": 0.4643
+      },
+      "2024": {
+        "n": 20844,
+        "mean": 0.0011,
+        "hit": 0.4695
+      },
+      "2025": {
+        "n": 6082,
+        "mean": -0.0114,
+        "hit": 0.4854
+      }
+    },
+    "n_names": 241,
+    "top_names": {
+      "GAZP": {
+        "count": 1556,
+        "mean": -0.0232
+      },
+      "LKOH": {
+        "count": 1556,
+        "mean": 0.0211
+      },
+      "SBER": {
+        "count": 1556,
+        "mean": -0.0021
+      },
+      "ROSN": {
+        "count": 1553,
+        "mean": 0.0158
+      },
+      "CHMF": {
+        "count": 1552,
+        "mean": 0.017
+      },
+      "ALRS": {
+        "count": 1552,
+        "mean": -0.0001
+      },
+      "VTBR": {
+        "count": 1552,
+        "mean": 0.0072
+      },
+      "TATN": {
+        "count": 1549,
+        "mean": -0.0018
+      },
+      "MAGN": {
+        "count": 1546,
+        "mean": -0.01
+      },
+      "MOEX": {
+        "count": 1544,
+        "mean": -0.0074
+      }
+    },
+    "corr_m1": {
+      "corr": -0.1181,
+      "n_common_days": 379
+    }
+  },
+  "m3": {
+    "verdict": "FAIL",
+    "gate": {
+      "z_gate": 0.4,
+      "corr_gate": 0.3,
+      "z_ge_gate": false,
+      "corr_le_gate": true,
+      "pass": false
+    },
+    "stats": {
+      "z": -0.3581,
+      "n": 205,
+      "n_days": 101,
+      "mean": -0.3777,
+      "hit": 0.4927,
+      "naive_t": -1.9293,
+      "ci95": [
+        -0.5196,
+        0.41
+      ],
+      "lb": -0.5196
+    },
+    "basis": {
+      "n_pos": 67,
+      "n_neg": 138,
+      "mean_abs_b": 0.017545,
+      "p05_abs_b": 0.001694,
+      "p95_abs_b": 0.045761
+    },
+    "by_year": {
+      "2020": {
+        "n": 8,
+        "mean": 0.6319,
+        "hit": 0.75
+      },
+      "2021": {
+        "n": 42,
+        "mean": -0.3983,
+        "hit": 0.4762
+      },
+      "2022": {
+        "n": 38,
+        "mean": -0.2974,
+        "hit": 0.4211
+      },
+      "2023": {
+        "n": 52,
+        "mean": 0.0158,
+        "hit": 0.5385
+      },
+      "2024": {
+        "n": 52,
+        "mean": -0.7985,
+        "hit": 0.5192
+      },
+      "2025": {
+        "n": 13,
+        "mean": -1.0575,
+        "hit": 0.3077
+      }
+    },
+    "n_families": 11,
+    "by_family": {
+      "BR": {
+        "count": 51,
+        "mean": 0.0021
+      },
+      "CR": {
+        "count": 12,
+        "mean": -0.9838
+      },
+      "EU": {
+        "count": 17,
+        "mean": -1.362
+      },
+      "GD": {
+        "count": 17,
+        "mean": -0.2313
+      },
+      "NA": {
+        "count": 10,
+        "mean": 0.1741
+      },
+      "PD": {
+        "count": 17,
+        "mean": -0.1522
+      },
+      "PT": {
+        "count": 16,
+        "mean": -1.3385
+      },
+      "RI": {
+        "count": 17,
+        "mean": -0.5335
+      },
+      "SF": {
+        "count": 14,
+        "mean": 1.2112
+      },
+      "SV": {
+        "count": 17,
+        "mean": -0.4294
+      },
+      "Si": {
+        "count": 17,
+        "mean": -0.9977
+      }
+    },
+    "corr_m1": {
+      "corr": -0.1731,
+      "n_common_days": 28
+    }
+  },
+  "audit_bits": {
+    "n_test_events_read_but_never_used": 32306,
+    "n_test_events_in_aggregates": 0
+  },
+  "verdict": "M2-PASS / M3-FAIL",
+  "frames": {
+    "m2_events": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f6/RUN-20261211-145056-80d4a4f/m2_events.parquet",
+      "sha256": "c6de37b7f535ad56bc43af59f2456752ba286e4dffbd6097a51e3255c9970b03",
+      "rows": 135235
+    },
+    "m2_tv": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f6/RUN-20261211-145056-80d4a4f/m2_tv.parquet",
+      "sha256": "a68961ce9b431f6453e98b58580562d2b9d75633d42872ab9e08ef4cd1fc3112",
+      "rows": 94748
+    },
+    "m3_events": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f6/RUN-20261211-145056-80d4a4f/m3_events.parquet",
+      "sha256": "4c75c5de5aa31ff0bd92faf3b68c6e95e26e560a40e84fae911e9363ace38d28",
+      "rows": 302
+    },
+    "m3_tv": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f6/RUN-20261211-145056-80d4a4f/m3_tv.parquet",
+      "sha256": "dcb00821a68e07b9d4ab487884db1c44324b0f3f126894d6d832b29057ecf235",
+      "rows": 205
+    }
+  },
+  "payload_sha256": "536566e61229ac194ab067abecc087fb6f873704a4dc91983e5c9dd9aaa42814"
+}

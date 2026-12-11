@@ -1,0 +1,46 @@
+# F6 forced-flow: mechanism passports M2 (closing auction) / M3 (expiry-roll).
+# PLAN-20261211i §3 / §6-F6 (ADR-0032); TRIALS T-20261211-26 pre-registered
+# before any signal measurement.
+#
+# Shared F6 conventions:
+#   - aggregation ONLY on train/val (frozen split calendar of the xsec-panel
+#     `a04866cd…`; test days are read as an exclusion mask only, audit-bits in
+#     the report); frozen inputs are read-only;
+#   - R in daily-sigma units (PIT sigma20 through D-1);
+#   - primary z day-clustered: t-stat of per-day mean-R series; 95 % CI via
+#     day-block bootstrap (B=2000, rng_seed);
+#   - gate per mechanism: `z >= 0.4` AND |corr(Mx, M1)| <= 0.3  (plan
+#     §3/M2/M3 kill + §8-F6); otherwise closed by number.
+#
+# M2 (18:45 MSK closing auction): event = (name, day) with last-10-minute
+#   window m in [1115,1124] plus one auction print m=1125 and a next-day open
+#   (09:59, fallback 10:00); signal = tick-rule-signed volume over the window;
+#   reversal trade `R = -sign(V_sig) * (open(D+1)/print_close(D) - 1)/sigma20`.
+# M3 (futures expiry/roll): event = family front-switch day; basis of the old
+#   front vs the new front predicts the old contract's convergence to its
+#   settlement; `R = -sign(b) * ret_conv/sigma20_old`.
+#
+# CPU-only (numpy/pandas, no GPU path — plan §6.2).
+ff6:
+  shared:
+    panel: data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet
+    m1_ev_path: data/processed/ff_f0/RUN-20261211-112752-0adeadc/ev.parquet
+    z_gate: 0.4
+    corr_gate: 0.3
+    bootstrap_b: 2000
+    rng_seed: 20261211
+    sigma_window: 20
+    sigma_min_periods: 15
+  m2:
+    shares_candles_root: data/raw/moex_shares/RUN-20261207-224128-ca68936/candles
+    win_min: 1115        # 18:35 MSK
+    win_max: 1124        # 18:44 MSK
+    print_m: 1125        # 18:45 MSK auction print
+    open_m_primary: 599  # 09:59 MSK next-day open
+    open_m_fallback: 600 # 10:00 MSK
+    min_window_bars: 5
+    min_day_bars: 30
+  m3:
+    front_calendar: data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet
+    v3_daily_root: data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily
+    min_window_days: 2

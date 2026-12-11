@@ -1,0 +1,55 @@
+# F0 forced-flow: matched controls + residual + sigma-selection + EV_max ceiling.
+# PLAN-20261211i §4.1/§4.2/§6-F0/§8 (ADR-0032); TRIALS T-20261211-20..26 pre-reg.
+#
+# F0 (CPU, numpy/pandas) отвечает четырем вопросам ДО обучения любой модели:
+#   1. воспроизведение канона бюджета (784 train/val -> 767 dedup; Q5 R 0.7892 /
+#      hit 0.7338, допуск ±0.02R) -- reports/plan-ev-budget-20261211.json;
+#   2. matched controls (secid, тот же календарный месяц, тот же weekday,
+#      не-событийные дни, sigma ±20 %, оборот ±50 %) -> остаток
+#         y = (mean(r_ctrl) - ret)/sigma     (short-знак, R-единицы as canon);
+#      + фактор-килл: обычный short-z тех же имён z = -r_ctrl/sigma_day >= 0.5
+#        -> M1 = фактор (M1b, модель на панели, ADR-0033);
+#   3. sigma-селекция: per-event cost_R = (2*0.05% + 2*Roll-PIT h)/sigma (E1
+#      схема, замороженный 1m-лейк акций) -- сколько событий cost_R <= 0.069;
+#   4. EV_max(μ̂=y, σ̂=1) на идеальной геометрии (§4.2): closed-form first-passage,
+#      EV(a,b) = p·(a/b)−(1−p)−c0/b, grid a,b<=5 step 0.25, b >= c0/0.069
+#      (единственный констрейнт -- pre-reg T-20261211-20; rr_cap выключен).
+#
+# Гейт F0: Q5 y (остаток) >= +0.30R с day-block CI LB > 0 И n(EV_max >= 0.72)
+# >= 6/мес -> F1. test НЕ читается (audit-бит); frozen-входы read-only;
+# цель/риск 0.4 %/сплит 70/15/15/геометрия не меняются.
+
+f0:
+  # события/панель (канонические frozen-входы E0/E1)
+  events_config: "configs/events.yaml"
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"
+  shares_candles_root: "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles"
+  budget_report: "reports/plan-ev-budget-20261211.json"
+
+  # издержки (E1-схема verbatim): 0.05 %/сторона "Трейдер" + PIT Roll half-spread
+  commission_pct_side: 0.0005
+  roll_window_days: 20
+  roll_min_valid: 5
+
+  # matching-ограничения (§4.1)
+  sigma_tol: 0.20      # ±20 % по σ_20d
+  turn_tol: 0.50       # ±50 % по обороту (панель value)
+
+  # бюджетная конвенция (plan_ev_budget): Q5-аналог = top-20 % по dyield rank
+  q5_rank_pct: 0.80
+
+  # cost / EV-пороги (§1, §4.2, цель 2.914 %/мес = 10×0.4 %×EV_R)
+  cost_threshold_sigma: 0.069
+  ev_target: 0.72
+  ev_tail_rate_target: 6.0
+  factor_kill_threshold: 0.5
+
+  # геометрическая решётка (§4.2)
+  a_grid_max: 5.0
+  b_grid_max: 5.0
+  grid_step: 0.25
+  rr_cap: null          # отключён (единственный констрейнт b >= c0/0.069)
+
+  # бутстрап (детерминизм)
+  bootstrap_b: 2000
+  rng_seed: 20261211

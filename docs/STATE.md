@@ -2,6 +2,26 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-11 (обновление-19, **F0 FORCED-FLOW ЗАКРЫТ честным FAIL**, тег `ff-F0-done`,
+  ветка `wip/lp-net`; EXP-20261211-001, TRIALS T-20261211-20 выполнено (FAIL → `M1-closed-M2M3`);
+  `src/nn_robot/data/event_controls.py` + `scripts/ff_f0.py` + `configs/forced_flow.yaml` +
+  `tests/test_event_controls.py` (**22 теста; полный pytest 1818 passed exit 0**). Канон
+  `reports/ff-f0-RUN-20261211-112752-0adeadc.{json,md}` (payload_sha256 `8e654708…`;
+  фреймы gitignored `data/processed/ff_f0/RUN-20261211-112752-0adeadc/`, 7 parquet + manifest;
+  git `0adeadc`). **Числа:** шаг-1 репро канона 767/Q5 **R 0.7892 [0.5469,1.0472] / hit 0.7338** pass=True;
+  контроли matched **387/767**, **Q5 y 0.6209 CI [0.3341,1.0619] LB>0 → y-гейт True** (all-y 0.314);
+  **factor-kill False** (ordinary-day short-z 0.0239 / hit 0.5177 ≪ 0.5 → M1 — событийный остаток, не фактор);
+  σ-селекция cost_R mean 0.2113/med 0.1517/p95 0.5748 → **n(cost_R≤0.069)=77 (1.2/мес)**;
+  **EV_max: n(both) 342, median 0.9316; n(EV_max≥0.72)=179 → 2.8/мес < 6.0 → tail FAIL** (Q5 subset
+  n 154/EV-finite 49/≥0.72 31/median 1.1779). **Вердикт FAIL → дерево §8 строка 3: «M1 закрыт числом;
+  бюджет в M2/M3»** — остаток M1 реален и событийно значим, но oracle-хвост EV_max тонок (2.8/мес);
+  селекция может только сузить хвост; бюджет 10/мес не набирается даже на потолке до модели.
+  Audit: test **293 прочитан, 0 в агрегатах** (`n_test_days_used_as_control_exclusion 130` — только маска).
+  test не тратился; frozen не тронуты; цель/риск 0.4 %/сплит 70/15/15 не менялись; живая торговля запрещена
+  (G7/G8). **Следующее — M2/M3** (M2 аукцион закрытия 18:45: tick-rule-signed объём последних 10 мин →
+  next-open реверс, гейт z≥0.4; M3 экспирация/ролл, corr с M1 ≤0.3), затем F1 аукционная cost-модель
+  (вход 09:59 / выход 18:45, гейт `cost_R ≤0.08σ`).
+
 - **Дата:** 2026-12-11 (обновление-18, **новый план [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)**
   + [PROMPT-20261211i](research/PROMPT-20261211i-forced-flow.md) + [ADR-0032](decisions/ADR-0032-forced-flow-mechanism-portfolio.md);
   TRIALS T-20261211-20…26 pre-reg до прогонов). **Смена объекта после E2 KILL:** не «одна модель на одном

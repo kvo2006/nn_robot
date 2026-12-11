@@ -5,7 +5,8 @@
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
 ## Действующий план (с 2026-12-11): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
-**Промпт исполнителю: [PROMPT-20261211i-forced-flow](research/PROMPT-20261211i-forced-flow.md).**
+**Промпт исполнителю: [PROMPT-20261211i-forced-flow](research/PROMPT-20261211i-forced-flow.md)**
+(короткая версия: [PROMPT-20261211i-short](research/PROMPT-20261211i-short.md)).
 **Решение: [ADR-0032](../decisions/ADR-0032-forced-flow-mechanism-portfolio.md).** Pre-reg: T-20261211-20…26.
 
 **Закон цели (не пересматривать):** 2.914 %/мес = 10 сделок × 0.4 % × EV_R ⇒ **EV_R ≥ 0.7285**;

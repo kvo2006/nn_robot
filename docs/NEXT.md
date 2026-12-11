@@ -23,17 +23,19 @@ worst −5.65 %; **общность риска 0.7097** (ANOVA R²); принт 
 **Волны:** **F0 контроли/остаток/`EV_max` — ЗАКРЫТ FAIL (`ff-F0-done`, EXP-20261211-001, payoff: Q5 y
 **0.6209** [0.3341, 1.0619] реальный и событийный, factor-kill 0.0239; но n(EV_max≥0.72)=**2.8/мес < 6.0** →
 дерево §8: **«M1 закрыт числом; бюджет в M2/M3»**) → **F6-широта M2/M3 паспорта — ЗАКРЫТА
-(`ff-F6-done`, EXP-20261211-002): **M2 PASS (аукцион 18:45: z 3.5346, CI [0.0043,0.0155] LB>0,
-corr(M1) −0.1181)** — кандидат в портфель (нога F1); **M3 FAIL (экспирация/ролл: z −0.3581, CI ∋ 0 —
-закрыт числом)** → **F1 аукционная cost-модель** (гейт `cost_R ≤ 0.08σ`, вход 09:59 / выход 18:45)
-→ F2 implied из опционов (ΔEV ≥ +0.10R) → F3 структурная модель на GPU
+(`ff-F6-done`, EXP-20261211-002): **M2 PASS (аукцион 18:45, `require_hl_equal` фикс: z 3.5602,
+CI [0.0044,0.0155] LB>0, corr(M1) −0.1163)** — кандидат в портфель (нога F1); **M3 FAIL
+(экспирация/ролл: z −0.3581, CI ∋ 0 — закрыт числом)** → **F1 аукционная cost-модель**
+(гейт `cost_R ≤ 0.08σ`, вход 09:59 / выход 18:45) → F2 implied из опционов (ΔEV ≥ +0.10R) →
+F3 структурная модель на GPU
 (20 конфигов, гейт §5.3 плана) → F4 аллокатор/DD (`net ≥2.0 %/мес`, `DD p5 ≥ −3 %`, corr(M1,M2)≤0.3) → F5 один `test`.
 **Канон F0:** `reports/ff-f0-RUN-20261211-112752-0adeadc.{json,md}` (payload `8e654708…`, git `0adeadc`);
-фреймы gitignored; pytest **1818 passed exit 0**; test не читался (293/0).
-**Канон F6:** `reports/ff-F6-M2M3-RUN-20261211-145056-80d4a4f.{json,md}` (payload `536566e6…`,
-git `80d4a4f`; RERUN/RERUN2 + smoke ×2 байт-идентичны); `src/nn_robot/data/ff_mechanisms.py` +
-`scripts/ff_f6.py` + `configs/ff_mechanisms.yaml` + `tests/test_ff_mechanisms.py` (12;
-pytest **1830 passed exit 0**); audit test 32 306/0; test не сжигался.
+фреймы gitignored; pytest **1832 passed exit 0**; test не читался (293/0).
+**Канон F6:** `reports/ff-F6-M2M3-RUN-20261211-160619-7a2c986.{json,md}` (payload `690dbc06…`, HEAD `7a2c986`;
+RERUN `160937-7a2c986` байт-идентичен; пре-fix wideset канон `145056-80d4a4f` payload `536566e6…` —
+superseded, история); `src/nn_robot/data/ff_mechanisms.py` + `scripts/ff_f6.py` +
+`configs/ff_mechanisms.yaml` (`m2.require_hl_equal: true`) + `tests/test_ff_mechanisms.py` (14;
+pytest **1832 passed exit 0**); audit test 19 625/0 (эра-эффект: test auction-доля 0.5821); test не сжигался.
 **Следующий шаг (по дереву §8): F1 аукционная cost-модель** (T-20261211-21) — механизм M2 (аукцион
 закрытия 18:45 → next-open реверс), вход в принт открытия **09:59** / выход в принт закрытия **18:45**,
 per-event `cost_R ≤ 0.08σ` на Q5, участие ≤5 % объёма, ёмкость ≥4.56·E, порог из Q5 = **0.069σ**;

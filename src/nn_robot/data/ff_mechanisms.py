@@ -7,9 +7,10 @@ answers, before any model: is there a predictable move with ``z >= 0.4``?
 
 M2 (closing-auction imbalance, 18:45 MSK):
     event = (name, day) with the last-10-minute window m in [1115, 1124]
-    (18:35-18:44 MSK) present, exactly one auction print at m=1125 (18:45),
-    and a next-day open (09:59, fallback 10:00).  Signal = tick-rule-signed
-    volume over the window::
+    (18:35-18:44 MSK) present, exactly one auction print at m=1125 (18:45)
+    with ``high == low`` (a pure closing-auction print; non-auction days are
+    excluded), and a next-day open (09:59, fallback 10:00).  Signal =
+    tick-rule-signed volume over the window::
 
         V_sig = sum_i sign(close_i - close_{i-1}) * volume_i
 
@@ -81,6 +82,11 @@ class M2Config(BaseModel):
     open_m_fallback: int = Field(default=600, ge=0, le=1440)  # 10:00 MSK
     min_window_bars: int = Field(default=5, ge=1)
     min_day_bars: int = Field(default=30, ge=1)
+    require_hl_equal: bool = Field(
+        default=True,
+        description="M2 events require a pure auction print at ``print_m`` "
+                    "(high == low); non-auction days are excluded "
+                    "(plan §1: 91.7 % of days have 18:45 high==low).")
 
 
 class M3Config(BaseModel):
@@ -280,6 +286,8 @@ def load_shares_day(df: pd.DataFrame) -> pd.DataFrame:
         "day": msk.dt.tz_localize(None).dt.normalize(),
         "m": (msk.dt.hour * 60 + msk.dt.minute).to_numpy(dtype=np.int64),
         "open": df["open"].to_numpy(dtype=float),
+        "high": df["high"].to_numpy(dtype=float),
+        "low": df["low"].to_numpy(dtype=float),
         "close": df["close"].to_numpy(dtype=float),
         "volume": df["volume"].fillna(0.0).to_numpy(dtype=float),
     })
@@ -287,8 +295,10 @@ def load_shares_day(df: pd.DataFrame) -> pd.DataFrame:
 
 def _name_sigma20(d: pd.DataFrame, cfg: M2Config, shared: FF6Shared
                   ) -> dict[pd.Timestamp, float]:
-    """PIT sigma20 per calendar day from 18:45 print closes."""
+    """PIT sigma20 per calendar day from 18:45 auction print closes."""
     pr = d[d["m"] == cfg.print_m]
+    if cfg.require_hl_equal:
+        pr = pr[pr["high"] == pr["low"]]
     if pr.empty:
         return {}
     daily = pr.sort_values("day").groupby("day")["close"].last()
@@ -307,7 +317,8 @@ def build_m2_events(cfg: M2Config, shared: FF6Shared
     per_name: dict[str, int] = {}
     for fp in files:
         name = fp.parent.name
-        df = pd.read_parquet(fp, columns=["begin", "open", "close", "volume"])
+        df = pd.read_parquet(fp, columns=["begin", "open", "high", "low",
+                                          "close", "volume"])
         if df.empty:
             continue
         d = load_shares_day(df)
@@ -320,6 +331,9 @@ def build_m2_events(cfg: M2Config, shared: FF6Shared
         pr = d[d["m"] == cfg.print_m]
         pr_count = pr.groupby("day")["m"].size()
         ok_print = pr_count[pr_count == 1].index.tolist()   # exactly one print
+        if cfg.require_hl_equal:
+            hl_days = set(pr.loc[pr["high"] == pr["low"], "day"].unique())
+            ok_print = [dd for dd in ok_print if dd in hl_days]  # auction only
         dop = d[d["m"].isin([cfg.open_m_primary, cfg.open_m_fallback])]
         dop = dop.sort_values(["day", "m"])     # lower m (599 primary) first
         day_open = dop.groupby("day")["open"].first()
@@ -350,6 +364,9 @@ def build_m2_events(cfg: M2Config, shared: FF6Shared
             win = g[g["m"].between(cfg.win_min, cfg.win_max)]
             pr = g[g["m"] == cfg.print_m]
             if len(win) < cfg.min_window_bars or len(pr) != 1:
+                continue
+            if cfg.require_hl_equal and not bool(
+                    pr["high"].iloc[0] == pr["low"].iloc[0]):
                 continue
             # tick-rule-signed volume (prev = previous bar of the same day;
             # only the bar right before the first window bar is needed -- the

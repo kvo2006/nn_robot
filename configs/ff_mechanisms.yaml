@@ -13,8 +13,9 @@
 #     §3/M2/M3 kill + §8-F6); otherwise closed by number.
 #
 # M2 (18:45 MSK closing auction): event = (name, day) with last-10-minute
-#   window m in [1115,1124] plus one auction print m=1125 and a next-day open
-#   (09:59, fallback 10:00); signal = tick-rule-signed volume over the window;
+#   window m in [1115,1124] plus one pure auction print m=1125 (high == low;
+#   non-auction ~8.7 % of days excluded) and a next-day open (09:59, fallback
+#   10:00); signal = tick-rule-signed volume over the window;
 #   reversal trade `R = -sign(V_sig) * (open(D+1)/print_close(D) - 1)/sigma20`.
 # M3 (futures expiry/roll): event = family front-switch day; basis of the old
 #   front vs the new front predicts the old contract's convergence to its
@@ -40,6 +41,7 @@ ff6:
     open_m_fallback: 600 # 10:00 MSK
     min_window_bars: 5
     min_day_bars: 30
+    require_hl_equal: true   # 18:45 print must be a pure auction (high == low)
   m3:
     front_calendar: data/reference/front_v2/RUN-20261201-062645-b199927/front_calendar.parquet
     v3_daily_root: data/raw/moex_iss_v3/RUN-20261202-114407-209a008/daily

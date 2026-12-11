@@ -10,7 +10,8 @@ Protocol contract (TRIALS T-20261211-26, pre-registered before any run):
   enforces ``n_test_events_in_aggregates=0``;
 - gate: ``z >= 0.4`` AND ``|corr(Mx, M1)| <= 0.3``, fail-closed on None;
 - M2 event = (name, day) with window minutes in [win_min, win_max], exactly
-  one auction print, next-day open; signal = tick-rule-signed volume;
+  one auction print (high == low at the 18:45 bar; see ``require_hl_equal``),
+  next-day open; signal = tick-rule-signed volume;
   reversal ``pos = -sign(V_sig)``;
 - M3 event = family front-switch day: basis old/new; ``pos = -sign(b)``;
   convergence = old close at expiry_last / old close at switch - 1.
@@ -151,9 +152,11 @@ def test_ff6_config_yaml_defaults(tmp_path):
     assert cfg.shared.z_gate == 0.4
     assert cfg.shared.corr_gate == 0.3
     assert cfg.shared.rng_seed == 20261211
+    assert cfg.m2.require_hl_equal is True          # pre-reg: pure auction
     # from the committed yaml (project-root relative: tests run from root)
     cfg2 = FF6Config.from_yaml("configs/ff_mechanisms.yaml")
     assert cfg2.m2.win_min == 1115 and cfg2.m3.min_window_days == 2
+    assert cfg2.m2.require_hl_equal is True
     assert cfg2.shared.panel.endswith("panel.parquet")
 
 
@@ -162,8 +165,11 @@ def test_ff6_config_yaml_defaults(tmp_path):
 # ---------------------------------------------------------------------------
 def _msk_day(date: str, minutes: list[int] | None = None,
              closes: list[float] | None = None, vols: list[float] | None = None,
-             opens: list[float] | None = None) -> pd.DataFrame:
-    """Build a single MSK-day bar frame (open/close/volume) at given minutes."""
+             opens: list[float] | None = None,
+             highs: list[float] | None = None,
+             lows: list[float] | None = None) -> pd.DataFrame:
+    """Build a single MSK-day bar frame at given minutes (auction-like:
+    high == low == close by default; pass ``highs``/``lows`` to break it)."""
     minutes = minutes or []
     n = len(minutes)
     closes = closes or []
@@ -172,11 +178,13 @@ def _msk_day(date: str, minutes: list[int] | None = None,
     c = np.asarray(closes, dtype=float) if len(closes) == n else np.full(n, np.nan)
     o = np.asarray(opens, dtype=float) if opens else c.copy()
     v = np.asarray(vols, dtype=float) if vols else np.full(n, 1.0)
+    h = np.asarray(highs, dtype=float) if highs else c.copy()
+    lo = np.asarray(lows, dtype=float) if lows else c.copy()
     tz = pd.Timestamp(date, tz="Europe/Moscow")
     begins = [tz + pd.Timedelta(minutes=int(m)) for m in minutes]
     return pd.DataFrame({
         "begin": [b.to_pydatetime() for b in begins],
-        "open": o, "close": c, "volume": v,
+        "open": o, "high": h, "low": lo, "close": c, "volume": v,
     })
 
 
@@ -190,14 +198,16 @@ def test_load_shares_day_minute_mapping():
     # 15:45 UTC = 18:45 MSK
     df = pd.DataFrame({
         "begin": pd.to_datetime(["2023-01-09 15:45:00"], utc=True),
-        "open": [100.0], "close": [101.0], "volume": [10.0],
+        "open": [100.0], "high": [101.0], "low": [99.0],
+        "close": [101.0], "volume": [10.0],
     })
     d = load_shares_day(df)
     assert int(d["m"].iloc[0]) == 1125
     assert d["day"].iloc[0] == pd.Timestamp("2023-01-09 00:00:00")
+    assert d["high"].iloc[0] == 101.0 and d["low"].iloc[0] == 99.0
 
 
-def _m2_synthetic(tmp_path):
+def _m2_synthetic(tmp_path, auction_event: bool = True):
     """Two-name synthetic 1m lake with a hand-built event day."""
     root = tmp_path / "candles"
     # Name A: 5 full days; only D3 has a window; D3 print + D4 open.
@@ -209,11 +219,17 @@ def _m2_synthetic(tmp_path):
     frames = []
     for i, day in enumerate(days):
         # per-day: print bar at 1125 (close=print_close), open bar at 599
-        pr = _msk_day(day, minutes=[1125], closes=[print_close[day]])
+        event_day = day == "2023-01-12"
+        if event_day and not auction_event:
+            # non-auction print: high > low at the 18:45 bar
+            pr = _msk_day(day, minutes=[1125], closes=[print_close[day]],
+                          highs=[print_close[day] + 0.2],
+                          lows=[print_close[day] - 0.2])
+        else:
+            pr = _msk_day(day, minutes=[1125], closes=[print_close[day]])
         op = _msk_day(day, minutes=[599], closes=[print_close[day]],
                       opens=[print_close[day]])
         win = pd.DataFrame()
-        event_day = day == "2023-01-12"
         if event_day:
             # window 1115..1119 ascending + prior bar 1114=98.8, volume 100
             win = _msk_day(day,
@@ -261,6 +277,32 @@ def test_build_m2_events_synthetic(tmp_path):
     exp_sigma = float(s.loc[pd.Timestamp("2023-01-12")])  # PIT through 01-11
     assert r["sigma20"] == pytest.approx(exp_sigma, rel=1e-6)
     assert r["R"] == pytest.approx(r["pos"] * r["ret"] / exp_sigma, rel=1e-6)
+
+
+def test_build_m2_events_excludes_non_auction_print(tmp_path):
+    # A non-auction 18:45 bar (high > low) must NOT produce an M2 event.
+    root = _m2_synthetic(tmp_path, auction_event=False)
+    shared = FF6Shared(sigma_window=3, sigma_min_periods=2, bootstrap_b=200)
+    cfg = M2Config(shares_candles_root=str(root), min_day_bars=3,
+                   win_min=1115, win_max=1124, print_m=1125,
+                   open_m_primary=599, open_m_fallback=600,
+                   min_window_bars=1)
+    ev, stats = build_m2_events(cfg, shared)
+    assert len(ev) == 0
+
+
+def test_build_m2_events_require_hl_equal_flag(tmp_path):
+    # require_hl_equal=False restores the wider (pre-fix) definition: the
+    # same lake now yields the single event day again.
+    root = _m2_synthetic(tmp_path, auction_event=False)
+    shared = FF6Shared(sigma_window=3, sigma_min_periods=2, bootstrap_b=200)
+    cfg = M2Config(shares_candles_root=str(root), min_day_bars=3,
+                   win_min=1115, win_max=1124, print_m=1125,
+                   open_m_primary=599, open_m_fallback=600,
+                   min_window_bars=1, require_hl_equal=False)
+    ev, stats = build_m2_events(cfg, shared)
+    assert len(ev) == 1
+    assert ev.iloc[0]["day"] == pd.Timestamp("2023-01-12")
 
 
 # ---------------------------------------------------------------------------

@@ -1530,3 +1530,78 @@ construction, подтверждено пробником `.tmp/probe_f6_panel.p
   цель/риск/сплит не менялись. EXP-20261211-002; pytest 1832 passed exit 0.
 - **Следующее:** F1 аукционная cost-модель (T-20261211-21) — вход 09:59 / выход 18:45, per-event
   `cost_R ≤ 0.08σ` на Q5, ёмкость ≥4.56·E; corr-повтор M1↔M2 в F4 (измерено −0.1163).
+
+---
+
+### T-20261211-21 — F1 аукционная cost-модель (форс-flow §6-F1/§1; цель не меняется)
+
+**Идея (≠ E1-базе):** сделать исполнение механизма M1 (дивидендная отсечка) через **аукционные принты
+09:59/18:45** (спред аукциона ≈ полный кросс, а не 27 бп continuous) и измерить per-event `cost_R`
+честной схемой E1 (та же `attach_costs`: 2·0.05 % + 2·Roll-PIT half-spread, **не** единая константа
+0.2133σ — сравнение с каноном обязано быть на одной схеме). Входы/гейты — verbatim §6-F1/§1.
+
+**Footprint:**
+- события M1 = канон E1 `events.compute_events` (frozen `configs/events.yaml`, панель + дивидендный лейк,
+  маска `seg∈{train,val}` ДО любых агрегатов, как E1); **footprint = dedup `(secid,d_ex)`** (co-clearing
+  пары = одна позиция на отсечку; `dyield` суммируется, порядок строк сохранён, детерминизм);
+  `q` (квинтиль dyield) пере-назначается **на дедуплицированном** masked-наборе (`qcut(5, duplicates='drop')`).
+- 1m-лейк акций `data/raw/moex_shares/RUN-20261207-224128-ca68936/candles/*/1m.parquet` read-only,
+  per-name в порядке файлов; MSK-минуты ровно как `ff_mechanisms.load_shares_day`
+  (`tz_convert("Europe/Moscow")`, `m = hour*60+minute`).
+- σ20: `events.sigma20(panel)` PIT shift-1, lookup на `d_lb` (та же, что в каноне E0/E1).
+
+**Сделка (шорт M1 на день отсечки `d_ex`):**
+- вход — принт аукциона открытия, бар **m=599 (09:59 MSK)**; цена = close бара при `high==low` (single
+  print) ∧ `value>0`; иначе `auc_ok=False` (не аукционный день имени → continuous, в книгу не входит);
+- выход — принт аукциона закрытия, бар **m=1125 (18:45 MSK)**; то же требование single-print ∧ `value>0`;
+- `ret_print = exit_close/entry_close − 1`; `R = −ret_print/σ20`;
+- издержки (E1-идентичная схема per-event): `h_frac` = PIT Roll half-spread 1m-лейка (окно прежних
+  торговых дней < d_ex, `read_pit_h_by_day`), `cost_frac = 2·0.0005 + 2·h_frac`, `cost_R = cost_frac/σ20`,
+  `net_R = R − cost_R`; события без h (h_na / нет 1m) — `cost_na`, в Q5-гейт не входят, счётчик `n_cost_na`.
+
+**Ёмкость (§1, verbatim):** нотионал сделки = `notional_factor·E` = 0.228·E (SL ≈ 1.76 % цены,
+обратный из measured cost_R 0.2133 при 37.5 бп); участие ≤5 % объёма аукциона ⇒ требуется
+`объём_аукциона ≥ 4.56·E` (E=250 000 → ≥1 140 000 ₽). **Консервативно: гейт по мин из двух принтов**
+(обе ноги — полный размер): `pass_capacity = auc_ok ∧ min(value_599, value_1125) ≥ notional/0.05`;
+отчётно `participation = notional/min(value_599, value_1125)` (p50/p90, names). Ниже порога —
+continuous cost_R 0.21σ, в книгу не входит (фильтр ликвидности, не «надежда»).
+
+**Гейт F1 (fixed до прогона; на masked train/val footprint, fail-closed):**
+- `cost_bit` — на подмножестве **Q5 ∧ pass_capacity**: `median(cost_R) ≤ 0.08σ` **и** `p90(cost_R) ≤ 0.08σ`;
+- `rate_bit` — число событий `pass_capacity` (весь footprint, не только Q5) ≥ **6/мес**
+  (месяцы = уникальные (год,месяц) d_ex … последний неполный месяц участия считается как есть);
+- `PASS ⇔ cost_bit ∧ rate_bit`.
+
+**Kill F1 (primary в отчёте, гейт-вердикт):**
+- `kill_1`: `mean(cost_R)` на **Q5 ∧ pass_capacity > 0.10σ** → M1 не масштабируется (потолок 0.69<0.72),
+  бюджет в M2/M3 и σ-ярус ≥3 %;
+- `kill_2`: `pass_capacity` < **3/мес** → аукционный путь закрыт числом, M1 идёт в continuous
+  с cost_R 0.21σ и в книгу не входит.
+- не PASS ∧ не kill → M1 = «измерено частично», бюджет в M2/M3.
+
+**Вспомогательно (report-only, не в гейт):**
+- экономика Q5∧capacity: gross R (mean/hit), net после cost_R, `n/мес` событий с `cost_R ≤ 0.069σ`
+  (бюджетный порог §1);
+- cost-ladder 3/5/7/10 бп round-trip × σ-ярусы {1.5, 2, 3} %: `cost_R = bp/σ`, сетка `n/мес`
+  (`cost_R ≤ 0.069` и `≤ 0.08`) на Q5∧capacity — карта «где Q5 проходит»;
+- σ20-ярусы Q5-footprint (p25/median/p75);
+- разбивки потерь: `n_no_print` (нет single-print принта), `n_auc_ok`, `n_low_capacity`, `n_cost_na`.
+
+**Audit/детерминизм (как E1/F6):**
+- test читается **только маской**: `n_test_events_read_but_never_used` (test-строки events, прочитанные
+  до маски) и `test_events_in_aggregates=0` (структурно); никакой test-статистики;
+- детерминизм: без RNG (гейт — детерминированные статистики, bootstrap не требуется);
+  `payload_sha256` исключает `run_id/git_sha/generated_utc`; rerun байт-идентичен;
+- frozen-входы (events-канон, панель, 1m-лейк, F0/F6) read-only; цель/риск 0.4 %/сплит 70/15/15
+  не меняются; живая торговля запрещена (G7/G8).
+
+**Артефакты:** `src/nn_robot/backtest/auction_cost.py` (pure) + `scripts/auction_cost.py` (CLI, загрузка
+как E1) + `configs/auction_cost.yaml` + `tests/test_auction_cost.py`; отчёт
+`reports/ff-f1-RUN-<runid>.{json,md}` + фреймы gitignored `data/processed/ff_f1/RUN-<runid>/` (parquet +
+manifest); прогон только `.\scripts\run.ps1`; канобная проверка — reduced-scope 2/2 (A1+A2).
+
+**Пре-проверка (подготовка, не гейт):** `.tmp/probe_auction_avail.py` — single-print 09:59 0.8494 /
+18:45 0.924 по 299 именам (`moex_shares` RUN-20261207-224128-ca68936), значение в рублях; медианные
+значения принтов ~17–19 тыс. ₽, только 11 имён (09:59) / 27 (18:45) имеют медиану принта ≥1.14 млн ₽ —
+ёмкостной фильтр может быть жёстким; это и есть предмет честного измерения F1.
+

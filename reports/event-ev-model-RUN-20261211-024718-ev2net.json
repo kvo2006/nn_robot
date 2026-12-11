@@ -1,0 +1,523 @@
+{
+  "model_version": "ev-e2-net-1",
+  "run_id": "RUN-20261211-024718-ev2net",
+  "dataset_run": "RUN-20261210-E2DS2",
+  "git_sha": "6c8e38008a3a0fb228d76c9424fa2eb575c32483",
+  "kernel": {
+    "cuda": true,
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "capability": [
+      12,
+      0
+    ],
+    "memory_gb": 15.9
+  },
+  "disable_lgbm": false,
+  "kill_ev_low": 0.5,
+  "configs": {
+    "b1.0_main": {
+      "b": 1.0,
+      "exit_variant": "main",
+      "n_oof": 630,
+      "n_oof_ok": 630,
+      "blind_ev": -0.0736,
+      "blind_hit": 0.3905,
+      "portfolio": {
+        "n_selected": 47,
+        "rate_per_month": 3.24
+      },
+      "metrics": {
+        "n": 47,
+        "hit": 0.2128,
+        "ev": 0.0149,
+        "ece": 0.3252,
+        "ci_lb": -0.1754,
+        "ci_mean": 0.0097
+      },
+      "placebo": {
+        "real_hit": 0.2128,
+        "q99": 0.2128,
+        "null_mean": 0.2128,
+        "p": 1.0
+      },
+      "gate": {
+        "bits": {
+          "hit": false,
+          "ev": false,
+          "n": false,
+          "ece": false,
+          "ci_lb": false,
+          "delta_blind": false,
+          "placebo": true
+        },
+        "verdict": false,
+        "delta_blind": 0.0885,
+        "blind_ev": -0.0736
+      },
+      "sel_preview": [
+        {
+          "secid": "AKRN",
+          "d_lb": "2022-03-28 00:00:00",
+          "d_ex": "2022-03-29 00:00:00",
+          "p_hat": 0.5453125238418579,
+          "EV_hat": 0.0599910030185197,
+          "score": 0.07063724677679656,
+          "hit": false,
+          "net_r": -1.030634044665196
+        },
+        {
+          "secid": "SNGS",
+          "d_lb": "2022-07-19 00:00:00",
+          "d_ex": "2022-07-20 00:00:00",
+          "p_hat": 0.546875,
+          "EV_hat": 0.05584626580970534,
+          "score": 0.06384321747068823,
+          "hit": false,
+          "net_r": -0.7590568285838585
+        },
+        {
+          "secid": "LKOH",
+          "d_lb": "2020-12-17 00:00:00",
+          "d_ex": "2020-12-18 00:00:00",
+          "p_hat": 0.547656238079071,
+          "EV_hat": 0.04827249080908175,
+          "score": 0.06148252484378082,
+          "hit": false,
+          "net_r": 0.1533404458888051
+        },
+        {
+          "secid": "KZOSP",
+          "d_lb": "2021-05-05 00:00:00",
+          "d_ex": "2021-05-06 00:00:00",
+          "p_hat": 0.5367187261581421,
+          "EV_hat": 0.04523913201269397,
+          "score": 0.05551012685781951,
+          "hit": false,
+          "net_r": -1.0281983203035903
+        },
+        {
+          "secid": "KUZB",
+          "d_lb": "2021-05-21 00:00:00",
+          "d_ex": "2021-05-24 00:00:00",
+          "p_hat": 0.5406249761581421,
+          "EV_hat": 0.04582515684427588,
+          "score": 0.055053259922902574,
+          "hit": false,
+          "net_r": 0.16776263927943275
+        }
+      ],
+      "lgbm": {
+        "metrics": {
+          "n": 85,
+          "hit": 0.4118,
+          "ev": -0.0705,
+          "ece": 0.3763,
+          "ci_lb": -0.3195,
+          "ci_mean": -0.1356
+        },
+        "blind_ev": -0.0736,
+        "blind_hit": 0.3905,
+        "gate": {
+          "bits": {
+            "hit": false,
+            "ev": false,
+            "n": false,
+            "ece": false,
+            "ci_lb": false,
+            "delta_blind": false,
+            "placebo": false
+          },
+          "verdict": false,
+          "delta_blind": 0.0031,
+          "blind_ev": -0.0736
+        }
+      }
+    },
+    "b1.0_eve": {
+      "b": 1.0,
+      "exit_variant": "eve",
+      "n_oof": 630,
+      "n_oof_ok": 504,
+      "blind_ev": -0.0829,
+      "blind_hit": 0.4881,
+      "portfolio": {
+        "n_selected": 44,
+        "rate_per_month": 3.03
+      },
+      "metrics": {
+        "n": 44,
+        "hit": 0.2955,
+        "ev": -0.1383,
+        "ece": 0.2474,
+        "ci_lb": -0.4169,
+        "ci_mean": -0.1896
+      },
+      "placebo": {
+        "real_hit": 0.2955,
+        "q99": 0.2955,
+        "null_mean": 0.2955,
+        "p": 1.0
+      },
+      "gate": {
+        "bits": {
+          "hit": false,
+          "ev": false,
+          "n": false,
+          "ece": false,
+          "ci_lb": false,
+          "delta_blind": false,
+          "placebo": true
+        },
+        "verdict": false,
+        "delta_blind": -0.0554,
+        "blind_ev": -0.0829
+      },
+      "sel_preview": [
+        {
+          "secid": "SMLT",
+          "d_lb": "2022-10-11 00:00:00",
+          "d_ex": "2022-10-12 00:00:00",
+          "p_hat": 0.55859375,
+          "EV_hat": 0.07469018652257792,
+          "score": 0.0773588073858375,
+          "hit": false,
+          "net_r": -1.042497313477422
+        },
+        {
+          "secid": "LKOH",
+          "d_lb": "2020-12-17 00:00:00",
+          "d_ex": "2020-12-18 00:00:00",
+          "p_hat": 0.55078125,
+          "EV_hat": 0.05452251465093966,
+          "score": 0.062410843077600586,
+          "hit": false,
+          "net_r": 0.22848310760300466
+        },
+        {
+          "secid": "TATN",
+          "d_lb": "2022-10-10 00:00:00",
+          "d_ex": "2022-10-11 00:00:00",
+          "p_hat": 0.546875,
+          "EV_hat": 0.052025489428700125,
+          "score": 0.057772519016306936,
+          "hit": false,
+          "net_r": -0.00793120314368137
+        },
+        {
+          "secid": "TATN",
+          "d_lb": "2020-10-09 00:00:00",
+          "d_ex": "2020-10-12 00:00:00",
+          "p_hat": 0.551562488079071,
+          "EV_hat": 0.050136291206671894,
+          "score": 0.056908379154022505,
+          "hit": false,
+          "net_r": 0.43519231938286
+        },
+        {
+          "secid": "AKRN",
+          "d_lb": "2022-03-28 00:00:00",
+          "d_ex": "2022-03-29 00:00:00",
+          "p_hat": 0.5406249761581421,
+          "EV_hat": 0.05061590765108806,
+          "score": 0.050636648580277006,
+          "hit": false,
+          "net_r": -1.030634044665196
+        }
+      ],
+      "lgbm": {
+        "metrics": {
+          "n": 72,
+          "hit": 0.5,
+          "ev": -0.0942,
+          "ece": 0.2862,
+          "ci_lb": -0.3397,
+          "ci_mean": -0.1405
+        },
+        "blind_ev": -0.0829,
+        "blind_hit": 0.4881,
+        "gate": {
+          "bits": {
+            "hit": false,
+            "ev": false,
+            "n": false,
+            "ece": false,
+            "ci_lb": false,
+            "delta_blind": false,
+            "placebo": false
+          },
+          "verdict": false,
+          "delta_blind": -0.0113,
+          "blind_ev": -0.0829
+        }
+      }
+    },
+    "b1.5_main": {
+      "b": 1.5,
+      "exit_variant": "main",
+      "n_oof": 630,
+      "n_oof_ok": 630,
+      "blind_ev": -0.0166,
+      "blind_hit": 0.2571,
+      "portfolio": {
+        "n_selected": 145,
+        "rate_per_month": 9.98
+      },
+      "metrics": {
+        "n": 145,
+        "hit": 0.131,
+        "ev": -0.0608,
+        "ece": 0.3182,
+        "ci_lb": -0.1959,
+        "ci_mean": -0.0676
+      },
+      "placebo": {
+        "real_hit": 0.131,
+        "q99": 0.131,
+        "null_mean": 0.131,
+        "p": 1.0
+      },
+      "gate": {
+        "bits": {
+          "hit": false,
+          "ev": false,
+          "n": true,
+          "ece": false,
+          "ci_lb": false,
+          "delta_blind": false,
+          "placebo": true
+        },
+        "verdict": false,
+        "delta_blind": -0.0442,
+        "blind_ev": -0.0166
+      },
+      "sel_preview": [
+        {
+          "secid": "BSPB",
+          "d_lb": "2023-05-10 00:00:00",
+          "d_ex": "2023-05-11 00:00:00",
+          "p_hat": 0.45429688692092896,
+          "EV_hat": 0.10256578333206459,
+          "score": 0.11972297765959583,
+          "hit": false,
+          "net_r": 0.06950509016694992
+        },
+        {
+          "secid": "NKHP",
+          "d_lb": "2023-07-11 00:00:00",
+          "d_ex": "2023-07-12 00:00:00",
+          "p_hat": 0.453125,
+          "EV_hat": 0.0956760744622386,
+          "score": 0.11116620330291532,
+          "hit": false,
+          "net_r": -1.0371364255377613
+        },
+        {
+          "secid": "LSNG",
+          "d_lb": "2023-01-05 00:00:00",
+          "d_ex": "2023-01-06 00:00:00",
+          "p_hat": 0.4527343809604645,
+          "EV_hat": 0.09352460533045501,
+          "score": 0.10780430562073327,
+          "hit": false,
+          "net_r": 0.026175313709187083
+        },
+        {
+          "secid": "KZOSP",
+          "d_lb": "2021-05-05 00:00:00",
+          "d_ex": "2021-05-06 00:00:00",
+          "p_hat": 0.4476562440395355,
+          "EV_hat": 0.0909422897952486,
+          "score": 0.1013554107500034,
+          "hit": false,
+          "net_r": -1.0281983203035903
+        },
+        {
+          "secid": "SVAV",
+          "d_lb": "2023-07-07 00:00:00",
+          "d_ex": "2023-07-10 00:00:00",
+          "p_hat": 0.45625001192092896,
+          "EV_hat": 0.08061361682252371,
+          "score": 0.09431003839859112,
+          "hit": false,
+          "net_r": -0.5349025377244518
+        }
+      ],
+      "lgbm": {
+        "metrics": {
+          "n": 64,
+          "hit": 0.3438,
+          "ev": 0.0801,
+          "ece": 0.3523,
+          "ci_lb": -0.1628,
+          "ci_mean": 0.0789
+        },
+        "blind_ev": -0.0166,
+        "blind_hit": 0.2571,
+        "gate": {
+          "bits": {
+            "hit": false,
+            "ev": false,
+            "n": false,
+            "ece": false,
+            "ci_lb": false,
+            "delta_blind": false,
+            "placebo": false
+          },
+          "verdict": false,
+          "delta_blind": 0.0967,
+          "blind_ev": -0.0166
+        }
+      }
+    },
+    "b1.5_eve": {
+      "b": 1.5,
+      "exit_variant": "eve",
+      "n_oof": 630,
+      "n_oof_ok": 450,
+      "blind_ev": -0.0664,
+      "blind_hit": 0.36,
+      "portfolio": {
+        "n_selected": 145,
+        "rate_per_month": 9.98
+      },
+      "metrics": {
+        "n": 145,
+        "hit": 0.1931,
+        "ev": -0.1173,
+        "ece": 0.2555,
+        "ci_lb": -0.2821,
+        "ci_mean": -0.1334
+      },
+      "placebo": {
+        "real_hit": 0.1931,
+        "q99": 0.1931,
+        "null_mean": 0.1931,
+        "p": 1.0
+      },
+      "gate": {
+        "bits": {
+          "hit": false,
+          "ev": false,
+          "n": true,
+          "ece": false,
+          "ci_lb": false,
+          "delta_blind": false,
+          "placebo": true
+        },
+        "verdict": false,
+        "delta_blind": -0.0509,
+        "blind_ev": -0.0664
+      },
+      "sel_preview": [
+        {
+          "secid": "TATN",
+          "d_lb": "2022-10-10 00:00:00",
+          "d_ex": "2022-10-11 00:00:00",
+          "p_hat": 0.453125,
+          "EV_hat": 0.09108798942870013,
+          "score": 0.08765262745460843,
+          "hit": false,
+          "net_r": -0.00793120314368137
+        },
+        {
+          "secid": "MGNT",
+          "d_lb": "2024-07-12 00:00:00",
+          "d_ex": "2024-07-15 00:00:00",
+          "p_hat": 0.45039063692092896,
+          "EV_hat": 0.07379540118904246,
+          "score": 0.08268463678554099,
+          "hit": false,
+          "net_r": -0.2847097564980332
+        },
+        {
+          "secid": "NVTK",
+          "d_lb": "2022-10-06 00:00:00",
+          "d_ex": "2022-10-07 00:00:00",
+          "p_hat": 0.4488281309604645,
+          "EV_hat": 0.07933060087335353,
+          "score": 0.08047712491179758,
+          "hit": true,
+          "net_r": 1.4572602734721922
+        },
+        {
+          "secid": "TATNP",
+          "d_lb": "2022-10-10 00:00:00",
+          "d_ex": "2022-10-11 00:00:00",
+          "p_hat": 0.453125,
+          "EV_hat": 0.0834784536565654,
+          "score": 0.080330083524055,
+          "hit": false,
+          "net_r": -0.6349272762428836
+        },
+        {
+          "secid": "BELU",
+          "d_lb": "2023-12-26 00:00:00",
+          "d_ex": "2023-12-27 00:00:00",
+          "p_hat": 0.453125,
+          "EV_hat": 0.07540241175506417,
+          "score": 0.08010293792722799,
+          "hit": false,
+          "net_r": -0.31351581662267247
+        }
+      ],
+      "lgbm": {
+        "metrics": {
+          "n": 52,
+          "hit": 0.4231,
+          "ev": 0.0268,
+          "ece": 0.3103,
+          "ci_lb": -0.2414,
+          "ci_mean": 0.0425
+        },
+        "blind_ev": -0.0664,
+        "blind_hit": 0.36,
+        "gate": {
+          "bits": {
+            "hit": false,
+            "ev": false,
+            "n": false,
+            "ece": false,
+            "ci_lb": false,
+            "delta_blind": false,
+            "placebo": false
+          },
+          "verdict": false,
+          "delta_blind": 0.0932,
+          "blind_ev": -0.0664
+        }
+      }
+    }
+  },
+  "chosen": "b1.0_main",
+  "chosen_gate": {
+    "bits": {
+      "hit": false,
+      "ev": false,
+      "n": false,
+      "ece": false,
+      "ci_lb": false,
+      "delta_blind": false,
+      "placebo": true
+    },
+    "verdict": false,
+    "delta_blind": 0.0885,
+    "blind_ev": -0.0736
+  },
+  "chosen_metrics": {
+    "n": 47,
+    "hit": 0.2128,
+    "ev": 0.0149,
+    "ece": 0.3252,
+    "ci_lb": -0.1754,
+    "ci_mean": 0.0097
+  },
+  "chosen_placebo": {
+    "real_hit": 0.2128,
+    "q99": 0.2128,
+    "null_mean": 0.2128,
+    "p": 1.0
+  },
+  "kill_triggered": true,
+  "verdict": false,
+  "verdict_label": "KILL"
+}

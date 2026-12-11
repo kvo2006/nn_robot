@@ -23,8 +23,11 @@
   (pd.Timestamp в sel_preview); end-to-end GPU-smoke PASS; determinism (seeds + deterministic_algorithms)
   — числа воспроизводимы. test не читался/не сжигался (audit 293/0); frozen (лейк/панель/канон) не
   тронуты; цель/риск 0.4 %/сплит не менялись; живая торговля запрещена (G7/G8).
-  **Следующее — verification 2/2 VER-20261210-003 (A1+A2 слепые, после тега `ev-E2-done`), затем
-  no-idle (ADR-0024): I2 (1m-window-эмбеддинги) / M6-forward / L0-старт (frozen 1m-стор EV1);
+  **VER-20261210-003 ЗАКРЫТ 2/2 PASS (reduced-scope): A1 байт-репро с нуля — GPU RERUN
+  `RUN-20261211-024718-ev2net` == канон (0 substantive diffs modulo run_id/git_sha), все OOF-числа/
+  гейт-биты/kill 1-в-1, placebo-вырожденность подтверждена, test-leak 0; A2 слепое ревью 7/7,
+  0 BLOCKER, 3 LOW + 1 INFO задокументированы (тег `ev-E2-verified`). Затем no-idle (ADR-0024):
+  I2 (1m-window-эмбеддинги) / M6-forward / L0-старт (frozen 1m-стор EV1);
   TODO владельцу — fork §7.3 (платные данные).**
 
 - **Дата:** 2026-12-10 (обновление-16, **E1 событийный baseline ЗАКРЫТ PASS**, `wip/lp-net`, тег `ev-E1-done`,

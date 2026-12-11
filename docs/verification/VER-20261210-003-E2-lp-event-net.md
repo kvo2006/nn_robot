@@ -39,8 +39,8 @@
 
 | Агент | Роль | Вердикт | Доказательства |
 |---|---|---|---|
-| A1 | Независимое воспроизведение с нуля против канона (OOF-числа, гейт-биты, детерминизм, no-test-leak) | **PENDING** | |
-| A2 | Слепое ревью кода против спеки (таргеты first-touch по 1m, PIT≤d_lb, CPCV purge/embargo, гейт-биты, placebo, kill, детерминизм, отчёт) | **PENDING** | |
+| A1 | Независимое воспроизведение с нуля против канона (OOF-числа, гейт-биты, детерминизм, no-test-leak) | **PASS** | pytest `tests/test_event_ev.py tests/test_event_ev_dataset.py` **41 passed exit 0**. GPU **RERUN `RUN-20261211-024718-ev2net`** (RTX 5060 Ti, cuda=true): recursive diff vs канона `RUN-20261211-020535-ev2net`, игнорируя только `run_id`/`git_sha` → **0 substantive field diffs** (b1.0_main n47/hit 0.2128/EV +0.0149/ECE 0.3252/CI_LB −0.1754, verdict KILL, все 4 ячейки + lgbm + sel_preview 1-1). Re-derived leaderboard: max OOF EV = **b1.0_main +0.0149** == `chosen` (без пост-hoc по сиду). Гейт-биты по порогам `configs/event_ev.yaml`: hit/ev/n/ece/ci_lb/delta_blind False, placebo True → verdict False; `kill_triggered=True` (EV<0.50). Δ_blind = 0.0149−(−0.0736) = **+0.0885** ✓; blind EV из parquet (OOF ~630) −0.0739 ≈ −0.0736 (tol ≤3e-4). n_oof=630 = фолды 1..4 (fold 0 дропнут). **Placebo-вырожденность подтверждена** (p=1.0, real==q99==null_mean 0.2128; перестановка hit внутри дня инертна при детерминированной селекции по p̂ — не баг harness'а). **Test-leak 0** (guard `event_ev.py:249-254` + audit 293/0). Note (non-material): коммитный отчёт хранит 4 OOF-ансамбль-ячейки (средние по 5 сидам), а не 20 per-seed строк; 20 прогонов структурно присутствуют (`event_ev.py:644`, RERUN байт-детерминирован) — пре-reg «все рендерятся» на уровне прогона, выбор по OOF max EV делает сид-подгонку невозможной. |
+| A2 | Слепое ревью кода против спеки (таргеты first-touch по 1m, PIT≤d_lb, CPCV purge/embargo, гейт-биты, placebo, kill, детерминизм, отчёт) | **PASS** | pytest **41 passed** (4.23s, CPU-only). 7/7 чек-лист ✓: гейт-биты (`event_ev.py:114-124,798-822`, `event_ev.yaml:75-87`); kill `ev<0.50→KILL` (`event_ev.py:965-973`, JSON:520-522); no-test-leak guard `seg⊆{train,val}` (`event_ev.py:249-254`) + audit 293/0; CPCV chrono K=5 по d_ex, purge, OOF=630=784−fold0; портфель `EV̂=p(b+1)−1−ĉ`, ранг `EV/σ`, dedupe, cap_per_day=3, глоб. rate ≈10/21·n_days; таргеты first-passage + PIT≤d_lb + `gap_1m` только вход; выбор b/exit по OOF max EV, 20 сид-ранов в отчёте. Числа JSON↔md↔EXP↔ADR 1-в-1. Findings non-blocking: **LOW-1** placebo-вырожденность (помечено «вырожденно»), **LOW-2** blind-anchor n=780 (все costed) vs model-blind n=630 (OOF) — скоупы разные, задокументировано, **LOW-3** ECE только на выбранном портфеле (разреженные бины); **INFO** early-stop на том же OOF-фолд-окне (мягкий оптимизм, pre-reg) + p̂ квантован (bf16). KILL не меняется. |
 
 > Reduced-scope 2/2 (A1+A2) для research-волн до первого кандидата (решение владельца,
 > TRIALS «Решение владельца», VER-20261206-001/002). Волны 2/3 (A3–A6) — только при кандидате
@@ -62,8 +62,15 @@
 
 ## Итог
 
-- Вердикты A1/A2 — после прогона.
-- Решение оркестратора — после закрытия 2/2.
+- **2/2 PASS (reduced-scope, решение владельца 2026-12-06):**
+  - **A1 PASS** — независимый байт-репро с нуля: GPU RERUN `RUN-20261211-024718-ev2net` == канон
+    (0 substantive diffs modulo run_id/git_sha), все OOF-числа/гейт-биты/kill 1-в-1, placebo-вырожденность
+    подтверждена как корректная семантика перестановки, test-leak 0 (audit 293/0);
+  - **A2 PASS** — слепое ревью 7/7, 0 BLOCKER, 3 LOW + 1 INFO задокументированы (KILL не меняют).
+- **Решение оркестратора:** VER-20261210-003 **ЗАКРЫТ 2/2 PASS** — вердикт **KILL** подтверждён
+  независимо (EV выбранного +0.0149R ≪ 0.50R; max OOF EV по 20 конфигам +0.0149R); событийный
+  контур insufficient ([ADR-0031](../decisions/ADR-0031-e2-event-contour-insufficient.md)).
+  Тег: `ev-E2-verified`. Волны 2/3 (A3–A6) — полный 3×2 только при кандидате и перед merge в `main`.
 
 > Вердикт без доказательств недействителен. Автор артефакта не может быть проверяющим.
 > A1/A2 работают слепо, не видя вердиктов друг друга.

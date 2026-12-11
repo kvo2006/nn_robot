@@ -1,0 +1,59 @@
+{
+  "n_files": 40,
+  "n_rows": 17316905,
+  "min_minute_msk": 419,
+  "max_minute_msk": 1429,
+  "bars_before_0950_share": 0.05343714711144976,
+  "bars_0950_1000": 83019,
+  "bars_1840_1850": 113760,
+  "bars_1850_1900": 31041,
+  "bars_evening_1900_2350": 2933632,
+  "volume_share_last10_main_mean": 0.01182,
+  "volume_share_last10_main_p90": 0.02739,
+  "open_vs_vwap15_bp_mean": 0.295,
+  "open_vs_vwap15_bp_median": -1.718,
+  "open_vs_vwap15_abs_median_bp": 28.287,
+  "n_days": 43319,
+  "top_minutes_by_value": [
+    {
+      "mod": 1125,
+      "hhmm": "18:45",
+      "value_share": 0.01112
+    },
+    {
+      "mod": 600,
+      "hhmm": "10:00",
+      "value_share": 0.00759
+    },
+    {
+      "mod": 601,
+      "hhmm": "10:01",
+      "value_share": 0.00467
+    },
+    {
+      "mod": 602,
+      "hhmm": "10:02",
+      "value_share": 0.00429
+    },
+    {
+      "mod": 603,
+      "hhmm": "10:03",
+      "value_share": 0.00408
+    },
+    {
+      "mod": 605,
+      "hhmm": "10:05",
+      "value_share": 0.00399
+    },
+    {
+      "mod": 604,
+      "hhmm": "10:04",
+      "value_share": 0.00381
+    },
+    {
+      "mod": 606,
+      "hhmm": "10:06",
+      "value_share": 0.0038
+    }
+  ]
+}

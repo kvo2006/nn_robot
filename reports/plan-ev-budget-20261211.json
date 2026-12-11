@@ -1,0 +1,172 @@
+{
+  "n_trainval": 767,
+  "n_months": 64,
+  "rate_per_month": 11.98,
+  "n_test_events_read_but_never_used": 293,
+  "quintiles": {
+    "0": {
+      "n": 154,
+      "rate_per_month": 2.41,
+      "dyield_mean_pct": 1.28,
+      "gap_mean_pct": -0.32,
+      "R_gross": 0.2733,
+      "R_ci95": [
+        0.0893,
+        0.4699
+      ],
+      "hit": 0.5844,
+      "sigma_mean_pct": 2.3
+    },
+    "1": {
+      "n": 153,
+      "rate_per_month": 2.39,
+      "dyield_mean_pct": 2.68,
+      "gap_mean_pct": -0.76,
+      "R_gross": 0.0429,
+      "R_ci95": [
+        -0.2092,
+        0.2983
+      ],
+      "hit": 0.5098,
+      "sigma_mean_pct": 1.96
+    },
+    "2": {
+      "n": 153,
+      "rate_per_month": 2.39,
+      "dyield_mean_pct": 4.28,
+      "gap_mean_pct": -1.07,
+      "R_gross": 0.2238,
+      "R_ci95": [
+        -0.0322,
+        0.4714
+      ],
+      "hit": 0.6013,
+      "sigma_mean_pct": 1.92
+    },
+    "3": {
+      "n": 153,
+      "rate_per_month": 2.39,
+      "dyield_mean_pct": 6.4,
+      "gap_mean_pct": -1.46,
+      "R_gross": 0.4234,
+      "R_ci95": [
+        0.1928,
+        0.6514
+      ],
+      "hit": 0.5948,
+      "sigma_mean_pct": 2.08
+    },
+    "4": {
+      "n": 154,
+      "rate_per_month": 2.41,
+      "dyield_mean_pct": 10.76,
+      "gap_mean_pct": -1.94,
+      "R_gross": 0.7892,
+      "R_ci95": [
+        0.5469,
+        1.0472
+      ],
+      "hit": 0.7338,
+      "sigma_mean_pct": 1.98
+    }
+  },
+  "cost_scenarios": {
+    "0.2133": {
+      "cost_sigma": 0.2133,
+      "R_net_all": 0.1377,
+      "hit_net_all": 0.5215,
+      "R_net_q5": 0.5759,
+      "hit_net_q5": 0.6558,
+      "rate_per_month_net_ge_target": 3.36,
+      "rate_per_month_q5_and_net_positive": 1.58,
+      "book_top8": {
+        "n_months": 64,
+        "n_trades": 378,
+        "rate_per_month": 5.91,
+        "mean_pct_month": 0.623,
+        "p5_pct_month": -2.984,
+        "worst_pct_month": -5.777,
+        "hit_per_trade": 0.545,
+        "target_met": false
+      },
+      "book_top10": {
+        "n_months": 64,
+        "n_trades": 442,
+        "rate_per_month": 6.91,
+        "mean_pct_month": 0.682,
+        "p5_pct_month": -3.287,
+        "worst_pct_month": -5.777,
+        "hit_per_trade": 0.5362,
+        "target_met": false
+      }
+    },
+    "0.1000": {
+      "cost_sigma": 0.1,
+      "R_net_all": 0.251,
+      "hit_net_all": 0.5593,
+      "R_net_q5": 0.6892,
+      "hit_net_q5": 0.7013,
+      "rate_per_month_net_ge_target": 3.7,
+      "rate_per_month_q5_and_net_positive": 1.69,
+      "book_top8": {
+        "n_months": 64,
+        "n_trades": 378,
+        "rate_per_month": 5.91,
+        "mean_pct_month": 0.891,
+        "p5_pct_month": -2.622,
+        "worst_pct_month": -5.686,
+        "hit_per_trade": 0.5873,
+        "target_met": false
+      },
+      "book_top10": {
+        "n_months": 64,
+        "n_trades": 442,
+        "rate_per_month": 6.91,
+        "mean_pct_month": 0.995,
+        "p5_pct_month": -2.872,
+        "worst_pct_month": -5.686,
+        "hit_per_trade": 0.5769,
+        "target_met": false
+      }
+    },
+    "0.0500": {
+      "cost_sigma": 0.05,
+      "R_net_all": 0.301,
+      "hit_net_all": 0.5854,
+      "R_net_q5": 0.7392,
+      "hit_net_q5": 0.7208,
+      "rate_per_month_net_ge_target": 3.88,
+      "rate_per_month_q5_and_net_positive": 1.73,
+      "book_top8": {
+        "n_months": 64,
+        "n_trades": 378,
+        "rate_per_month": 5.91,
+        "mean_pct_month": 1.009,
+        "p5_pct_month": -2.462,
+        "worst_pct_month": -5.646,
+        "hit_per_trade": 0.6111,
+        "target_met": false
+      },
+      "book_top10": {
+        "n_months": 64,
+        "n_trades": 442,
+        "rate_per_month": 6.91,
+        "mean_pct_month": 1.134,
+        "p5_pct_month": -2.689,
+        "worst_pct_month": -5.646,
+        "hit_per_trade": 0.5995,
+        "target_met": false
+      }
+    }
+  },
+  "monthly_pool": {
+    "events_mean": 11.98,
+    "events_p95": 34,
+    "months_ge_8": 35,
+    "months_ge_10": 31,
+    "n_months_total": 64,
+    "R_monthly_mean_dispersion": 1.2393
+  },
+  "common_share_of_variance": 0.7097,
+  "n_multi_event_days": 188
+}

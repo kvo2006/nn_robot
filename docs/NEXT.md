@@ -3,7 +3,31 @@
 Назначение: **единственная точка продолжения** после сжатия контекста / новой сессии. Обновляется в конце
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
-## Действующий план (с 2026-12-10): [PLAN-20261210h-event-first](research/PLAN-20261210h-event-first.md)
+## Действующий план (с 2026-12-11): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
+
+**Промпт исполнителю: [PROMPT-20261211i-forced-flow](research/PROMPT-20261211i-forced-flow.md).**
+**Решение: [ADR-0032](../decisions/ADR-0032-forced-flow-mechanism-portfolio.md).** Pre-reg: T-20261211-20…26.
+
+**Закон цели (не пересматривать):** 2.914 %/мес = 10 сделок × 0.4 % × EV_R ⇒ **EV_R ≥ 0.7285**;
+`cost_R = c0/σ` ⇒ при Q5 (R_gross **0.7892**) нужно **cost_R ≤ 0.069σ ≈ 13.7 бп** round-trip.
+
+**Что измерено (2026-12-11, train/val, дедуп → 767 событий, 11.98/мес):** Q5 R **0.789** [0.547;1.047],
+hit **0.734**; cost 0.2133σ → net **0.576**; cost 0.10 → 0.689; cost 0.05 → **0.739**; событий/мес с
+net ≥0.72: **3.36 / 3.70 / 3.88**; blind-книга top-10 = **1.134 %/мес** (нужно 2.914), p5 −2.69 %,
+worst −5.65 %; **общность риска 71 %**; **18:45 MSK = 1.11 % объёма дня** (аукцион закрытия).
+Отчёты: `reports/plan-ev-budget-20261211.json`, `reports/plan-session-probe-20261211.json`.
+
+**Волны:** F0 контроли/остаток/`EV_max` (гейт Q5 `y ≥ +0.30R`, `n(EV_max≥0.72) ≥6/мес`) → **F1 аукционная
+cost-модель** (гейт `cost_R ≤ 0.08σ`) → F2 implied из опционов (ΔEV ≥ +0.10R) → F3 структурная модель на
+GPU (20 конфигов, гейт §5.3 плана) → F4 аллокатор/DD (`net ≥2.0 %/мес`, `DD p5 ≥ −3 %`) → F5 один `test`
+→ F6 широта (M2 аукцион → M3 экспирация → M5 halt → M4 индекс).
+
+**Git (обязательно):** после каждой волны `commit + tag ff-F<n>-done + push origin wip/lp-net --tags`;
+плюс `reports/`, EXP, строка TRIALS (до прогона), `STATE.md`, `NEXT.md`, `journal/`, `run.json`.
+Запуск только через `.\scripts\run.ps1` (в PATH чужой venv — зафиксировано 2026-12-11).
+
+## Предыдущий план (superseded 2026-12-11 в части объекта): [PLAN-20261210h-event-first](research/PLAN-20261210h-event-first.md)
+
 
 **Промпт исполнителю: [PROMPT-20261210h-event-first](research/PROMPT-20261210h-event-first.md)**
 (короткая версия: [PROMPT-20261210h-short](research/PROMPT-20261210h-short.md)).

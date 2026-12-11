@@ -2,6 +2,32 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-11 (обновление-22, **F1 аукционная cost-модель ЗАКРЫТА честным KILL**, теги
+  `ff-F1-done` + `ff-F1-verified`, ветка `wip/lp-net`; EXP-20261211-003, TRIALS T-20261211-21 выполнено
+  (KILL), VER-20261211-003 **ЗАКРЫТ 2/2 PASS (reduced-scope)**;
+  `src/nn_robot/backtest/auction_cost.py` + `scripts/auction_cost.py` + `configs/auction_cost.yaml` +
+  `tests/test_auction_cost.py` (**21 тест; полный pytest 1853 passed exit 0**). Канон
+  `reports/ff-f1-RUN-20261211-203548-7a29b6d.{json,md}` (payload `0d80c664b1…f0709`, HEAD `7a29b6d`;
+  RERUN `204049-7a29b6d` — payload и оба фрейма байт-идентичны; A1-репро с нуля `210412-21ff4ca` == канон;
+  фреймы gitignored `data/processed/ff_f1/RUN-20261211-203548-7a29b6d/` + manifest; отчёт-доказательство A1
+  `reports/ff-f1-RUN-20261211-210412-21ff4ca.{json,md}`).
+  **Числа: M1 аукционный вход/выход (09:59/18:45 MSK, per-event E1-identical cost, capacity ≥4.56·E) —**
+  **kill_1 True: mean cost_R 0.11182σ > 0.10σ → KILL (fail-closed, kill-wins)**; footprint 767 (574/210,
+  дедуп 1177→784 фильтр→767)→Q5 154; cost_bit False (Q5∧capacity n 26/12 мес, **median 0.10064σ / p90
+  0.16732σ**); rate_bit False (3.3714/мес: n_pass_capacity 118/35; календарный 1.5526/76 — report-only);
+  экономика Q5∧cap n 26 gross R 0.2584/**net 0.14658**/hit 0.5; **n(cost_R≤0.069)=5 (0.4167/мес) ≪ 10**;
+  capacity порог 1 140 000 ₽ (notional 0.228·E = 57 000 ₽), n 118/43 имён, participation p50 1.39 %/p90
+  4.17 % (≤5 % ✓), loss no_print 231/auc_ok 536/low_capacity 418/cost_na 4; audit test **293 прочитан /
+  285 / 0 в агрегатах**. **Вердикт KILL → дерево §8: «бюджет в M2/M3»** — аукционный путь M1 на
+  торгуемом размере НЕ дешевле непрерывного (фильтр ёмкости оставляет из Q5 26 событий; на
+  крупноликвидных именах Roll-спред широк); σ-ярус ≥3 % (отдельный пробник) → n=1 (EUTR) — аукционный
+  канал закрыт; **M1 остаётся в книге в непрерывной форме E1 (Q5 net R 0.558/hit 0.679, уже измерено)**.
+  Audit: детерминизм ×2 (canon==RERUN) + A1-репро ×3; test не сжигался; frozen (events/panel/лейк/E1
+  attach_costs) не тронуты; цель/риск/сплит не менялись; живая торговля запрещена (G7/G8).
+  **Следующее — F2 implied-prior из опционов (T-20261211-22, по дереву §8 после F1-KILL: M2-нога F1 уже
+  PASS (F6, аукцион 18:45 → next-open реверс, corr(M1) −0.1163) — кандидат в портфель; F2 = implied-prior
+  из опционной поверхности как вторая нога ансамбля, гейт ΔEV ≥ +0.10R на опционном подмножестве), затем
+  F3 GPU → F4 аллокатор/DD → F5 один `test`. M3 не финансируется; M5 (halt) — следующий кандидат широты.**
 - **Дата:** 2026-12-11 (обновление-21, **F6 M2/M3 паспорта ЗАКРЫТЫ честно: M2 PASS / M3 FAIL-числом**, тег
   `ff-F6-done`, ветка `wip/lp-net`; EXP-20261211-002, TRIALS T-20261211-26 выполнено;
   `src/nn_robot/data/ff_mechanisms.py` + `scripts/ff_f6.py` + `configs/ff_mechanisms.yaml` +

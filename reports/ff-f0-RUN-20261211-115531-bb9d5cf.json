@@ -1,0 +1,207 @@
+{
+  "run_id": "RUN-20261211-115531-bb9d5cf",
+  "git_sha": "bb9d5cf",
+  "generated_utc": "2026-12-11T11:55:31.259235+00:00",
+  "ledger_version": "ff-f0-1",
+  "gpu": "CPU",
+  "configs": {
+    "f0": {
+      "events_config": "configs/events.yaml",
+      "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+      "shares_candles_root": "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles",
+      "budget_report": "reports/plan-ev-budget-20261211.json",
+      "commission_pct_side": 0.0005,
+      "roll_window_days": 20,
+      "roll_min_valid": 5,
+      "sigma_tol": 0.2,
+      "turn_tol": 0.5,
+      "q5_rank_pct": 0.8,
+      "cost_threshold_sigma": 0.069,
+      "ev_target": 0.72,
+      "ev_tail_rate_target": 6.0,
+      "factor_kill_threshold": 0.5,
+      "a_grid_max": 5.0,
+      "b_grid_max": 5.0,
+      "grid_step": 0.25,
+      "rr_cap": null,
+      "bootstrap_b": 2000,
+      "rng_seed": 20261211
+    },
+    "events_config": "configs/events.yaml",
+    "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+    "shares_candles_root": "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles",
+    "budget_report": "reports/plan-ev-budget-20261211.json",
+    "panel_sha256": "a04866cda0442063573f5fc8c356b58d7b36d03575810d407e6757109ebaa9b0"
+  },
+  "frames": {
+    "events": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/events.parquet",
+      "sha256": "1e77e246c7637129860a429738d7765b0f9731fa9f21edb8da17a6c8d486d05c",
+      "rows": 1157
+    },
+    "tv": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/tv.parquet",
+      "sha256": "984a51a24656fe9b8c38d25b7fd4751bd259c2da7bed592ad6f395134156ac89",
+      "rows": 784
+    },
+    "ev": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/ev.parquet",
+      "sha256": "09e2d4b7e2195b06249708013ca3c20323cc8459011a1fc9eeeddd5f4f3a418d",
+      "rows": 767
+    },
+    "controls_by_event": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/controls_by_event.parquet",
+      "sha256": "84eb36a8f21838fb6dca9b04d4177c10396fe22ab2eb569b25839120ae987a8f",
+      "rows": 767
+    },
+    "controls_long": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/controls_long.parquet",
+      "sha256": "b5e37193233fc41c34b3c55ca129713935f8171485b81f42592f2869a4afc8c5",
+      "rows": 593
+    },
+    "residual": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/residual.parquet",
+      "sha256": "b1e52480495f87b36e7559bbcde5cf1cdee7c272fdbbcec224f10d4293bccc87",
+      "rows": 767
+    },
+    "ev_max": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f0/RUN-20261211-115531-bb9d5cf/ev_max.parquet",
+      "sha256": "f7248cf1d03753a40663c390f82fb971ee25a855a4e8e8f8ceddb04dbf1cd1ae",
+      "rows": 767
+    }
+  },
+  "n_months": 64,
+  "counts": {
+    "n_raw": 1157,
+    "n_trainval": 784,
+    "n_dedup": 767,
+    "n_test_events_read_but_never_used": 293,
+    "tv_seg_counts": {
+      "train": 574,
+      "val": 210
+    }
+  },
+  "reproduction": {
+    "pass": true,
+    "n_trainval": 784,
+    "n_dedup": 767,
+    "n_months": 64,
+    "q5": {
+      "n": 154,
+      "rate_per_month": 2.41,
+      "dyield_mean_pct": 10.76,
+      "gap_mean_pct": -1.94,
+      "R_gross": 0.7892,
+      "R_ci95": [
+        0.5469,
+        1.0472
+      ],
+      "hit": 0.7338,
+      "sigma_mean_pct": 1.98
+    },
+    "issues": [],
+    "tolerance_R": 0.02,
+    "note": "Step 1 reproduces reports/plan-ev-budget-20261211.json (784 train/val -> 767 dedup; Q5 R 0.7892 / hit 0.7338) within ±0.02R; mismatch -> разбор/повтор."
+  },
+  "residual": {
+    "q5_y_mean": 0.6209,
+    "q5_y_ci95": [
+      0.3341,
+      1.0619
+    ],
+    "q5_y_lb": 0.3341,
+    "q5_y_n": 55,
+    "q5_y_n_days": 44,
+    "q5_y_point_ge_030": true,
+    "q5_y_lb_gt_0": true,
+    "all_y_mean": 0.314,
+    "all_y_ci95": [
+      0.1921,
+      0.5082
+    ],
+    "n_unmatched": 380,
+    "n_matched": 387,
+    "ctrl_days_per_event_median": 1.0,
+    "factor": {
+      "n_ctrl_days": 593,
+      "mean_z": 0.0239,
+      "hit_short": 0.5177,
+      "events_mean_R_ref": 0.362,
+      "factor": false,
+      "kill_threshold": 0.5,
+      "note": "`y` of controls = ordinary-day short-z of the same names (dedup by (secid,day)); >= 0.5 -> M1 is a factor (M1b)."
+    }
+  },
+  "sigma_selection": {
+    "n_events": 767,
+    "n_costed": 763,
+    "h_coverage": 0.9948,
+    "cost_R": {
+      "mean": 0.2113,
+      "median": 0.1517,
+      "p95": 0.5748
+    },
+    "cost_threshold_sigma": 0.069,
+    "n_cost_R_le_threshold": 77,
+    "rate_per_month_le_threshold": 1.2,
+    "sigma_tiers_by_count": {
+      "0.010-0.015": 187,
+      "0.015-0.020": 161,
+      "0.020-0.030": 178
+    },
+    "n_sigma_ge_2pct": 288,
+    "cost_R_le_threshold_sigma_ge_2pct": 68,
+    "note": "per-event E1 cost: 2×0.05 % + 2×Roll-PIT half-spread (frozen 1m shares); cost_R = cost_frac/σ_20; the σ-ярус ≥2 % screen: cost_R ∝ 1/σ so the threshold is easier at higher σ.",
+    "gaps": {
+      "n_names_without_pit_half": 0,
+      "names": []
+    }
+  },
+  "ev_max_ceiling": {
+    "n_events": 767,
+    "n_with_residual_and_cost": 342,
+    "n_without_cost_or_residual": 425,
+    "EV_max": {
+      "median": 0.9316,
+      "p90": 2.7984,
+      "p50_n": 342
+    },
+    "n_events_EV_max_ge_target": 179,
+    "rate_per_month_ge_target": 2.8,
+    "ev_target": 0.72,
+    "rate_target_per_month": 6.0,
+    "tail_ok": false,
+    "q5_subset": {
+      "n": 154,
+      "n_ev_finite": 49,
+      "n_EV_max_ge_target": 31,
+      "median": 1.1779,
+      "p90": 2.8844
+    },
+    "grid": {
+      "a_grid_max": 5.0,
+      "b_grid_max": 5.0,
+      "grid_step": 0.25,
+      "n_a": 19,
+      "n_b": 19,
+      "cost_threshold_sigma": 0.069,
+      "rr_cap": null
+    },
+    "note": "oracle ceiling §4.2: μ̂ = y (residual, R units), σ̂ = 1, EV(a,b) = p·(a/b)−(1−p)−c0/b, grid a,b≤5 step 0.25, b ≥ c0/0.069 (rr_cap optional, disabled by default). Infinite-horizon closed form -- an upper ceiling; the 1-day-horizon analogue is a model-layer question (F3)."
+  },
+  "decision_tree": {
+    "step1_reprod_ok": true,
+    "q5_y_ge_030_lb_gt_0": true,
+    "n_ev_max_ge_072_per_month_ge_6": false,
+    "constrast_residual_vs_factor": false,
+    "factor_kill": false,
+    "branch": "M1-closed-M2M3"
+  },
+  "audit_bits": {
+    "n_test_events_read_but_never_used": 293,
+    "n_test_days_used_as_control_exclusion": 130,
+    "test_events_in_report_aggregates": 0
+  },
+  "verdict": "FAIL",
+  "payload_sha256": "8e654708e3c7820e2020da7a8a00d34b47a13761739f5340651223f5f5a3680e"
+}

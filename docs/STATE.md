@@ -21,6 +21,10 @@
   (G7/G8). **Следующее — M2/M3** (M2 аукцион закрытия 18:45: tick-rule-signed объём последних 10 мин →
   next-open реверс, гейт z≥0.4; M3 экспирация/ролл, corr с M1 ≤0.3), затем F1 аукционная cost-модель
   (вход 09:59 / выход 18:45, гейт `cost_R ≤0.08σ`).
+  **VER-20261211-001 ЗАКРЫТ 2/2 PASS** (reduced-scope по решению владельца): A1 — байт-репро с нуля
+  `RUN-20261211-115531-bb9d5cf` == канон (7/7 фреймов sha 1-в-1, payload_sha256 `8e654708…` совпал и при
+  независимом пересчёте, 31/31 ключевых чисел, 22 теста, audit 293/0/130); A2 — слепое ревью 12/12
+  (0 BLOCKER/0 MEDIUM, 2 LOW + 2 INFO приняты, код не менялся). Тег `ff-F0-verified` + push.
 
 - **Дата:** 2026-12-11 (обновление-18, **новый план [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)**
   + [PROMPT-20261211i](research/PROMPT-20261211i-forced-flow.md) + [ADR-0032](decisions/ADR-0032-forced-flow-mechanism-portfolio.md);

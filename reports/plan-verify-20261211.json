@@ -1,0 +1,266 @@
+{
+  "auction": {
+    "n_files": 60,
+    "n_days": 64986,
+    "share_1845_mean": 0.00754,
+    "share_1845_median": 0.00053,
+    "share_1845_p90": 0.01754,
+    "share_1000_mean": 0.00816,
+    "share_1000_median": 0.00141,
+    "single_print_1845": "40405/44066",
+    "single_print_1000": "8079/46859",
+    "profile_value_share": {
+      "18:48": 0.00038,
+      "18:49": 0.0003,
+      "18:50": 0.00016,
+      "18:51": 0.00016,
+      "18:52": 0.00016,
+      "18:53": 0.00015,
+      "18:54": 0.00013,
+      "18:55": 1e-05,
+      "18:56": 1e-05,
+      "18:57": 0.00012,
+      "18:58": 3e-05,
+      "18:59": 3e-05,
+      "19:00": 0.00034,
+      "09:50": 0.00032,
+      "09:51": 0.0003,
+      "09:52": 0.0003,
+      "09:53": 0.00027,
+      "09:54": 0.00029,
+      "09:55": 0.0003,
+      "09:56": 0.00031,
+      "09:57": 0.0003,
+      "09:58": 0.00031,
+      "09:59": 0.00182,
+      "10:00": 0.00761,
+      "10:01": 0.00466,
+      "10:02": 0.00422,
+      "10:03": 0.00405,
+      "10:04": 0.00382,
+      "10:05": 0.00395,
+      "10:06": 0.00375,
+      "10:07": 0.00361,
+      "10:08": 0.00349,
+      "10:09": 0.00328,
+      "10:10": 0.00348,
+      "10:11": 0.00322,
+      "10:12": 0.00312,
+      "10:13": 0.003,
+      "10:14": 0.00291,
+      "10:15": 0.00299
+    }
+  },
+  "auction_window": {
+    "09:55": {
+      "single_print_share": 0.3279,
+      "day_share_mean": 0.00193,
+      "day_share_median": 0.00027,
+      "n_day_name": 8920
+    },
+    "09:56": {
+      "single_print_share": 0.3347,
+      "day_share_mean": 0.00195,
+      "day_share_median": 0.00026,
+      "n_day_name": 9017
+    },
+    "09:57": {
+      "single_print_share": 0.3217,
+      "day_share_mean": 0.00181,
+      "day_share_median": 0.00025,
+      "n_day_name": 8897
+    },
+    "09:58": {
+      "single_print_share": 0.3367,
+      "day_share_mean": 0.00197,
+      "day_share_median": 0.00026,
+      "n_day_name": 8985
+    },
+    "09:59": {
+      "single_print_share": 0.8555,
+      "day_share_mean": 0.00422,
+      "day_share_median": 0.00102,
+      "n_day_name": 41704
+    },
+    "10:00": {
+      "single_print_share": 0.1724,
+      "day_share_mean": 0.01132,
+      "day_share_median": 0.00364,
+      "n_day_name": 46859
+    },
+    "10:01": {
+      "single_print_share": 0.2091,
+      "day_share_mean": 0.00756,
+      "day_share_median": 0.00233,
+      "n_day_name": 42938
+    },
+    "10:02": {
+      "single_print_share": 0.2149,
+      "day_share_mean": 0.00707,
+      "day_share_median": 0.00217,
+      "n_day_name": 43307
+    },
+    "18:38": {
+      "single_print_share": 0.3344,
+      "day_share_mean": 0.00408,
+      "day_share_median": 0.00085,
+      "n_day_name": 37440
+    },
+    "18:39": {
+      "single_print_share": 0.3025,
+      "day_share_mean": 0.00506,
+      "day_share_median": 0.00117,
+      "n_day_name": 40006
+    },
+    "18:40": {
+      "single_print_share": 0.385,
+      "day_share_mean": 0.00311,
+      "day_share_median": 0.00037,
+      "n_day_name": 6894
+    },
+    "18:41": {
+      "single_print_share": 0.3886,
+      "day_share_mean": 0.00303,
+      "day_share_median": 0.00038,
+      "n_day_name": 6793
+    },
+    "18:42": {
+      "single_print_share": 0.3996,
+      "day_share_mean": 0.00345,
+      "day_share_median": 0.00035,
+      "n_day_name": 6787
+    },
+    "18:43": {
+      "single_print_share": 0.4293,
+      "day_share_mean": 0.00266,
+      "day_share_median": 0.00024,
+      "n_day_name": 6284
+    },
+    "18:44": {
+      "single_print_share": 0.4283,
+      "day_share_mean": 0.00266,
+      "day_share_median": 0.00027,
+      "n_day_name": 6194
+    },
+    "18:45": {
+      "single_print_share": 0.9169,
+      "day_share_mean": 0.01111,
+      "day_share_median": 0.0021,
+      "n_day_name": 44066
+    },
+    "18:46": {
+      "single_print_share": 0.8421,
+      "day_share_mean": 0.00165,
+      "day_share_median": 0.00018,
+      "n_day_name": 21694
+    },
+    "18:47": {
+      "single_print_share": 0.8267,
+      "day_share_mean": 0.00158,
+      "day_share_median": 0.00014,
+      "n_day_name": 20254
+    },
+    "18:48": {
+      "single_print_share": 0.8447,
+      "day_share_mean": 0.00224,
+      "day_share_median": 0.00016,
+      "n_day_name": 22201
+    },
+    "18:49": {
+      "single_print_share": 0.8233,
+      "day_share_mean": 0.00147,
+      "day_share_median": 0.00012,
+      "n_day_name": 19413
+    },
+    "18:50": {
+      "single_print_share": 0.4385,
+      "day_share_mean": 0.00247,
+      "day_share_median": 0.00023,
+      "n_day_name": 6091
+    },
+    "18:51": {
+      "single_print_share": 0.4388,
+      "day_share_mean": 0.00234,
+      "day_share_median": 0.00021,
+      "n_day_name": 6017
+    }
+  },
+  "commonness": {
+    "n_events": 767,
+    "n_days": 382,
+    "n_multi_event_days": 188,
+    "anova_r2_between_day": 0.7097,
+    "var_of_day_means_over_var": 0.7097,
+    "note": "ANOVA R2 = SS_between/SS_total (корректная доля); второй столбец - прежняя грубая метрика"
+  },
+  "options": {
+    "assets": {
+      "AFLT": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 945262
+      },
+      "BR": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 5718278
+      },
+      "CNY": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 3560448
+      },
+      "EU": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 3029432
+      },
+      "GAZR": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 7100312
+      },
+      "GOLD": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 5071912
+      },
+      "LKOH": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 3763768
+      },
+      "NASD": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 328760
+      },
+      "RTS": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 3719874
+      },
+      "SBRF": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 6088316
+      },
+      "Si": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 7208422
+      },
+      "SILV": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 934636
+      },
+      "SPYF": {
+        "files": 1970,
+        "files_read": 1970,
+        "rows": 1253276
+      }
+    },
+    "rows_total": 48722696
+  }
+}

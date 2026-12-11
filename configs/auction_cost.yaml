@@ -1,0 +1,52 @@
+# F1 forced-flow: auction cost-model for mechanism M1 (dividend ex-date short).
+#
+# PLAN-20261211i §6-F1 + §1 (ADR-0032); TRIALS T-20261211-21 pre-registered.
+#
+# Execution of M1 through auction prints (entry 09:59 MSK / exit 18:45 MSK),
+# per-event E1-identical costs (2*0.05% + 2*Roll-PIT half-spread over sigma20),
+# capacity = participation ≤ 5% of the auction volume (both legs at full size:
+# min(value_599, value_1125) ≥ notional/0.05 = 4.56·E).
+#
+# Gate: cost_bit (median & p90 cost_R ≤ 0.08σ on Q5∧capacity∧cost-valid) AND
+# rate_bit (pass_capacity ≥ 6/мес).  Kill: kill_1 (mean cost_R > 0.10σ),
+# kill_2 (pass_capacity < 3/мес).  Everything else is report-only.
+#
+# Pipeline order (verbatim TRIALS T-20261211-21, spec-audit M4):
+#   events (train/val mask) -> dedup (secid,d_ex) with dyield SUMMED
+#   -> q = qcut(5, duplicates="drop") on the deduplicated masked set
+#   -> attach prices/costs/capacity -> gate on Q5∧capacity∧cost-valid.
+#   Kill rules take precedence over a nominal PASS (fail-closed, spec-audit M5).
+#   Same-subset continuous-counterfactual attribution (auction vs continuous)
+#   is deferred to F2/F4 (spec-audit M6).
+#
+# Paths are project-root relative (RULES §5); no absolute paths.
+auction_cost:
+  events_config: configs/events.yaml
+  panel: data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet
+  shares_candles_root: data/raw/moex_shares/RUN-20261207-224128-ca68936/candles
+
+  # auction print minutes (MSK): 09:59 opening / 18:45 closing
+  entry_m: 599
+  exit_m: 1125
+
+  # E1-identical per-event cost scheme (NOT a single 0.2133σ constant)
+  commission_pct_side: 0.0005          # 0.05 % per side, round trip ×2
+  roll_window_days: 20                 # PIT Roll half-spread window (E1)
+  roll_min_valid: 5
+
+  # capacity (§1): notional = 0.228·E, participation ≤ 5% -> threshold 4.56·E
+  equity_e: 250000.0
+  notional_factor: 0.228
+  participation_max: 0.05
+
+  # gate / kill (fixed before any run)
+  n_quintiles: 5
+  cost_gate_sigma: 0.08
+  rate_gate_per_month: 6.0
+  kill_1_sigma: 0.10
+  kill_2_per_month: 3.0
+
+  # report-only
+  budget_sigma: 0.069
+  ladder_bp: [3, 5, 7, 10]
+  ladder_sigma_pct: [1.5, 2.0, 3.0]

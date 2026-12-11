@@ -1,0 +1,230 @@
+{
+  "run_id": "RUN-20261211-204049-7a29b6d",
+  "git_sha": "7a29b6d",
+  "generated_utc": "2026-12-11T20:40:49.499847+00:00",
+  "ledger_version": "ff-F1-v1",
+  "gpu": "CPU",
+  "configs": {
+    "events_config": "configs/events.yaml",
+    "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+    "shares_candles_root": "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles",
+    "entry_m": 599,
+    "exit_m": 1125,
+    "commission_pct_side": 0.0005,
+    "roll_window_days": 20,
+    "roll_min_valid": 5,
+    "equity_e": 250000.0,
+    "notional_factor": 0.228,
+    "participation_max": 0.05,
+    "n_quintiles": 5,
+    "cost_gate_sigma": 0.08,
+    "rate_gate_per_month": 6.0,
+    "kill_1_sigma": 0.1,
+    "kill_2_per_month": 3.0,
+    "budget_sigma": 0.069,
+    "ladder_bp": [
+      3,
+      5,
+      7,
+      10
+    ],
+    "ladder_sigma_pct": [
+      1.5,
+      2.0,
+      3.0
+    ]
+  },
+  "mechanism": "M1 dividend ex-date short (auction prints 09:59/18:45 MSK)",
+  "capacity_rule": {
+    "notional": 57000.0,
+    "notional_factor": 0.228,
+    "participation_max": 0.05,
+    "threshold_value": 1140000.0
+  },
+  "frames": {
+    "ev": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f1/RUN-20261211-204049-7a29b6d/ev.parquet",
+      "sha256": "b852557732fa7ffa7ae86e57339ee1b12caa1c588dd31d7b9988d8538e53fcf5",
+      "rows": 767
+    },
+    "q5_capacity": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f1/RUN-20261211-204049-7a29b6d/q5_capacity.parquet",
+      "sha256": "b4125e5d4faa7d2e3f6f3194ecbdb192d82934b5dcdfc588863f2e7d9bd31795",
+      "rows": 26
+    }
+  },
+  "footprint": {
+    "n_raw_events": 1157,
+    "n_trainval_masked": 784,
+    "n_dedup": 767,
+    "n_dedup_q5": 154,
+    "tv_seg_counts": {
+      "train": 574,
+      "val": 210
+    }
+  },
+  "audit_bits": {
+    "n_test_events_read_but_never_used": 293,
+    "n_test_events_after_yield_filter": 285,
+    "n_test_events_in_aggregates": 0,
+    "tv_seg_counts": {
+      "train": 574,
+      "val": 210
+    },
+    "note": "test rows are read from the lake/panel but NEVER enter any statistic/report aggregate: the segment mask is applied before any aggregation."
+  },
+  "cost": {
+    "scheme": "per-event E1-identical: cost_frac = 2*0.05% + 2*Roll-PIT h_frac; cost_R = cost_frac/sigma20",
+    "commission_pct_side": 0.0005,
+    "roll_window_days": 20,
+    "roll_min_valid": 5,
+    "n_h_na": 4
+  },
+  "gate": {
+    "sample": "Q5 AND pass_capacity AND cost_R.notna()",
+    "cost_bit": false,
+    "rate_bit": false,
+    "pass": false,
+    "rate_per_month": 3.3714,
+    "n_pass_capacity": 118,
+    "n_months_participation": 35,
+    "n_months_footprint": 64,
+    "n_months_calendar": 76,
+    "rate_per_calendar_month": 1.5526,
+    "calendar_note": "n_months_calendar = calendar months spanning the footprint (inclusive); rate_per_calendar_month is report-only (PLAN §1 comparability), never a gate input.",
+    "cost_stats": {
+      "n": 26,
+      "median": 0.10064,
+      "p90": 0.16732,
+      "mean": 0.11182
+    }
+  },
+  "kill": {
+    "kill_1": true,
+    "kill_2": false,
+    "mean_cost_R_q5cap": 0.11181831568355981,
+    "rate_per_month": 3.3714,
+    "thresholds": {
+      "kill_1_sigma": 0.1,
+      "kill_2_per_month": 3.0
+    }
+  },
+  "verdict": "KILL",
+  "economy_q5cap": {
+    "n": 26,
+    "n_months": 12,
+    "gross_R": 0.2584,
+    "gross_hit": 0.5,
+    "net_R": 0.14658,
+    "net_hit": 0.5,
+    "n_cost_le_budget": 5,
+    "rate_cost_le_budget": 0.4167
+  },
+  "ladder": {
+    "bp_x_sigma_pct": {
+      "3": {
+        "1.5": {
+          "threshold_sigma": 0.02,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "2.0": {
+          "threshold_sigma": 0.015,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "3.0": {
+          "threshold_sigma": 0.01,
+          "n": 0,
+          "rate_per_month": 0.0
+        }
+      },
+      "5": {
+        "1.5": {
+          "threshold_sigma": 0.03333,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "2.0": {
+          "threshold_sigma": 0.025,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "3.0": {
+          "threshold_sigma": 0.01667,
+          "n": 0,
+          "rate_per_month": 0.0
+        }
+      },
+      "7": {
+        "1.5": {
+          "threshold_sigma": 0.04667,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "2.0": {
+          "threshold_sigma": 0.035,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "3.0": {
+          "threshold_sigma": 0.02333,
+          "n": 0,
+          "rate_per_month": 0.0
+        }
+      },
+      "10": {
+        "1.5": {
+          "threshold_sigma": 0.06667,
+          "n": 5,
+          "rate_per_month": 0.4167
+        },
+        "2.0": {
+          "threshold_sigma": 0.05,
+          "n": 0,
+          "rate_per_month": 0.0
+        },
+        "3.0": {
+          "threshold_sigma": 0.03333,
+          "n": 0,
+          "rate_per_month": 0.0
+        }
+      }
+    },
+    "fixed_thresholds": {
+      "budget_0.069": {
+        "threshold_sigma": 0.069,
+        "n": 5,
+        "rate_per_month": 0.4167
+      },
+      "gate_0.08": {
+        "threshold_sigma": 0.08,
+        "n": 7,
+        "rate_per_month": 0.5833
+      }
+    }
+  },
+  "sigma20_q5_tiers": {
+    "n": 154,
+    "p25": 1.256,
+    "median": 1.734,
+    "p75": 2.37
+  },
+  "loss_breakdown": {
+    "n_total_footprint": 767,
+    "n_no_print": 231,
+    "n_auc_ok": 536,
+    "n_low_capacity": 418,
+    "n_cost_na": 4,
+    "note": "counts are not disjoint"
+  },
+  "capacity": {
+    "n_events": 118,
+    "n_names": 43,
+    "p50": 0.0139,
+    "p90": 0.0417,
+    "notional": 57000.0,
+    "threshold_value": 1140000.0
+  },
+  "payload_sha256": "0d80c664b1774257212cd805de6bca1f6300083fa74b54484cc44e3bed7f0709"
+}

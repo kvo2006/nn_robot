@@ -32,8 +32,11 @@
   принт **18:45**, per-event `cost_R ≤ 0.08σ` на Q5, участие ≤5 % объёма, ёмкость ≥4.56·E, порог из
   Q5 = **0.069σ**; затем F2 implied → F3 GPU → F4 аллокатор/DD (corr-повтор M1↔M2 = −0.1163 ≤0.3 ✓)
   → F5 один `test`. M3 не финансируется; M5 (halt) — кандидат следующей волны широты; M4 — только
-  после ингеста состава IMOEX. **VER-20261211-002 (reduced-scope 2/2, A1 байт-репро + A2 ревью) —
-  зарегистрирован, ожидает.**
+  после ингеста состава IMOEX. **VER-20261211-002 ЗАКРЫТ 2/2 PASS (reduced-scope)** — A1 байт-репро
+  с нуля `RUN-20261211-165442-d665eef` == канон `160619` (payload `690dbc06…`, 4/4 фрейма, 31 число,
+  audit 19 625/0, pytest 14) + A2 слепое ревью 0 BLOCKER/0 MEDIUM (non-material примечания приняты);
+  doc-fix: M2 `naive_t` 3.5384→**3.5667** (опечатка доков, значения нового канона; исторические
+  `145056`/`150014` не тронуты). Тег `ff-F6-verified` + push (commit `b71fb14`).**
   ветка `wip/lp-net`; EXP-20261211-001, TRIALS T-20261211-20 выполнено (FAIL → `M1-closed-M2M3`);
   `src/nn_robot/data/event_controls.py` + `scripts/ff_f0.py` + `configs/forced_flow.yaml` +
   `tests/test_event_controls.py` (**22 теста; полный pytest 1818 passed exit 0**). Канон

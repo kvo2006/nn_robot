@@ -1719,10 +1719,14 @@ val нигде не участвует в выборе конфига и не о
 геометрии. Локальные капы `≤1 per (d_ex, secid)`, `≤3 per d_ex` (RULES 8), глобальный rate-кап
 `round(rate_per_month/21 · n_days)` (rate_per_month = 10). `b*` — `argmax EV` в grid
 `a,b ≤ 5 step 0.25, b ≥ c0/0.069` (verbatim F0 grid). **Реализованный исход сделки (A2):** симуляция
-выбранной геометрии `(a*,b*)` на внутридневном пути события (E2DS2 `path_day`), таймаут на close; нет
-пути → консервативный OHLC-фоллбэк (high/low против барьеров; оба касания → потеря); coverage-гейт
-**`≥ 0.6`** выбранных с путём, иначе гейт **BLOCKED** (`n_no_path` в отчёте). hit = realized TP /
-close-win при таймауте; EV realized = mean net_R.
+выбранной геометрии `(a*,b*)` на **d_ex OHLC frozen-панели** (`open/high/low/close`; entry = `open(d_ex)`,
+барьеры от entry: TP = favourable `a·σ_ev` / SL = `−b·σ_ev`, таймаут → close; консервативное правило
+both-touch → потеря) — **АМЕНДА: `path_day` в E2DS2 = день `d_lb` (пре-эксп), пути d_ex в датасете нет
+(`event_ev_dataset.py:10-11` «1m-path of the pre-ex day d_lb»; подтверждено пробой), поэтому OHLC-фоллбэк
+становится ПЕРВИЧНОЙ реализацией; `path_day` остаётся ТОЛЬКО входом энкодера A9**; coverage-гейт
+**`≥ 0.6`** = наличие d_ex OHLC в панели (проверено: 767/767, coverage 1.0), иначе гейт **BLOCKED**
+(`n_no_path` в отчёте). hit = realized TP / close-win при таймауте; EV realized = mean net_R
+(σ-единицы, `c0` вычитается).
 
 **Гейт F3 (§5.3, все 7 бит, НА VAL-held-out):** `EV ≥ 0.72R ∧ hit ≥ 0.70 ∧ n ≥ 100 ∧ CI LB(EV) > 0.30 ∧
 ECE ≤ 0.05 ∧ Δ к A0 ≥ +0.15R ∧ placebo q99`. **A0 (baseline, A7) = слепой Q5-ранг на ТОЙ ЖЕ val-выборке,

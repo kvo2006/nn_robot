@@ -1,0 +1,67 @@
+# F2 implied-prior leg (PLAN-20261211i §4.3 / wave F2, T-20261211-22).
+#
+# M1 (dividend ex-date) latent оценивается дважды независимо и ТОРГУЕТСЯ только
+# при согласии (consensus FILTER, не ранжирующая фича):
+#   * фундамент: dividend_net / dyield из леджера (PIT, известно задолго до d_ex);
+#   * implied  : CPS-паритет из опционного лейка — D̂ = S - F·exp(-rT) фронт-экспирации
+#     со страддлом ex-date (LASTDELDATE > d_ex), измерено as-of d_lb (<= d_lb, PIT).
+#
+# Гейт волны (verbatim TRIALS T-20261211-22, fail-closed):
+#   * coverage         — доля событий M1 с рабочим implied (ожидание 15–25 %);
+#   * PASS <=> ΔEV ≥ +0.10R  ∧  R²(impl_D̂ → gap) ≥ 0.20  (на опционном подмножестве);
+#   * KILL <== ΔEV < +0.05R  -> нога off, F3 идёт без ноги (kill-wins).
+# ΔEV = EV(consensus-ногa) − EV(слепой, те же события) в R-единицах (net_R, E1-издержки).
+#
+# PIT: опционы потребляются строго as-of (последний TRADEDATE <= d_lb, бэкофф <= 12
+# торговых дней); r = 0.10 (options_iv.R_DEFAULT, документированное приближение).
+# BL-плотность на ТОЙ ЖЕ страддл-экспирации — secondary deliverable (F3 prior на
+# sigma-hat / lambda-hat), report-only.
+#
+# Байт-детерминизм: no network, no RNG (единственный RNG — seed-дневной bootstrap в
+# gate_metrics); фреймы байт-идентичны modulo run_id/git_sha/generated_utc.
+# Сигнатура прогона — только через scripts/run.ps1.
+ff_f2:
+  ledger_version: ff-f2-v1
+
+  # E1-инвариант стоимости M1 (тот же footprint/издержки, что в книге).
+  events_config: configs/events.yaml
+  panel: data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet
+  shares_candles_root: data/raw/moex_shares/RUN-20261207-224128-ca68936/candles
+  n_quintiles: 5
+  commission_pct_side: 0.0005          # 0.05% за сторону (тариф «Трейдер» по акциям)
+  roll_window_days: 20
+  roll_min_valid: 5
+
+  # Опционный вход (frozen, тот же, что в O_*/q_rn).
+  options_lake: data/raw/options_history/RUN-20261204-142502-dbebb05
+  option_identity: data/processed/options_identity/RUN-20261204-IDENT-ALL/option_identity.parquet
+
+  # CPS-паритет.
+  r: 0.10                              # options_iv.R_DEFAULT (документированное приближение)
+  min_both_strikes: 3                  # минимум страйков с ОБЕИМИ сторонами
+  # Scale-consistency guard: лейк миксует на ОДНОЙ экспирации per-share и легаси
+  # pre-split ×100-масштаб серии (SBER/GAZP 2024 post-split; спот ~300 против
+  # страйков ~30 000). CPS-паритет определён только в одном ценовом масштабе —
+  # в паритет участвуют страйки [lo·S, hi·S]; события только с легаси-котировками
+  # честно abstain (AFLT 2019).
+  spot_moneyness_lo: 0.25
+  spot_moneyness_hi: 4.0
+  # Dividend-yield ceiling (measurement-integrity guard on top of the band):
+  # per-strike parity обязан давать |D̂/S| <= max_abs_yield (D̂/S — доходность
+  # дивиденда; дивиденд не может превышать цену акции). Страйки, у которых
+  # паритет даёт |D̂| > S (например LKOH легаси pre-multiplier ×10-масштаб внутри
+  # полосы), — scale-артефакт и дропаются ДО медианы; события без валидных
+  # страйков честно abstain (LKOH 2019–2021).
+  max_abs_yield: 1.0
+
+  # Consensus-правило (OOF: q-квантиль разности на train-подмножестве).
+  q_diff_quantile: 0.75
+
+  # Гейт волны.
+  gate_delta_ev: 0.10                  # ΔEV ≥ +0.10R
+  gate_r2_dhat_gap: 0.20               # R²(impl_D̂ → gap) ≥ 0.20
+  kill_delta_ev: 0.05                  # ΔEV < +0.05R -> нога off
+
+  # Детерминированный день-блок bootstrap для CI(ΔEV).
+  bootstrap_seed: 20261211
+  bootstrap_B: 2000

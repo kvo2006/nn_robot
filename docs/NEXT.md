@@ -35,9 +35,18 @@ CI [0.0044,0.0155] LB>0, corr(M1) −0.1163)** — кандидат в порт�
 (3.37/мес < 6, n_pass_capacity 118); аукционный вход/выход M1 (09:59/18:45, per-event E1-identical cost)
 на торгуемом размере НЕ дешевле непрерывного (фильтр ёмкости оставляет из Q5 26 событий; σ-ярус ≥3 %
 → n=1); **аукционный путь M1 закрыт, бюджет → M2/M3; M1 в книге — непрерывной формой E1
-(Q5 net R 0.558/hit 0.679, уже измерено)**; audit test 293/0; test не сжигался) → **F2 implied-prior
-из опционов (ΔEV ≥ +0.10R на опционном подмножестве)** →
-F3 структурная модель на GPU
+(Q5 net R 0.558/hit 0.679, уже измерено)**; audit test 293/0; test не сжигался) → **F2 implied-prior —
+ЗАКРЫТ KILL (`ff-F2-done` + `ff-F2-verified`, EXP-20261211-004, VER-20261211-004 2/2 PASS):
+канон `reports/ff-f2-RUN-20261212-010940-9b727b2.{json,md}` payload `8b1aa42dedc2e918…` (RERUN `012235`
+байт-идентичен; фреймы `5fe5b02d…`/`6e567cd6…`); `src/nn_robot/data/options_implied.py` +
+`src/nn_robot/backtest/implied_prior.py` + `scripts/ff_f2.py` + `configs/ff_f2.yaml` +
+`tests/test_options_implied.py` (22; pytest **1875 passed exit 0**). Фикс измерения (pre-canon guard):
+yield-cap `|D̂/S| ≤ 1.0` убрал dual price-scale garbage (D̂ −46k..−62k) → per-event D̂ sane
+(SBRF 2024 +33.84 ✓); **ΔEV −0.23289 [CI −1.661,+1.362] < kill 0.05 → KILL** (consensus-фильтр ухудшает
+книгу −0.506 vs −0.273); R²-бит 0.413 формально ≥0.20, но неинформативен (n=8=7 уник.×2 имени,
+r2_dhat_fund 0.028, LOO [0.331,0.925], общий spot-масштаб) → защита от ложного PASS в EXP §5;
+**implied-нога выключена**; audit test 293/0; test не сжигался) →
+**F3 структурная модель на GPU**
 (20 конфигов, гейт §5.3 плана) → F4 аллокатор/DD (`net ≥2.0 %/мес`, `DD p5 ≥ −3 %`, corr(M1,M2)≤0.3) → F5 один `test`.
 **Канон F0:** `reports/ff-f0-RUN-20261211-112752-0adeadc.{json,md}` (payload `8e654708…`, git `0adeadc`);
 фреймы gitignored; pytest **1832 passed exit 0**; test не читался (293/0).

@@ -2,7 +2,37 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
-- **Дата:** 2026-12-11 (обновление-22, **F1 аукционная cost-модель ЗАКРЫТА честным KILL**, теги
+- **Дата:** 2026-12-12 (обновление-23, **F2 implied-prior из опционов ЗАКРЫТ честным KILL**, теги
+  `ff-F2-done` + `ff-F2-verified`, ветка `wip/lp-net`; EXP-20261211-004, TRIALS T-20261211-22 выполнено
+  (KILL), VER-20261211-004 **ЗАКРЫТ 2/2 PASS (reduced-scope)**;
+  `src/nn_robot/data/options_implied.py` + `src/nn_robot/backtest/implied_prior.py` +
+  `scripts/ff_f2.py` + `configs/ff_f2.yaml` + `tests/test_options_implied.py`
+  (**22 теста; полный pytest 1875 passed exit 0**). Канон `reports/ff-f2-RUN-20261212-010940-9b727b2.{json,md}`
+  (payload `8b1aa42dedc2e918…`, HEAD `9b727b2`; RERUN `012235-9b727b2` — payload и оба фрейма
+  `ev.parquet 5fe5b02d…` (784) / `options_subset.parquet 6e567cd6…` (8) байт-идентичны; фреймы gitignored
+  `data/processed/ff_f2/RUN-20261212-010940-9b727b2/` + manifest).
+  **Фикс измерения (pre-canon guard, не изменение данных):** в опционном лейке на одном expiry смешаны
+  per-share и legacy ×100/×10 серии (LKOH/SBER сплиты) → «грязные» D̂ −46k..−62k; Guard-1 band
+  `k∈[0.25·S,4·S]` (strike-scale) + **Guard-2 per-strike `|D̂/S| ≤ max_abs_yield=1.0`** (yield-cap),
+  применяются и к отбору экспирации, и к медиане, и к surface («селекция == измерение»); регрессии:
+  band+cap→+33 (SBRF 2024 ✓), wide+cap=1000→мусор, LKOH-×10 → cap+band +400 / без cap < −1000.
+  **Числа: footprint n_masked 784 (574/210) → опционные активы 21 → n_options_subset 8 (coverage 1.02 %,
+  2 имени, 2022–2024; 5 LKOH pre-split abstain) — ΔEV −0.23289 (ev_base −0.272682 → ev_leg −0.505571,
+  n_traded 7/n_abstain 1, q75 ≤ 0.098444) < kill 0.05 → KILL (fail-closed, CI95(Δ) [−1.661,+1.362] ∋ 0);
+  R²-бит r2_dhat_gap 0.413107 формально ≥0.20, но НЕинформативен (n=8=7 уникальных×2 имени, LOO
+  [0.331,0.925], общий spot-масштаб: r2_yield_gap 0.913 / r2_dhat_gap_abs 0.953, **r2_dhat_fund 0.028**
+  — implied не несёт фундаментального дивиденда); by_name LKOH n 6 mean net_R +0.129 / SBER n 2 −1.478;
+  audit test **293 прочитан / 0 в агрегатах**. **Вердикт KILL → дерево §8: «implied-нога выключена»** —
+  consensus-фильтр ухудшает книгу (−0.506 vs −0.273 на тех же событиях); кумулятивно с O_*/q_rn/P1-b —
+  4-е независимое измерение «опционные дневные ISS → ноль информации для M1»; первичный экономический
+  гейт фейлит, R²-бит — артефакт шкалы (не PASS). **M1 в книге — непрерывная форма E1 (Q5 net R 0.558);
+  M2-нога (PASS, F6) — кандидат портфеля. Следующее — F3 структурная модель (GPU, T-20261211-23) →
+  F4 аллокатор/DD → F5 один `test`**; M3 не финансируется; M5 (halt) — следующий кандидат широты.
+  Audit: детерминизм ×2 (canon==RERUN) + A1-репро; test не сжигался; frozen (events/panel/лейки/опционы/
+  E1 attach_costs) не тронуты; цель/риск/сплит не менялись; живая торговля запрещена (G7/G8). Промежуточные
+  «грязные» отчёты `232139…003156` superseded → `.tmp/stale-ff-f2/` (журнал 2026-12-12). non-material:
+  карточка EXP-20261211-003 (F1) отсутствует на диске (упомянута в доках) — зафиксировано, не блокер.
+
   `ff-F1-done` + `ff-F1-verified`, ветка `wip/lp-net`; EXP-20261211-003, TRIALS T-20261211-21 выполнено
   (KILL), VER-20261211-003 **ЗАКРЫТ 2/2 PASS (reduced-scope)**;
   `src/nn_robot/backtest/auction_cost.py` + `scripts/auction_cost.py` + `configs/auction_cost.yaml` +

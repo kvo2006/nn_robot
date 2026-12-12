@@ -1,0 +1,121 @@
+{
+  "run_id": "RUN-20261212-010940-9b727b2",
+  "git_sha": "9b727b2",
+  "generated_utc": "2026-12-12T01:09:40.846927+00:00",
+  "ledger_version": "ff-F2-v1",
+  "gpu": "CPU",
+  "configs": {
+    "events_config": "configs/events.yaml",
+    "panel": "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet",
+    "shares_candles_root": "data/raw/moex_shares/RUN-20261207-224128-ca68936/candles",
+    "n_quintiles": 5,
+    "commission_pct_side": 0.0005,
+    "roll_window_days": 20,
+    "roll_min_valid": 5,
+    "options_lake": "data/raw/options_history/RUN-20261204-142502-dbebb05",
+    "option_identity": "data/processed/options_identity/RUN-20261204-IDENT-ALL/option_identity.parquet",
+    "r": 0.1,
+    "min_both_strikes": 3,
+    "spot_moneyness_lo": 0.25,
+    "spot_moneyness_hi": 4.0,
+    "max_abs_yield": 1.0,
+    "q_diff_quantile": 0.75,
+    "gate_delta_ev": 0.1,
+    "gate_r2_dhat_gap": 0.2,
+    "kill_delta_ev": 0.05,
+    "bootstrap_seed": 20261211,
+    "bootstrap_B": 2000
+  },
+  "mechanism": "M1 dividend ex-date short (continuous E1 form) + F2 implied-prior consensus leg",
+  "frames": {
+    "ev": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f2/RUN-20261212-010940-9b727b2/ev.parquet",
+      "sha256": "5fe5b02d32fd9d6540cf6e664764bb9b686b7e390dbdd0887ad28510bbb83fd3",
+      "rows": 784
+    },
+    "options_subset": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f2/RUN-20261212-010940-9b727b2/options_subset.parquet",
+      "sha256": "6e567cd621eefceb20694c30f89e3b5564239492c220a4868953c9325136127f",
+      "rows": 8
+    }
+  },
+  "footprint": {
+    "n_trainval_masked": 784,
+    "n_options_asset_events": 21,
+    "n_options_subset": 8,
+    "coverage_pct": 1.02,
+    "tv_seg_counts": {
+      "train": 574,
+      "val": 210
+    }
+  },
+  "audit_bits": {
+    "n_test_events_read_but_never_used": 293,
+    "n_test_events_in_aggregates": 0
+  },
+  "gate": {
+    "verdict": "KILL",
+    "pass_bit": false,
+    "kill_bit": true,
+    "gate": {
+      "gate_delta_ev": 0.1,
+      "gate_r2_dhat_gap": 0.2,
+      "kill_delta_ev": 0.05
+    }
+  },
+  "gate_metrics": {
+    "n_subset": 8,
+    "n_impl_ok": 8,
+    "q_diff_threshold": 0.098444,
+    "ev_base": -0.272682,
+    "n_traded": 7,
+    "n_abstain": 1,
+    "ev_leg": -0.505571,
+    "delta_ev": -0.23289,
+    "delta_ev_ci95": [
+      -1.661396,
+      1.362064
+    ],
+    "n_r2": 8,
+    "r2_dhat_gap": 0.413107,
+    "r2_gap_slope": -0.000101,
+    "n_r2_yield": 8,
+    "r2_yield_gap": 0.913352,
+    "r2_yield_gap_slope": -0.931358,
+    "n_r2_gap_abs": 8,
+    "r2_dhat_gap_abs": 0.952677,
+    "r2_dhat_gap_abs_slope": -0.908206,
+    "n_r2_fund": 8,
+    "r2_dhat_fund": 0.028212,
+    "by_name": {
+      "LKOH": {
+        "n": 6,
+        "n_impl_ok": 6,
+        "mean_net_R": 0.129162,
+        "mean_gap_pct": -2.9987
+      },
+      "SBER": {
+        "n": 2,
+        "n_impl_ok": 2,
+        "mean_net_R": -1.478213,
+        "mean_gap_pct": -3.8202
+      }
+    },
+    "bootstrap": {
+      "seed": 20261211,
+      "B": 2000
+    }
+  },
+  "consensus": {
+    "rule": "trade when sign(impl_yield)==sign(fund_yield) ∧ |impl_yield - fund_yield| ≤ q_diff_threshold (q75 percent, estimated on train subset OOF)",
+    "q_diff_threshold": 0.098444,
+    "n_traded": 7,
+    "n_abstain": 1
+  },
+  "bl_deliverable": {
+    "note": "Breeden-Litzenberger mixture on the SAME straddling expiry (F3 prior on sigma-hat/lambda-hat), report-only",
+    "n_surf_ok": 8
+  },
+  "verdict": "KILL",
+  "payload_sha256": "8b1aa42dedc2e91861fa072b7bb9c8fdb16fcf8a220e8451308e3fa721399d6d"
+}

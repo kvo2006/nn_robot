@@ -108,7 +108,7 @@ def process_name(name: str, pfull: pd.DataFrame, cook: dict, ev: pd.DataFrame,
         day = days[i]
         e959 = cook["e959"].get(pd.Timestamp(day))
         if e959 is None or not np.isfinite(float(e959)) or float(e959) <= 0:
-            audits[f"n_skipped_no_0959_{tag}"] += 1
+            audits[f"n_skipped_no_0959_{tag}"] = audits.get(f"n_skipped_no_0959_{tag}", 0) + 1
             return
         w_hi, w_lo, last = _barriers(cook, list(days), i, s1e.H)
         panel_last = pf["close"].iloc[i + s1e.H - 1] if i + s1e.H - 1 < n else np.nan
@@ -116,13 +116,13 @@ def process_name(name: str, pfull: pd.DataFrame, cook: dict, ev: pd.DataFrame,
             last = float(panel_last)
         R, off = s1e.managed_r(float(e959), w_hi, w_lo, float(last))
         if not np.isfinite(R):
-            audits["n_dropped_no_data"] += 1
+            audits["n_dropped_no_data"] = audits.get("n_dropped_no_data", 0) + 1
             return
         exit_day = pd.Timestamp(days[i + off])
         res[tag].append({
             "secid": name, "entry_day": pd.Timestamp(day), "exit_day": exit_day,
             "value": float(pf["value"].iloc[i]), "R": float(R),
-            "month": pd.Timestamp(day).to_period("M").astype(str),
+            "month": pd.Timestamp(day).strftime("%Y-%m"),
         })
 
     # --- F0: all enabled name-days (signal day i-1) ---
@@ -152,7 +152,7 @@ def process_name(name: str, pfull: pd.DataFrame, cook: dict, ev: pd.DataFrame,
                     cand = i
                     break
             if cand is None:
-                audits["n_purged_boundary_F1"] += 1
+                audits["n_purged_boundary_F1"] = audits.get("n_purged_boundary_F1", 0) + 1
                 continue
             managed_entry(cand, "F1")
 
@@ -162,21 +162,21 @@ def process_name(name: str, pfull: pd.DataFrame, cook: dict, ev: pd.DataFrame,
         for _, r in evn.iterrows():
             dex = pd.Timestamp(r["d_ex"])
             if dex > pd.Timestamp(VAL_END):
-                audits["n_purged_boundary_F2"] += 1
+                audits["n_purged_boundary_F2"] = audits.get("n_purged_boundary_F2", 0) + 1
                 continue
             e959 = cook["e959"].get(dex)
             exit_px = cook["last"].get(dex, np.nan)
             if e959 is None or not np.isfinite(float(e959)) or not np.isfinite(float(exit_px)):
-                audits["n_skipped_no_0959_F2"] += 1
+                audits["n_skipped_no_0959_F2"] = audits.get("n_skipped_no_0959_F2", 0) + 1
                 continue
             R = s1e.shortday_r(float(e959), float(exit_px))
             if not np.isfinite(R):
-                audits["n_dropped_no_data"] += 1
+                audits["n_dropped_no_data"] = audits.get("n_dropped_no_data", 0) + 1
                 continue
             val = float(pf.loc[pf["day"] == dex, "value"].iloc[0]) if (pf["day"] == dex).any() else np.nan
             res["F2"].append({
                 "secid": name, "entry_day": dex, "exit_day": dex,
-                "value": val, "R": float(R), "month": dex.to_period("M").astype(str),
+                "value": val, "R": float(R), "month": dex.strftime("%Y-%m"),
             })
     return res
 
@@ -228,6 +228,20 @@ def main() -> None:
         r = process_name(name, pf, cook, ev, div, {}, audit)
         for k in acc:
             acc[k].extend(r[k])
+    # book semantics: <=1 position per (secid, entry_day) in every leg. Co-clearing
+    # (secid,d_ex) dup rows in events_e2 and same-day dividend mappings produced exact
+    # duplicate trades in F1 (13) and F2 (6): drop them deterministically (row-order-first).
+    for k in acc:
+        seen: set[tuple] = set()
+        keep: list[dict] = []
+        for r in acc[k]:
+            key = (r["secid"], r["entry_day"])
+            if key in seen:
+                audit[f"n_dup_dropped_{k}"] = audit.get(f"n_dup_dropped_{k}", 0) + 1
+                continue
+            seen.add(key)
+            keep.append(r)
+        acc[k] = keep
     trades = to_trades(acc)
     audit["n_0959_bars"] = n_0959_bars
     audit["n_pool"] = int(len(pool))
@@ -253,7 +267,7 @@ def main() -> None:
         # deterministic per-filter placebo seed offset
         pp = s1e.placebo_p(tf, b=NPLACEBO, seed=SEED + sum(ord(c) for c in tag))
         placebo_pvals[tag] = pp
-        filters[f"F{tag}"] = {
+        filters[tag] = {
             **s1e.book_stats(bf, months),
             "n": int(len(tf)),
             "hit_rate_net": round(float((tf["R"] - COST_R > 0).mean()) if len(tf) else 0.0, 4),
@@ -272,7 +286,7 @@ def main() -> None:
     # FDR over candidate filters
     fdrq = s1e.fdr_bh({k: v for k, v in placebo_pvals.items()})
     for tag in ["F1", "F2", "F3"]:
-        filters[f"F{tag}"]["q_bh"] = fdrq[tag]
+        filters[tag]["q_bh"] = fdrq[tag]
 
     # ---- F4 (only if F1-F3 all pass the delta gate) ----
     f1_ok = filters["F1"]["gate"]["delta_pass"]
@@ -317,7 +331,7 @@ def main() -> None:
         "wave": "S1e",
         "pre_reg": "T-20261214-36",
         "git_sha": git_sha(),
-        "generated_utc": pd.Timestamp.utcnow().isoformat(),
+        "generated_utc": pd.Timestamp.now("UTC").isoformat(),
         "params": {
             "sl": s1e.SL, "tp1": s1e.TP1, "tp2": s1e.TP2, "H": s1e.H,
             "risk": s1e.RISK, "top": s1e.TOP, "cost_R": round(COST_R, 4),
@@ -332,7 +346,9 @@ def main() -> None:
         "final_book_F2_F1": final,
         "capital_go": cap_go,
     }
-    payload = json.dumps(out, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    # payload hashed EXCLUDING the volatile generated_utc so canon == rerun byte-identically
+    _hashme = {k: v for k, v in out.items() if k != "generated_utc"}
+    payload = json.dumps(_hashme, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
     sh = hashlib.sha256(payload).hexdigest()
     out["payload_sha256"] = sh
     OUT_J.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
@@ -365,7 +381,7 @@ def run_f4(trades: dict[str, pd.DataFrame], months: list[str]) -> dict:
     s = model.predict(Xva)
     va = tr.iloc[split:].copy()
     va["score"] = s
-    va["month"] = pd.to_datetime(va["entry_day"]).dt.to_period("M").astype(str)
+    va["month"] = pd.to_datetime(va["entry_day"]).dt.strftime("%Y-%m")
     months_sub = sorted(set(va["month"]))
     rows = []
     for m, gg in va.groupby("month"):
@@ -396,6 +412,8 @@ def render_md(out: dict) -> str:
     L.append(hdr)
     L.append("|---|---|---|---|---|---|---|---|---|---|---|")
     for tag, f in out["filters"].items():
+        if "n" not in f:
+            continue  # non-book entries (e.g. F4_gbdt status) rendered below
         if "delta" in f:
             d = f["delta"]
             L.append(f"| {tag} | {f['n']} | {f['hit_rate_net']} | {f['mean_R_net']} | {f['book_pct_month']} | "
@@ -404,6 +422,9 @@ def render_md(out: dict) -> str:
         else:
             L.append(f"| {tag} | {f['n']} | {f['hit_rate_net']} | {f['mean_R_net']} | {f['book_pct_month']} | "
                      f"{f['book_p5_pct']} | {f['book_worst_pct']} | — | — | — |")
+    f4 = out["filters"].get("F4_gbdt")
+    if f4 is not None:
+        L.append(f"\n- **F4 (GBDT):** run={f4.get('run')} — {f4.get('reason', f4.get('note', ''))}")
     fb = out["final_book_F2_F1"]
     d = fb["delta"]
     L.append(f"\n**Финальная событийная книга F2+F1:** n {fb['n']}, hit {fb['hit_rate_net']}, "

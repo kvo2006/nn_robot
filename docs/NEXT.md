@@ -33,6 +33,26 @@ median ≥20/кв; net R ≥0.30; placebo p≤0.01; FDR) ∥ **S2 cost ladder** 
 **S6 один `test`**. Git: каждая волна — `pytest` exit 0 + commit + tag `sf-S<n>-done` + push origin
 wip/lp-net --tags + STATE/NEXT/journal/TRIALS (пре-рег ДО прогона).
 
+**S0c/S0d/S0e/S0f (2026-12-13/14) — статусы в STATE (обновл. 28–31):** недельное движение частотно,
+но направление ценовыми фичами не ловится (лифт 0.68–1.25 ≪ 2.40–2.82); управление S0f поднимает
+hit 42.4→45.0 % и срезает хвост p5 −3.24 %, но blind-вход ≈ 0; часовой цикл S0e — диспетчер (cost_R
+акций 0.331 ≫ 0.069), не альфа.
+
+**S1e (2026-12-14, KILL; тег `sf-S1e-done`):** фильтры входа поверх недельной позиции —
+`reports/sf-s1e-20261214.{json,md}` (payload `18754ba3…`, RERUN байт-идентичен, детерминизм ×2,
+seed 20261214; движок `src/nn_robot/signal/s1e.py` committed `3492fe9`, вход 09:59, H=10 managed
+half@+1R/BE/rest@+3R, cost_R 0.075, топ-10/мес книга, 0-fill 76 мес). Все фильтры **Δ < 0**:
+F1 (M1b long) n308 Δ **−0.7418** [LB −1.127, p>0 0.0005] hit 0.38; F2 (M1a short) n280 Δ **−0.3388**
+[LB −0.732] hit 0.44; F3 (price) n910 Δ **−0.4063** [LB −0.828] hit 0.49 (placebo 0.065); F4 GBDT не
+запускался (`run:false`, F1–F3 не прошли); placebo p>0.01, FDR q 0.195–0.395. F0 blind n 68 811,
+книга **+0.2993 %/мес** (value-тильт топ-10, не альфа), p5 −2.455. **Material-фикс:** co-clearing дубли
+`(secid,d_ex)` (LKOH/CHMF/MAGN/EUTR) → точные дубль-сделки F1=13/F2=6 дропнуты детерминированно
+(`n_dup_dropped_F1/F2`); аудит test 125 931 строки маски / **0 в агрегатах**. **Kill → книга =
+события F2+F1** (n 588, hit 0.4065, **−0.4197 %/мес**, p5 −2.1397, Δ −0.719 [LB −1.104]);
+диспетчер/управление сохраняются. Капитал/ГО: 8 %×3 = 24 % < 35 % → `go_ok:true`,
+est_concurrency_top10 4.76. **Следующее:** S1-family screen (S1, каналы K1–K4) → S2 cost-ladder →
+S3 SF-DS1 → S4 SF-Net (безусловно) → S5 ensemble/allocator → S6 один `test`.
+
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
 

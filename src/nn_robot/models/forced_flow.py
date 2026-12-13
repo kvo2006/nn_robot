@@ -138,22 +138,43 @@ def _passage_up_vec(mu: torch.Tensor, a: torch.Tensor, b: torch.Tensor
     caller rescales by ``sigma`` before the bary barrier distances, matching
     ``first_passage_p``'s unit-sigma convention).  fp64, defensive clamps for
     the unlikely degenerate den==0 branch (falls back to b/(a+b)).
+
+    Numerics (A2 xSpec audit, event-model NaN root cause #3/H): both branches
+    are evaluated for ALL rows and ``torch.where`` routes the backward gradient
+    into each branch with weight exactly 0.0 on the rows it does NOT select.
+    On those unselected rows the branch's exponentials blow up (e.g.
+    ``exp(2 mu a)`` on a ``mu>0`` row with ``mu/sigma ~ 40`` -> ``e^400 = inf``,
+    and ``e_u * expm1(...)`` underflows through an inf product); DivBackward
+    then evaluates ``0 * inf = NaN`` and poisons the whole row of ``mu``'s
+    gradient in a single epoch-1 Adam step (hinge path through ``p_up_inf``).
+    We therefore evaluate each branch on a ``mu`` that is SAFE on the rows the
+    OTHER branch selects (constants +1.0 / -1.0 inside the branch's own
+    domain, which carry no gradient).  Unselected rows then produce finite
+    values and contribute ``0 * finite = 0`` to every node, while the real
+    ``mu`` receives gradient from each branch only on that branch's own rows
+    -- byte-identical to the branch-wise math on the selected set.
     """
     a = torch.clamp(a, min=1e-12)
     b = torch.clamp(b, min=1e-12)
     pos = mu > 0.0
-    # mu > 0 : both exponents < 0 -> expm1 in (-1, 0), no overflow
-    x_b = -2.0 * mu * b
-    x_ab = -2.0 * mu * (a + b)
+    # mu > 0 branch: expm1 args are negative -> bounded in (-1, 0)
+    mu_pos = torch.where(pos, mu, torch.full_like(mu, 1.0))
+    x_b = -2.0 * mu_pos * b
+    x_ab = -2.0 * mu_pos * (a + b)
     num = -torch.expm1(x_b)
     den_pos = -torch.expm1(x_ab)
     p_pos = num / torch.where(den_pos == 0.0, torch.ones_like(den_pos), den_pos)
-    # mu <= 0 : 2*mu*(...) < 0 -> both exponentials in (0, 1), no overflow
-    e_ab = torch.exp(2.0 * mu * (a + b))
-    e_a = torch.exp(2.0 * mu * a)
-    den_neg = e_ab - 1.0
-    p_neg = (e_ab - e_a) / torch.where(den_neg == 0.0,
-                                       torch.ones_like(den_neg), den_neg)
+    # mu <= 0 branch: factor e^{2 m u a}; u=2 m u a, v=2 m u b (both <= 0)
+    #   p = (e^{u+v} - e^{u}) / (e^{u+v} - 1) = e^u * expm1(v) / expm1(u+v)
+    # expm1 forms are cancellation-free near mu == 0.
+    mu_neg = torch.where(pos, torch.full_like(mu, -1.0), mu)
+    e_u = torch.exp(2.0 * mu_neg * a)
+    x_b2 = 2.0 * mu_neg * b
+    x_ab2 = 2.0 * mu_neg * (a + b)
+    num_neg = e_u * torch.expm1(x_b2)
+    den_neg = torch.expm1(x_ab2)
+    p_neg = num_neg / torch.where(den_neg == 0.0,
+                                  torch.ones_like(den_neg), den_neg)
     p = torch.where(pos, p_pos, p_neg)
     p = torch.where(mu == 0.0, b / (a + b), p)
     return torch.clamp(p, 0.0, 1.0)
@@ -221,18 +242,30 @@ def passage_finite(
     differentiable in ``mu/sigma`` (A2 autograd); fp64 throughout.
     """
     kappa = mu / (sigma ** 2)                                   # (N,)
+    # Numeric-stability bound (A2 xSpec audit, event-model NaN root-cause):
+    # |kappa| beyond KAPPA_MAX is the degenerate near-deterministic-drift
+    # regime (sigma_hat pinned on its numeric floor) where ``e^{kappa*(a+b)}``
+    # overflows and the eigen-correction terms (eK0/eKtop/den/j_n) carry
+    # amp-1/sigma^2 derivatives -> fp32-inf gradients in a single Adam step.
+    # We clamp kappa ONLY inside the eigen/exponential corrections; the dominant
+    # stable ratio ``p_up_inf = _abs_up_inf(mu, sigma, a, b)`` keeps the true
+    # mu/sigma and is numerically safe at any value, so the well-conditioned
+    # regime is unchanged.  With |kapp| <= 6 and max L = a+b <= 10, every
+    # exponential is <= e^60 (bounded in fp64) and gradients stay in fp32 range.
+    KAPPA_MAX = 6.0
+    kapp = kappa.clamp(-KAPPA_MAX, KAPPA_MAX)                   # (N,)
     y0 = b                                                      # (N,)
     L = (a + b)                                                 # (N,)
     n = _linspace_terms(n_terms, mu.device)                     # (T,)
     beta = n * math.pi / L.unsqueeze(-1)                        # (N, T)
     D = 0.5 * sigma ** 2                                        # (N,)
-    # e^{-kappa y0 - D kappa^2 T}  ==  e^{-kappa y0 - mu^2 T/(2 sigma^2)}
-    eK0 = torch.exp(-kappa * y0 - D * kappa ** 2 * t_days)      # (N,)
-    eKtop = torch.exp(kappa * (L - y0) - D * kappa ** 2 * t_days)  # (N,) e^{k a} / damp
+    # e^{-k y0 - D k^2 T}  ==  e^{-k y0 - mu^2 T/(2 sigma^2)}  (k = clamped kappa)
+    eK0 = torch.exp(-kapp * y0 - D * kapp ** 2 * t_days)        # (N,)
+    eKtop = torch.exp(kapp * (L - y0) - D * kapp ** 2 * t_days)  # (N,) e^{k a} / damp
     base = torch.sin(beta * y0.unsqueeze(-1))                   # (N, T)
     sgn = (-1.0) ** n                                           # (T,)
     exp_damp = torch.exp(-D.unsqueeze(-1) * beta ** 2 * t_days)  # (N, T)
-    den = kappa.unsqueeze(-1) ** 2 + beta ** 2                  # (N, T)
+    den = kapp.unsqueeze(-1) ** 2 + beta ** 2                   # (N, T)
 
     # corr_sl : weight w = beta/(kappa^2+beta^2)   (P_bottom(timeout) tail)
     corr_sl = (2.0 / L) * eK0 * (exp_damp * base * beta / den).sum(dim=1)
@@ -248,14 +281,40 @@ def passage_finite(
     # --- E_unnorm_y = Int_0^L y p(T, y) dy ;  E[x|to] = E_unnorm_y/P_to - b ----
     # J_n = beta * [(-1)^n e^{kappa L} (2 kappa - L (kappa^2+beta^2)) - 2 kappa]
     #       / (kappa^2 + beta^2)^2          (integral of y e^{kappa y} sin(beta y))
-    kL_safe = torch.clamp(kappa * L, min=-700.0, max=700.0)
+    # Uses the SAME clamped kapp as eK0/eKtop/den: with |kapp|<=6 and L<=10 the
+    # exp(+-kapp*L) is <= e^60 and (2*kapp - L*den), den^2 stay within fp64, so
+    # j_n (and its 1/sigma^2-amplified derivative) can no longer overflow into
+    # the fp32-inf Adam step that was the month-end NaN root cause.  In the
+    # degenerate regime this eigen moment only rescues a p_to->0 tail that is
+    # zeroed below (p_to <= 1e-9), so the economics are driven by the exact,
+    # unclamped p_up_inf ratio.
+    kL_safe = torch.clamp(kapp * L, min=-700.0, max=700.0)      # |kapp*L| <= 60
     ekL = torch.exp(kL_safe)                                    # (N,)
     j_n = beta * (sgn.unsqueeze(0) * ekL.unsqueeze(-1)
-                  * (2.0 * kappa.unsqueeze(-1) - L.unsqueeze(-1) * den)
-                  - 2.0 * kappa.unsqueeze(-1)) / (den ** 2)
+                  * (2.0 * kapp.unsqueeze(-1) - L.unsqueeze(-1) * den)
+                  - 2.0 * kapp.unsqueeze(-1)) / (den ** 2)
     e_unnorm_y = (2.0 / L) * eK0 * (exp_damp * base * j_n).sum(dim=1)
-    e_x_to = e_unnorm_y / torch.clamp(p_to, min=1e-12) - b
+    # Stable E[X|survive] division.  In the degenerate regime (tiny survival
+    # probability p_to <= 1e-9) the p_to*E[x_to] term is economically
+    # negligible, and the plain 0/0 eigen division (e_unnorm_y ~ 0, p_to ~ 0)
+    # poisons the backward: torch.where(isfinite(...)) only masks the forward
+    # OUTPUT, while the internal DivBackward already returns -g*e_unnorm/p_to^2
+    # = NaN for those rows (epoch-1 one-step NaN root cause, A2 xSpec audit).
+    # We therefore replace the denominator with 1.0 BEFORE the division for
+    # degenerate rows; the where-backward then backprops the division ONLY for
+    # the well-conditioned rows (p_to > 1e-9), where e_unnorm_y and p_to are
+    # both bounded and the quotient is well-conditioned.  Byte-identical for
+    # every p_to > 1e-9 row (the only rows that carry economic weight).
+    den_safe = torch.where(p_to > 1e-9, p_to, torch.ones_like(p_to))
+    e_x_to = e_unnorm_y / den_safe - b
+    # keep E[x|to] only where there is actual survival probability (A2);
+    # degenerate rows contribute 0 to the p_to*E[x_to] product either way.
     e_x_to = torch.where(p_to > 1e-9, e_x_to, torch.zeros_like(p_to))
+    # residual guard: any still-non-finite value (extreme-but-positive p_to
+    # with an overflowed eigen moment) falls back to pure drift, finite and
+    # with a bounded gradient.
+    dream = torch.clamp(mu * t_days, -b, a)
+    e_x_to = torch.where(torch.isfinite(e_x_to), e_x_to, dream)
     # keep the conditional expectation inside the physical range [-b, +a]
     e_x_to = torch.clamp(e_x_to, -b, a)
     return p_tp, p_sl, p_to, e_x_to
@@ -646,6 +705,17 @@ class EventHeads(nn.Module):
     ``mu_kappa`` mixes the local head output with the pooled secid prior.
     """
 
+    # Numeric-stability bounds for log-sigma (R units).  sigma_hat is the
+    # diffusion of the signed-R process and is anchored toward sigma_real
+    # (~1.0) by the A6 term.  An unbounded logsig lets a handful of rows reach
+    # sigma ~ 1e-4 at init, making the Gaussian-NLL surrogate ~ (y-mu)^2/s^2
+    # explode (epoch-1 full-window loss 5.8e5 -> NaN gradients -> NaN weights
+    # from step 2).  Keep sigma_hat in a plausible range:
+    #   sigma_hat in [softplus(-3.0), softplus(2.0)] * sigma_scale
+    #         ~= [0.049, 2.98] x sigma_scale.
+    LOG_SIG_MIN = -3.0
+    LOG_SIG_MAX = 2.0
+
     def __init__(self, n_in: int, hidden: int = 32):
         super().__init__()
         self.h = nn.Sequential(nn.Linear(n_in, hidden), nn.GELU())
@@ -661,6 +731,8 @@ class EventHeads(nn.Module):
         h = self.h(z)
         mu_local = self.h_mu(h).squeeze(-1)
         logsig = self.h_logsig(h).squeeze(-1)
+        logsig = logsig.clamp(min=type(self).LOG_SIG_MIN,
+                              max=type(self).LOG_SIG_MAX)
         lam = torch.nn.functional.softplus(self.h_lam(h).squeeze(-1))
         mu_hat = kappa * mu_local + (1.0 - kappa) * mu_pool
         sigma_hat = torch.nn.functional.softplus(logsig) * sigma_scale
@@ -1043,6 +1115,10 @@ def _train_trunk(feat: pd.DataFrame, fr: pd.DataFrame, cfg: F3Config,
                             [tr_mask].astype(np.float32)).to(device)
     tr = feat[tr_mask].reset_index(drop=True)
     vol20 = tr["vol20"].to_numpy(dtype=np.float64)
+    # short-history secids with vol20=NaN must not poison the sig target
+    # (log(clip(NaN,...))=NaN -> MSE loss NaN -> NaN gradients for all trunk
+    # weights). Masked like h_aux below.
+    sig_ok = np.isfinite(vol20)
     tg_sig = np.log(np.clip(vol20, 1e-6, None)).astype(np.float32)
     liq_med = float(np.nanmedian(tr["liquid20"].to_numpy(dtype=np.float64)))
     tg_liq = (tr["liquid20"].to_numpy(dtype=np.float64) >= liq_med
@@ -1067,6 +1143,7 @@ def _train_trunk(feat: pd.DataFrame, fr: pd.DataFrame, cfg: F3Config,
     for c in np.unique(day_code):
         mu_tg[day_code == c] = retcc_near[day_code == c].mean()
     tg_sig_t = torch.from_numpy(tg_sig).to(device)
+    sig_ok_t = torch.from_numpy(sig_ok).to(device, dtype=torch.bool)
     tg_liq_t = torch.from_numpy(tg_liq).to(device)
     tg_mu_t = torch.from_numpy(mu_tg[tr_mask].astype(np.float32)).to(device)
     tg_aux_t = torch.from_numpy(nx_target[tr_mask]).to(device)
@@ -1094,9 +1171,11 @@ def _train_trunk(feat: pd.DataFrame, fr: pd.DataFrame, cfg: F3Config,
             got_mu = trunk.mu(e)
             got_aux = trunk.aux(e)
             a = torch.zeros_like(got_mu[0:1])  # unused
-            loss = (nn.functional.mse_loss(m, tg_sig_t[j])
-                    + bce(l, tg_liq_t[j].unsqueeze(-1))
+            loss = (bce(l, tg_liq_t[j].unsqueeze(-1))
                     + nn.functional.mse_loss(got_mu, tg_mu_t[j]))
+            sj = sig_ok_t[j]
+            if sj.any():
+                loss = loss + nn.functional.mse_loss(m[sj], tg_sig_t[j][sj])
             am = mask_aux_t[j]
             if am.any():
                 tgt = tg_aux_t[j][am]

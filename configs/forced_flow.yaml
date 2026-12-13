@@ -53,3 +53,81 @@ f0:
   # бутстрап (детерминизм)
   bootstrap_b: 2000
   rng_seed: 20261211
+
+# ------------------------------------------------------------------------------
+# F3 структурная модель forced-flow (TRIALS T-20261211-23 + аменды A1..A10).
+# PLAN-20261211i §6-F3/§8; гейт 7 бит на val; test НЕ читается (audit-бит);
+# frozen-входы (events_e2/ff0/panel) read-only; цель/риск/сплит не меняются.
+# ------------------------------------------------------------------------------
+f3:
+  # frozen inputs (read-only)
+  events_e2: "data/processed/events_e2/RUN-20261210-E2DS2/events_e2.parquet"
+  ff0_root: "data/processed/ff_f0/RUN-20261211-112752-0adeadc"
+  panel: "data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet"
+  test_n_events: 293
+
+  # run / determinism
+  device: "cuda"
+  require_cuda: true
+  seeds: [7, 11, 15, 19, 23]
+  encoders: [true, false]
+  n_folds: 6            # CPCV внутри train (A3)
+  purge_days: 6         # H(1) + lookback
+  embargo: 5
+  smoke: 0
+
+  # training
+  epochs_trunk: 4
+  epochs_events: 30
+  lr: 0.001
+  weight_decay: 0.0001
+  dropout: 0.1
+  trunk_width: 64
+  emb_dim: 16
+  adapter_rank: 2
+
+  # EB pooling (A6)
+  eb_tau: 10.0
+
+  # loss (A6/A5)
+  lam_sigma: 0.5
+  lam_jump: 0.1
+  w_hinge: 0.1
+  ev_target: 0.72
+  bootstrap_b: 2000
+  rng_seed: 20261211
+
+  # passage / EV (A2)
+  t_days: 1.0
+  minutes_per_day: 390.0
+  n_terms: 400
+  a_grid_max: 5.0
+  b_grid_max: 5.0
+  grid_step: 0.25
+  cost_threshold_sigma: 0.069
+
+  # selection (A4)
+  alpha_conformal: 0.10
+  cap_per_seg: 1
+  cap_per_day: 3
+  rate_per_month: 10.0
+
+  # realized sim (A2)
+  coverage_gate: 0.6
+  fallback: "ohlc"
+
+  # gate (A7/A10)
+  hit_target: 0.70
+  n_min: 100
+  ci_lb: 0.30
+  ece_max: 0.05
+  delta_a0: 0.15
+  delta_kill: 0.05
+  placebo_perms: 1000
+
+  # encoder (A9)
+  encoder_day_len: 128
+  encoder_eve_len: 64
+  encoder_d_model: 32
+  encoder_layers: 3
+  encoder_out: 16

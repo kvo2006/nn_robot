@@ -1,0 +1,42 @@
+{
+  "panel": {
+    "rows_all": 583260,
+    "rows_trainval": 457329,
+    "n_secid_all": 494,
+    "n_secid_trainval": 253,
+    "n_days_trainval": 2337,
+    "months_trainval": 112,
+    "day_min": "2016-01-04",
+    "day_max": "2025-04-23"
+  },
+  "dividend_families": {
+    "M1b_dividend_announcement": {
+      "n_events": 822,
+      "n_secid": 161,
+      "events_per_month": 11.42,
+      "n_months": 72
+    },
+    "M1a_last_buy": {
+      "n_events": 893,
+      "n_secid": 163,
+      "events_per_month": 13.33,
+      "n_months": 67
+    },
+    "M1c_record_date": {
+      "n_events": 827,
+      "n_secid": 161,
+      "events_per_month": 12.53,
+      "n_months": 66
+    }
+  },
+  "imoex": {
+    "rows": 2750,
+    "columns": [
+      "TRADEDATE",
+      "CLOSE"
+    ]
+  },
+  "options_history": {
+    "n_parquet": 25618
+  }
+}

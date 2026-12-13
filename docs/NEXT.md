@@ -3,7 +3,32 @@
 Назначение: **единственная точка продолжения** после сжатия контекста / новой сессии. Обновляется в конце
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
-## Действующий план (с 2026-12-11): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
+## Действующий план (с 2026-12-13): [PLAN-20261213j «SIGNAL-FORGE»](research/PLAN-20261213j-signal-forge.md)
+
+**Промпт исполнителю: [PROMPT-20261213j-short](research/PROMPT-20261213j-short.md).**
+**Решение: [ADR-0033](decisions/ADR-0033-signal-forge-ranking-object.md).**
+
+**Почему сменился объект (числа, `test` не читался):** гейт F3 `LB(EV̂)₉₀ ≥ 0.72` при `q = 1.4086`
+требует `EV̂ ≥ 2.1286`, max `EV̂ = 0.3998` ⇒ **гейт пуст для любой модели** (сигнал есть: слепой Q5
+на val n=32/**+0.7765R**/hit 0.625). Замер S0 (`reports/plan-signal-forge-20261213.json`, sha
+`65F0FCB6…279FA0`): **n_eff = 6.906 сделок/мес** при капе ≤10 ⇒ нужен EV **1.0548R**; **потолок M1
+оракулом = 2.017 %/мес (6.17 %/кв)** при измеренных издержках и **2.577 (7.93 %/кв)** при 2.1 бп
+⇒ одним M1 цель 9 %/кв не набирается даже при идеальном ранжировании. **Целевая конфигурация:
+3 семейства × ~7 сделок/мес при `cost_R ≤ 0.069σ`, ρ ≥ 0.20** (solver: 3 сем. при 0.069 требуют
+ρ ≈ 0.176). Широта в наличии (`reports/plan-family-supply-20261213.json`, sha `5F8DC395…50E5`):
+M1a 13.33/мес, **M1b announcement 822/11.42**, M1c 12.53, M2 94.7 тыс (EV 0.0078R → контекст),
+опционы 25 618 parquet; панель 457 329 train/val строк / 253 имени.
+
+**Волны:** **S0** (этот коммит: арифметика/потолок/спрос на навык + инвентарь семейств) → **S1** family
+screen (M1b/M6/M8/M1c; `n ≥ 40/кв`, `mean net R ≥ 0.30` при cost 0.069, `hit ≥ 0.55`, `|corr M1a| ≤ 0.3`,
+placebo p ≤ 0.01, FDR) → **S2** cost ladder (медиана `cost_R ≤ 0.069σ`, p90 ≤ 0.10σ) → **S3** SF-DS1 →
+**S4** SF-Net (OOF IC ≥ 0.20, Δ vs GBDT ≥ 0) → **S5** decision-focused + ансамбль + conformal risk control
+(book ≥ 2.914 %/мес, p5 ≥ −3 %) → **S6** allocator/DD (corr ≤ 0.3, месячный стоп −3 %) → **S7** один `test`.
+Порядок жёсткий: **широта и издержки раньше модели**. Git: каждая волна — `pytest` exit 0 + commit +
+tag `sf-S<n>-done` + push origin wip/lp-net --tags + STATE/NEXT/journal/TRIALS (пре-рег ДО прогона).
+
+## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
+
 
 **Промпт исполнителю: [PROMPT-20261211i-forced-flow](research/PROMPT-20261211i-forced-flow.md)**
 (короткая версия: [PROMPT-20261211i-short](research/PROMPT-20261211i-short.md)).

@@ -1,0 +1,626 @@
+{
+  "n_trainval": 767,
+  "n_months": 64,
+  "rate_per_month": 11.98,
+  "n_test_events_read_but_never_used": 293,
+  "ev_required_per_trade": 0.7285,
+  "risk_per_trade_pct": 0.4,
+  "max_trades_month": 10,
+  "target_pct_month": 2.914,
+  "monthly_pool": {
+    "n_months": 64,
+    "events_mean": 11.98,
+    "events_median": 9.0,
+    "events_min": 1,
+    "events_max": 46,
+    "months_ge_10": 31,
+    "months_ge_13": 23,
+    "n_eff_trades_per_month_cap10": 6.906,
+    "n_eff_trades_per_month_cap8": 5.906,
+    "ev_required_at_n_eff_cap10": 1.0548,
+    "ev_required_at_n_eff_cap8": 1.2334
+  },
+  "supply_perfect_foresight": {
+    "measured_continuous": {
+      "cost_R": 0.2133,
+      "events_per_month_net_ge_required": 3.3,
+      "share_of_pool": 0.2751,
+      "R_net_all": 0.1377,
+      "R_net_q5": 0.5759
+    },
+    "auction_f1": {
+      "cost_R": 0.1118,
+      "events_per_month_net_ge_required": 3.67,
+      "share_of_pool": 0.3064,
+      "R_net_all": 0.2392,
+      "R_net_q5": 0.6774
+    },
+    "plan_target": {
+      "cost_R": 0.069,
+      "events_per_month_net_ge_required": 3.78,
+      "share_of_pool": 0.3155,
+      "R_net_all": 0.282,
+      "R_net_q5": 0.7202
+    },
+    "futures_leg_2p1bp": {
+      "cost_R": 0.0106,
+      "events_per_month_net_ge_required": 4.0,
+      "share_of_pool": 0.3338,
+      "R_net_all": 0.3404,
+      "R_net_q5": 0.7786
+    }
+  },
+  "oracle_top10_by_realized_R": {
+    "measured_continuous": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 2.017,
+      "quarter_pct": 6.174,
+      "p5_pct_month": -1.794,
+      "worst_pct_month": -5.777,
+      "hit_per_trade": 0.7014,
+      "mean_net_R": 0.7301,
+      "n_months": 64
+    },
+    "auction_f1": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 2.297,
+      "quarter_pct": 7.052,
+      "p5_pct_month": -1.436,
+      "worst_pct_month": -5.696,
+      "hit_per_trade": 0.7285,
+      "mean_net_R": 0.8316,
+      "n_months": 64
+    },
+    "plan_target": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 2.416,
+      "quarter_pct": 7.423,
+      "p5_pct_month": -1.286,
+      "worst_pct_month": -5.662,
+      "hit_per_trade": 0.7489,
+      "mean_net_R": 0.8744,
+      "n_months": 64
+    },
+    "futures_leg_2p1bp": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 2.577,
+      "quarter_pct": 7.932,
+      "p5_pct_month": -1.08,
+      "worst_pct_month": -5.615,
+      "hit_per_trade": 0.7715,
+      "mean_net_R": 0.9328,
+      "n_months": 64
+    }
+  },
+  "blind_top10_by_dyield": {
+    "measured_continuous": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 0.682,
+      "quarter_pct": 2.061,
+      "p5_pct_month": -3.287,
+      "worst_pct_month": -5.777,
+      "hit_per_trade": 0.5362,
+      "mean_net_R": 0.247,
+      "n_months": 64
+    },
+    "auction_f1": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 0.963,
+      "quarter_pct": 2.917,
+      "p5_pct_month": -2.915,
+      "worst_pct_month": -5.696,
+      "hit_per_trade": 0.5701,
+      "mean_net_R": 0.3485,
+      "n_months": 64
+    },
+    "plan_target": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 1.081,
+      "quarter_pct": 3.279,
+      "p5_pct_month": -2.759,
+      "worst_pct_month": -5.662,
+      "hit_per_trade": 0.595,
+      "mean_net_R": 0.3913,
+      "n_months": 64
+    },
+    "futures_leg_2p1bp": {
+      "n_trades": 442,
+      "trades_per_month": 6.91,
+      "mean_pct_month": 1.242,
+      "quarter_pct": 3.774,
+      "p5_pct_month": -2.545,
+      "worst_pct_month": -5.615,
+      "hit_per_trade": 0.6222,
+      "mean_net_R": 0.4497,
+      "n_months": 64
+    }
+  },
+  "blind_dyield_within_month_spearman": 0.1312,
+  "_oracle_ceiling_pct_month": {
+    "measured_continuous": 2.017,
+    "auction_f1": 2.297,
+    "plan_target": 2.416,
+    "futures_leg_2p1bp": 2.577
+  },
+  "_blind_ceiling_pct_month": {
+    "measured_continuous": 0.682,
+    "auction_f1": 0.963,
+    "plan_target": 1.081,
+    "futures_leg_2p1bp": 1.242
+  },
+  "skill_transfer": {
+    "n_reps": 200,
+    "seed": 20261213,
+    "cap_trades_month": 10,
+    "note": "rho = within-month rank-IC ранкера; realized_ic — фактический Spearman выбранного скора",
+    "by_cost": {
+      "measured_continuous": {
+        "cost_R": 0.2133,
+        "curve": [
+          {
+            "rho": 0.0,
+            "realized_ic": 0.0137,
+            "mean_pct_month": 0.424,
+            "p5_pct_month": -3.075,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.05,
+            "realized_ic": 0.0207,
+            "mean_pct_month": 0.47,
+            "p5_pct_month": -3.009,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.1,
+            "realized_ic": 0.0465,
+            "mean_pct_month": 0.511,
+            "p5_pct_month": -2.941,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.15,
+            "realized_ic": 0.0786,
+            "mean_pct_month": 0.555,
+            "p5_pct_month": -2.807,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.2,
+            "realized_ic": 0.1071,
+            "mean_pct_month": 0.602,
+            "p5_pct_month": -2.802,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.25,
+            "realized_ic": 0.1463,
+            "mean_pct_month": 0.657,
+            "p5_pct_month": -2.727,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.3,
+            "realized_ic": 0.1748,
+            "mean_pct_month": 0.693,
+            "p5_pct_month": -2.72,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.35,
+            "realized_ic": 0.2049,
+            "mean_pct_month": 0.752,
+            "p5_pct_month": -2.621,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.4,
+            "realized_ic": 0.2431,
+            "mean_pct_month": 0.815,
+            "p5_pct_month": -2.568,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.5,
+            "realized_ic": 0.3112,
+            "mean_pct_month": 0.915,
+            "p5_pct_month": -2.417,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.6,
+            "realized_ic": 0.3976,
+            "mean_pct_month": 1.052,
+            "p5_pct_month": -2.282,
+            "share_reps_ge_target": 0.0
+          }
+        ],
+        "rho_star_for_target": "<grid_low",
+        "oracle_mean_pct_month": 2.017,
+        "blind_mean_pct_month": 0.682
+      },
+      "plan_target": {
+        "cost_R": 0.069,
+        "curve": [
+          {
+            "rho": 0.0,
+            "realized_ic": -0.0021,
+            "mean_pct_month": 0.812,
+            "p5_pct_month": -2.502,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.05,
+            "realized_ic": 0.0193,
+            "mean_pct_month": 0.859,
+            "p5_pct_month": -2.419,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.1,
+            "realized_ic": 0.0518,
+            "mean_pct_month": 0.897,
+            "p5_pct_month": -2.394,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.15,
+            "realized_ic": 0.0777,
+            "mean_pct_month": 0.942,
+            "p5_pct_month": -2.367,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.2,
+            "realized_ic": 0.1172,
+            "mean_pct_month": 0.999,
+            "p5_pct_month": -2.273,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.25,
+            "realized_ic": 0.1409,
+            "mean_pct_month": 1.043,
+            "p5_pct_month": -2.17,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.3,
+            "realized_ic": 0.1618,
+            "mean_pct_month": 1.101,
+            "p5_pct_month": -2.124,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.35,
+            "realized_ic": 0.2094,
+            "mean_pct_month": 1.16,
+            "p5_pct_month": -2.063,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.4,
+            "realized_ic": 0.2438,
+            "mean_pct_month": 1.215,
+            "p5_pct_month": -1.964,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.5,
+            "realized_ic": 0.3226,
+            "mean_pct_month": 1.324,
+            "p5_pct_month": -1.821,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.6,
+            "realized_ic": 0.3943,
+            "mean_pct_month": 1.459,
+            "p5_pct_month": -1.705,
+            "share_reps_ge_target": 0.0
+          }
+        ],
+        "rho_star_for_target": "<grid_low",
+        "oracle_mean_pct_month": 2.416,
+        "blind_mean_pct_month": 1.081
+      },
+      "futures_leg_2p1bp": {
+        "cost_R": 0.0106,
+        "curve": [
+          {
+            "rho": 0.0,
+            "realized_ic": -0.0016,
+            "mean_pct_month": 0.965,
+            "p5_pct_month": -2.279,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.05,
+            "realized_ic": 0.0363,
+            "mean_pct_month": 1.007,
+            "p5_pct_month": -2.301,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.1,
+            "realized_ic": 0.0506,
+            "mean_pct_month": 1.073,
+            "p5_pct_month": -2.133,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.15,
+            "realized_ic": 0.0863,
+            "mean_pct_month": 1.116,
+            "p5_pct_month": -2.022,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.2,
+            "realized_ic": 0.1125,
+            "mean_pct_month": 1.165,
+            "p5_pct_month": -2.002,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.25,
+            "realized_ic": 0.1501,
+            "mean_pct_month": 1.217,
+            "p5_pct_month": -1.937,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.3,
+            "realized_ic": 0.1656,
+            "mean_pct_month": 1.256,
+            "p5_pct_month": -1.904,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.35,
+            "realized_ic": 0.2079,
+            "mean_pct_month": 1.315,
+            "p5_pct_month": -1.785,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.4,
+            "realized_ic": 0.2304,
+            "mean_pct_month": 1.37,
+            "p5_pct_month": -1.73,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.5,
+            "realized_ic": 0.3137,
+            "mean_pct_month": 1.486,
+            "p5_pct_month": -1.587,
+            "share_reps_ge_target": 0.0
+          },
+          {
+            "rho": 0.6,
+            "realized_ic": 0.4088,
+            "mean_pct_month": 1.615,
+            "p5_pct_month": -1.491,
+            "share_reps_ge_target": 0.0
+          }
+        ],
+        "rho_star_for_target": "<grid_low",
+        "oracle_mean_pct_month": 2.577,
+        "blind_mean_pct_month": 1.242
+      }
+    }
+  },
+  "portfolio_solver": {
+    "measured_continuous": [
+      {
+        "n_families": 1,
+        "mean_pct_month_required_per_family": 2.914,
+        "rho_required_per_family": ">0.60"
+      },
+      {
+        "n_families": 2,
+        "mean_pct_month_required_per_family": 1.457,
+        "rho_required_per_family": ">0.60"
+      },
+      {
+        "n_families": 3,
+        "mean_pct_month_required_per_family": 0.971,
+        "rho_required_per_family": 0.541
+      },
+      {
+        "n_families": 4,
+        "mean_pct_month_required_per_family": 0.729,
+        "rho_required_per_family": 0.33
+      },
+      {
+        "n_families": 5,
+        "mean_pct_month_required_per_family": 0.583,
+        "rho_required_per_family": 0.18
+      }
+    ],
+    "plan_target": [
+      {
+        "n_families": 1,
+        "mean_pct_month_required_per_family": 2.914,
+        "rho_required_per_family": ">0.60"
+      },
+      {
+        "n_families": 2,
+        "mean_pct_month_required_per_family": 1.457,
+        "rho_required_per_family": 0.599
+      },
+      {
+        "n_families": 3,
+        "mean_pct_month_required_per_family": 0.971,
+        "rho_required_per_family": 0.176
+      },
+      {
+        "n_families": 4,
+        "mean_pct_month_required_per_family": 0.729,
+        "rho_required_per_family": 0.0
+      },
+      {
+        "n_families": 5,
+        "mean_pct_month_required_per_family": 0.583,
+        "rho_required_per_family": 0.0
+      }
+    ],
+    "futures_leg_2p1bp": [
+      {
+        "n_families": 1,
+        "mean_pct_month_required_per_family": 2.914,
+        "rho_required_per_family": ">0.60"
+      },
+      {
+        "n_families": 2,
+        "mean_pct_month_required_per_family": 1.457,
+        "rho_required_per_family": 0.475
+      },
+      {
+        "n_families": 3,
+        "mean_pct_month_required_per_family": 0.971,
+        "rho_required_per_family": 0.008
+      },
+      {
+        "n_families": 4,
+        "mean_pct_month_required_per_family": 0.729,
+        "rho_required_per_family": 0.0
+      },
+      {
+        "n_families": 5,
+        "mean_pct_month_required_per_family": 0.583,
+        "rho_required_per_family": 0.0
+      }
+    ]
+  },
+  "dd_simulation": {
+    "note": "предположение независимости/равнокоррелированности семейств; месяцы из эмпирики 64 мес",
+    "scenarios": {
+      "measured_continuous|rho0.4|fam1|corr0.0": {
+        "n_families": 1,
+        "inter_family_corr": 0.0,
+        "mean_pct_month": 0.775,
+        "mean_pct_month_after_stop3": 0.854,
+        "share_months_truncated_by_stop": 0.0535,
+        "p5_pct_month": -3.392,
+        "p1_pct_month": -5.777,
+        "worst_pct_month": -5.777,
+        "share_months_below_minus3": 0.0535,
+        "quarter_pct_mean": 2.343,
+        "quarter_pct_mean_after_stop3": 2.583
+      },
+      "measured_continuous|rho0.4|fam3|corr0.0": {
+        "n_families": 3,
+        "inter_family_corr": 0.0,
+        "mean_pct_month": 2.374,
+        "mean_pct_month_after_stop3": 2.514,
+        "share_months_truncated_by_stop": 0.077,
+        "p5_pct_month": -3.867,
+        "p1_pct_month": -6.51,
+        "worst_pct_month": -15.729,
+        "share_months_below_minus3": 0.077,
+        "quarter_pct_mean": 7.293,
+        "quarter_pct_mean_after_stop3": 7.735
+      },
+      "measured_continuous|rho0.4|fam3|corr0.3": {
+        "n_families": 3,
+        "inter_family_corr": 0.3,
+        "mean_pct_month": 2.41,
+        "mean_pct_month_after_stop3": 2.78,
+        "share_months_truncated_by_stop": 0.1278,
+        "p5_pct_month": -5.966,
+        "p1_pct_month": -10.376,
+        "worst_pct_month": -17.331,
+        "share_months_below_minus3": 0.1278,
+        "quarter_pct_mean": 7.407,
+        "quarter_pct_mean_after_stop3": 8.574
+      },
+      "plan_target|rho0.4|fam1|corr0.0": {
+        "n_families": 1,
+        "inter_family_corr": 0.0,
+        "mean_pct_month": 1.201,
+        "mean_pct_month_after_stop3": 1.264,
+        "share_months_truncated_by_stop": 0.0365,
+        "p5_pct_month": -2.873,
+        "p1_pct_month": -5.662,
+        "worst_pct_month": -5.662,
+        "share_months_below_minus3": 0.0365,
+        "quarter_pct_mean": 3.648,
+        "quarter_pct_mean_after_stop3": 3.841
+      },
+      "plan_target|rho0.4|fam3|corr0.0": {
+        "n_families": 3,
+        "inter_family_corr": 0.0,
+        "mean_pct_month": 3.724,
+        "mean_pct_month_after_stop3": 3.804,
+        "share_months_truncated_by_stop": 0.0467,
+        "p5_pct_month": -2.855,
+        "p1_pct_month": -5.595,
+        "worst_pct_month": -10.797,
+        "share_months_below_minus3": 0.0467,
+        "quarter_pct_mean": 11.592,
+        "quarter_pct_mean_after_stop3": 11.853
+      },
+      "plan_target|rho0.4|fam3|corr0.3": {
+        "n_families": 3,
+        "inter_family_corr": 0.3,
+        "mean_pct_month": 3.675,
+        "mean_pct_month_after_stop3": 3.891,
+        "share_months_truncated_by_stop": 0.0843,
+        "p5_pct_month": -4.432,
+        "p1_pct_month": -8.629,
+        "worst_pct_month": -15.152,
+        "share_months_below_minus3": 0.0843,
+        "quarter_pct_mean": 11.434,
+        "quarter_pct_mean_after_stop3": 12.134
+      },
+      "futures_leg_2p1bp|rho0.4|fam1|corr0.0": {
+        "n_families": 1,
+        "inter_family_corr": 0.0,
+        "mean_pct_month": 1.321,
+        "mean_pct_month_after_stop3": 1.378,
+        "share_months_truncated_by_stop": 0.0348,
+        "p5_pct_month": -2.663,
+        "p1_pct_month": -5.615,
+        "worst_pct_month": -5.615,
+        "share_months_below_minus3": 0.0348,
+        "quarter_pct_mean": 4.017,
+        "quarter_pct_mean_after_stop3": 4.192
+      },
+      "futures_leg_2p1bp|rho0.4|fam3|corr0.0": {
+        "n_families": 3,
+        "inter_family_corr": 0.0,
+        "mean_pct_month": 4.138,
+        "mean_pct_month_after_stop3": 4.197,
+        "share_months_truncated_by_stop": 0.0355,
+        "p5_pct_month": -2.374,
+        "p1_pct_month": -5.285,
+        "worst_pct_month": -11.303,
+        "share_months_below_minus3": 0.0355,
+        "quarter_pct_mean": 12.935,
+        "quarter_pct_mean_after_stop3": 13.126
+      },
+      "futures_leg_2p1bp|rho0.4|fam3|corr0.3": {
+        "n_families": 3,
+        "inter_family_corr": 0.3,
+        "mean_pct_month": 4.142,
+        "mean_pct_month_after_stop3": 4.295,
+        "share_months_truncated_by_stop": 0.0638,
+        "p5_pct_month": -3.654,
+        "p1_pct_month": -7.191,
+        "worst_pct_month": -14.243,
+        "share_months_below_minus3": 0.0638,
+        "quarter_pct_mean": 12.946,
+        "quarter_pct_mean_after_stop3": 13.448
+      }
+    }
+  }
+}

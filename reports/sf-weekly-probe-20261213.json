@@ -1,0 +1,188 @@
+{
+  "geometries": {
+    "tp0.03_sl0.015": {
+      "b": 2.0,
+      "cost_R": 0.25,
+      "hit_base_tp_first": 0.2585,
+      "p_sl_first": 0.6533,
+      "p_timeout": 0.0883,
+      "ev_R_base_net": -0.3586,
+      "hit_required_for_goal": 0.6595,
+      "lift_required": 2.552
+    },
+    "tp0.05_sl0.02": {
+      "b": 2.5,
+      "cost_R": 0.188,
+      "hit_base_tp_first": 0.1939,
+      "p_sl_first": 0.6027,
+      "p_timeout": 0.2034,
+      "ev_R_base_net": -0.223,
+      "hit_required_for_goal": 0.5474,
+      "lift_required": 2.823
+    },
+    "tp0.07_sl0.02": {
+      "b": 3.5,
+      "cost_R": 0.188,
+      "hit_base_tp_first": 0.1302,
+      "p_sl_first": 0.6178,
+      "p_timeout": 0.252,
+      "ev_R_base_net": -0.1936,
+      "hit_required_for_goal": 0.4258,
+      "lift_required": 3.271
+    },
+    "tp0.1_sl0.02": {
+      "b": 5.0,
+      "cost_R": 0.188,
+      "hit_base_tp_first": 0.0781,
+      "p_sl_first": 0.6274,
+      "p_timeout": 0.2945,
+      "ev_R_base_net": -0.1736,
+      "hit_required_for_goal": 0.3193,
+      "lift_required": 4.088
+    },
+    "tp0.05_sl0.03": {
+      "b": 1.667,
+      "cost_R": 0.125,
+      "hit_base_tp_first": 0.2367,
+      "p_sl_first": 0.4563,
+      "p_timeout": 0.307,
+      "ev_R_base_net": -0.1442,
+      "hit_required_for_goal": 0.6951,
+      "lift_required": 2.936
+    },
+    "tp0.1_sl0.03": {
+      "b": 3.333,
+      "cost_R": 0.125,
+      "hit_base_tp_first": 0.0962,
+      "p_sl_first": 0.4795,
+      "p_timeout": 0.4243,
+      "ev_R_base_net": -0.1075,
+      "hit_required_for_goal": 0.4277,
+      "lift_required": 4.446
+    }
+  },
+  "signals": {
+    "momentum_5": {
+      "n": 454570,
+      "hit_tp_first_all": 0.1939,
+      "hit_tp_first_top10pct": 0.1977,
+      "lift_top10pct": 1.02,
+      "ev_R_top10pct_net": -0.4002,
+      "book": {
+        "n_months": 112,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -2.54,
+        "p5_pct_month": -4.75,
+        "mean_net_R": null
+      }
+    },
+    "reversal_5": {
+      "n": 454570,
+      "hit_tp_first_all": 0.1939,
+      "hit_tp_first_top10pct": 0.2428,
+      "lift_top10pct": 1.252,
+      "ev_R_top10pct_net": -0.1632,
+      "book": {
+        "n_months": 112,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -0.855,
+        "p5_pct_month": -3.35,
+        "mean_net_R": null
+      }
+    },
+    "momentum_20": {
+      "n": 450831,
+      "hit_tp_first_all": 0.1935,
+      "hit_tp_first_top10pct": 0.2014,
+      "lift_top10pct": 1.041,
+      "ev_R_top10pct_net": -0.3754,
+      "book": {
+        "n_months": 111,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -2.374,
+        "p5_pct_month": -4.75,
+        "mean_net_R": null
+      }
+    },
+    "reversal_20": {
+      "n": 450831,
+      "hit_tp_first_all": 0.1935,
+      "hit_tp_first_top10pct": 0.2361,
+      "lift_top10pct": 1.22,
+      "ev_R_top10pct_net": -0.1476,
+      "book": {
+        "n_months": 111,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -0.633,
+        "p5_pct_month": -3.389,
+        "mean_net_R": null
+      }
+    },
+    "short_near_high": {
+      "n": 441137,
+      "hit_tp_first_all": 0.1931,
+      "hit_tp_first_top10pct": 0.1628,
+      "lift_top10pct": 0.843,
+      "ev_R_top10pct_net": -0.2114,
+      "book": {
+        "n_months": 110,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -1.124,
+        "p5_pct_month": -4.75,
+        "mean_net_R": null
+      }
+    },
+    "sigma_low": {
+      "n": 450582,
+      "hit_tp_first_all": 0.1935,
+      "hit_tp_first_top10pct": 0.132,
+      "lift_top10pct": 0.682,
+      "ev_R_top10pct_net": -0.1823,
+      "book": {
+        "n_months": 111,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -0.877,
+        "p5_pct_month": -4.125,
+        "mean_net_R": null
+      }
+    },
+    "vol_z_high": {
+      "n": 450831,
+      "hit_tp_first_all": 0.1935,
+      "hit_tp_first_top10pct": 0.1833,
+      "lift_top10pct": 0.947,
+      "ev_R_top10pct_net": -0.3093,
+      "book": {
+        "n_months": 111,
+        "trades_per_month": 10.0,
+        "mean_pct_month": -2.256,
+        "p5_pct_month": -4.75,
+        "mean_net_R": null
+      }
+    }
+  },
+  "supply": {
+    "thr_0.03": {
+      "share_up": 0.5041,
+      "share_down": 0.4956,
+      "share_either": 0.8221,
+      "per_month_either": 3345.8
+    },
+    "thr_0.05": {
+      "share_up": 0.3453,
+      "share_down": 0.3077,
+      "share_either": 0.5858,
+      "per_month_either": 2383.9
+    },
+    "thr_0.1": {
+      "share_up": 0.1556,
+      "share_down": 0.1072,
+      "share_either": 0.2509,
+      "per_month_either": 1021.3
+    }
+  },
+  "n_name_days": 455820,
+  "n_month_name_days": 4069.8,
+  "base_geometry": "tp0.05_sl0.02",
+  "hit_required_for_goal": 0.5474
+}

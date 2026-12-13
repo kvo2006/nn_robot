@@ -2,6 +2,36 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-13 (обновление-24, **F3 структурная forced-flow модель реализована, smoke ×2 byte-identical; канон + 3×2 verification — отдельная задача**,
+  ветка `wip/lp-net`, commit `d0dba18`; TRIALS T-20261211-23 + аменды A1..A10).
+  Стек: `src/nn_robot/models/forced_flow.py` (1802) + `src/nn_robot/models/m1_encoder.py` (130) +
+  `scripts/ff_f3.py` (294) + `configs/forced_flow.yaml` (блок `f3:`) + `tests/test_forced_flow.py`
+  (**11 passed, pytest exit 0, CUDA**). Контракт: A2 конечн.-горизонт first-passage
+  `EV_R(a,b)=[p_tp·a−p_sl·b+p_to·E[x_to]−c0]/b` (c0=cost_R, без σ-скейла), решётка a,b∈[0.5,5] step 0.25,
+  `b≥c0/0.069`; A3 CPCV-6 внутри train → выбор конфига по OOF-train (5 сидов × encoder on/off), фит на
+  train-only, гейт на val; A4 conformal LB(EV̂)0.90≥0.72 + капы ≤1/(d_ex,secid)/≤3/день/rate; A5 hinge на
+  train-only day-boot LB; A7 A0=blind Q5 на те же val+капы (beat +0.15R, kill <+0.05R→F6); A9 энкодер читает
+  ТОЛЬКО E2DS2 `events_e2.parquet`; A10 placebo d_ex-reshuffle в месяце. Гейт 7 бит на val (EV≥0.72∧hit≥0.70∧
+  n≥100∧CI LB(EV)>0.30∧ECE≤0.05∧Δ≥+0.15R∧placebo q99), coverage<0.6→BLOCKED, kill Δ<+0.05R.
+  **Материальные фиксы до smoke:** (1) корень дивергенции loss — `M1Encoder._sum` использовал ±1e9 sentinel
+  для pmin/pmax, **592/784** E2DS2 событий имеют пустые вечерние окна → голова ±1.4e8 → NLL=NaN; фикс
+  ±inf-sentinel (`torch.where(m.bool(), df, ±inf)`) + `torch.isfinite`-fallback (torch.nanmin/nanmax в сборке
+  НЕТ — AttributeError, обойдено намеренно; verbose-min/max теперь конечны). (2) `ev_mean=−inf` (нерешабельная
+  строка) → hinge=inf → loss=inf; фикс finite-masked mean. (3) мёртвые smoke-reductions починены:
+  `rules_grid` прокинут в `_train_trunk/_cpcv_oof/_train_event_model` (в полном каноне rules_grid==cfg →
+  байт-нейтрально), smoke b-решётка до полного рубежа 5.0.
+  **Честность feasibility:** cost_R в R-единицах (не ×σ), q50 train 0.169→lo_b 2.44; полный канон (b≤5.0 ⇒
+  c0≤0.345) восстанавливает выполнимость — train **459/574 (80 %)**, val-gate **197/210 (94 %)**; `n_oof=0`
+  в smoke — артефакт purge(6)/embargo(5) на узком окне (свёртки CPCV пусты), fail-closed корректен.
+  **Smoke ×2 byte-identical:** `RUN-20261213-020046-605ad86` == `020131-605ad86` — payload
+  **`18a95da5708867c0…`**, фреймы val_selected `132816f5…`/config_table `90aaf8e3…`/val_pred `97f85fc1…`
+  1-в-1; траектория loss конечна/убывает (trunk 16.22 → event −0.50→−0.58); verdict FAIL (n=1≪100);
+  audit `aux_leak_trained=0/test_in_aggregates=0/n_val_in_trunk=0/n_val_in_cfgsel=0`; coverage 1.0 (не BLOCKED).
+  Stale pre-fix отчёты `011757/012138` → `.tmp/stale-ff-f3/`. audit test **293/0**; frozen (events_e2/ff0/panel)
+  read-only; цель/риск/сплит не менялись; test не сжигался; живая торговля запрещена (G7/G8).
+  **Следующее — F3 полный 10-конфиг GPU-канон без `--smoke` (`.\scripts\run.ps1 scripts\ff_f3.py`) →
+  гейт 7 бит + 3×2 verification (канон+RERUN+A1..A6) → тег `ff-F3-verified` → F4 аллокатор/DD → F5 один
+  `test`.** M1 в книге — непрерывный E1 (Q5 net 0.558); M2-нога (PASS, F6) — кандидат портфеля.
 - **Дата:** 2026-12-12 (обновление-23, **F2 implied-prior из опционов ЗАКРЫТ честным KILL**, теги
   `ff-F2-done` + `ff-F2-verified`, ветка `wip/lp-net`; EXP-20261211-004, TRIALS T-20261211-22 выполнено
   (KILL), VER-20261211-004 **ЗАКРЫТ 2/2 PASS (reduced-scope)**;

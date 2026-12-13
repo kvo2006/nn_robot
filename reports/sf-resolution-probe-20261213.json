@@ -1,0 +1,41 @@
+{
+  "names": [
+    "SBER",
+    "GAZP",
+    "LKOH",
+    "PLZL",
+    "GMKN",
+    "ROSN",
+    "NVTK",
+    "VTBR",
+    "MGNT",
+    "SBERP",
+    "CHMF",
+    "ALRS"
+  ],
+  "period": [
+    "2022-01-01",
+    "2023-06-30"
+  ],
+  "geometries": {
+    "tp0.05_sl0.02": {
+      "n": 4224,
+      "hit_tp_first_daily": 0.1816,
+      "hit_tp_first_1m": 0.2277,
+      "delta_1m_minus_daily": 0.0462,
+      "share_daily_sl_but_1m_tp": 0.0554,
+      "share_daily_tp_but_1m_sl": 0.0256,
+      "median_bars_to_touch_1m": 696.5
+    },
+    "tp0.03_sl0.015": {
+      "n": 4224,
+      "hit_tp_first_daily": 0.2741,
+      "hit_tp_first_1m": 0.3082,
+      "delta_1m_minus_daily": 0.0341,
+      "share_daily_sl_but_1m_tp": 0.0691,
+      "share_daily_tp_but_1m_sl": 0.0414,
+      "median_bars_to_touch_1m": 441.0
+    }
+  },
+  "n_name_days": 4224
+}

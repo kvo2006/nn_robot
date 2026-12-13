@@ -333,7 +333,7 @@ L = λ1·ListNet(месяц) + λ2·Pinball(q10,q50,q90) + λ3·Huber(ĉ) + λ4�
 
 Правила (не меняются от прошлых планов):
 - сплит 70/15/15 по дням, purge `H + lookback`, embargo 5, assert `val,test ≤ 15 %`;
-- `test` не читается до S7; гиперпараметры — только train-CV/val;
+- `test` не читается до последней волны (S6); гиперпараметры — только train-CV/val;
 - 5 сидов × 2 архитектуры; `torch.use_deterministic_algorithms(True)`; bf16 только в линейной части;
   NLL/pinball/EV — fp32; два прогона канона байт-идентичны (payload sha256);
 - один GPU-джоб; `num_workers` 4–8, `pin_memory`, `persistent_workers`; GPU util ≥70 %;
@@ -392,7 +392,7 @@ git add docs/research/PLAN-20261213j-signal-forge.md docs/research/PROMPT-202612
         scripts/diag/plan_family_supply_20261213.py reports/plan-signal-forge-20261213.json `
         reports/plan-family-supply-20261213.json docs/STATE.md docs/NEXT.md `
         docs/experiments/TRIALS.md docs/journal/2026-12-13.md
-git commit -m "feat(sf): <S1..S7> - <числа: IC/book/cost> - payload <sha8>"
+git commit -m "feat(sf): <S0b..S6> - <числа: Δ книги+CI/book/cost> - payload <sha8>"
 git tag sf-S<n>-done
 git push origin wip/lp-net --tags
 ```

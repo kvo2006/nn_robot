@@ -1,0 +1,33 @@
+{
+  "period": [
+    "2019-01-01",
+    "2024-12-31"
+  ],
+  "n_names": 60,
+  "n_name_days": 69358,
+  "tp1": 0.05,
+  "tp2": 0.15,
+  "sl": 0.05,
+  "H": 10,
+  "cost_R": 0.075,
+  "plain": {
+    "rule": "TP15/SL5 plain",
+    "n": 69358,
+    "hit_rate_net": 0.4237,
+    "mean_R_gross": 0.0444,
+    "mean_R_net": -0.0306,
+    "book_10_per_month_pct": -0.151,
+    "book_p5_pct": -3.53,
+    "book_worst_pct": -4.3
+  },
+  "managed": {
+    "rule": "half at +5pct, BE, rest to +15pct",
+    "n": 69358,
+    "hit_rate_net": 0.4497,
+    "mean_R_gross": 0.0188,
+    "mean_R_net": -0.0562,
+    "book_10_per_month_pct": -0.271,
+    "book_p5_pct": -3.237,
+    "book_worst_pct": -3.652
+  }
+}

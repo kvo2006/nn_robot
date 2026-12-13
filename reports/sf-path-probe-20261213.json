@@ -1,0 +1,267 @@
+{
+  "n_train_events": 574,
+  "n_oof": 458,
+  "months_oof": 34,
+  "resid_ic_mean": 0.1288,
+  "resid_ic_median": 0.2143,
+  "resid_ic_share_positive": 0.5882,
+  "gbdt_resid_ic_mean": 0.1295,
+  "gbdt_resid_ic_median": 0.13,
+  "books": {
+    "event_cost": {
+      "blind_dyield": {
+        "mean_pct_month": 1.107,
+        "p5_pct_month": -2.591
+      },
+      "blend_w0.1": {
+        "mean_pct_month": 1.142,
+        "p5_pct_month": -2.699
+      },
+      "blend_w0.2": {
+        "mean_pct_month": 1.074,
+        "p5_pct_month": -2.766
+      },
+      "blend_w0.3": {
+        "mean_pct_month": 1.096,
+        "p5_pct_month": -3.097
+      },
+      "blend_w0.5": {
+        "mean_pct_month": 1.195,
+        "p5_pct_month": -2.941
+      },
+      "gb_resid_w0.1": {
+        "mean_pct_month": 1.148,
+        "p5_pct_month": -2.748
+      },
+      "gb_resid_w0.2": {
+        "mean_pct_month": 1.111,
+        "p5_pct_month": -2.551
+      },
+      "gb_resid_w0.3": {
+        "mean_pct_month": 1.136,
+        "p5_pct_month": -2.551
+      },
+      "gb_resid_w0.5": {
+        "mean_pct_month": 1.227,
+        "p5_pct_month": -2.742
+      },
+      "gb_y_only": {
+        "mean_pct_month": 0.782,
+        "p5_pct_month": -3.366
+      },
+      "oracle": {
+        "mean_pct_month": 2.297,
+        "p5_pct_month": -0.834
+      }
+    },
+    "flat_0.069": {
+      "blind_dyield": {
+        "mean_pct_month": 1.52,
+        "p5_pct_month": -2.227
+      },
+      "blend_w0.1": {
+        "mean_pct_month": 1.551,
+        "p5_pct_month": -2.316
+      },
+      "blend_w0.2": {
+        "mean_pct_month": 1.484,
+        "p5_pct_month": -2.419
+      },
+      "blend_w0.3": {
+        "mean_pct_month": 1.506,
+        "p5_pct_month": -2.7
+      },
+      "blend_w0.5": {
+        "mean_pct_month": 1.603,
+        "p5_pct_month": -2.565
+      },
+      "gb_resid_w0.1": {
+        "mean_pct_month": 1.564,
+        "p5_pct_month": -2.326
+      },
+      "gb_resid_w0.2": {
+        "mean_pct_month": 1.52,
+        "p5_pct_month": -2.181
+      },
+      "gb_resid_w0.3": {
+        "mean_pct_month": 1.55,
+        "p5_pct_month": -2.181
+      },
+      "gb_resid_w0.5": {
+        "mean_pct_month": 1.638,
+        "p5_pct_month": -2.531
+      },
+      "gb_y_only": {
+        "mean_pct_month": 1.229,
+        "p5_pct_month": -2.909
+      },
+      "oracle": {
+        "mean_pct_month": 2.75,
+        "p5_pct_month": -0.397
+      }
+    }
+  },
+  "delta_vs_blind": {
+    "event_cost|blend_w0.1": {
+      "delta_pct_month": 0.034,
+      "boot_ci95": [
+        -0.023,
+        0.111
+      ],
+      "share_months_better": 0.176
+    },
+    "event_cost|blend_w0.2": {
+      "delta_pct_month": -0.033,
+      "boot_ci95": [
+        -0.155,
+        0.076
+      ],
+      "share_months_better": 0.235
+    },
+    "event_cost|blend_w0.3": {
+      "delta_pct_month": -0.012,
+      "boot_ci95": [
+        -0.161,
+        0.141
+      ],
+      "share_months_better": 0.235
+    },
+    "event_cost|blend_w0.5": {
+      "delta_pct_month": 0.087,
+      "boot_ci95": [
+        -0.093,
+        0.275
+      ],
+      "share_months_better": 0.353
+    },
+    "event_cost|gb_resid_w0.1": {
+      "delta_pct_month": 0.041,
+      "boot_ci95": [
+        -0.033,
+        0.14
+      ],
+      "share_months_better": 0.147
+    },
+    "event_cost|gb_resid_w0.2": {
+      "delta_pct_month": 0.004,
+      "boot_ci95": [
+        -0.12,
+        0.123
+      ],
+      "share_months_better": 0.235
+    },
+    "event_cost|gb_resid_w0.3": {
+      "delta_pct_month": 0.028,
+      "boot_ci95": [
+        -0.102,
+        0.186
+      ],
+      "share_months_better": 0.265
+    },
+    "event_cost|gb_resid_w0.5": {
+      "delta_pct_month": 0.12,
+      "boot_ci95": [
+        -0.063,
+        0.319
+      ],
+      "share_months_better": 0.412
+    },
+    "event_cost|gb_y_only": {
+      "delta_pct_month": -0.326,
+      "boot_ci95": [
+        -0.964,
+        0.19
+      ],
+      "share_months_better": 0.324
+    },
+    "event_cost|oracle": {
+      "delta_pct_month": 1.189,
+      "boot_ci95": [
+        0.634,
+        1.838
+      ],
+      "share_months_better": 0.647
+    },
+    "flat_0.069|blend_w0.1": {
+      "delta_pct_month": 0.031,
+      "boot_ci95": [
+        -0.024,
+        0.109
+      ],
+      "share_months_better": 0.176
+    },
+    "flat_0.069|blend_w0.2": {
+      "delta_pct_month": -0.036,
+      "boot_ci95": [
+        -0.148,
+        0.063
+      ],
+      "share_months_better": 0.206
+    },
+    "flat_0.069|blend_w0.3": {
+      "delta_pct_month": -0.014,
+      "boot_ci95": [
+        -0.163,
+        0.14
+      ],
+      "share_months_better": 0.206
+    },
+    "flat_0.069|blend_w0.5": {
+      "delta_pct_month": 0.083,
+      "boot_ci95": [
+        -0.1,
+        0.256
+      ],
+      "share_months_better": 0.353
+    },
+    "flat_0.069|gb_resid_w0.1": {
+      "delta_pct_month": 0.044,
+      "boot_ci95": [
+        -0.026,
+        0.138
+      ],
+      "share_months_better": 0.088
+    },
+    "flat_0.069|gb_resid_w0.2": {
+      "delta_pct_month": 0.0,
+      "boot_ci95": [
+        -0.117,
+        0.116
+      ],
+      "share_months_better": 0.265
+    },
+    "flat_0.069|gb_resid_w0.3": {
+      "delta_pct_month": 0.03,
+      "boot_ci95": [
+        -0.097,
+        0.173
+      ],
+      "share_months_better": 0.294
+    },
+    "flat_0.069|gb_resid_w0.5": {
+      "delta_pct_month": 0.118,
+      "boot_ci95": [
+        -0.072,
+        0.305
+      ],
+      "share_months_better": 0.382
+    },
+    "flat_0.069|gb_y_only": {
+      "delta_pct_month": -0.291,
+      "boot_ci95": [
+        -0.854,
+        0.222
+      ],
+      "share_months_better": 0.324
+    },
+    "flat_0.069|oracle": {
+      "delta_pct_month": 1.23,
+      "boot_ci95": [
+        0.675,
+        1.876
+      ],
+      "share_months_better": 0.647
+    }
+  },
+  "n_test_events_read_but_never_used": 0
+}

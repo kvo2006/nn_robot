@@ -300,6 +300,17 @@ def ev_grid_opt(
     (detached) plus the raw EV as torch tensors for the hinge (A5).
     """
     N = mu.shape[0]
+    if N == 0:
+        # empty OOF calibration sample (e.g. purge/embargo on a narrow smoke
+        # window): fail-closed, no ambiguity raised downstream.
+        return {
+            "ev_max": np.zeros(0, dtype=np.float64),
+            "a_best": np.zeros(0, dtype=np.float64),
+            "b_best": np.zeros(0, dtype=np.float64),
+            "ev": np.zeros((0, len(a_grid), len(b_grid)),
+                           dtype=np.float64),
+            "n_feasible": 0,
+        }
     A = torch.tensor(a_grid, dtype=torch.float64, device=mu.device)
     B = torch.tensor(b_grid, dtype=torch.float64, device=mu.device)
     ev = torch.full((N, len(a_grid), len(b_grid)), -math.inf,
@@ -434,6 +445,7 @@ class F3Config:
 
     # selection (A4)
     alpha_conformal: float = 0.10
+    lb_min: float = 0.72       # candidate passes iff conformal LB(EV) >= lb_min
     cap_per_seg: int = 1       # <=1 per (d_ex, secid)
     cap_per_day: int = 3       # <=3 per d_ex
     rate_per_month: float = 10.0
@@ -1088,7 +1100,7 @@ def _train_trunk(feat: pd.DataFrame, fr: pd.DataFrame, cfg: F3Config,
             am = mask_aux_t[j]
             if am.any():
                 tgt = tg_aux_t[j][am]
-                pred = got_aux[j][am]
+                pred = got_aux[am]
                 valid = torch.isfinite(tgt)
                 if valid.any():
                     loss = loss + nn.functional.mse_loss(pred[valid],
@@ -1411,9 +1423,15 @@ def _attach_best(df: pd.DataFrame, mu: np.ndarray, sigma: np.ndarray,
 
 def _select_capped(df: pd.DataFrame, score: np.ndarray, *, cap_per_day: int,
                    rate_cap: int) -> np.ndarray:
-    """A4 order-statistics selection: rank by ``score`` desc, apply caps."""
+    """A4 order-statistics selection: rank by ``score`` desc, apply caps.
+
+    Returns positions into the ORIGINAL ``df`` (not the internal sorted copy)
+    in selection order (score desc).  The caller can therefore do
+    ``df.iloc[sel]`` and get the genuinely picked rows.
+    """
     d = df.copy()
     d["_score"] = score
+    d["_orig"] = np.arange(len(d))
     d = d.sort_values("_score", ascending=False).reset_index(drop=True)
     sel = []
     seen = set()
@@ -1428,7 +1446,7 @@ def _select_capped(df: pd.DataFrame, score: np.ndarray, *, cap_per_day: int,
             continue
         if day_cnt.get(day, 0) >= cap_per_day:
             continue
-        sel.append(i)
+        sel.append(int(d["_orig"].iloc[i]))
         seen.add(key)
         day_cnt[day] = day_cnt.get(day, 0) + 1
     return np.array(sel, dtype=int)
@@ -1453,6 +1471,58 @@ def realize_frame(df: pd.DataFrame, ohlc_map: dict
                                                    nan=0.0)))
     cov = 1.0 - n_no_path / len(df) if len(df) else 0.0
     return net_r, (net_r > 0).astype(float), n_no_path, float(cov)
+
+
+def conformal_select(df: pd.DataFrame, q: float, *, lb_min: float,
+                     cap_per_day: int, rate_cap: int
+                     ) -> tuple[np.ndarray, np.ndarray]:
+    """A4: rank events by conformal LB(EV) = ev_hat - q; pass iff LB >= lb_min.
+
+    Returns ``(indices_into_df, lb_ev_array)``.  The old point-EV selector is
+    NOT used.  ``q`` NaN (empty OOF calibration sample) -> nothing passes
+    (fail-closed).
+    """
+    ev_hat = df["ev_hat"].to_numpy(dtype=np.float64)
+    if np.isfinite(q):
+        lb_ev = ev_hat - float(q)
+    else:
+        lb_ev = np.full(len(df), -np.inf, dtype=np.float64)
+    eligible = np.isfinite(lb_ev) & (lb_ev >= lb_min)
+    pool = df[eligible].copy().reset_index(drop=True)
+    sel = _select_capped(pool, lb_ev[eligible],
+                         cap_per_day=cap_per_day, rate_cap=rate_cap)
+    idx = (np.where(eligible)[0])[sel] if len(pool) else \
+        np.array([], dtype=int)
+    return idx, lb_ev
+
+
+def _conformal_lb(pred: np.ndarray, actual: np.ndarray, *,
+                  alpha: float = 0.10) -> dict:
+    """Split-conformal one-sided lower bound on EV (A4).
+
+    Calibration pairs ``pred`` (predicted EV, OOF-train) with realized
+    ``actual`` (net_R at the grid-optimal geometry).  One-sided lower bound at
+    level ``1 - alpha``: ``LB(new) = pred_new - q`` with
+    ``q = s_{(ceil((n+1)*(1-alpha)))}`` = upper order statistic of the sorted
+    signed residuals ``s_i = pred_i - actual_i`` (off-by-one yielded by
+    ``ceil``).  Deterministic: no RNG, ties via stable order.
+    """
+    m = np.isfinite(pred) & np.isfinite(actual)
+    pred = pred[m]
+    actual = actual[m]
+    if pred.size == 0:
+        return {"n": 0, "q": np.nan, "alpha": float(alpha),
+                "mean_pred": np.nan, "mean_actual": np.nan,
+                "mean_resid": np.nan}
+    s = np.sort(pred - actual)
+    k = int(np.ceil((pred.size + 1) * (1.0 - alpha)))
+    k = min(max(k, 1), pred.size)
+    q = float(s[k - 1])
+    return {"n": int(pred.size), "q": q,
+            "alpha": float(alpha),
+            "mean_pred": float(np.mean(pred)),
+            "mean_actual": float(np.mean(actual)),
+            "mean_resid": float(np.mean(pred - actual))}
 
 
 # ---------------------------------------------------------------------------
@@ -1500,6 +1570,11 @@ def placebo_month_shuffle(df: pd.DataFrame, ohlc_map: dict, *, seed: int,
                                     float(np.nan_to_num(d["cost_R"].iloc[i],
                                                         nan=0.0)))
     perm_stats = []
+    if len(d) == 0:
+        # empty selected sample (fail-closed path: conformal q NaN -> no
+        # eligible rows): report NaN placebo without nanmean-of-empty warnings
+        return {"mean": np.nan, "q99": np.nan,
+                "p_values_ge": np.nan}
     for p in range(int(n_perm)):
         rng = np.random.default_rng(seed + p)
         perm_r = np.full_like(real_r, np.nan)
@@ -1649,22 +1724,20 @@ def run_f3(cfg: F3Config, verbose: int = 0) -> dict:
 
     # ---- A3: 10-config CPCV table (ranked by seed median) ----
     config_rows: list[dict] = []
+    oof_store: dict[tuple[bool, int], tuple[np.ndarray, np.ndarray,
+                                            np.ndarray]] = {}
     for use_enc in [True, False]:
-        enc_rows = []
         for sd in cfg.seeds:
             oof_mu, oof_sig, oof_ev, cinfo = _cpcv_oof(
                 rules_grid, fr, feat, stats, trunk, trunk_emb, paths, y_eb,
                 n_m, sigma_real, controls, use_enc, device, sd, a_grid, b_grid,
                 c0_tr)
+            oof_store[(bool(use_enc), int(sd))] = (oof_mu, oof_sig, oof_ev)
             ev_tr = oof_ev[tr_pos]
             ev_tr = ev_tr[np.isfinite(ev_tr)]
             mean_ev = float(np.mean(ev_tr)) if ev_tr.size else np.nan
-            enc_rows.append({"seed": sd, "use_enc": use_enc, "mean_ev_oof":
-                             round(mean_ev, 6), "n_oof": int(ev_tr.size)})
-            if use_enc is False:
-                config_rows.append(enc_rows[-1])
-            else:
-                config_rows.append(enc_rows[-1])
+            config_rows.append({"seed": sd, "use_enc": use_enc, "mean_ev_oof":
+                                round(mean_ev, 6), "n_oof": int(ev_tr.size)})
     # seed median over the two encoder variants per seed
     seed_med = {}
     for r in config_rows:
@@ -1676,6 +1749,19 @@ def run_f3(cfg: F3Config, verbose: int = 0) -> dict:
     config_table = sorted(config_rows,
                           key=lambda r: (r["mean_ev_oof"], r["seed"]),
                           reverse=True)
+
+    # ---- A4: conformal calibration on OOF-train (best config) -----------
+    # pairs: OOF predicted EV (per-train-event, `_cpcv_oof`) <-> realized
+    # net_R at the grid-optimal geometry (`_attach_best` + `realize_frame`).
+    # Calibration is train-only; order statistic q is deterministic.
+    o_mu, o_sig, o_ev = oof_store[(bool(best_cfg["use_enc"]),
+                                   int(best_cfg["seed"]))]
+    cal_m = np.isfinite(o_mu) & np.isfinite(o_sig) & np.isfinite(o_ev)
+    cal_df = fr.iloc[np.where(cal_m)[0]].copy().reset_index(drop=True)
+    cal_df = _attach_best(cal_df, o_mu[cal_m], o_sig[cal_m],
+                          cfg, a_grid, b_grid)
+    cal_net, _, cal_nn, cal_cov = realize_frame(cal_df, ohlc_map)
+    conf = _conformal_lb(o_ev[cal_m], cal_net, alpha=cfg.alpha_conformal)
 
     # ---- best config: refit on FULL train (A3) -> val_gate preds ----
     heads, adapter, enc = _train_event_model(
@@ -1690,9 +1776,12 @@ def run_f3(cfg: F3Config, verbose: int = 0) -> dict:
     va_df = fr.iloc[va_pos].copy().reset_index(drop=True)
     va_df = _attach_best(va_df, mu_va, sigma_va, cfg, a_grid, b_grid)
     rate_cap = int(round(cfg.rate_per_month / 21.0 * va_df["d_ex"].nunique()))
-    score = np.nan_to_num(va_df["ev_hat"].to_numpy(dtype=np.float64), nan=-1e9)
-    sel_idx = _select_capped(va_df, score, cap_per_day=cfg.cap_per_day,
-                             rate_cap=rate_cap)
+    # A4: score = conformal LB(EV) = ev_hat - q; a candidate passes iff
+    # LB >= lb_min, ranked by LB desc (the old point-EV selector is NOT used).
+    sel_idx, lb_ev = conformal_select(
+        va_df, conf["q"], lb_min=cfg.lb_min,
+        cap_per_day=cfg.cap_per_day, rate_cap=rate_cap)
+    va_df["lb_ev"] = lb_ev
     va_sel = va_df.iloc[sel_idx].copy().reset_index(drop=True)
     net_r, hit, n_no_path, cov = realize_frame(va_sel, ohlc_map)
 
@@ -1764,6 +1853,18 @@ def run_f3(cfg: F3Config, verbose: int = 0) -> dict:
         "config_table": config_table,
         "seed_median": seed_med_v,
         "best_config": best_cfg,
+        "conformal": {
+            "alpha": float(conf["alpha"]),
+            "n_calib": int(conf["n"]),
+            "q": (conf["q"] if np.isfinite(conf["q"]) else np.nan),
+            "mean_pred_oof": conf.get("mean_pred"),
+            "mean_actual_oof": conf.get("mean_actual"),
+            "mean_resid": conf.get("mean_resid"),
+            "n_eligible_val": int((np.isfinite(lb_ev)
+                                   & (lb_ev >= cfg.lb_min)).sum()),
+            "calib_cov": round(cal_cov, 6),
+            "calib_n_no_path": int(cal_nn),
+        },
         "geometry": {
             "a_grid_max": float(rules_grid.a_grid_max),
             "b_grid_max": float(rules_grid.b_grid_max),
@@ -1780,7 +1881,12 @@ def run_f3(cfg: F3Config, verbose: int = 0) -> dict:
         "realized_sim": {"n": int(len(va_sel)), "mean_net_R": mean_net,
                          "hit": hit_rate, "ci95": g.get("ci95"),
                          "ci_lb": ci_lb, "coverage": round(cov, 6),
-                         "n_no_path": int(n_no_path)},
+                         "n_no_path": int(n_no_path),
+                         "lb_median": (float(np.nanmedian(
+                             va_sel["lb_ev"].to_numpy()))
+                             if len(va_sel) and np.isfinite(
+                                 va_sel["lb_ev"].to_numpy()).any()
+                             else np.nan)},
         "a0_baseline": a0,
         "delta_a0": delta,
         "ece_brier": ece_b,

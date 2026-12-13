@@ -108,6 +108,7 @@ f3:
 
   # selection (A4)
   alpha_conformal: 0.10
+  lb_min: 0.72       # candidate passes iff conformal LB(EV) >= lb_min
   cap_per_seg: 1
   cap_per_day: 3
   rate_per_month: 10.0

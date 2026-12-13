@@ -1,0 +1,190 @@
+{
+  "run_id": "RUN-20261213-030824-0e49bae",
+  "git_sha": "0e49bae",
+  "generated_utc": "2026-12-13T03:08:24.663335+00:00",
+  "report": {
+    "run": "ff-f3",
+    "trial": "T-20261211-23",
+    "smoke": 4,
+    "device": "cuda",
+    "config_ids": [
+      [
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      [
+        true,
+        false
+      ]
+    ],
+    "config_table": [
+      {
+        "seed": 7,
+        "use_enc": true,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 11,
+        "use_enc": true,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 15,
+        "use_enc": true,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 19,
+        "use_enc": true,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 23,
+        "use_enc": true,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 7,
+        "use_enc": false,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 11,
+        "use_enc": false,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 15,
+        "use_enc": false,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 19,
+        "use_enc": false,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      },
+      {
+        "seed": 23,
+        "use_enc": false,
+        "mean_ev_oof": NaN,
+        "n_oof": 0
+      }
+    ],
+    "seed_median": {
+      "7": NaN,
+      "11": NaN,
+      "15": NaN,
+      "19": NaN,
+      "23": NaN
+    },
+    "best_config": {
+      "seed": 7,
+      "use_enc": true,
+      "mean_ev_oof": NaN,
+      "n_oof": 0
+    },
+    "conformal": {
+      "alpha": 0.1,
+      "n_calib": 0,
+      "q": NaN,
+      "mean_pred_oof": NaN,
+      "mean_actual_oof": NaN,
+      "mean_resid": NaN,
+      "n_eligible_val": 0,
+      "calib_cov": 0.0,
+      "calib_n_no_path": 0
+    },
+    "geometry": {
+      "a_grid_max": 2.0,
+      "b_grid_max": 5.0,
+      "grid_step": 0.5,
+      "n_terms": 120
+    },
+    "best_geometry": {
+      "a": NaN,
+      "b": NaN
+    },
+    "realized_sim": {
+      "n": 0,
+      "mean_net_R": NaN,
+      "hit": NaN,
+      "ci95": null,
+      "ci_lb": NaN,
+      "coverage": 0.0,
+      "n_no_path": 0,
+      "lb_median": NaN
+    },
+    "a0_baseline": {
+      "n": 0,
+      "mean_net_R": NaN,
+      "hit": NaN
+    },
+    "delta_a0": NaN,
+    "ece_brier": {
+      "n": 4,
+      "ece": 0.25,
+      "brier": 0.25,
+      "n_pos": 3
+    },
+    "placebo": {
+      "mean": NaN,
+      "q99": NaN,
+      "p_values_ge": 0.0
+    },
+    "gate": {
+      "ev_ge_072": false,
+      "hit_ge_070": false,
+      "n_ge_100": false,
+      "ci_lb_gt_030": false,
+      "ece_le_005": false,
+      "delta_ge_015": false,
+      "placebo_q99": false,
+      "coverage_ge_060": false
+    },
+    "verdict": "BLOCKED",
+    "audit_bits": {
+      "aux_leak_trained": 0,
+      "aux_leak_excluded": 4,
+      "n_train_events": 574,
+      "n_val_e2ds2": 210,
+      "n_val_gate": 4,
+      "n_test_events_read_but_never_used": 293,
+      "n_test_events_in_aggregates": 0,
+      "n_val_in_trunk": 0,
+      "n_val_in_cfgsel": 0,
+      "coverage": 0.0,
+      "n_no_path": 0
+    },
+    "frames": {},
+    "payload_sha256": "5049faf8dee773b077ed5c601f39392d0502d6ea7e937f3bdd7f5f3da44fcb95"
+  },
+  "frames": {
+    "val_selected": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f3/RUN-20261213-030824-0e49bae/val_selected.parquet",
+      "sha256": "bb5f7b8343e2489021a8d296bf9ed5f0cbc8e7d2dac9dfe4befabf520c6bd725",
+      "rows": 0
+    },
+    "config_table": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f3/RUN-20261213-030824-0e49bae/config_table.parquet",
+      "sha256": "90aaf8e3809a3e6a2c58d0d261448586ca6436ae76c85419491ca5d455fcc00c",
+      "rows": 10
+    },
+    "val_pred": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f3/RUN-20261213-030824-0e49bae/val_pred.parquet",
+      "sha256": "a7d1a4d6e03f5408cbc9171aed24db80a3438be3f47964449296074402dc3c58",
+      "rows": 4
+    }
+  }
+}

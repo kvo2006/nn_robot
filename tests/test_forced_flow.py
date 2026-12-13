@@ -28,10 +28,14 @@ import torch
 from nn_robot.models.forced_flow import (
     F3Config,
     PROJECT_ROOT,
+    TRUNK_FEATURES,
     _calib_stats,
+    _conformal_lb,
     _day_boot_lb,
     _next_day_event_mask,
     _select_capped,
+    _train_trunk,
+    conformal_select,
     ev_grid_max_tensor,
     ev_grid_opt,
     finite_ev,
@@ -205,6 +209,81 @@ def test_select_capped_caps():
 
 
 # ---------------------------------------------------------------------------
+# A4: split-conformal lower bound + LB-based selection (D1 fix)
+# ---------------------------------------------------------------------------
+
+
+def test_conformal_lb_order_statistic_hand():
+    """A4: q = s_{(ceil((n+1)(1-alpha)))} of sorted signed residuals."""
+    pred = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    actual = np.array([0.0, 2.5, 2.8, 3.9, 4.2])
+    # resid s = pred - actual = [1.0, -0.5, 0.2, 0.1, 0.8] -> sorted:
+    #   [-0.5, 0.1, 0.2, 0.8, 1.0]
+    c = _conformal_lb(pred, actual, alpha=0.10)
+    assert c["n"] == 5
+    assert c["q"] == pytest.approx(1.0)          # k=min(ceil(6*.9), 5)=5
+    assert c["mean_pred"] == pytest.approx(3.0)
+    assert c["mean_actual"] == pytest.approx(2.68)
+    assert c["mean_resid"] == pytest.approx(0.32)
+    # alpha=0.5 -> k=ceil(6*.5)=3 -> median residual 0.2
+    assert _conformal_lb(pred, actual, alpha=0.5)["q"] == pytest.approx(0.2)
+    # alpha=0.9 -> k=max(ceil(6*.1),1)=1 -> smallest residual -0.5
+    assert _conformal_lb(pred, actual, alpha=0.9)["q"] == pytest.approx(-0.5)
+
+
+def test_conformal_lb_filters_nan_and_deterministic():
+    pred = np.array([1.0, np.nan, 3.0, 4.0, np.inf, 6.0, 7.0])
+    actual = np.array([0.5, 2.0, np.nan, 3.5, 4.0, 6.5, 5.0])
+    a = _conformal_lb(pred, actual, alpha=0.10)
+    b_ = _conformal_lb(pred, actual, alpha=0.10)
+    assert a == b_                        # deterministic, no RNG
+    assert a["n"] == 4
+    # finite pairs: (1,0.5)=.5, (3,NaN) skip, (4,3.5)=.5, (6,6.5)=-.5,
+    # (7,5)=2.0 -> sorted [-.5,.5,.5,2.0]; k=ceil(5*.9)=4 -> q=2.0
+    assert a["q"] == pytest.approx(2.0)
+
+
+def test_conformal_lb_empty_fail_closed():
+    c = _conformal_lb(np.array([np.nan, np.inf]), np.array([1.0, 2.0]),
+                      alpha=0.10)
+    assert c["n"] == 0 and np.isnan(c["q"]) and c["alpha"] == 0.10
+
+
+def test_conformal_select_uses_lb_not_point_ev():
+    """A4: high point-EV is NOT allowed through when conformal LB < lb_min.
+
+    Regression for the D1 defect: the selector ranked by point ``ev_hat``
+    (line 1693) while the contract ranks by conformal LB(EV) and requires
+    ``LB >= 0.72``.
+    """
+    days = pd.to_datetime(["2024-01-02", "2024-01-03", "2024-01-04",
+                           "2024-01-05"])
+    df = pd.DataFrame({
+        "secid": ["E1", "E2", "E3", "E4"],
+        "d_ex": days,
+        "ev_hat": [0.9, 1.3, 1.0, 1.5],   # point EV: E4 > E2 > E3 > E1
+    })
+    q = 0.5                                # calibrated conformal quantile
+    idx, lb_ev = conformal_select(df, q, lb_min=0.72, cap_per_day=3,
+                                  rate_cap=10)
+    # LB = ev_hat - q: E4=1.0, E2=0.8 (>=0.72) | E1=0.4, E3=0.5 (<0.72)
+    assert list(lb_ev) == pytest.approx([0.4, 0.8, 0.5, 1.0])
+    picked = df.iloc[idx]
+    assert set(picked["secid"]) == {"E4", "E2"}       # E1/E3 excluded
+    assert list(picked["secid"]) == ["E4", "E2"]      # ranked by LB desc
+    # point-EV selector would have included E3 (ev_hat 1.0 >= 0.72): the OLD
+    # behavior is exactly what the D1 fix removes.
+
+
+def test_conformal_select_empty_q_fail_closed():
+    df = pd.DataFrame({"secid": ["A"], "d_ex": pd.to_datetime(["2024-01-02"]),
+                       "ev_hat": [5.0]})
+    idx, lb_ev = conformal_select(df, np.nan, lb_min=0.72, cap_per_day=3,
+                                  rate_cap=10)
+    assert len(idx) == 0 and np.isneginf(lb_ev[0])
+
+
+# ---------------------------------------------------------------------------
 # A5: day-block bootstrap determinism
 # ---------------------------------------------------------------------------
 
@@ -272,7 +351,6 @@ def test_calib_stats_perfect_and_wrong():
 # A1: aux-leak mask (mask == 0 on train)
 # ---------------------------------------------------------------------------
 
-
 def test_aux_leak_mask():
     feat = pd.DataFrame({
         "secid": ["A", "A", "A", "B", "B"],
@@ -290,6 +368,63 @@ def test_aux_leak_mask():
     assert bool(mask[2]) is False  # day 2024-01-05 +1 = 2024-01-06, no event
     assert bool(mask[3]) is False  # day 2024-02-01 +1 = 2024-02-02 < 02-05
     assert bool(mask[4]) is False  # d_ex day 2024-02-05 own row: not masked
+
+
+# ---------------------------------------------------------------------------
+# A1 regression: trunk aux batch indexing (OOB when n > bs)
+# ---------------------------------------------------------------------------
+
+
+def _trunk_train_fixture(n: int, seed: int = 7):
+    """Synthetic train-only panel with one long secid: the last-second aux path
+    (many finite, unmasked rows) forces multiple trunk minibatches, which is
+    exactly the regime the CUDA canon hit (smoke bs == n masked it)."""
+    rng = np.random.default_rng(seed)
+    days = pd.date_range("2023-01-02", periods=n, freq="D")
+    feat = pd.DataFrame({
+        "secid": ["A"] * n,
+        "day": days,
+        "segment": ["train"] * n,
+        "ret_dex": rng.normal(0, 0.01, n),
+        "hl_range": rng.uniform(0.005, 0.05, n),
+        "oc_ret": rng.normal(0, 0.005, n),
+        "wap_dev": rng.normal(0, 0.003, n),
+        "log_value": rng.uniform(10, 13, n),
+        "log_volume": rng.uniform(10, 13, n),
+        "log_numtrades": rng.uniform(7, 10, n),
+        "age_days": rng.uniform(100, 5000, n),
+        "liquid20": rng.uniform(0.0, 1.0, n),
+        "vol20": rng.uniform(0.005, 0.05, n),
+        "ret_1w": rng.normal(0, 0.01, n),
+        "ret_1m": rng.normal(0, 0.02, n),
+        "mkt_vol": rng.uniform(0.02, 0.03, n),
+        "mkt_turn": rng.uniform(10, 13, n),
+        "ret_cc": rng.normal(0, 0.005, n),   # aux next-day close-close target
+    })
+    # empty events: no row leaks, so every non-last row is an aux-train row
+    fr = pd.DataFrame({"secid": pd.Series([], dtype=object),
+                       "d_ex": pd.Series([], dtype="datetime64[ns]")})
+    return feat, fr
+
+
+def test_train_trunk_aux_multi_batch_ok():
+    """Regression (A1): ``_train_trunk`` aux loss must index the *current
+    batch* (``got_aux[am]``), not global row indices (``got_aux[j]``).
+    With n=600 > bs=max(256,n//8)=256 the buggy code raised an
+    index-out-of-bounds (CUDA device-side assert in canon, IndexError on
+    CPU); smoke masked it because ``bs == n`` makes the gather identity.
+    Fixed code trains to completion with finite aux head.
+    """
+    feat, fr = _trunk_train_fixture(n=600)
+    cfg = F3Config()
+    cfg.smoke = 0                # force the multi-batch path (bs = 256)
+    cfg.epochs_trunk = 1
+    trunk, stats = _train_trunk(feat, fr, cfg, torch.device("cpu"),
+                                seed=7, verbose=0)
+    # aux head must be trained on unmasked finite rows: forward batched
+    e = trunk.embed(torch.zeros(4, len(TRUNK_FEATURES)))
+    assert torch.isfinite(trunk.aux(e)).all()
+    assert np.isfinite(stats["mean"]).all()
 
 
 # ---------------------------------------------------------------------------

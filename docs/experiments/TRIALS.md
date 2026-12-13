@@ -1774,4 +1774,15 @@ train-only день-кластерному LB (B=2000, seed 20261211); A6 суп
 Δ ≥ +0.15R; A8 fp32 для NLL/passage/EV, bf16 только ствол; A9 энкодер — E2DS2 (не E2DS1); A10 placebo дат
 (seed 20261211, фичи на `d_lb`), real ≥ q99.
 
+**ВЫПОЛНЕНО (2026-12-13, verdict BLOCKED fail-closed, verification reduced-scope 2/2 PASS):
+** Полный 10-конфиг GPU-канон `RUN-20261213-094126-f50fac6` (payload `c4be12da2f937b6b…`, git `f50fac6`):
+CPCV-6 непуст (n_oof=463; best seed15/enc 0.0964R), но conformal `LB(EV̂ 90 %)≥0.72` (q=1.4086) не выбрал
+ни одного val-события (`n_eligible_val=0/210`) → realized n=0 → coverage 0.0 <0.6 → **BLOCKED** (не KILL:
+Δ(A0)=NaN, trades нет). max EV̂ val 0.3998 ⇒ max LB −1.0088 — порог недостижим арифметически; модель
+несмещена OOF (0.1201 vs 0.0964), ECE 0.1937/Brier 0.2560; A0 слепой Q5 n=32/+0.7765R/hit 0.625.
+Детерминизм ×3 (канон == RERUN #1 `121648` == RERUN #2 `165048` == A1 `193432`, всё на `f50fac6`,
+payload + фреймы `bb5f7b83…/5214940c…/65762de5…` 1-в-1). Audit: test 293/0; n_val_in_trunk 0;
+n_val_in_cfgsel 0; aux_leak_trained 0. **Вывод:** модельный канал M1 пуст → F4/F5 через F3-канал не
+финансируются; M1 в книге остаётся в непрерывной форме E1 (Q5 net R 0.558). См. VER-20261213-001,
+EXP-20261211-005, MDL-20261213-001.
 

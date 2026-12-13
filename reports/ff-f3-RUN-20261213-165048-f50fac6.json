@@ -1,0 +1,190 @@
+{
+  "run_id": "RUN-20261213-165048-f50fac6",
+  "git_sha": "f50fac6",
+  "generated_utc": "2026-12-13T16:50:48.231483+00:00",
+  "report": {
+    "run": "ff-f3",
+    "trial": "T-20261211-23",
+    "smoke": 0,
+    "device": "cuda",
+    "config_ids": [
+      [
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      [
+        true,
+        false
+      ]
+    ],
+    "config_table": [
+      {
+        "seed": 15,
+        "use_enc": true,
+        "mean_ev_oof": 0.096418,
+        "n_oof": 463
+      },
+      {
+        "seed": 23,
+        "use_enc": true,
+        "mean_ev_oof": 0.058517,
+        "n_oof": 463
+      },
+      {
+        "seed": 11,
+        "use_enc": true,
+        "mean_ev_oof": 0.050044,
+        "n_oof": 463
+      },
+      {
+        "seed": 7,
+        "use_enc": false,
+        "mean_ev_oof": 0.047675,
+        "n_oof": 463
+      },
+      {
+        "seed": 15,
+        "use_enc": false,
+        "mean_ev_oof": 0.047502,
+        "n_oof": 463
+      },
+      {
+        "seed": 19,
+        "use_enc": true,
+        "mean_ev_oof": 0.041362,
+        "n_oof": 463
+      },
+      {
+        "seed": 23,
+        "use_enc": false,
+        "mean_ev_oof": 0.039835,
+        "n_oof": 463
+      },
+      {
+        "seed": 19,
+        "use_enc": false,
+        "mean_ev_oof": 0.039538,
+        "n_oof": 463
+      },
+      {
+        "seed": 11,
+        "use_enc": false,
+        "mean_ev_oof": 0.032364,
+        "n_oof": 463
+      },
+      {
+        "seed": 7,
+        "use_enc": true,
+        "mean_ev_oof": 0.016927,
+        "n_oof": 463
+      }
+    ],
+    "seed_median": {
+      "7": 0.032301,
+      "11": 0.041204,
+      "15": 0.07196,
+      "19": 0.04045,
+      "23": 0.049176
+    },
+    "best_config": {
+      "seed": 15,
+      "use_enc": true,
+      "mean_ev_oof": 0.096418,
+      "n_oof": 463
+    },
+    "conformal": {
+      "alpha": 0.1,
+      "n_calib": 463,
+      "q": 1.4086000425505518,
+      "mean_pred_oof": 0.09641794930872087,
+      "mean_actual_oof": 0.1200690360182882,
+      "mean_resid": -0.02365108670956732,
+      "n_eligible_val": 0,
+      "calib_cov": 1.0,
+      "calib_n_no_path": 0
+    },
+    "geometry": {
+      "a_grid_max": 5.0,
+      "b_grid_max": 5.0,
+      "grid_step": 0.25,
+      "n_terms": 400
+    },
+    "best_geometry": {
+      "a": NaN,
+      "b": NaN
+    },
+    "realized_sim": {
+      "n": 0,
+      "mean_net_R": NaN,
+      "hit": NaN,
+      "ci95": null,
+      "ci_lb": NaN,
+      "coverage": 0.0,
+      "n_no_path": 0,
+      "lb_median": NaN
+    },
+    "a0_baseline": {
+      "n": 32,
+      "mean_net_R": 0.7765435110584707,
+      "hit": 0.625
+    },
+    "delta_a0": NaN,
+    "ece_brier": {
+      "n": 210,
+      "ece": 0.193725,
+      "brier": 0.255993,
+      "n_pos": 111
+    },
+    "placebo": {
+      "mean": NaN,
+      "q99": NaN,
+      "p_values_ge": NaN
+    },
+    "gate": {
+      "ev_ge_072": false,
+      "hit_ge_070": false,
+      "n_ge_100": false,
+      "ci_lb_gt_030": false,
+      "ece_le_005": false,
+      "delta_ge_015": false,
+      "placebo_q99": false,
+      "coverage_ge_060": false
+    },
+    "verdict": "BLOCKED",
+    "audit_bits": {
+      "aux_leak_trained": 0,
+      "aux_leak_excluded": 399,
+      "n_train_events": 574,
+      "n_val_e2ds2": 210,
+      "n_val_gate": 210,
+      "n_test_events_read_but_never_used": 293,
+      "n_test_events_in_aggregates": 0,
+      "n_val_in_trunk": 0,
+      "n_val_in_cfgsel": 0,
+      "coverage": 0.0,
+      "n_no_path": 0
+    },
+    "frames": {},
+    "payload_sha256": "c4be12da2f937b6b612409531762f667a8f384c9e1e8b30c8b39e382f825dd4b"
+  },
+  "frames": {
+    "val_selected": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f3/RUN-20261213-165048-f50fac6/val_selected.parquet",
+      "sha256": "bb5f7b8343e2489021a8d296bf9ed5f0cbc8e7d2dac9dfe4befabf520c6bd725",
+      "rows": 0
+    },
+    "config_table": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f3/RUN-20261213-165048-f50fac6/config_table.parquet",
+      "sha256": "5214940c2ad4024bb3673da29b2381aea13a3824d57104bd505e9d4645b857c4",
+      "rows": 10
+    },
+    "val_pred": {
+      "path": "D:/Projects/nn_robot/data/processed/ff_f3/RUN-20261213-165048-f50fac6/val_pred.parquet",
+      "sha256": "65762de5456f8ed8512f5f7341c26df17257bfd9ae0b9801a4a67c563b3cb1d5",
+      "rows": 210
+    }
+  }
+}

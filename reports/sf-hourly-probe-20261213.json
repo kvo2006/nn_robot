@@ -1,0 +1,64 @@
+{
+  "names": [
+    "SBER",
+    "GAZP",
+    "LKOH",
+    "GMKN",
+    "ROSN",
+    "NVTK"
+  ],
+  "period": [
+    "2022-01-01",
+    "2022-12-31"
+  ],
+  "n_hour_bars": 15206,
+  "mean_abs_hourly_ret_bp": 53.48,
+  "median_hourly_sigma_bp": 56.6,
+  "ic_1h_to_next_1h": {
+    "reversal_mean": 0.0152,
+    "momentum_mean": -0.0152,
+    "per_name_reversal": {
+      "SBER": 0.0102,
+      "GAZP": 0.0174,
+      "LKOH": -0.0099,
+      "GMKN": 0.0229,
+      "ROSN": 0.0124,
+      "NVTK": 0.0382
+    }
+  },
+  "xs_book_hourly": {
+    "k2": {
+      "n_hours": 2537,
+      "edge_bp_per_trade": -0.61,
+      "t_stat_hour": -0.54,
+      "daily_mean_bp": -1.26,
+      "daily_std_bp": 13.64,
+      "ir_month": -0.42,
+      "ir_year": -1.47
+    },
+    "k3": {
+      "n_hours": 2522,
+      "edge_bp_per_trade": -1.49,
+      "t_stat_hour": -1.36,
+      "daily_mean_bp": -2.18,
+      "daily_std_bp": 15.03,
+      "ir_month": -0.66,
+      "ir_year": -2.3
+    }
+  },
+  "transfer_to_R": {
+    "sl_2sigma_bp": 113.2,
+    "by_cost": {
+      "stocks_37.5bp": {
+        "cost_R": 0.331,
+        "gross_R": -0.013,
+        "net_R": -0.344
+      },
+      "futures_2.1bp": {
+        "cost_R": 0.019,
+        "gross_R": -0.013,
+        "net_R": -0.032
+      }
+    }
+  }
+}

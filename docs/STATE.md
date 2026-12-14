@@ -2,6 +2,37 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-14 (обновление-35, **S3 SF-DS1 PASS — единый событийный датасет M1a+M1b собран,
+  гейт-биты 0/0/true, вход S4 готов**, ветка `wip/lp-net`, тег `sf-S3-done`).
+  `scripts/diag/sf_ds1_20261214.py` + `tests/test_sf_ds1.py` (7 passed) →
+  `reports/sf-ds1-20261214.{json,md}` (payload **`71bab0fc8147640be976f1f7c6c68cef337afb1528bf0ddac488af85acd16b58`**,
+  parquet `data/processed/sf_ds1/RUN-20261214-164954-sfds1/sf_ds1.parquet` sha **`130A8DE7…`**; RERUN
+  байт-идентичен — детерминизм ×2 (все 4 RUN-каталога + эталон `.tmp/sf-ds1-canon-20261214/` 1-в-1),
+  без RNG). Состав: **M1a** (ex-date short, E2DS2 verbatim: R/sigma/dyield/gap/ret_*/value_20/seg/
+  cost_R_stock, 784 = train 574/val 210, test-строк 0 в файле) + **M1b** (объявление дивидендов, long 5д:
+  declared_date из dividends raw против xsec1-панели, event-day = первый panel-день ≥ declared
+  (`searchsorted side='left'`), R=`+(c[i+5]/o[i]−1)/σ`, σ = readiness raw 19-return ddof=1 (окно до i−2,
+  defensive guard i<22→NaN, байт-нейтральный), дропы: no_panel 0/len<25 0/i<21 40/i+5≥len 3/dup 26 →
+  kept **1147** = 622/230/295 (295 — только audit)). Артефакт **1636 = train 1196/val 440**;
+  cost: `cost_frac 0.00021` (futures-нога S2) у обеих семей, M1a сохраняет E2DS2 `cost_R_stock`.
+  **Гейт (пре-рег T-20261214-39, до прогонов): `test_events_in_aggregates` 0 ✓, `pit_flagged_rows` 0 ✓,
+  `lookahead_ok` true ✓**; audit: `n_test_events_read_but_never_used` 295 (test не агрегирован);
+  M1b secid 159 (train+val), месяцы 72, **rate 11.83/мес**, day-range 2018-11-13…2025-04-23;
+  `sigma_rc_vs_e2` n 784, median/p90 reldiff 0.0, max 1.748992 (LSNG), n>1e-3 35 (clip-строки, рабочая
+  σ = канон E2DS2); `m1a_d_ex_panel_coverage` 784; overlap M1b-day/M1a-d_ex 17; co-clearing M1a 17
+  (parity с E2/S1). pytest **1913 passed exit 0** (лог `logs/console/20261214_165043_-m.log`).
+  **VER-20261214-004 ЗАКРЫТ reduced-scope 2/2 PASS** (A1 байт-репро — canon+rerun payload/parquet 1-в-1,
+  masked-JSON/MD identical, spot-check M1a/M1b пересчётом, `seg=='test'` строк 0; A2 слепое ревью —
+  0 BLOCKER / **1 MEDIUM (латентный)** `_ex_date_after` диагностическая колонка `d_ex` M1b +
+  overlap-бит, событийный день/фичи/гейт не затронуты (трекер перед использованием d_ex M1b) /
+  1 LOW `lookahead_ok`-константа; код после канона не менялся — только docs). **Чтение:** целевая
+  конфигурация широты (M1a + M1b) реализована; S4 SF-Net — **безусловная волна**, вход =
+  `sf_ds1.parquet` (1636 строк train/val), обучение не зависит от выбора каналов S1 (fed_to_s4=[]).
+  test не читался/не сжигался; frozen (events_e2/1m/O/v1/dividends raw/панель) не тронуты; цель/риск
+  0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8). EXP-20261214-004;
+  TRIALS T-20261214-39 выполнено (PASS). **Следующее:** S4 SF-Net (обучение, безусловно; гейт модели =
+  Δ книги к `dyield` ≥ +0.15 %/мес, CI LB>0) → S5 decision/ensemble → S6 allocator/DD → S7 один `test`.**
+
 - **Дата:** 2026-12-14 (обновление-34, **S2 cost-ladder: `futures-only` — только фьючерсная нога на Q5
   проходит бюджет `cost_R ≤ 0.069σ`; акционные каналы KILL (кроме `_auc` PARTIAL)**, ветка `wip/lp-net`,
   тег `sf-S2-done`).

@@ -86,6 +86,21 @@ E2DS2 cost_R diff 0.0 (780 costed); n_q5 156. pytest 1906 passed. **Чтение
 VER-20261214-003 ЗАКРЫТ (reduced-scope 2/2 — A1+A2 PASS). **Следующее:** S3 SF-DS1 (на фьючерсной ноге) →
 S4 SF-Net (безусловно) → S5 decision/ensemble → S6 allocator/DD → S7 один `test`.
 
+**S3 (2026-12-14, PASS; тег `sf-S3-done`):** единый событийный датасет **SF-DS1** (M1a+M1b) —
+`scripts/diag/sf_ds1_20261214.py` + `tests/test_sf_ds1.py` (7 passed) →
+`reports/sf-ds1-20261214.{json,md}` (payload `71bab0fc…`, parquet `130A8DE7…`, RERUN байт-идентичен,
+детерминизм ×2, без RNG; пре-рег T-20261214-39). **M1a** = E2DS2 verbatim (ex-date short, 574/210,
+test-строк 0, `cost_R_stock` сохранён) + **M1b** = объявление дивидендов (long 5д, event-day первый
+panel-день ≥ declared, σ readiness ddof=1, дропы → kept 1147 = 622/230/295-аудит); артефакт
+**1636 = train 1196/val 440**; cost `0.00021/σ` (futures-нога S2). **Гейт: `test_events_in_aggregates`
+0 ✓, `pit_flagged_rows` 0 ✓, `lookahead_ok` true ✓**; M1b rate **11.83/мес**, secid 159, месяцы 72;
+σ-аудит median 0.0 / max 1.748992 (35 clip-строк; рабочая σ = канон E2DS2). pytest **1913 passed exit 0**.
+VER-20261214-004 ЗАКРЫТ reduced-scope 2/2 (A1 байт-репро PASS + A2 слепое ревью PASS, **0 BLOCKER /**
+1 MEDIUM латентный `_ex_date_after` (диагностическая `d_ex` M1b, трекер) / 1 LOW `lookahead_ok`-константа**).
+**Следующее — S4 SF-Net (обучение, БЕЗУСЛОВНО):** вход `data/processed/sf_ds1/RUN-20261214-164954-sfds1/sf_ds1.parquet`
+(1636 строк train/val); гейт модели = **Δ книги к `dyield` ≥ +0.15 %/мес с блочным bootstrap CI LB > 0**
+(S0b, не IC); дальше S5 decision/ensemble → S6 allocator/DD → S7 один `test`.
+
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
 

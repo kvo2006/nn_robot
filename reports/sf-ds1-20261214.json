@@ -1,0 +1,81 @@
+{
+  "wave": "S3",
+  "pre_reg": "T-20261214-39",
+  "git_sha": "7f5188ac672e",
+  "generated_utc": "2026-12-14T14:07:49.897863+00:00",
+  "params": {
+    "fut_cost_frac": 0.00021,
+    "families": [
+      "M1a",
+      "M1b"
+    ],
+    "m1a_source": "E2DS2 verbatim (R, sigma, dyield, gap, ret, value_20)",
+    "m1b": {
+      "horizon_days": 5,
+      "side": "long",
+      "sigma": "readiness raw 19-return ddof=1",
+      "seg_source": "panel segment on event day"
+    },
+    "seg_source": {
+      "M1a": "E2DS2 seg verbatim (train 574/val 210)",
+      "M1b": "xsec1 panel segment (day-level)"
+    },
+    "schema_ncols": 33,
+    "feature_max_idx_before_event": "i-1 (all windows end at day i-1)"
+  },
+  "audit": {
+    "n_m1a_events_trainval": 784,
+    "seg_counts": {
+      "M1a": {
+        "train": 574,
+        "val": 210,
+        "test": 0
+      },
+      "M1b": {
+        "train": 622,
+        "val": 230,
+        "test": 295
+      }
+    },
+    "n_artefact_rows": 1636,
+    "n_test_events_read_but_never_used": 295,
+    "n_test_m1b_events": 295,
+    "test_events_in_aggregates": 0,
+    "m1a_d_ex_panel_coverage": 784,
+    "m1b_day_overlap_m1a_d_ex": 17,
+    "n_co_clearing_dup_m1a": 17,
+    "n_secid_m1a": 138,
+    "n_secid_m1b_trainval": 159,
+    "n_months_m1b_trainval": 72,
+    "rate_m1b_per_month": 11.8333,
+    "m1b_day_range": [
+      "2018-11-13",
+      "2025-04-23"
+    ],
+    "sigma_rc_vs_e2": {
+      "n": 784,
+      "median_reldiff": 0.0,
+      "p90_reldiff": 0.0,
+      "max_reldiff": 1.748992,
+      "n_reldiff_gt_1e3": 35
+    },
+    "value_20_rc_vs_e2": {
+      "method": "sum(v[i-20:i]) — identity by construction",
+      "max_reldiff": null
+    },
+    "m1b_drops": {
+      "n_div_rows": 1220,
+      "n_declared_na": 0,
+      "n_secid_no_panel": 0,
+      "n_len_lt_25": 0,
+      "n_i_out_of_range": 4,
+      "n_i_lt_21": 40,
+      "n_i_plus5_ge_len": 3,
+      "n_dup_secid_day": 26,
+      "n_kept": 1147
+    },
+    "pit_flagged_rows": 0,
+    "lookahead_ok": true
+  },
+  "payload_sha256": "71bab0fc8147640be976f1f7c6c68cef337afb1528bf0ddac488af85acd16b58"
+}

@@ -1910,6 +1910,103 @@ audit `n_test_events_read_but_never_used=0`, `test_events_in_aggregates=0`,
 S4 безусловна. test не читался; frozen не тронуты; цель/риск/сплит не менялись; живая торговля запрещена
 (G7/G8). EXP-20261214-003; VER-20261214-003 (reduced-scope 2/2).
 
+### T-20261214-39 — S3 SF-DS1 (единый событийный датасет M1a+M1b): пре-рег до прогона
+
+**Основание (S0/S1, измерено):** M1 = дивидендная отсечка (E2DS2, 784 train/val) — единственный
+несущий механизм книги; M1b (объявление) — кандидат широты: `+0.574σ/5д` long (STATE S0,
+`sf_readiness_20261213.py`). S2 фиксировал cost-ногу: **фьючерсная 2.1 бп** → SF-DS1/S4 строятся на
+ней. S1 (K1–K4) → `fed_to_s4=[]`; S4 обучение безусловно, но его **вход (датасет событий)** собирает
+эта волна. SF-DS1 = запайка двух семейств событий в **единую схему** с PIT-аудитом и lookahead-тестом.
+
+**Цель волны:** собрать `data/processed/sf_ds1/RUN-<id>/sf_ds1.parquet` (только `seg ∈ {train,val}`) +
+manifest `run.json` + `reports/sf-ds1-20261214.{json,md}`. Гейт: `test_in_aggregates=0` ∧ PIT-флаги 0 →
+PASS. **Kill:** любое нарушение PIT/lookahead → волна BLOCKED (стоп, не «починить молча»).
+
+**Данные (fixed, frozen, read-only):**
+- `data/processed/events_e2/RUN-20261210-E2DS2/events_e2.parquet` — **M1a** (784 = train 574 / val 210;
+  **0 test-строк в файле**; 17 co-clearing дублей `(secid,d_ex)` сохранены как события — parity);
+- `data/raw/dividends/RUN-20261209-153338-86195cf/dividends.parquet` — **M1b** источник (1220 строк,
+  `declared_date`/`last_buy_date`/`record_date`/`dividend_net`);
+- `data/reference/xsec_panel/RUN-20261208-xsec1/panel.parquet` — OHLCV/day/age_days/**segment** для M1b
+  события+фичи и PIT-аудита; для M1a — только READ-ONLY пересчёт диагностических колонок (`sigma_rc`,
+  `value_20_rc`, R_d1/R_d5), **канон M1a — verbatim из E2DS2 (override)**.
+
+**M1a (verbatim из E2DS2, override):** строки `seg ∈ {train,val}`; колонки-канон
+`secid, declared_date, last_buy_date, record_date, d_lb, d_ex, dividend_net, dyield, gap, ret, seg,
+sigma, R, cost_R` (→ `cost_R_stock`); `day=d_ex`; `sigma_rc/value_20_rc/R_d1/R_d5` — пересчёт из panel
+на индексе `d_ex` (диагностика, не канон; задокументирован расхождение σ: E2DS2 = clipped rolling-20,
+readiness = raw 19-return → 35/784 с rel-diff >0.1 %).
+
+**M1b (readiness-формулы verbatim, знак LONG зафиксирован):** событие `i = searchsorted(day,
+declared_date, side='left')` = первый panel-день ≥ `declared_date`. **Дропы (fail-closed):** `secid ∉
+panel`, `len(d) < 25`, `i < 21`, `i+5 ≥ len(d)`. **R = (c[i+5]/o[i]−1)/σ (lonG)**; `σ = std(c[i-21:i]/
+c[i-22:i-1]-1)[:-1], ddof=1)` (readiness `add_features` verbatim); `R_d1 = (c[i+1]/o[i+1]−1)/σ`,
+`R_d5 = R`; `dyield = dividend_net/close[i-1]`, `gap = open[i]/close[i-1]−1`, `ret_d = close[i]/open[i]−1`,
+`ret_1/5/21`, `dist_high`, `liq_log`, `vol_z`, `pv_intra`, `pv_range`, `age_days` — readiness verbatim;
+`value_20 = sum(v[i-20:i])` (мин-период 10), **сегмент = `segment` panel на день события** (два
+источника сегмента — M1a E2DS2 `seg` / M1b panel `segment` — задокументировано в manifest).
+
+**Единая схема (обе семьи, общий набор колонок):**
+`secid, family, declared_date, last_buy_date, record_date, d_lb, d_ex, day, month, quarter, seg,
+R, R_d1, R_d5, sigma, sigma_rc, dyield, dividend_net, gap, ret_d, ret_1, ret_5, ret_21, dist_high,
+liq_log, vol_z, age_days, pv_intra, pv_range, value_20, cost_frac, cost_R, cost_R_stock`.
+
+**Cost (S2 futures-only, единственная нога):** `cost_frac = 0.00021` (2.1 бп round-trip),
+`cost_R = 0.00021/σ` для **обеих** семей; `cost_R_stock` — M1a verbatim (акционная cost_R E1), M1b = NaN
+(не измерялась; акционные каналы KILL в S2 — только file-диагностика).
+
+**PIT-audit (в коде, fail-closed выброс):** все фичи строго из баров `< день события` (окна
+`[i-22, i)`, `[i-252, i)`, `[i-20, i)`); `gap/ret_d` — только бар события `i`; для M1b `dyield`
+известна с `declared_date ≤ event day` (публичная информация до/в момент открытия события).
+`pit_flags` = список нарушений (пуст → 0). Lookahead-тест: `R` не присутствует ни в одной фиче
+(M1b R использует `c[i+5]`, max индекс фич = `i`).
+
+**Audit-биты:** `n_m1a_events (train/val)`, `n_m1b_events (train/val)`, `n_test_events_read_but_never_used`
+(M1a: 0 структурно — в E2DS2 нет test-строк; M1b: 295 из dividends, в артефакт не входят),
+`n_test_m1b_events=295`, `test_events_in_aggregates=0`, `n_dropped_m1b_{secid, len<25, i<21, i+5>=len}`,
+`m1a_d_ex_panel_coverage (ожид 784/784)`, `m1b_day_overlap_m1a_d_ex` (ожид 17, диагностика M1c-типа),
+`sigma_rc_vs_e2_{median,p90,max}_reldiff`, `value_20_rc_vs_e2_max_reldiff`, `lookahead_ok`.
+
+**Детерминизм:** без RNG; `payload_sha256` = `json.dumps(sort_keys, default=str)` минус `generated_utc`
+(паттерн sf_s2) → canon == RERUN байт-идентичен (в т.ч. parquet sha). Прогон ×2 через
+`.\scripts\run.ps1 scripts\diag\sf_ds1_20261214.py`.
+
+**N_trials:** 1 конструкция (семейства/дропы/формулы/сегментация зафиксированы выше ДО прогона);
+PBO не требуется (датасет, не best-of-N). 
+
+**Артефакты:** `scripts/diag/sf_ds1_20261214.py` (module + CLI) + `tests/test_sf_ds1.py`
+(+ unittest-покрытие формул/дропов/PIT); фреймы gitignored `data/processed/sf_ds1/RUN-<id>/` +
+manifest; отчёт `reports/sf-ds1-20261214.{json,md}`. Проверка — reduced-scope 2/2 (A1+A2). test не
+читался/не сжигался; frozen (events_e2/1m/опционы/v1/панель/dividends) read-only; цель/риск 0.4 %/
+сплит 70/15/15 не меняются; живая торговля запрещена (G7/G8).
+
+#### → ВЫПОЛНЕНО (PASS, 2026-12-14; VER-20261214-004 2/2 PASS)
+
+Канон `RUN-20261214-164954-sfds1` + RERUN `RUN-20261214-165001-sfds1` — **байт-идентичны**
+(payload_sha256 `71bab0fc8147640be976f1f7c6c68cef337afb1528bf0ddac488af85acd16b58`;
+parquet sha **`130A8DE7…`**; `git_sha 7f5188ac672e` (HEAD `7f5188a`); без RNG, seed не нужен;
+повтор ×2 подтверждён и до σ-guard, и после — артефакт не изменился). Отчёт
+`reports/sf-ds1-20261214.{json,md}`. **Audit-биты (все, как пре-рег):**
+`n_m1a 784 (train 574 / val 210 / test 0)`, `n_m1b 1147 (622 / 230 / 295)`, `n_artefact_rows 1636`
+(только train/val), **`test_events_in_aggregates 0` ✓**, `n_test_events_read_but_never_used 295`
+(= `n_test_m1b_events`; M1a 0 структурно), `m1a_d_ex_panel_coverage 784/784` ✓,
+`m1b_day_overlap_m1a_d_ex 17` ✓, `n_co_clearing_dup_m1a 17` (parity), `n_secid M1a 138 / M1b 159`,
+`n_months M1b 72`, `rate 11.8333/мес`, `day range 2018-11-13..2025-04-23`.
+**M1b-дропы (1220 → 1147):** `n_declared_na 0`, `n_secid_no_panel 0`, `n_len_lt_25 0`,
+`n_i_out_of_range 4`, `n_i_lt_21 40`, `n_i_plus5_ge_len 3`, `n_dup_secid_day 26`.
+**σ-аудит (после фикса формулы — см. ниже):** `sigma_rc_vs_e2 {n 784, median_reldiff 0.0,
+p90 0.0, max 1.748992 (LSNG), n_reldiff_gt_1e3 35}` — ровно пред-рег (35/784; clip-строки).
+**`pit_flagged_rows 0`, `lookahead_ok true` ✓** — это гейт-бит, PASS.
+Значение `value_20` M1a == E2DS2 (identity by construction до 1e-15; `sigma_rc` == E2DS2 σ на
+d_ex-индексе до 1e-15 кроме 35 clip-строк). pytest **1913 passed exit 0** (+7 `tests/test_sf_ds1.py`).
+**Материальный фикс в волне (исправлен до канона):** первая версия `readiness_sigma` использовала
+окно `c[i-22:i]/c[i-23:i-1]` (22 возврата) вместо verbatim-readiness `c[i-21:i]/c[i-22:i-1]` →
+систематическое смещение σ (rel-diff 772/784, median 2.26 %) → переписано ровно по
+`sf_readiness_20261213.py:98-99` → **35/784, max 1.748992** (пред-рег). Доп. defensive guard
+`i < REQUIRED+1 → NaN` (i=21 — вырожденное окно, реальных строк нет; артефакт байт-идентичен).
+EXP-20261214-004; journal 2026-12-14; STATE update-35; NEXT обновлён. Запуск:
+`.\scripts\run.ps1 scripts\diag\sf_ds1_20261214.py`; тест: `.\scripts\run.ps1 -m pytest tests\test_sf_ds1.py -q`.
+
 ### T-20261213-34 — S1d часовой цикл «оценка → решение → исполнение»
 
 **Основание (S0e, измерено; `reports/sf-hourly-probe-20261213.json`):** 6 ликвидных имён, 2022, 15 206 часовых

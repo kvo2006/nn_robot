@@ -1,0 +1,370 @@
+{
+  "wave": "S1",
+  "pre_reg": "T-20261214-37",
+  "git_sha": "cc861a7",
+  "generated_utc": "2026-12-14T08:19:30.213459+00:00",
+  "params": {
+    "risk": 0.004,
+    "cap": 10,
+    "folds": 6,
+    "purge_days": 21,
+    "ridge_l2": 0.01,
+    "w_canon": 1.0,
+    "nboot": 2000,
+    "seed": 20261214,
+    "min_covered": 30,
+    "share_min": 0.6,
+    "share_name_min_n": 5,
+    "cost_flat": 0.069,
+    "gate_delta": {
+      "K1": 0.15,
+      "K2": 0.15,
+      "K3": 0.1,
+      "K4": 0.1
+    }
+  },
+  "audit": {
+    "n_train_events": 574,
+    "n_val_events": 210,
+    "n_test_events_read_but_never_used": 0,
+    "n_co_clearing_dup_trainval": 17,
+    "n_secid": 138,
+    "n_month_train": 48,
+    "n_skipped_no_0959": 169
+  },
+  "channels": {
+    "K1": {
+      "n_oof": 458,
+      "months_oof": 34,
+      "n_secid_oof": 110,
+      "resid_ic_mean": 0.061,
+      "resid_ic_median": 0.0844,
+      "books": {
+        "event_cost": {
+          "blind_dyield": {
+            "mean_pct_month": 1.107,
+            "p5_pct_month": -2.591
+          },
+          "channel": {
+            "mean_pct_month": 0.97,
+            "p5_pct_month": -2.576
+          }
+        },
+        "flat_0.069": {
+          "blind_dyield": {
+            "mean_pct_month": 1.52,
+            "p5_pct_month": -2.227
+          },
+          "channel": {
+            "mean_pct_month": 1.384,
+            "p5_pct_month": -2.241
+          }
+        }
+      },
+      "delta_vs_blind": {
+        "event_cost": {
+          "delta_pct_month": -0.138,
+          "boot_ci95": [
+            -0.277,
+            -0.002
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.265,
+          "n_month_pairs": 34
+        },
+        "flat_0.069": {
+          "delta_pct_month": -0.136,
+          "boot_ci95": [
+            -0.278,
+            0.003
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.324,
+          "n_month_pairs": 34
+        }
+      },
+      "report_only": {
+        "w_ladder_delta": {
+          "w0.1": 0.034,
+          "w0.2": 0.025,
+          "w0.3": -0.053,
+          "w0.5": -0.091
+        },
+        "lgbm_resid_delta": null
+      },
+      "k1_share": {
+        "n_qualifying": 38,
+        "share_sign_consistent": 0.711,
+        "n_sign_consistent": 27,
+        "pass": true
+      },
+      "feats": [
+        "k1_eb"
+      ],
+      "coverage_limited": false,
+      "gate": {
+        "required_delta": 0.15,
+        "required_delta_wave": 0.15,
+        "delta_pass": false,
+        "wave_delta_pass": false,
+        "ci_lb_gt_0": false,
+        "share_pass": true,
+        "coverage_limited": false,
+        "wave_pass": false,
+        "fed_to_s4": false
+      }
+    },
+    "K2": {
+      "n_oof": 482,
+      "months_oof": 34,
+      "n_secid_oof": 110,
+      "resid_ic_mean": 0.1631,
+      "resid_ic_median": 0.1689,
+      "books": {
+        "event_cost": {
+          "blind_dyield": {
+            "mean_pct_month": 1.16,
+            "p5_pct_month": -2.591
+          },
+          "channel": {
+            "mean_pct_month": 1.161,
+            "p5_pct_month": -3.039
+          }
+        },
+        "flat_0.069": {
+          "blind_dyield": {
+            "mean_pct_month": 1.58,
+            "p5_pct_month": -2.227
+          },
+          "channel": {
+            "mean_pct_month": 1.61,
+            "p5_pct_month": -2.602
+          }
+        }
+      },
+      "delta_vs_blind": {
+        "event_cost": {
+          "delta_pct_month": 0.001,
+          "boot_ci95": [
+            -0.239,
+            0.257
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.324,
+          "n_month_pairs": 34
+        },
+        "flat_0.069": {
+          "delta_pct_month": 0.03,
+          "boot_ci95": [
+            -0.211,
+            0.284
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.382,
+          "n_month_pairs": 34
+        }
+      },
+      "report_only": {
+        "w_ladder_delta": {
+          "w0.1": 0.028,
+          "w0.2": 0.066,
+          "w0.3": 0.074,
+          "w0.5": 0.115
+        },
+        "lgbm_resid_delta": {
+          "delta_pct_month": -0.044,
+          "n_used": 482
+        }
+      },
+      "feats": [
+        "k2_auc_n",
+        "k2_auc_vol_log",
+        "k2_auc_val_log",
+        "k2_auc_ret"
+      ],
+      "coverage_limited": false,
+      "gate": {
+        "required_delta": 0.15,
+        "required_delta_wave": 0.15,
+        "delta_pass": false,
+        "wave_delta_pass": false,
+        "ci_lb_gt_0": false,
+        "share_pass": true,
+        "coverage_limited": false,
+        "wave_pass": false,
+        "fed_to_s4": false
+      }
+    },
+    "K3": {
+      "n_oof": 482,
+      "months_oof": 34,
+      "n_secid_oof": 110,
+      "resid_ic_mean": 0.1354,
+      "resid_ic_median": 0.2561,
+      "books": {
+        "event_cost": {
+          "blind_dyield": {
+            "mean_pct_month": 1.16,
+            "p5_pct_month": -2.591
+          },
+          "channel": {
+            "mean_pct_month": 1.208,
+            "p5_pct_month": -2.849
+          }
+        },
+        "flat_0.069": {
+          "blind_dyield": {
+            "mean_pct_month": 1.58,
+            "p5_pct_month": -2.227
+          },
+          "channel": {
+            "mean_pct_month": 1.643,
+            "p5_pct_month": -2.406
+          }
+        }
+      },
+      "delta_vs_blind": {
+        "event_cost": {
+          "delta_pct_month": 0.048,
+          "boot_ci95": [
+            -0.099,
+            0.219
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.324,
+          "n_month_pairs": 34
+        },
+        "flat_0.069": {
+          "delta_pct_month": 0.063,
+          "boot_ci95": [
+            -0.064,
+            0.22
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.353,
+          "n_month_pairs": 34
+        }
+      },
+      "report_only": {
+        "w_ladder_delta": {
+          "w0.1": -0.007,
+          "w0.2": -0.027,
+          "w0.3": -0.042,
+          "w0.5": -0.028
+        },
+        "lgbm_resid_delta": {
+          "delta_pct_month": 0.008,
+          "n_used": 482
+        }
+      },
+      "feats": [
+        "k3_n_ex",
+        "k3_sum_dyield",
+        "k3_mean_dyield",
+        "k3_mkt_ret_20",
+        "k3_mkt_vol_20"
+      ],
+      "coverage_limited": false,
+      "gate": {
+        "required_delta": 0.1,
+        "required_delta_wave": 0.15,
+        "delta_pass": false,
+        "wave_delta_pass": false,
+        "ci_lb_gt_0": false,
+        "share_pass": true,
+        "coverage_limited": false,
+        "wave_pass": false,
+        "fed_to_s4": false
+      }
+    },
+    "K4": {
+      "n_oof": 482,
+      "months_oof": 34,
+      "n_secid_oof": 110,
+      "resid_ic_mean": -0.0569,
+      "resid_ic_median": -0.175,
+      "books": {
+        "event_cost": {
+          "blind_dyield": {
+            "mean_pct_month": 1.16,
+            "p5_pct_month": -2.591
+          },
+          "channel": {
+            "mean_pct_month": 1.086,
+            "p5_pct_month": -2.916
+          }
+        },
+        "flat_0.069": {
+          "blind_dyield": {
+            "mean_pct_month": 1.58,
+            "p5_pct_month": -2.227
+          },
+          "channel": {
+            "mean_pct_month": 1.512,
+            "p5_pct_month": -2.471
+          }
+        }
+      },
+      "delta_vs_blind": {
+        "event_cost": {
+          "delta_pct_month": -0.074,
+          "boot_ci95": [
+            -0.17,
+            0.006
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.088,
+          "n_month_pairs": 34
+        },
+        "flat_0.069": {
+          "delta_pct_month": -0.068,
+          "boot_ci95": [
+            -0.161,
+            0.007
+          ],
+          "ci_lb_gt_0": false,
+          "share_months_better": 0.088,
+          "n_month_pairs": 34
+        }
+      },
+      "report_only": {
+        "w_ladder_delta": {
+          "w0.1": -0.0,
+          "w0.2": -0.0,
+          "w0.3": 0.009,
+          "w0.5": -0.051
+        },
+        "lgbm_resid_delta": {
+          "delta_pct_month": 0.0,
+          "n_used": 482
+        }
+      },
+      "feats": [
+        "o_atm_iv",
+        "o_rr_25d",
+        "o_smile_25d",
+        "o_iv_rv_ratio",
+        "o_iv_mom_21"
+      ],
+      "coverage_limited": true,
+      "n_covered_oof": 15,
+      "n_covered_all_trainval": 21,
+      "gate": {
+        "required_delta": 0.1,
+        "required_delta_wave": 0.15,
+        "delta_pass": false,
+        "wave_delta_pass": false,
+        "ci_lb_gt_0": false,
+        "share_pass": true,
+        "coverage_limited": true,
+        "wave_pass": false,
+        "fed_to_s4": false
+      }
+    }
+  },
+  "wave_gate": {
+    "passed_any_channel": false,
+    "fed_to_s4": []
+  },
+  "payload_sha256": "e88ea0b64abe1dcb3187d8986662defb0b6f223ccf6ebe7a1f870e7b1617f31f"
+}

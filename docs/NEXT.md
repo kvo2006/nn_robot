@@ -50,8 +50,24 @@ F1 (M1b long) n308 Δ **−0.7418** [LB −1.127, p>0 0.0005] hit 0.38; F2 (M1a 
 (`n_dup_dropped_F1/F2`); аудит test 125 931 строки маски / **0 в агрегатах**. **Kill → книга =
 события F2+F1** (n 588, hit 0.4065, **−0.4197 %/мес**, p5 −2.1397, Δ −0.719 [LB −1.104]);
 диспетчер/управление сохраняются. Капитал/ГО: 8 %×3 = 24 % < 35 % → `go_ok:true`,
-est_concurrency_top10 4.76. **Следующее:** S1-family screen (S1, каналы K1–K4) → S2 cost-ladder →
-S3 SF-DS1 → S4 SF-Net (безусловно) → S5 ensemble/allocator → S6 один `test`.
+est_concurrency_top10 4.76. **Следующее:** S2 cost-ladder → S3 SF-DS1 → S4 SF-Net (безусловно) →
+S5 ensemble/allocator → S6 один `test`.
+
+**S1 (2026-12-14, FAIL; тег `sf-S1-done`):** channel screen K1–K4 —
+`reports/sf-s1-20261214.{json,md}` (payload `e88ea0b6…`, RERUN байт-идентичен, детерминизм ×2,
+seed 20261214; E2DS2 574/210, test-строк 0, дублей 17 сохранены, secid 138; двухстадийный OOF
+6 месяц-блоков, purge 21д, остаток `z(net_R)−b1·z(dyield)`, скор `dy_z+w·pz`, топ-10/мес,
+month-block bootstrap B=2000 seed-per-channel). **Гейт волны (Δ ≥ +0.15 ∧ LB>0): FAIL у всех** —
+K1 (EB имя/история) n458 Δ **−0.138** [−0.277,−0.002] (share 0.711 PASS, но Δ нет); K2 (1m аукцион)
+n482 Δ **+0.001** [−0.239,+0.257]; K3 (day cross-section) n482 Δ **+0.048** [−0.099,+0.219];
+K4 (O_* IV/skew) n482 Δ **−0.074** [−0.170,+0.006] **coverage-limited** (15<30, 21 всего, 4 secid).
+**`fed_to_s4=[]`** — в S4 не подаётся; **S4 (SF-Net) — безусловна** (входы S1 не выбирают).
+Report-only: resid-IC 0.061/0.1631/0.1354/−0.0569 (IC не гейт); flat_0.069 повторяет направление.
+Blind-база 1.107–1.160 %/мес, p5 −2.591. Audit: test 0; n_skipped_no_0959 169. pytest 1906 passed.
+**Чтение:** дешёвые каналы (имя/история, 1m-аукцион, day-агрегаты, IV/skew на недопокрытии) не дают Δ
+к правилу `dyield` на E2DS2-остатке; продукт-минимум = dyield + издержки + широта; S4 обучение идёт
+безусловно. EXP-20261214-002; VER-20261214-002 закрыт 2/2 PASS (A1 байт-репро + A2 слепое ревью,
+0 BLOCKER / 1 MEDIUM M1 merge-инфляция K2–K4 — вердикт не влияет / 4 LOW).
 
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 

@@ -2,6 +2,37 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-14 (обновление-33, **S1 channel screen K1–K4: FAIL — ни один канал не даёт Δ
+  к blind `dyield`; `fed_to_s4=[]`; S4 остаётся безусловной**, ветка `wip/lp-net`, тег `sf-S1-done`).
+  `scripts/diag/sf_s1_20261214.py` → `reports/sf-s1-20261214.{json,md}`
+  (payload **`e88ea0b64abe1dcb3187d8986662defb0b6f223ccf6ebe7a1f870e7b1617f31f`**, RERUN байт-идентичен,
+  детерминизм ×2, seed 20261214; события E2DS2 784 = train 574/val 210, test-строк 0, co-clearing дублей
+  `(secid,d_ex)` 17 сохранены как события (parity blind/канал — в отличие от S1e-дропа), secid 138,
+  месяцы train 48; двухстадийный OOF (6 expanding месяц-блоков, purge 21д, fit < block_start−21д,
+  skip len(fit)<40), остаток `res = z(net_R) − b1·z(dyield)` OLS ridge λ=1e-2, скор `dy_z + w·pz`
+  (w=1.0 канон), книга топ-10/мес × 0.004 × 100 %/мес, Δ к blind, month-block bootstrap B=2000
+  seed-per-channel; cost-режимы `event_cost` (гейт)/`flat_0.069` (report); вход 09:59, K2 — 1m
+  аукцион MSK<10:00 (`n_skipped_no_0959` 169, report), K4 — IV/skew из O-панели (4 secid)).
+  **Гейт волны (Δ ≥ +0.15 %/мес ∧ CI LB>0): FAIL у всех —** K1 (EB имя/история, `k1_eb`) n_oof 458
+  Δ **−0.138** [LB −0.277, UB −0.002] (share-of-names 0.711 PASS, но Δ нет; resid-IC 0.061),
+  K2 (1m аукцион) n_oof 482 Δ **+0.001** [−0.239, +0.257] (resid-IC 0.1631), K3 (day cross-section
+  `k3_*`+`mkt_ret_20`/`mkt_vol_20`) n_oof 482 Δ **+0.048** [−0.099, +0.219] (resid-IC 0.1354),
+  K4 (O_* IV/skew) n_oof 482 Δ **−0.074** [−0.170, +0.006] (**coverage-limited: n_covered_OOF 15 < 30,
+  all train+val 21** — 4 secid, неинформативно; resid-IC −0.0569). `passed_any_channel=false`,
+  **`fed_to_s4=[]`** — в S4 ничего не подаётся; **S4 (обучение SF-Net) — безусловная волна**
+  (входы S1 не выбирают). Report-only: resid-IC (IC дискредитирован как гейт по S0b) 0.061/0.1631/
+  0.1354/−0.0569; w-лестница {0.1..0.5} и LGBM-res не выходят из шума (K1 LGBM None — нет `_z`-колонок);
+  flat_0.069 повторяет направление (K1 −0.136/K2 +0.03/K3 +0.063/K4 −0.068). Blind-база (event_cost)
+  1.107–1.160 %/мес, p5 −2.591. **Kill по пре-регу → продукт-минимум: правило `dyield` + издержки +
+  широта**; S1-fail не блокирует S4. Audit: `n_test_events_read_but_never_used=0` (в E2DS2 0 строк
+  `seg=='test'`); pytest **1906 passed exit 0**. EXP-20261214-002; TRIALS T-20261214-37 выполнено
+  (FAIL); **VER-20261214-002 ЗАКРЫТ reduced-scope 2/2 PASS (A1 байт-репро payload 1-в-1 35/35 + A2
+  слепое ревью, 0 BLOCKER / 1 MEDIUM M1 merge-инфляция K2–K4 — вердикт не влияет, принят документированно /
+  4 LOW)**; journal 2026-12-14. test не читался/не сжигался; frozen (events_e2/1m/O/v1) не тронуты;
+  цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
+  **Следующее:** S2 cost-ladder (медиана `cost_R ≤ 0.069σ`) → S3 SF-DS1 → S4 SF-Net (безусловно) →
+  S5 decision/ensemble → S6 allocator/DD → S7 один `test`.**
+
 - **Дата:** 2026-12-14 (обновление-32, **S1e — фильтры входа поверх недельной позиции НЕ дают Δ;
   книга остаётся событийной F2+F1; KILL по пре-регу**, ветка `wip/lp-net`, тег `sf-S1e-done`).
   `scripts/diag/sf_s1e_20261214.py` + движок `src/nn_robot/signal/s1e.py` (committed `3492fe9`) →

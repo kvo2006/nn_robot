@@ -143,6 +143,34 @@ M1a+M1b), но train-p5 −4.408 (2×топ-10 = 8 % нотионала/мес) 
 test не читался/не сжигался (0 test-строк); frozen (sf_ds1/events_e2/1m/O/v1/dividends raw/панель) не
 тронуты; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
 
+**S6 allocator/DD (2026-12-15, PASS; тег `sf-S6-done`):** REDUCE-реализация S5 — распределение месячного
+риск-бюджета (cap/семейство/месяц) + честный DD-контур (месячный стоп −3 %, envelope raw/stopped).
+Per-trade риск RISK=0.004 frozen; меняется только широта. Пре-рег T-20261214-42 в TRIALS ДО прогонов.
+`scripts/diag/sf_s6_20261214.py` (verbatim S5-функции без импорта `sf_net`, CPU-only, sys.path-fix) +
+`tests/test_sf_s6.py` (24) → `reports/sf-s6-20261214.{json,md}` (payload `24195f2c…`, git `38a60a4`, канон+
+RERUN+RERUN2+A1-репро байт-идентичны — детерминизм ×3/×4). **Аллокатор:** клетка (cap_M1a, cap_M1b),
+сколько топ-событий семьи в месячной книге по `z(dyield)` внутри семьи (направление в R); combined =
+union+NaN→0; номинал %/мес = (cap_a+cap_b)·0.004·100. Решётка: V0(10,10)=8.0 якорь (в отбор НЕ входит) +
+X1..X6 (7.2/7.2/6.4/6.0/5.2/4.0). **Правило (train primary):** PASS-клетка = X1..X6 с
+`mean≥2.914 ∧ raw p5≥−3 ∧ worst со стопом≥−3`; min номинал, tie → выше raw p5; V0 вне; никакого post-hoc.
+**Выбрана X5 (8,5), номинал 5.2 %/мес** (n_pass 4 {X2,X3,X4,X5}; X6 mean 2.808 < 2.914; X1 raw p5 −4.899).
+**Гейт X5 (train, 3 primary ⇒ PASS): mean 3.035 ✓ / raw p5 −2.574 ✓ / worst со стопом −3.0 ✓; corr 0.180 ≤ 0.3 ✓,
+both>0 ✓, CI [1.578,4.481] LB>0 ✓, placebo 3.0350 vs q99 3.0416 ✗ (supporting, честно); DD raw −17.814 /
+stopped −4.806; P(мес<−3 %)=0.0417.** Решётка train (mean/p5/corr): V0 4.064/−4.408/0.326; X1 3.928/−4.899/0.373;
+X2 3.810/−1.853/0.335; X3 3.674/−2.383/0.376; X4 3.171/−1.853/0.141; X5 3.035/−2.574/0.180; X6 2.808/−3.221/0.155.
+trainval (report-only, X5): mean 1.913 < 2.914, p5 −6.484, DD raw −41.084/stopped −18.47, CI [0.62,3.207],
+placebo 1.9126 < q99 2.2309. Аудит: 1560 = 1143/417, n_secid 138, n_month_train 48, test 0/0, lookahead_ok true.
+pytest **1967 passed exit 0**. VER-20261214-007 ЗАКРЫТ reduced-scope 2/2 PASS (A1 байт-репро payload 1-в-1 +
+независимый пересчёт selection/гейта/DD 9/9 до 3 знаков; A2 слепое ревью 7/7, 0 BLOCKER / 0 MEDIUM / 3 LOW
+non-material). EXP-20261214-007; TRIALS T-20261214-42 выполнено (PASS). **Чтение:** REDUCE сработал — снижение
+широты (8→8/5) выводит raw p5 из −4.408 в −2.574 при mean 3.035 ≥ 2.914 и primary 3/3 ⇒ **S6 PASS — продукт =
+выбранный аллокатор X5 (cap_M1a 8 / cap_M1b 5, номинал 5.2 %/мес) заморожен для S7 — один `test`**. Honest
+caveat: supporting placebo X5 False на волосок, trainval mean 1.913 < 2.914 (report-only).
+**Следующее — S7 один `test`** (судья §7 Book-гейт на test; PASS → frozen+deploy+live G7/G8, FAIL → test
+сжигается/развилка; согласование с владельцем перед запуском S7; полная 3×2 — только при кандидате/merge в
+`main`). test не читался/не сжигался (0 test-строк); frozen (sf_ds1/events_e2/1m/O/v1/dividends raw/панель) не
+тронуты; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8) до S7 PASS.
+
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
 

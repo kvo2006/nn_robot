@@ -2,6 +2,48 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-15 (обновление-38, **S6 ALLOCATOR/DD PASS — продукт = аллокатор X5 заморожен для S7**,
+  ветка `wip/lp-net`, тег `sf-S6-done`, HEAD канона `38a60a4`). Реализует REDUCE-исход S5: пре-рег
+  T-20261214-42 в TRIALS ДО прогонов. Реализация: `scripts/diag/sf_s6_20261214.py` (verbatim S5-функции
+  `base_transform`/`apply_yield_band`/`z_by_month`/`book_from_score(...,cap)`/`delta_bootstrap`/
+  `permute_within_month`/`mean_ci_lb`/`scope_report`/`gate_bits`, БЕЗ импорта `sf_net`, CPU-only,
+  sys.path-fix) + `tests/test_sf_s6.py` (24, фикстуры/torch-free). Канон `reports/sf-s6-20261214.{json,md}`
+  (payload **`24195f2ccf3abd8bb801662dab1f56bd4daa46e4f2e273fe35f31fa7f042a443`**, git `38a60a4`) + RERUN +
+  RERUN2 + A1-репро — **байт-идентичны везде (детерминизм ×3/×4**, diff только `generated_utc`,
+  MD sha256 ≡). **Продукт (заморожен для S7):** аллокатор = решётка клеток (cap_M1a, cap_M1b),
+  uniform RISK 0.004/сделку, combined = union+NaN→0, per-семейные книги топ-cap/месяц по `z(dyield)`
+  внутри семьи (направление в R, не инвертируется), NOMINAL %/мес = (cap_a+cap_b)·0.004·100.
+  **Выбор (train primary, детерминированное правило):** PASS-клетка = X1..X6 с
+  `mean≥2.914 ∧ raw p5≥−3 ∧ worst со стопом≥−3`; min-номинал, tie → выше p5; V0(10,10)=8.0 —
+  якорь-повторитель S5 (в отбор НЕ входит). **Выбрана X5 (8,5), номинал 5.2 %/мес** (n_pass 4
+  {X2,X3,X4,X5}; X6 mean 2.808 < 2.914; X1 raw p5 −4.899 < −3). **Гейт X5 (train, 3 primary ⇒ PASS):**
+  mean **3.035** ≥ 2.914 **(True)**; raw p5 **−2.574** ≥ −3 **(True)**; worst raw −16.007 / со стопом
+  **−3.0 (True)** → **n_primary_true 3/3 → verdict PASS**. Supporting: corr(семей) **0.180** ≤ 0.3 (True),
+  both mean>0 (True), month-block CI **[1.578, 4.481]** LB>0 (True, B=2000 seed 20261214); **placebo
+  False** (real 3.0350 vs q99 3.0416, B=200 seed 20261213 — честный supporting, не гейт).
+  DD-оболочка X5 train: maxDD **raw −17.814 / stopped −4.806**; P(мес<−3 %)=0.0417 (2/48);
+  n_months_below_floor 2. Решётка train (mean/p5/corr): V0 4.064/−4.408/0.326; X1 3.928/−4.899/0.373;
+  X2 3.810/−1.853/0.335; X3 3.674/−2.383/0.376; X4 3.171/−1.853/0.141; **X5 3.035/−2.574/0.180**;
+  X6 2.808/−3.221/0.155. **trainval (report-only, X5, 1560):** mean **1.913** (< 2.914), p5 −6.484,
+  worst стоп −3.0, corr 0.115, CI [0.62, 3.207] LB>0, placebo 1.9126 < q99 2.2309 (False), DD raw
+  −41.084 / stopped −18.47, P(мес<−3 %)=0.1094. Аудит: band `0.003<dyield<0.20` → n_kept **1560** =
+  train 1143/val 417 (M1a train 574, M1b train 569), n_secid 138, n_month_train 48; **test-строк в файле
+  0 / в агрегатах 0**; pit_flagged_rows 0; lookahead_ok true; продукт заморожен («dyield rule + costs
+  (futures 2.1bp) + breadth allocator cap/семейство/месяц; selected X5»), nn_deployed false.
+  Полный pytest **1967 passed exit 0** (1943 + 24). **VER-20261214-007 ЗАКРЫТ reduced-scope 2/2 PASS**
+  (A1 байт-репро payload 1-в-1 + независимый пересчёт selection/гейта/DD 9/9 до 3 знаков, 24 passed;
+  A2 слепое ревью 7/7, 0 BLOCKER / 0 MEDIUM / 3 LOW non-material — мёртвая `ballad` s6:200-201,
+  счётчик `n_months`, хардкод аудит-счётчика по конвенции S5). **Чтение:** REDUCE сработал — снижение
+  широты (cap/семейство/месяц, 8→8/5 позиций) выводит raw p5 из −4.408 в **−2.574** при mean 3.035 ≥
+  2.914 и 3/3 primary ⇒ **S6 PASS, продукт заморожен для S7 — один `test`**; supporting placebo False
+  на волосок (3.0350 vs q99 3.0416) и trainval mean 1.913 < 2.914 — честные оговорки (EXP-007 §7),
+  PASS не гейтят. test не читался/не сжигался (0 test-строк); frozen (sf_ds1/events_e2/1m/O/v1/dividends
+  raw/панель) read-only; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена
+  (G7/G8) до S7 PASS. EXP-20261214-007; VER-20261214-007; TRIALS T-20261214-42 выполнено (PASS).
+  **Следующее:** S7 — один `test` (продукт = аллокатор X5, заморожен; судья §7 Book-гейт на test;
+  PASS → frozen+deploy+live (G7/G8), FAIL → test сжигается/развилка); согласование с владельцем перед
+  запуском S7; полная 3×2 — только при кандидате/merge в `main`.
+
 - **Дата:** 2026-12-14 (обновление-37, **S5 breadth-book REDUCE — книга продукта по умолчанию
   (правило `dyield` + издержки + широта M1a+M1b): mean выше цели, но левый хвост глубже −3 %/мес;
   REDUCE → снижение риска/широты; вход S6 allocator/DD готов**, ветка `wip/lp-net`, тег `sf-S5-done`).

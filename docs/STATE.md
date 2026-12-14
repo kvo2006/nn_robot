@@ -2,6 +2,39 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-14 (обновление-36, **S4 SF-Net KILL — сольный ранкер не бьёт правило `dyield`;
+  продукт по умолчанию = правило + издержки + широта; вход S5 готов**, ветка `wip/lp-net`, тег
+  `sf-S4-done`). Пре-рег T-20261214-40 в TRIALS (AMEND A1 входной фильтр `0.003<dyield<0.20` → популяция
+  **1560 = train 1143/val 417**; AMEND A2 `ret_d` исключён — механическая утечка цели M1a → **d=17** =
+  15 числовых + 2 family one-hot). Реализация: `src/nn_robot/models/sf_net.py` + `scripts/diag/sf_s4_20261214.py`
+  (verbatim S1: двухстадийный OOF `y=z(net_R)`, `b1=dot(y,dy)/dot(dy,dy)`, `res=y−b1·dy`, 6 expanding
+  month-блоков, purge 21д, блок 0 skip; Arch-A MLP/B feature-attn ×2; 5 сидов {7,11,15,19,23}; первичный =
+  Arch-A 5-сид. ensemble mean БЕЗ best-of-N; Arch-B/combined10 — report-only; full-batch, epochs 400,
+  Adam lr 1e-3 wd 1e-4, MSE+0.5·hinge 1024 пар, AMP bf16 loss fp32, `use_deterministic_algorithms(True)`,
+  `require_cuda` fail-fast) + `tests/test_sf_s4.py` (14, вкл. leak-guard `|corr(фича,R)|<0.5` на M1a).
+  Канон `reports/sf-s4-20261214.{json,md}` (payload **`0fc7005424f49a29c82e891c155e082fd0ab844a6836451e357cc7b6ed133ccc`**,
+  run_dir `RUN-s4-79a57e6`); **RERUN байт-идентичен (детерминизм ×2), A1 — третий свежий GPU-прогон ×3**.
+  **Первичный (train-OOF, event_cost): Δ к blind(dyield) +0.109 %/мес, CI95 [−0.386, +0.679] → CI LB ≤ 0 →
+  KILL** (гейт Δ≥0.15 и CI LB>0 — False); книга канала 3.114 vs blind 3.005 %/мес; resid_ic 0.0777;
+  per-seed train seed7 −0.019/seed11 +0.217/seed15 +0.014/seed19 −0.045/seed23 +0.019 (сидовая дисперсия =
+  шум). **Placebo** (perm `pred_resid` в месяце, B=200 seed 20261213): real 0.109 < **q99 0.2723** → False.
+  **Гейт-биты n_bits_true 2/5** (только константные инварианты frozen S3) → **verdict KILL**.
+  **w-ladder** {w0.1 +0.017, w0.2 +0.072, w0.3 +0.127, w0.5 +0.081} — монотонного усиления нет (в шуме).
+  **trainval (report-only, 1560):** Arch-A ens +0.238 (LB ≤0) / Arch-B seed-11 +0.549 / combined10 +0.165
+  (LB −0.334). Аудит: n_kept 1560 (drops le 63/ge 13), n_secid 138, n_month_train 48, test-строк в файле
+  **0** и в агрегатах **0**, pit_flagged_rows 0, lookahead_ok true, d_in 17. Полный pytest **1927 passed
+  exit 0** (1913 + 14). **VER-20261214-005 ЗАКРЫТ reduced-scope 2/2 PASS** (A1 байт-репро: payload + 4
+  OOF-parquet sha 1-в-1, спот-числа 1-в-1, 14 passed; A2 слепое ревью 13/13 пунктов пре-рега, 0 BLOCKER /
+  0 MEDIUM / **2 LOW non-material** — LOW-1 `render_md` вложение `ensemble`-ключа: полная таблица конфигов
+  только в JSON, display-only, вердикт не затронут; LOW-2 константные гейт-биты из frozen S3 — инвариант по
+  конструкции; приняты, код после канона не менялся). **Чтение:** S4 подтверждает SIGNAL-FORGE
+  KILL-семейство (S1/S2/S4) — информация SF-DS1 уже исчерпана линейным правилом `dyield`, нелинейный
+  ранкер Δ≈0; **NN не деплоится; продукт по умолчанию = правило `dyield` + издержки (futures-нога 2.1 бп) +
+  широта**; `fed_to_s4=[]` подтверждён. test не читался/не сжигался; frozen (sf_ds1/events_e2/1m/O/v1/
+  dividends raw/панель) read-only; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля
+  запрещена (G7/G8). EXP-20261214-005; TRIALS T-20261214-40 выполнено (KILL). **Следующее:** S5
+  decision/ensemble (S4-KILL: продукт = правило + издержки + широта) → S6 allocator/DD → S7 один `test`.
+
 - **Дата:** 2026-12-14 (обновление-35, **S3 SF-DS1 PASS — единый событийный датасет M1a+M1b собран,
   гейт-биты 0/0/true, вход S4 готов**, ветка `wip/lp-net`, тег `sf-S3-done`).
   `scripts/diag/sf_ds1_20261214.py` + `tests/test_sf_ds1.py` (7 passed) →

@@ -2240,3 +2240,65 @@ n_val_in_cfgsel 0; aux_leak_trained 0. **Вывод:** модельный кан
 финансируются; M1 в книге остаётся в непрерывной форме E1 (Q5 net R 0.558). См. VER-20261213-001,
 EXP-20261211-005, MDL-20261213-001.
 
+---
+
+## S4 SF-Net — pre-registration T-20261214-40 (2026-12-14, ДО прогона; безусловная волна S4, PLAN §5/§6/§7)
+
+**Контекст:** S3 SF-DS1 собран (`data/processed/sf_ds1/RUN-20261214-164954-sfds1/sf_ds1.parquet`, 1636 = train 1196 / val 440; M1a 784 = 574/210, M1b 852 = 622/230; 0 test-строк в файле; `cost_frac=0.00021` у всех (S2 futures-нога); `cost_R_stock` только M1a). S1 `fed_to_s4=[]` → S4 безусловна, вход — все фичи `sf_ds1`. Проверено: в 16 числовых фичах NaN = 0; `family ∈ {M1a,M1b}`; `day==d_ex` во всех строках (S1 `build_base` также берёт `day=d_ex`).
+
+**Цель (число):** SF-Net — нелинейный ранкер остатка `net_R` сверх правила `dyield`. Гейт волны **verbatim S1-протокола**: Δ книги к `blind(dyield)` ≥ **+0.15 %/мес** на `event_cost`, блочный bootstrap по месяцам **B=2000, seed 20261214, CI LB > 0** (не IC!). **KILL при CI LB ≤ 0** → NN не деплоится (продукт = правило `dyield` + издержки + широта). **Placebo:** перестановка `pred_resid` внутри месяца (det. seed **20261213**, B=200), real Δ ≥ q99.
+
+**Метод (детально, фиксирован пре-рег; amends A1/A2 — см. блок ниже):**
+- `base = build_base()` verbatim S1: `day=d_ex`, `month = d_ex.to_period("M")`, `net_R = R − cost_R`, `seg ∈ {train,val}`.
+- **Входной фильтр (AMEND A1, red-team):** применяется канон-полоса **`0.003 < dyield < 0.20`** к ОБЕИМ семьям (для M1a — no-op, E2DS2-канон уже внутри; для M1b — отсекает 76 строк: 63 с `dyield≤0.003` и 13 с `dyield≥0.20`, в осн. split-mismatch VTBR/BSPBP/CNTL/… где `dividend_net` в текущем share-regime против исторической pre-split цены, max dyield 155.5). **Популяция S4: 1560 = train 1143 / val 417** (M1a 784 = 574/210, M1b 776 = 569/207). Фильтр — на входе S4 (sf_ds1 не пересоздаётся, S3 заморожен), дроп-row счётчик в отчёте.
+- **Фичи (AMEND A2, red-team):** **15 числовых фич** `sigma, sigma_rc, dyield, dividend_net, gap, ret_1, ret_5, ret_21, dist_high, liq_log, vol_z, age_days, pv_intra, pv_range, value_20` (`ret_d` ИСКЛЮЧЁН — для M1a `R = −ret_d/σ` точно (784/784, corr(ret_d/σ,R)=1.0), для M1b `ret_d` — day-0 нога 6-дневного окна: механическая утечка цели; после исключения max |corr фич→R| ≈ 0.15) + **family one-hot (M1a/M1b)** → **d=17**. Z-скоринг внутри месяца (`z_by_month` verbatim S1); NaN→0 (факт: 0 NaN, после фильтра тоже). `dy=z(dyield)`, `y=z(net_R)` на всём train (после фильтра). `dyield` как фича модели при остаточной двухстадийной цели (`res=y−b1·dy`) — допустимо: линейная часть dyield вычтена в цели, модель может добавить только НЕЛИНЕЙНОЕ дополнение к правилу (S0b-протокол); Δ-гейт закрывает воспроизведение базы.
+- **OOF (verbatim S1 `oof_channel` static-ветки, ridge заменён NN):** 6 expanding month-блоков `np.array_split`, purge 21д; для блока `bi≥1`: `fit = day < start−21д`, `b1=dot(y,dy)/dot(dy,dy)`, `res=y−b1·dy`, train SFNet(fit)→pred(block); skip при `len(fit)<40` или пустом блоке. `x["pred_resid"]=pred`.
+- **Архитектуры ×2:** **A = MLP** (d→64→32→1, ReLU, Dropout 0.2/0.1); **B = feature-attn** (self-attention по осям признаков d→64→1). Обе ≤ ~5k параметров.
+- **5 сидов {7,11,15,19,23}.** **Первичный конфиг = Arch-A 5-сидовое среднее `pred_resid` (ensemble mean) — зафиксирован пре-рег, БЕЗ best-of-N сидов.** Arch-B ensemble и combined-10 — report-only (документируется; выбор «лучшего» постфактум запрещён).
+- **Обучение:** full-batch (весь fit за шаг), фикс. epochs=400, Adam lr=1e-3 wd=1e-4, loss = `MSE(res) + 0.5·pairwise_hinge` над 1024 фикс. пар индексов (np `RandomState(seed)`), `torch.use_deterministic_algorithms(True)`, seed детерминировано на каждый (block,arch,seed); bf16 AMP только линейная часть, loss fp32; require_cuda → fail-fast без CUDA.
+- **Книга/гейт:** `score = dy_z + W·pz` (W=1.0 канон), месячная топ-10 (`CAP=10`) × `RISK=0.004`×100; `book_from_score`/`delta_bootstrap(B=2000, seed 20261214)`/`z_by_month` — **verbatim sf_s1_20261214.py**; mode `event_cost` (гейт) и `flat_0.069` (report). Правило издаваемости конфига в S5 — после вердикта.
+- **Второй прогон (report-only):** тот же OOF-протокол на **train+val (все 1560 после фильтра)** — робастность по месяцам (не гейт).
+- **Аудит:** test читается только `seg`-маской `isin({train,val})` (в файле 0 test-строк), `n_test_events_read_but_never_used`, `test_events_in_aggregates=0`, `pit_flagged_rows=0`, `lookahead_ok=true` (максимальный будущий индекс в фичах = 0, структурно; `ret_d` в фичи не входит — leak-guard unit-тест `|corr(фича,R)| < 0.5` на M1a).
+- **Детерминизм:** canon == RERUN **байт-идентично**; payload = JSON минус `generated_utc`; фиксированный HEAD канона; RNG только через детерминированные генераторы с фикс. сидами (Dropout+AMP — подтверждается байт-репро, как принято в S1-каноне).
+- **Конвенция стоимости (важно):** `build_base` берёт `cost_R` из sf_ds1 = **futures-нога 2.1 бп у ОБОИХ семей** (решение S2/S3). Значит **внутренний blind(dyield) S4 НЕ сравнивается с опубликованным S1-числом 1.107–1.160 %/мес** (то было на stock-leg 0.2133σ для M1a): референс Δ — только слепой dyield, пересчитанный тем же harness'ем на sf_ds1. `cost_R_stock` (M1a) в фичи не входит.
+
+**AMEND-блок (red-team SA-2, pre-canon 2026-12-14; фиксы до канона):**
+- **A1 (HIGH, blocker):** `ret_d` = механическая цель (см. фичи выше, AMEND A2) — исключён; `cost_R` M1a НЕ NaN (факт: 784/784 non-null, futures-нога; red-team прочитал `cost_R_stock` как `cost_R` — опровергнуто probe, см. `verify_redteam_findings.py`) — правки не требует, только конвенция выше; **M1b dyield без колпака** (max 155.5, split-mismatch) — закрыт входным фильтром `0.003<dyield<0.20`.
+- **A2 (MED):** `z_by_month`/`y=z(net_R)` на всём train включая ООF-месяцы — verbatim S1 (паритет протокола обязателен; монотонный ранг top-10/мес не меняется; принято как есть).
+- **A3 (детерминизм):** Dropout+AMP — байт-репро canon==RERUN обязателен (эмпирическая проверка, как в S2/S3).
+- **E (статистика):** первичный конфиг Arch-A 5-сид. ensemble закреплён пре-рег (нет best-of-N); ранние OOF-блоки fit ~200–300 строк — небольшой NN, verbatim S1-структура (шум учтён блочным bootstrap и placebo).
+- **Placebo:** перестановка `pred_resid` внутри месяца — валидна как шум-контроль ПОСЛЕ исключения `ret_d` (ранее ломалась per-event маппингом цели); real ≥ q99.
+
+**Гейт-биты (все 5 на train-OOF `event_cost`):**
+1. `delta_pct_month ≥ 0.15`; 2. `ci_lb_gt_0` (B=2000, seed 20261214); 3. placebo `real ≥ q99` (seed 20261213); 4. `lookahead_ok=true ∧ pit_flagged_rows=0`; 5. `test_events_in_aggregates=0`.
+verdict **PASS** = 5/5 (первичный Arch-A ensemble). **KILL** = `ci_lb ≤ 0` (независимо от точечного Δ). Partial (0.15>Δ>0 ∧ LB>0) → report, продукт = правило (NN не деплоится до tier-2).
+
+**Отчёт `reports/sf-s4-20261214.{json,md}`:** таблица конфигов (per-arch/seed и ens Δ/CI/книги), первичный вердикт, placebo, audit-биты, w-ladder {0.1,0.2,0.3,0.5}, per-seed scatter, train+val OOF-строка, payload sha.
+
+**Запреты:** «лучший из N сидов/архитектур» без поправки на МС; чтение test; чтение полного 1m-лейка; изменение цели/риска 0.4 %/сплита 70/15/15/геометрии; два параллельных обучения на GPU (одна очередь, строго последовательно); `python` вне `.\scripts\run.ps1`; смена frozen-входов.
+
+---
+
+**РЕЗУЛЬТАТ (2026-12-14, после канона+RERUN; T-20261214-40 ВЫПОЛНЕНО — KILL):**
+
+- Канон `reports/sf-s4-20261214.{json,md}` (git `79a57e6`, run_dir `RUN-s4-79a57e6`) + **RERUN байт-идентичен**
+  (payload `0fc7005424f49a29c82e891c155e082fd0ab844a6836451e357cc7b6ed133ccc`, 4 OOF-parquet sha 1-в-1) →
+  детерминизм ×2; **det ×3 подтверждён A1** (третий свежий GPU-прогон).
+- **Первичный Arch-A 5-сид. ensemble (train-OOF, event_cost):** Δ к blind(dyield) **+0.109 %/мес**,
+  CI95 **[−0.386, +0.679]** → **CI LB ≤ 0 → KILL** (биты 1,2 False); книга канала 3.114 vs blind 3.005 %/мес;
+  resid_ic 0.0777; per-seed train: seed7 −0.019 / seed11 +0.217 / seed15 +0.014 / seed19 −0.045 / seed23 +0.019.
+- **Placebo** (B=200, seed 20261213): real 0.109 < **q99 0.2723** → bit 3 False. **Гейт-биты 2/5**
+  (только константные инварианты frozen S3) → **verdict KILL** (пре-рег: KILL = ci_lb ≤ 0).
+- **w-ladder** (W=1.0 канон): w0.1 +0.017 / w0.2 +0.072 / w0.3 +0.127 / w0.5 +0.081 — монотонного усиления нет.
+- **trainval (report-only, 1560):** Arch-A ens +0.238 (LB ≤0); Arch-B seed-11 +0.549; combined10 +0.165 (LB −0.334).
+- **Аудит:** фильтр `0.003<dyield<0.20` → n_kept 1560 = train 1143/val 417 (drops le 63/ge 13); n_secid 138;
+  n_month_train 48; test-строк в файле 0 / в агрегатах 0; `pit_flagged_rows=0`, `lookahead_ok=true` (frozen S3);
+  d_in 17; epochs 400; seeds [7,11,15,19,23]; archs [A,B]; `require_cuda` fail-fast.
+- Полный pytest **1927 passed exit 0**; `test_sf_s4.py` 14 passed.
+- **VER-20261214-005 ЗАКРЫТ reduced-scope 2/2 PASS** (A1 байт-репро + A2 слепое ревью 13/13, 0 BLOCKER /
+  0 MEDIUM / 2 LOW non-material приняты). Тег `sf-S4-done` + push `wip/lp-net --tags`.
+- **Чтение для S5:** SF-Net (даже с условием на dyield и исключением ret_d) НЕ бьёт правило dyield на
+  futures-ноге — подкрепляет SIGNAL-FORGE KILL-семейство (S1/S2/S4); NN-ранкер не деплоится; **продукт по
+  умолчанию = правило `dyield` + издержки + широта**. test не читался/не сжигался; цель/риск 0.4 %/сплит
+  70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
+

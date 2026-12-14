@@ -101,6 +101,25 @@ VER-20261214-004 ЗАКРЫТ reduced-scope 2/2 (A1 байт-репро PASS + A
 (1636 строк train/val); гейт модели = **Δ книги к `dyield` ≥ +0.15 %/мес с блочным bootstrap CI LB > 0**
 (S0b, не IC); дальше S5 decision/ensemble → S6 allocator/DD → S7 один `test`.
 
+**S4 SF-Net (2026-12-14, KILL; тег `sf-S4-done`):** безусловная волна — пре-рег T-20261214-40
+(AMEND A1 входной фильтр `0.003<dyield<0.20` → 1560 = 1143/417; AMEND A2 `ret_d` исключён → d=17 =
+15 числовых + 2 family one-hot). `src/nn_robot/models/sf_net.py` + `scripts/diag/sf_s4_20261214.py`
+(verbatim S1: двухстадийный OOF `y=z(net_R)`, `b1=dot(y,dy)/dot(dy,dy)`, `res=y−b1·dy`, 6 expanding
+month-блоков, purge 21д, блок 0 skip; Arch-A MLP/B feature-attn ×2; 5 сидов {7,11,15,19,23}; первичный =
+Arch-A 5-сид. ensemble mean БЕЗ best-of-N; full-batch 400 эпох, Adam 1e-3 wd 1e-4, MSE+0.5·hinge,
+AMP bf16, det-algos, `require_cuda`) + `tests/test_sf_s4.py` (14, вкл. leak-guard `|corr(фича,R)|<0.5`).
+Канон `reports/sf-s4-20261214.{json,md}` (payload `0fc7005424…`, run_dir `RUN-s4-79a57e6`), **RERUN
+байт-идентичен (×2), A1 свежий прогон (×3)**. **Первичный (train-OOF, event_cost): Δ +0.109 %/мес,
+CI95 [−0.386,+0.679] → CI LB ≤ 0 → KILL**; книга 3.114 vs blind 3.005; resid_ic 0.0777; placebo real
+0.109 < q99 0.2723; гейт-биты 2/5 (только frozen-инварианты); w-ladder в шуме; trainval report-only
+(Arch-A +0.238 LB≤0 / Arch-B seed11 +0.549 / combined10 +0.165 LB−0.334); аудит n_kept 1560, secid 138,
+month_train 48, test 0/0, d_in 17. pytest **1927 passed exit 0**. VER-20261214-005 ЗАКРЫТ reduced-scope
+2/2 (A1 байт-репро + A2 слепое ревью 13/13, 0 BLOCKER / 0 MEDIUM / 2 LOW non-material). **Чтение:
+SIGNAL-FORGE KILL-семейство (S1/S2/S4) — нелинейный ранкер Δ≈0 над правилом `dyield`; NN не деплоится;
+продукт по умолчанию = правило `dyield` + издержки (futures-нога 2.1 бп) + широта; `fed_to_s4=[]`.**
+**Следующее — S5 decision/ensemble** (S4-KILL: продукт = правило + издержки + широта) → S6
+allocator/DD → S7 один `test`.
+
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
 

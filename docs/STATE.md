@@ -2,6 +2,44 @@
 
 Обновляется **после каждой задачи**. Это первое, что читает оркестратор в новой сессии, чтобы не перечитывать репозиторий.
 
+- **Дата:** 2026-12-14 (обновление-37, **S5 breadth-book REDUCE — книга продукта по умолчанию
+  (правило `dyield` + издержки + широта M1a+M1b): mean выше цели, но левый хвост глубже −3 %/мес;
+  REDUCE → снижение риска/широты; вход S6 allocator/DD готов**, ветка `wip/lp-net`, тег `sf-S5-done`).
+  Пре-рег T-20261214-41 в TRIALS ДО прогонов. Реализация: `scripts/diag/sf_s5_20261214.py` (verbatim
+  S4-функции `base_transform`/`z_by_month`/`book_from_score`/`delta_bootstrap`/`permute_within_month`/
+  `sha256_file`/`git_sha`/`render_md`, БЕЗ импорта `sf_net`; + семейные книги, `combined_series` (union →
+  NaN→0), `apply_monthly_stop` floor −3.0, `corr_books`, `mean_ci_lb` B=2000 seed 20261214,
+  `breadth_placebo` B=200 seed 20261213, gate-bits) + `tests/test_sf_s5.py` (16).
+  Канон `reports/sf-s5-20261214.{json,md}` (payload **`37b04082b6de040d8d957847c499fdad13fbabada174b2a54cc62a2283b6e7e2`**,
+  git `7faf0d1`) + **RERUN байт-идентичен → детерминизм ×2; A1 — ещё один свежий прогон**.
+  **Продукт по умолчанию** (после S4-KILL): per-семейные книги топ-10/мес × RISK 0.004 × 100 по
+  месячному `z(dyield)` внутри `family×месяц` (M1a-short/M1b-long, направление в R, не инвертируется);
+  combined = сумма семей; cost `event` (per-event cost_R, гейт) / `flat_0.069` (report); scope `train`
+  (гейт) + `trainval` (report).
+  **Гейт (3 primary, PASS ⇔ 3/3): `train` combined mean** 4.064 %/мес ≥ 2.914 **(True)**; raw месячный
+  **p5 −4.408 ≥ −3.0 (False)**; worst со стопом floor −3.0 → **−3.0 (True)** → **n_primary_true 2/3 →
+  verdict REDUCE**. Supporting: corr(семей) **0.326 ≤ 0.3 (False)**, both mean>0 (True), month-block CI
+  **[2.253, 5.996] LB>0 (True)**, placebo real 4.064 ≥ q99 3.8529 (True). Книги (event, %/мес): M1a
+  574/48 м 1.28/−2.872; M1b 569/48 2.784/−5.607; combined 1143/48 **4.064/−4.408/worst −13.529
+  (стоп −3.0)**; flat (report) 3.764/−4.855. **trainval (report-only, 1560):** combined mean 2.611
+  (< 2.914), p5 −6.901, worst −14.663 (стоп −3.0), corr 0.195, CI [0.977, 4.3] LB>0, placebo 2.6105 ≥
+  2.5297; M1a 784/64 1.243/−2.539; M1b 776/64 1.368/−7.604. Аудит: band `0.003<dyield<0.20` → n_kept
+  **1560** = train 1143/val 417 (drops le 63/ge 13); M1a train 574, M1b train 569; n_secid 138;
+  n_month_train 48; **test-строк в файле 0 / в агрегатах 0**; pit_flagged_rows 0; lookahead_ok true.
+  Полный pytest **1943 passed exit 0** (1927 + 16). **VER-20261214-006 ЗАКРЫТ reduced-scope 2/2 PASS**
+  (A1 байт-репро — payload 1-в-1, diff только timestamp, независимый пересчёт mean/p5/corr/n_kept
+  макс.Δ=0.000, 16 passed; A2 слепое ревью 8/8 пунктов пре-рега, **0 BLOCKER / 0 MEDIUM / 3 LOW
+  non-material** — LOW-1 `month`-колонка в frozen sf_ds1 (~1 мес лаг у M1b, перезаписывается скриптом,
+  числа не влияют) → трекер данных; LOW-2 commit+push после верификации; LOW-3 «OOF mean» → scope
+  `train` зафиксирован пре-регом). **Чтение:** книга продукта по умолчанию даёт mean выше цели
+  (диверсификация M1a+M1b), но train-p5 −4.408 и corr 0.326 указывают: 2×топ-10 (8 % нотионала/мес)
+  слишком широко для лимита −3 %; **REDUCE = снижение риска/широты (не подгонка); S6 allocator/DD
+  обязан учесть хвост/размер семей** (raw p5 после стопа semantics: пре-рег фиксирует p5 НЕ после стопа).
+  test не читался/не сжигался (0 test-строк); frozen (sf_ds1/events_e2/1m/O/v1/dividends raw/панель)
+  read-only; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
+  EXP-20261214-006; TRIALS T-20261214-41 выполнено (REDUCE). **Следующее:** S6 allocator/DD (учёт
+  хвоста/размера семей, снижение риска/широты) → S7 один `test`.
+
 - **Дата:** 2026-12-14 (обновление-36, **S4 SF-Net KILL — сольный ранкер не бьёт правило `dyield`;
   продукт по умолчанию = правило + издержки + широта; вход S5 готов**, ветка `wip/lp-net`, тег
   `sf-S4-done`). Пре-рег T-20261214-40 в TRIALS (AMEND A1 входной фильтр `0.003<dyield<0.20` → популяция

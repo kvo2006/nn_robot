@@ -120,6 +120,29 @@ SIGNAL-FORGE KILL-семейство (S1/S2/S4) — нелинейный ран�
 **Следующее — S5 decision/ensemble** (S4-KILL: продукт = правило + издержки + широта) → S6
 allocator/DD → S7 один `test`.
 
+**S5 breadth-book (2026-12-14, REDUCE; тег `sf-S5-done`):** книга продукта по умолчанию
+(правило `dyield` + futures-нога 2.1 бп + широта M1a short ex-date + M1b long 5д) — НЕ NN.
+Пре-рег T-20261214-41 в TRIALS ДО прогонов. `scripts/diag/sf_s5_20261214.py` (verbatim S4-функции без
+импорта `sf_net`; + семейные книги, combined union→NaN→0, стоп floor −3.0, corr, CI B=2000 seed
+20261214, placebo B=200 seed 20261213, gate-bits) + `tests/test_sf_s5.py` (16) → `reports/sf-s5-20261214.{json,md}`
+(payload `37b04082…`, git `7faf0d1`, RERUN байт-идентичен — детерминизм ×2, A1 свежий прогон ×3; CPU-only).
+**Продукт:** топ-10/мес × RISK 0.004 × 100 по месячному `z(dyield)` внутри family×месяц (M1a-short/M1b-long,
+направление в R); combined = сумма семей; cost event (гейт) / flat_0.069 (report); scope train (гейт) +
+trainval (report). **Гейт 3 primary (train combined %/мес): mean 4.064 ≥ 2.914 ✓ / raw p5 −4.408 ≥ −3.0 ✗ /
+worst со стопом floor −3.0 → −3.0 ✓ → n_primary_true 2/3 → REDUCE** (снижение риска/широты, не подгонка).
+Supporting: corr(train) 0.326 ✗(≤0.3), both>0 ✓, CI [2.253,5.996] LB>0 ✓, placebo 4.064 ≥ q99 3.8529 ✓.
+Книги (event): M1a 1.28/−2.872; M1b 2.784/−5.607; combined 4.064/−4.408/worst −13.529 (стоп −3.0);
+flat (report) 3.764/−4.855. trainval (report): combined 2.611/−6.901, corr 0.195, CI [0.977,4.3],
+placebo 2.6105 ≥ 2.5297; M1a 1.243/−2.539; M1b 1.368/−7.604. Аудит: 1560 = 1143/417 (drops le 63/ge 13),
+n_secid 138, n_month_train 48, test 0/0, pit_flagged_rows 0, lookahead_ok true. pytest **1943 passed exit 0**.
+VER-20261214-006 ЗАКРЫТ reduced-scope 2/2 PASS (A1 байт-репро + независимый пересчёт max|Δ|=0.000; A2 слепое
+ревью 8/8, 0 BLOCKER / 0 MEDIUM / 3 LOW non-material — LOW-1 `month`-колонка frozen sf_ds1 → трекер данных).
+EXP-20261214-006; TRIALS T-20261214-41 выполнено (REDUCE). **Чтение:** mean выше цели (диверсификация
+M1a+M1b), но train-p5 −4.408 (2×топ-10 = 8 % нотионала/мес) и corr 0.326 — шире лимита −3 %/corr ≤0.3.
+**Следующее — S6 allocator/DD** (учёт хвоста/размера семей, снижение риска/широты) → S7 один `test`.
+test не читался/не сжигался (0 test-строк); frozen (sf_ds1/events_e2/1m/O/v1/dividends raw/панель) не
+тронуты; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
+
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
 

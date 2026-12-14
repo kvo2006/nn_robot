@@ -1,0 +1,175 @@
+{
+  "wave": "S5",
+  "pre_reg": "T-20261214-41",
+  "gate_scope": "train",
+  "git_sha": "7faf0d1",
+  "generated_utc": "2026-12-14T19:26:27.077644+00:00",
+  "params": {
+    "risk": 0.004,
+    "cap": 10,
+    "seed": 20261214,
+    "nboot": 2000,
+    "placebo_b": 200,
+    "placebo_seed": 20261213,
+    "gate_mean": 2.914,
+    "gate_p5": -3.0,
+    "gate_stop": -3.0,
+    "gate_corr": 0.3,
+    "cost_flat": 0.069,
+    "yield_band": [
+      0.003,
+      0.2
+    ],
+    "families": [
+      "M1a",
+      "M1b"
+    ],
+    "cpu_only_rule": true
+  },
+  "audit": {
+    "yield_band": {
+      "n_drop_yield_le": 63,
+      "n_drop_yield_ge": 13,
+      "n_kept": 1560
+    },
+    "n_train_events": 1143,
+    "n_val_events": 417,
+    "n_test_events_read_but_never_used": 0,
+    "test_events_in_aggregates": 0,
+    "pit_flagged_rows": 0,
+    "lookahead_ok": true,
+    "n_secid": 138,
+    "n_month_train": 48,
+    "product": "dyield rule + costs (futures 2.1bp) + breadth (M1a short + M1b long)",
+    "nn_deployed": false
+  },
+  "results": {
+    "train": {
+      "n_events": 1143,
+      "n_months_union": 48,
+      "n_joint_months": 48,
+      "families": {
+        "M1a": {
+          "n_events": 574,
+          "n_months": 48,
+          "mean_pct_month": 1.28,
+          "p5_pct_month": -2.872,
+          "raw_worst": -5.611
+        },
+        "M1b": {
+          "n_events": 569,
+          "n_months": 48,
+          "mean_pct_month": 2.784,
+          "p5_pct_month": -5.607,
+          "raw_worst": -9.125
+        }
+      },
+      "combined": {
+        "mean_pct_month": 4.064,
+        "p5_pct_month": -4.408,
+        "n_months": 48,
+        "stop": {
+          "raw_worst": -13.529,
+          "n_months_below_floor": 4,
+          "stopped_worst": -3.0,
+          "worst_ge_minus_3_with_stop": true
+        },
+        "corr_families": 0.326,
+        "corr_le_0_3": false,
+        "both_families_positive": true,
+        "mean_ci": {
+          "boot_ci95": [
+            2.253,
+            5.996
+          ],
+          "ci_lb_gt_0": true,
+          "B": 2000,
+          "seed": 20261214
+        }
+      },
+      "combined_flat": {
+        "mean_pct_month": 3.764,
+        "p5_pct_month": -4.855
+      },
+      "placebo": {
+        "real_combined_mean": 4.064,
+        "q99": 3.8529,
+        "pass_real_ge_q99": true,
+        "B": 200,
+        "seed": 20261213,
+        "null_min": 2.4043,
+        "null_max": 3.9848
+      }
+    },
+    "trainval": {
+      "n_events": 1560,
+      "n_months_union": 64,
+      "n_joint_months": 64,
+      "families": {
+        "M1a": {
+          "n_events": 784,
+          "n_months": 64,
+          "mean_pct_month": 1.243,
+          "p5_pct_month": -2.539,
+          "raw_worst": -5.611
+        },
+        "M1b": {
+          "n_events": 776,
+          "n_months": 64,
+          "mean_pct_month": 1.368,
+          "p5_pct_month": -7.604,
+          "raw_worst": -18.014
+        }
+      },
+      "combined": {
+        "mean_pct_month": 2.611,
+        "p5_pct_month": -6.901,
+        "n_months": 64,
+        "stop": {
+          "raw_worst": -14.663,
+          "n_months_below_floor": 11,
+          "stopped_worst": -3.0,
+          "worst_ge_minus_3_with_stop": true
+        },
+        "corr_families": 0.195,
+        "corr_le_0_3": true,
+        "both_families_positive": true,
+        "mean_ci": {
+          "boot_ci95": [
+            0.977,
+            4.3
+          ],
+          "ci_lb_gt_0": true,
+          "B": 2000,
+          "seed": 20261214
+        }
+      },
+      "combined_flat": {
+        "mean_pct_month": 2.306,
+        "p5_pct_month": -7.284
+      },
+      "placebo": {
+        "real_combined_mean": 2.6105,
+        "q99": 2.5297,
+        "pass_real_ge_q99": true,
+        "B": 200,
+        "seed": 20261213,
+        "null_min": 1.2631,
+        "null_max": 2.7203
+      }
+    }
+  },
+  "gate": {
+    "mean_ge_2_914": true,
+    "p5_ge_minus_3": false,
+    "worst_ge_minus_3_with_stop": true,
+    "corr_families_le_0_3": false,
+    "both_families_positive": true,
+    "ci_lb_gt_0": true,
+    "placebo_real_ge_q99": true,
+    "n_primary_true": 2,
+    "placement": "S5 book-gate (PLAN §7)",
+    "verdict": "REDUCE"
+  },
+  "payload_sha256": "37b04082b6de040d8d957847c499fdad13fbabada174b2a54cc62a2283b6e7e2"
+}

@@ -21,10 +21,10 @@
   сохраняются. Капитал/ГО: 8 %/позицию, ≤3 = 24 % < 35 % → `go_ok:true`, est_concurrency_top10 4.76.
   Audit: test 125 931 строк маски, **0 в агрегатах** (457 329 train/val); n_skipped_no_0959
   F0 2579/F1 24/F2 7/F3 32; n_purged_boundary_F1 1. EXP-20261214-001; TRIALS T-20261214-36 выполнено
-  (KILL); journal 2026-12-14. test не читался/не сжигался; frozen (panel/events_e2/dividends/1m) не
+  (KILL); **VER-20261214-001 ЗАКРЫТ reduced-scope 2/2 PASS (A1 байт-репро + A2 слепое ревью,
+  0 BLOCKER/0 MEDIUM)**; journal 2026-12-14. test не читался/не сжигался; frozen (panel/events_e2/dividends/1m) не
   тронуты; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
-  **Следующее:** reduced-scope 2/2 (A1 байт-репро + A2 слепое ревью) → S1-family screen (S1) каналы
-  K1–K4 → S2 cost-ladder → S3 SF-DS1 → S4 SF-Net (безусловная) → S5 decision/ensemble → S6 allocator/DD
+  **Следующее:** S1-family screen (S1) каналы K1–K4 → S2 cost-ladder → S3 SF-DS1 → S4 SF-Net (безусловная) → S5 decision/ensemble → S6 allocator/DD
   → S7 один `test`.**
 
 - **Дата:** 2026-12-14 (обновление-31, **S0f — недельная позиция + часовое управление: горизонт решает

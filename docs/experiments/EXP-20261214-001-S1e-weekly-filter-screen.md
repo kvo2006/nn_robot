@@ -76,10 +76,14 @@ hit F1/F2 < 45 %; placebo p > 0.01. **Книга остаётся событий
 
 ## 6. Проверки
 
-- VER-2026xxx (reduced-scope 2/2: A1 байт-репро с нуля + A2 слепое ревью) — после commit+tag
-  (паттерн VER-20261213-001 / VER-20261207-001).
-- Детерминизм: payload hash исключает `generated_utc` (канон == RERUN байт-идентично), seed 20261214.
-- `test` не читался (маска segment, «0 в агрегатах»); frozen read-only.
+- [VER-20261214-001](verification/VER-20261214-001-S1e-weekly-filter-screen.md) — **reduced-scope 2/2,
+  ЗАКРЫТ PASS** (2026-12-14): A1 независимая перегенерация байт-идентична (payload повторным расчётом
+  `18754ba3…` MATCH, `git diff` пуст, 8/8 спот-чисел, 14 тестов) + A2 слепое ревью (0 BLOCKER, 0 MEDIUM,
+  3 LOW не материальны). Полная 3×2 — только при кандидате/merge в `main` (решение владельца 2026-12-06).
+- Детерминизм: payload hash исключает `generated_utc` (содержит `git_sha` — канон/перегенерация
+  различаются только `git_sha/generated_utc/payload_sha256`, контент байт-идентичен), seed 20261214.
+- `test` не читался (маска segment, «0 в агрегатах»: `n_test_rows_in_full` 125 931 вне train/val);
+  frozen read-only.
 
 ## 7. Ограничения/риски
 

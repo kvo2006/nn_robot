@@ -1,0 +1,278 @@
+{
+  "wave": "S2",
+  "pre_reg": "T-20261214-38",
+  "git_sha": "ae9556ce3988",
+  "generated_utc": "2026-12-14T11:47:47.428910+00:00",
+  "params": {
+    "commission_pct_side": 0.0005,
+    "fut_cost_frac": 0.00021,
+    "equity_e": 250000.0,
+    "notional_factor": 0.228,
+    "participation_max": 0.05,
+    "cap_threshold_value": 1140000.0,
+    "entry_m": 599,
+    "exit_m": 1125,
+    "median_gate": 0.069,
+    "p90_gate": 0.1,
+    "kill_median": 0.1,
+    "ladder": [
+      [
+        "cont_full_0.2133",
+        0.2133
+      ],
+      [
+        "one_side_0.1118",
+        0.1118
+      ],
+      [
+        "budget_0.069",
+        0.069
+      ],
+      [
+        "futures_0.0106",
+        0.0106
+      ]
+    ],
+    "fut_proxy_names": [
+      "SBER",
+      "GAZP",
+      "LKOH",
+      "AFLT"
+    ],
+    "footprint": "E2DS2 non-dedup (17 co-clearing dups kept as events)"
+  },
+  "audit": {
+    "n_train_events": 574,
+    "n_val_events": 210,
+    "n_test_events_read_but_never_used": 0,
+    "test_events_in_aggregates": 0,
+    "n_co_clearing_dup_trainval": 17,
+    "n_secid": 138,
+    "n_month_train": 48,
+    "n_month_val": 17,
+    "n_1m_read_ok": 138,
+    "n_1m_missing": 0,
+    "n_q5": 156,
+    "cont_recompute_vs_cost_R_max_abs_diff": 0.0,
+    "n_costed_trainval": 780
+  },
+  "legs": {
+    "cont": {
+      "model": "cost_frac = 2*0.05% + 2*h_frac; cost_R = cost_frac/sigma",
+      "skip": {
+        "n_q5": 156,
+        "n_skipped_sigma_na": 0,
+        "n_skipped_h_na": 0,
+        "n_skipped_capacity": 0,
+        "n_pass_capacity_q5": 156
+      },
+      "n_sample": 156,
+      "n_months": 31,
+      "rate_per_month": 5.0323,
+      "cost_R": {
+        "n": 156,
+        "median": 0.16911,
+        "p90": 0.50323,
+        "p25": 0.10573,
+        "p75": 0.2665,
+        "mean": 0.21791
+      },
+      "sigma_median_pct": 1.6918,
+      "cost_frac_bp_median": 28.61,
+      "ladder_hits": [
+        "cont_full_0.2133"
+      ],
+      "gate": {
+        "median_le_069": false,
+        "p90_le_010": false,
+        "pass": false
+      },
+      "kill": {
+        "median_gt_010": true
+      },
+      "stress_x1_5": {
+        "median": 0.2537,
+        "p90": 0.7549
+      },
+      "verdict": "KILL"
+    },
+    "_0959": {
+      "model": "cost_frac = 2*0.05% + 1*h_frac; cost_R = cost_frac/sigma",
+      "skip": {
+        "n_q5": 156,
+        "n_skipped_sigma_na": 0,
+        "n_skipped_h_na": 0,
+        "n_skipped_capacity": 0,
+        "n_pass_capacity_q5": 156
+      },
+      "n_sample": 135,
+      "n_months": 31,
+      "rate_per_month": 4.3548,
+      "cost_R": {
+        "n": 135,
+        "median": 0.10829,
+        "p90": 0.22853,
+        "p25": 0.07329,
+        "p75": 0.1545,
+        "mean": 0.12853
+      },
+      "sigma_median_pct": 1.6927,
+      "cost_frac_bp_median": 18.33,
+      "ladder_hits": [
+        "cont_full_0.2133",
+        "one_side_0.1118"
+      ],
+      "gate": {
+        "median_le_069": false,
+        "p90_le_010": false,
+        "pass": false
+      },
+      "kill": {
+        "median_gt_010": true
+      },
+      "stress_x1_5": {
+        "median": 0.1624,
+        "p90": 0.3428
+      },
+      "verdict": "KILL"
+    },
+    "_1845": {
+      "model": "cost_frac = 2*0.05% + 1*h_frac; cost_R = cost_frac/sigma",
+      "skip": {
+        "n_q5": 156,
+        "n_skipped_sigma_na": 0,
+        "n_skipped_h_na": 0,
+        "n_skipped_capacity": 0,
+        "n_pass_capacity_q5": 156
+      },
+      "n_sample": 124,
+      "n_months": 31,
+      "rate_per_month": 4.0,
+      "cost_R": {
+        "n": 124,
+        "median": 0.10677,
+        "p90": 0.20562,
+        "p25": 0.07055,
+        "p75": 0.14762,
+        "mean": 0.12309
+      },
+      "sigma_median_pct": 1.6515,
+      "cost_frac_bp_median": 17.63,
+      "ladder_hits": [
+        "cont_full_0.2133",
+        "one_side_0.1118"
+      ],
+      "gate": {
+        "median_le_069": false,
+        "p90_le_010": false,
+        "pass": false
+      },
+      "kill": {
+        "median_gt_010": true
+      },
+      "stress_x1_5": {
+        "median": 0.1602,
+        "p90": 0.3084
+      },
+      "verdict": "KILL"
+    },
+    "_auc": {
+      "model": "cost_frac = 2*0.05% + 0*h_frac; cost_R = cost_frac/sigma",
+      "skip": {
+        "n_q5": 156,
+        "n_skipped_sigma_na": 0,
+        "n_skipped_h_na": 0,
+        "n_skipped_capacity": 93,
+        "n_pass_capacity_q5": 26
+      },
+      "n_sample": 26,
+      "n_months": 12,
+      "rate_per_month": 2.1667,
+      "cost_R": {
+        "n": 26,
+        "median": 0.07295,
+        "p90": 0.12621,
+        "p25": 0.05573,
+        "p75": 0.09677,
+        "mean": 0.08093
+      },
+      "sigma_median_pct": 1.3709,
+      "cost_frac_bp_median": 10.0,
+      "ladder_hits": [
+        "cont_full_0.2133",
+        "one_side_0.1118"
+      ],
+      "gate": {
+        "median_le_069": false,
+        "p90_le_010": false,
+        "pass": false
+      },
+      "kill": {
+        "median_gt_010": false
+      },
+      "stress_x1_5": {
+        "median": 0.1094,
+        "p90": 0.1893
+      },
+      "verdict": "PARTIAL"
+    },
+    "_fut": {
+      "model": "cost_R = 2.1 bp / sigma (futures proxy SR/GZ/LK/AF/IMOEXF)",
+      "skip": {
+        "n_q5": 156,
+        "n_skipped_sigma_na": 0,
+        "n_skipped_h_na": 0,
+        "n_skipped_capacity": 0,
+        "n_pass_capacity_q5": 156
+      },
+      "n_sample": 156,
+      "n_months": 31,
+      "rate_per_month": 5.0323,
+      "cost_R": {
+        "n": 156,
+        "median": 0.01241,
+        "p90": 0.02384,
+        "p25": 0.00885,
+        "p75": 0.017,
+        "mean": 0.01395
+      },
+      "sigma_median_pct": 1.6918,
+      "cost_frac_bp_median": 2.1,
+      "ladder_hits": [
+        "cont_full_0.2133",
+        "one_side_0.1118",
+        "budget_0.069"
+      ],
+      "gate": {
+        "median_le_069": true,
+        "p90_le_010": true,
+        "pass": true
+      },
+      "kill": {
+        "median_gt_010": false
+      },
+      "stress_x1_5": {
+        "median": 0.0186,
+        "p90": 0.0358
+      },
+      "verdict": "PASS"
+    }
+  },
+  "wave_gate": {
+    "passed_legs": [
+      "_fut"
+    ],
+    "killed_legs": [
+      "_0959",
+      "_1845",
+      "cont"
+    ],
+    "partial_legs": [
+      "_auc"
+    ],
+    "futures_only": true,
+    "verdict": "futures-only (все акционерные каналы не прошли гейт) — kill по плану: только фьючерсная нога",
+    "note": "канал проходит гейт, если на Q5∧capacity медиана ≤0.069σ и p90 ≤0.10σ; kill: медиана >0.10σ → только фьючерсная нога (план строка 482)"
+  },
+  "payload_sha256": "5fa0e2364b50430295a4152006729ec449cd899e69ed91588afe20f278eb6a81"
+}

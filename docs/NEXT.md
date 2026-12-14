@@ -69,6 +69,23 @@ Blind-база 1.107–1.160 %/мес, p5 −2.591. Audit: test 0; n_skipped_no_
 безусловно. EXP-20261214-002; VER-20261214-002 закрыт 2/2 PASS (A1 байт-репро + A2 слепое ревью,
 0 BLOCKER / 1 MEDIUM M1 merge-инфляция K2–K4 — вердикт не влияет / 4 LOW).
 
+**S2 (2026-12-14, `futures-only`; тег `sf-S2-done`):** cost-ladder per-event `cost_R` по каналам
+исполнения — `reports/sf-s2-20261214.{json,md}` (payload `5fa0e236…`, RERUN байт-идентичен, детерминизм
+×2, без RNG; E2DS2 574/210, test-строк 0, дублей 17 сохранены, secid 138; пре-рег T-20261214-38,
+гейт = PLAN строка 482, **только по издержкам**, IC/Δ книги не гейт: на Q5∧capacity `median ≤ 0.069σ ∧
+p90 ≤ 0.10σ` → pass, `median > 0.10σ` → kill). **Каналы (med/p90 / вердикт, rate/мес):** `_fut`
+(2.1 бп/σ) n156 **0.01241/0.02384 → PASS** (5.03); `_auc` (оба принта 2C) n26 **0.07295/0.12621 →
+PARTIAL** (2.17, n_skipped_capacity 93); `_0959` (2C+1h, вход 09:59) n135 **0.10829/0.22853 → KILL**
+(4.35); `_1845` (2C+1h, выход 18:45) n124 **0.10677/0.20562 → KILL** (4.0); `cont` (2C+2h, E1 verbatim)
+n156 **0.16911/0.50323 → KILL** (5.03). wave_gate passed `['_fut']`/partial `['_auc']`/killed
+`['_0959','_1845','cont']`, futures_only true. Ladder-hits: cont 0.2133; _0959/_1845/_auc 0.1118 (auc
+краем); `_fut` 0.069 и 0.0106; stress ×1.5 сохраняет порядок. Audit: test 0; cont_recompute vs
+E2DS2 cost_R diff 0.0 (780 costed); n_q5 156. pytest 1906 passed. **Чтение:** S3/SF-DS1 и S4/SF-Net —
+на **фьючерсной cost-ноге** (2.1 бп); акционные непрерывные/сегментные каналы на Q5-событиях не
+торгуемы под 0.069σ (подтверждает F1-KILL аукционного пути M1 и S0e/S0f); S4 безусловна. EXP-20261214-003;
+VER-20261214-003 ЗАКРЫТ (reduced-scope 2/2 — A1+A2 PASS). **Следующее:** S3 SF-DS1 (на фьючерсной ноге) →
+S4 SF-Net (безусловно) → S5 decision/ensemble → S6 allocator/DD → S7 один `test`.
+
 ## Предыдущий план (superseded 2026-12-13 в части объекта/гейтов): [PLAN-20261211i «FORCED-FLOW»](research/PLAN-20261211i-forced-flow.md)
 
 

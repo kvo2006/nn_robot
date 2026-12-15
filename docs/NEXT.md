@@ -3,7 +3,38 @@
 Назначение: **единственная точка продолжения** после сжатия контекста / новой сессии. Обновляется в конце
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
-## Действующий план (с 2026-12-13): [PLAN-20261213j «SIGNAL-FORGE»](research/PLAN-20261213j-signal-forge.md)
+## Действующий план (с 2026-12-15): [PLAN-20261215k «EVENT-FOUNDRY»](research/PLAN-20261215k-event-foundry.md)
+
+**Промпт исполнителю: [PROMPT-20261215k-short](research/PROMPT-20261215k-short.md).**
+**Решение: [ADR-0034](decisions/ADR-0034-event-foundry-panel-pretrain-power-gate.md).**
+
+**Почему сменился план (числа 2026-12-15, train/val, `test` не читался):** S4 обучал `SFMlp(17→64→32→1)` / attn по
+строкам батча (full-batch 400 эпох, MSE+hinge) — заявленных Stage A (pretrain на панели), Stage B (listwise), Stage C
+(SPO+), path-энкодера и ансамбля в коде нет ⇒ «S4 KILL» — это KILL MLP. Гейт Δ книги был почти пуст по мощности:
+канон X5 воспроизведён 1-в-1 (train 3.035 / p5 −2.574; trainval 1.913/−6.484; месяц = `d_ex.to_period('M')`),
+null SD Δ книги 0.306 → **MDE₈₀ 0.759 %/мес** при гейте +0.15 (мощность ~13–15 %), а частичный rank-IC имеет
+**MDE₈₀ 0.094**. Кривая навык→деньги (20 повторов): IC 0.062→+0.21; 0.119→+0.22; 0.162→+0.40; 0.244→+0.62 (λ=0.35);
+при λ=0.70: IC 0.173→+0.47/+0.60, 0.263→+0.83/+0.87 (train/trainval); точный остаток λ=0.7 → +1.27; S4 IC 0.078 →
+ожидаемо +0.21±0.18 (измерено +0.109) — калибровка сходится. **Цена навыка:** trainval-дефицит +1.001 %/мес ⇒ IC
+финального скора ≈ 0.30 (×3.8 к S4). Оракул при капах X5 = 7.694/7.087 (зазор +4.66/+5.17); капы связывают (M1a
+берётся 49.3 % потока, M1b 34.3 %) ⇒ модель — отбор/абстенция. Масштаб: панель train **361 736 строк / 1 925 дней**,
+1m 300 имён, опционы 13 активов, M2 94 748 событий, дивидендный стор грузился с 2019-01-01, а T-Invest отдаёт с 2014
+(SBER 12 vs 7, LKOH 26 vs 16) → +454 строки → +~35–60 % событий train, месяцев 48 → ~80–95.
+
+**Волны:** **E0** канон-судья `ef_metrics` (anchor S6 1-в-1) + **SF-DS2** (дивиденды с 2014, только train-часть) →
+**E1** каналы C1–C8 (первый час 10:00–11:00 + вход 11:00 и его cost_R; дивидендная история; кросс-секция/пиры; IV/skew
+RTS/Si; M2 auction imbalance; path-signature; twin-дистанция; режим) ∥ **E2** Stage A pretrain на панели + M2
+weak-supervision → **E3** FoundryNet (adapters, path, twin-контраст, listwise+pinball+SPO+, CPCV-6 × 5 сидов) →
+**E4** гетерогенный ансамбль (TabM/GBDT/NAM/EB) + allocator v2 (абстенция, 6–10 сделок/мес) → **E5** freeze + один
+`test`; **E6** резерв ширины (M6/M8/halt/время решения).
+**Гейты:** SK (primary) = частичный rank-IC, PASS ⇔ point ≥ 0.10 ∧ CI LB > 0 ∧ placebo ≥ q99; BK (secondary) =
+Δ книги X5 ≥ +0.30 %/мес ∧ CI LB > 0; при SK PASS и BK нет — не kill, а «деньги впереди мощности» → E4.
+**Открытый вопрос владельцу (до S7):** X5 = 8+5 = 13 сделок/мес против G-FREQ ≤10 — нужен ADR/решение; `test` на
+правиле-X5 без согласования не сжигается (trainval 1.913, placebo False).
+**Git:** WIP ≤60 мин; конец волны = полный `pytest` exit 0 + commit + tag `ef-E<n>-done` + `push origin wip/lp-net
+--tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2).
+
+## Предыдущий план (закрыт S6 PASS 2026-12-15): [PLAN-20261213j «SIGNAL-FORGE»](research/PLAN-20261213j-signal-forge.md)
 
 **Промпт исполнителю: [PROMPT-20261213j-short](research/PROMPT-20261213j-short.md).**
 **Решение: [ADR-0033](decisions/ADR-0033-signal-forge-ranking-object.md).**

@@ -1,0 +1,349 @@
+{
+  "wave": "E0",
+  "pre_reg": "T-20261215-43",
+  "git_sha": "05a15b6dae9b",
+  "generated_utc": "2026-12-16T16:00:33.320955+00:00",
+  "params": {
+    "caps": {
+      "M1a": 8,
+      "M1b": 5
+    },
+    "caps_v0": {
+      "M1a": 10,
+      "M1b": 10
+    },
+    "risk": 0.004,
+    "yield_band": [
+      0.003,
+      0.2
+    ],
+    "min_cell_n": 6,
+    "month_semantics": "d_ex.to_period('M')",
+    "cost": "event cost_R (futures 2.1 bp round-trip)",
+    "boot_b": 2000,
+    "boot_seed": 20261214,
+    "placebo_b": 200,
+    "placebo_seed": 20261213,
+    "power_b": 600,
+    "power_seed": 20261213,
+    "power_ctrl_b": 300,
+    "power_ctrl_seed": 20261215,
+    "skill_reps": 60,
+    "skill_seed": 20261215,
+    "smoke": false
+  },
+  "results": {
+    "dataset": {
+      "path": "D:\\Projects\\nn_robot\\data\\processed\\sf_ds1\\RUN-20261214-164954-sfds1\\sf_ds1.parquet",
+      "n_train": 1143,
+      "n_trainval": 1560,
+      "events_train_family": {
+        "M1a": 574,
+        "M1b": 569
+      }
+    },
+    "anchors": {
+      "X5_train": {
+        "mean": 3.035,
+        "p5": -2.574,
+        "worst": -16.007
+      },
+      "V0_train": {
+        "mean": 4.064,
+        "p5": -4.408
+      },
+      "X5_trainval": {
+        "mean": 1.913,
+        "p5": -6.484
+      }
+    },
+    "anchor_checks": {
+      "x5_train_mean_ok": true,
+      "x5_train_p5_ok": true,
+      "x5_train_worst_ok": true,
+      "v0_train_mean_ok": true,
+      "v0_train_p5_ok": true,
+      "x5_trainval_mean_ok": true,
+      "x5_trainval_p5_ok": true
+    },
+    "anchor_all_ok": true,
+    "power": {
+      "primary": {
+        "B": 600,
+        "seed": 20261213,
+        "book_sd": 0.29,
+        "book_mde80": 0.72,
+        "book_q99_abs": 1.363,
+        "ic_sd": 0.04,
+        "ic_mde80": 0.099,
+        "ic_q99_abs": 0.092,
+        "ic_q99_recheck4_global_abs": 0.105
+      },
+      "control": {
+        "B": 300,
+        "seed": 20261215,
+        "book_sd": 0.289,
+        "book_mde80": 0.718,
+        "book_q99_abs": 1.31,
+        "ic_sd": 0.044,
+        "ic_mde80": 0.11,
+        "ic_q99_abs": 0.109,
+        "ic_q99_recheck4_global_abs": 0.111
+      },
+      "mde_factor": 2.485
+    },
+    "sk_gate_power_se004": {
+      "0.1": 0.5,
+      "0.15": 0.8944,
+      "0.2": 0.9938
+    },
+    "sk_blind": {
+      "point": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "ci_lb_gt_0": false,
+      "pass_point_ge": false,
+      "boot_b": 2000,
+      "boot_seed": 20261214,
+      "placebo": {
+        "real": 0.0,
+        "q99": 0.07746397935568862,
+        "pass_q99": false,
+        "b": 200,
+        "seed": 20261213
+      },
+      "n_cells": 64,
+      "n_months": 32,
+      "min_cell_n": 6
+    },
+    "bk_blind": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "ci_lb_gt_0": false,
+      "pass_delta_ge": false,
+      "blind_mean": 3.035,
+      "model_mean": 3.035,
+      "model_p5": -2.5738,
+      "n_months": 48,
+      "boot_b": 2000,
+      "boot_seed": 20261214
+    },
+    "sk_positive_control": {
+      "point": 0.7030692710923474,
+      "ci95": [
+        0.6729235192220684,
+        0.7359140642944012
+      ],
+      "ci_lb_gt_0": true,
+      "pass_point_ge": true,
+      "boot_b": 2000,
+      "boot_seed": 20261214,
+      "placebo": {
+        "real": 0.7030692710923474,
+        "q99": 0.07744577465586812,
+        "pass_q99": true,
+        "b": 200,
+        "seed": 20261213
+      },
+      "n_cells": 64,
+      "n_months": 32,
+      "min_cell_n": 6
+    },
+    "bk_positive_control": {
+      "delta": 1.2715,
+      "ci95": [
+        0.7979,
+        1.792
+      ],
+      "ci_lb_gt_0": true,
+      "pass_delta_ge": true,
+      "blind_mean": 3.035,
+      "model_mean": 4.3065,
+      "model_p5": -1.4879,
+      "n_months": 48,
+      "boot_b": 2000,
+      "boot_seed": 20261214
+    },
+    "oracle_and_caps": {
+      "train": {
+        "n_months": 48,
+        "blind_mean": 3.035,
+        "blind_p5": -2.574,
+        "v0_mean": 4.064,
+        "v0_p5": -4.408,
+        "oracle_mean": 7.694,
+        "oracle_gap": 4.659,
+        "gap_to_goal_pct_month": -0.121
+      },
+      "trainval": {
+        "n_months": 64,
+        "blind_mean": 1.913,
+        "blind_p5": -6.484,
+        "v0_mean": 2.611,
+        "v0_p5": -6.901,
+        "oracle_mean": 7.087,
+        "oracle_gap": 5.174,
+        "gap_to_goal_pct_month": 1.001
+      },
+      "cap_binding": {
+        "M1a": {
+          "mean_events_per_month": 11.96,
+          "n_months": 48,
+          "share_months_lt_cap": 0.458,
+          "mean_selected": 5.9,
+          "selected_share": 0.493
+        },
+        "M1b": {
+          "mean_events_per_month": 11.85,
+          "n_months": 48,
+          "share_months_lt_cap": 0.312,
+          "mean_selected": 4.06,
+          "selected_share": 0.343
+        }
+      }
+    },
+    "skill_money_curve": {
+      "base_anchor": {
+        "train": 3.035,
+        "trainval": 1.913
+      },
+      "reps": 60,
+      "seed": 20261215,
+      "noise_c": {
+        "0.05": 45.4732,
+        "0.10": 14.1005,
+        "0.15": 8.2703,
+        "0.20": 5.8378,
+        "0.30": 3.6238
+      },
+      "rows": [
+        {
+          "skill_target": 0.05,
+          "lam": 0.35,
+          "pred_ic": 0.02,
+          "ic_train": 0.09,
+          "ic_trainval": 0.07,
+          "dtrain": 0.219,
+          "dtrain_se": 0.024,
+          "dtrainval": 0.188,
+          "dtrainval_se": 0.018
+        },
+        {
+          "skill_target": 0.05,
+          "lam": 0.7,
+          "pred_ic": 0.022,
+          "ic_train": 0.061,
+          "ic_trainval": 0.043,
+          "dtrain": 0.128,
+          "dtrain_se": 0.028,
+          "dtrainval": 0.182,
+          "dtrainval_se": 0.024
+        },
+        {
+          "skill_target": 0.1,
+          "lam": 0.35,
+          "pred_ic": 0.079,
+          "ic_train": 0.14,
+          "ic_trainval": 0.113,
+          "dtrain": 0.256,
+          "dtrain_se": 0.02,
+          "dtrainval": 0.294,
+          "dtrainval_se": 0.022
+        },
+        {
+          "skill_target": 0.1,
+          "lam": 0.7,
+          "pred_ic": 0.078,
+          "ic_train": 0.114,
+          "ic_trainval": 0.101,
+          "dtrain": 0.281,
+          "dtrain_se": 0.029,
+          "dtrainval": 0.342,
+          "dtrainval_se": 0.028
+        },
+        {
+          "skill_target": 0.15,
+          "lam": 0.35,
+          "pred_ic": 0.123,
+          "ic_train": 0.177,
+          "ic_trainval": 0.156,
+          "dtrain": 0.342,
+          "dtrain_se": 0.025,
+          "dtrainval": 0.364,
+          "dtrainval_se": 0.019
+        },
+        {
+          "skill_target": 0.15,
+          "lam": 0.7,
+          "pred_ic": 0.129,
+          "ic_train": 0.162,
+          "ic_trainval": 0.149,
+          "dtrain": 0.437,
+          "dtrain_se": 0.031,
+          "dtrainval": 0.531,
+          "dtrainval_se": 0.025
+        },
+        {
+          "skill_target": 0.2,
+          "lam": 0.35,
+          "pred_ic": 0.179,
+          "ic_train": 0.22,
+          "ic_trainval": 0.198,
+          "dtrain": 0.486,
+          "dtrain_se": 0.02,
+          "dtrainval": 0.45,
+          "dtrainval_se": 0.019
+        },
+        {
+          "skill_target": 0.2,
+          "lam": 0.7,
+          "pred_ic": 0.184,
+          "ic_train": 0.21,
+          "ic_trainval": 0.194,
+          "dtrain": 0.586,
+          "dtrain_se": 0.028,
+          "dtrainval": 0.651,
+          "dtrainval_se": 0.02
+        },
+        {
+          "skill_target": 0.3,
+          "lam": 0.35,
+          "pred_ic": 0.277,
+          "ic_train": 0.304,
+          "ic_trainval": 0.277,
+          "dtrain": 0.611,
+          "dtrain_se": 0.024,
+          "dtrainval": 0.602,
+          "dtrainval_se": 0.017
+        },
+        {
+          "skill_target": 0.3,
+          "lam": 0.7,
+          "pred_ic": 0.274,
+          "ic_train": 0.297,
+          "ic_trainval": 0.287,
+          "dtrain": 0.791,
+          "dtrain_se": 0.029,
+          "dtrainval": 0.963,
+          "dtrainval_se": 0.024
+        }
+      ],
+      "exact_residual": {
+        "0.70": {
+          "train": 1.272,
+          "trainval": 1.279
+        },
+        "1.50": {
+          "train": 2.142,
+          "trainval": 2.156
+        }
+      }
+    }
+  },
+  "payload_sha256": "67dc9d86a360be30e31b86d673d9a98c462e2398f68d421a63a4d3f35dcf8d99"
+}

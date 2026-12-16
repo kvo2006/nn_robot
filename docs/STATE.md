@@ -8,11 +8,16 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-15, обновление-39
+## 0. Сейчас — 2026-12-16, обновление-40 (E0 завершён, tag `ef-E0-done`)
 
 **Действующий план:** [PLAN-20261215k «EVENT-FOUNDRY»](research/PLAN-20261215k-event-foundry.md) ·
 [PROMPT-20261215k-short](research/PROMPT-20261215k-short.md) ·
 [ADR-0034](decisions/ADR-0034-event-foundry-panel-pretrain-power-gate.md). Ветка `wip/lp-net`.
+
+**E0 ✅ ЗАВЕРШЁН 2026-12-16** (`ef-E0-done`, EXP-20261216-001, VER-20261216-001 2/2 PASS; канон+RERUN
+байт-идентичны, полный pytest 1994 passed exit 0). Канон-судья `src/nn_robot/signal/ef_metrics.py`
+проходится всеми волнами E1–E5; immutable train-only стор `sf_ds2` построен. Числа ниже — уже канонизированы
+(не пробники).
 
 Перепроверка 2026-12-15 (probe-прогоны, train/val; `test` не читался) установила числами:
 
@@ -49,14 +54,26 @@ panel-pretrain + M2 weak-supervision + listwise + SPO+ + twin-контраст +
 (TabM/GBDT/NAM/EB); новый immutable стор `sf_ds2` (только train-часть); `test` не сжигается на правиле
 (S7 → после E3/E4); **G-FREQ-конфликт**: X5 = 8+5 = 13 сделок/мес против G-FREQ ≤10 — решить ADR владельцу до S7.
 
-**Волны:** **E0** (канон-судья + sf_ds2) → **E1** (каналы C1–C8) ∥ **E2** (Stage A + M2-pretrain) →
+**Волны:** ~~E0~~ **E0 ✅** → **E1** (каналы C1–C8) ∥ **E2** (Stage A + M2-pretrain) →
 **E3** (FoundryNet) → **E4** (ансамбль + allocator v2) → **E5** (freeze + один `test`); E6 — резерв ширины.
 
+**E0-результат (канон `reports/ef-s0-20261215.{json,md}`, payload `67dc9d86…`, git `05a15b6`):**
+anchor S6 X5 1-в-1 (3.035/−2.574/−16.007; V0 4.064/−4.408; trainval 1.913/−6.484) — anchor_all_ok **True**;
+мощность перв. B=600 seed 20261213: Δ-book SD 0.290 → **MDE₈₀ 0.720 %/мес** (q99 1.363), partial IC SD 0.040 →
+**MDE₈₀ 0.099** (q99 внутриклеточный 0.092 / probe_recheck4-глобальный **0.105** — SD/MDE равны, документ.);
+контроль B=300 seed 20261215: 0.289/0.718, IC 0.044/0.11; SK-гейт мощность 50/90/99.4 % при IC
+0.10/0.15/0.20; позитив-контроль SK 0.703 (CI [0.673,0.736]) и BK Δ **+1.2715** (= §0 «λ=0.7→+1.27»);
+оракул 7.694/7.087, капы 49.3 %/34.3 %; кривая (60 повт., seed 20261215): 0.02→+0.219…0.27→+0.611 train,
+trainval до +0.963. **SF-DS2** (`reports/sf-ds2-20261215.{json,md}`, payload `ff07905b…`, parquet sha
+`606d00c4…`, RUN-20261216-182959-sfds2): M1a 574 verbatim E2DS2 + M1b **950/85 мес** (дивиденды 2014+,
+`declared_date ≤ 2023-09-12`) = train **1524**, **val/test 0/0** (fail-closed), train_only_ok, pit 0,
+lookahead_ok; факт-чек оценки «~78 мес / ~1850» → **85 мес / 1524 соб.** (оценка грубая; факт авторитетнее,
++~53 % на M1b — не +~60 %).
+
 **Git и инварианты:** WIP ≤60 мин; конец волны = pytest exit 0 + commit + tag `ef-E<n>-done` + push
-`wip/lp-net --tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2). Числа §0 —
-пробники в `.tmp/` (gitignored), E0 обязан канонизировать их в `scripts/diag/ef_s0_20261215.py` +
-`reports/ef-s0-20261215.{json,md}` (anchor S6 X5 1-в-1). test не читался/не сжигался; frozen read-only;
-цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля запрещена (G7/G8).
+`wip/lp-net --tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2). test не
+читался/не сжигался; frozen read-only; цель/риск 0.4 %/сплит 70/15/15/геометрия не менялись; живая торговля
+запрещена (G7/G8).
 
 ## 1. Цель и рамки (кратко)
 
@@ -86,12 +103,15 @@ panel-pretrain + M2 weak-supervision + listwise + SPO+ + twin-контраст +
 
 ## 3. Следующие шаги
 
-1. **E0** — канон-судья + immutable стор `sf_ds2` (только train-часть): канонизировать пробники §0 в
-   `scripts/diag/ef_s0_20261215.py` + `reports/ef-s0-20261215.{json,md}` (anchor S6 X5 1-в-1); дивидендный стор
-   с 2014 — проверить фактом оценку «месяцев 48 → ~78, событий ~1850».
-2. **E1** — каналы C1–C8; параллельно **E2** — Stage A (panel-pretrain на 361 736 строках) + M2-pretrain.
-3. **E3** FoundryNet → **E4** ансамбль + allocator v2 → **E5** freeze + один `test` (SK/BK-гейт); E6 — резерв.
-4. До S7 — ADR владельцу по G-FREQ (13 сделок/мес против ≤10).
+1. **E0 ✅ завершён 2026-12-16** (`ef-E0-done`): канон-судья `ef_metrics` + immutable `sf_ds2` (train 1524,
+   val/test 0/0) — см. §0; инварианты не нарушены.
+2. **E1** — каналы C1–C8 (первый час 10:00–11:00 + вход 11:00 и его cost_R; дивидендная история 2014+;
+   кросс-секция/пиры; IV/skew RTS/Si; M2 auction imbalance; path-signature; twin-дистанция; режим);
+   параллельно **E2** — Stage A (panel-pretrain на 361 736 строках панели train) + M2-pretrain (94 748 событий)
+   на GPU (RTX 5060 Ti 16 ГБ); E1 ∥ E2 — через субагентов, ≤2 одновременно.
+3. **E3** FoundryNet → **E4** ансамбль + allocator v2 (абстенция, 6–10 сделок/мес) → **E5** freeze + один
+   `test` (SK/BK-гейт); E6 — резерв ширины.
+4. До S7 — ADR владельцу по G-FREQ (X5 13 сделок/мес против ≤10).
 5. Каждая волна: пре-рег в `docs/experiments/TRIALS.md` **до** прогона; конец волны = pytest exit 0 + commit +
    tag `ef-E<n>-done` + push `wip/lp-net --tags`; `test` не читается.
 

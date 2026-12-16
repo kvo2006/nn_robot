@@ -29,8 +29,9 @@ Stage B (listwise), Stage C (SPO+), path-энкодера и ансамбля в
 (2019–2026), M2 94 748 событий, дивидендный стор грузился с 2019-01-01, а T-Invest отдаёт с 2014 (SBER 12 vs 7,
 LKOH 26 vs 16; TATN с 2017) → +2016–2018 ≈+454 строки → месяцев 48 → ~78, событий +~60 % (оценка 1143 → ~1850).
 
-**Волны:** **E0** канон-судья `ef_metrics` (anchor S6 1-в-1) + **SF-DS2** (дивиденды с 2014, только train-часть) →
-**E1** каналы C1–C8 (первый час 10:00–11:00 + вход 11:00 и его cost_R; дивидендная история; кросс-секция/пиры; IV/skew
+**Волны:** **E0 ✅ ЗАКРЫТ 2026-12-16** (`ef-E0-done`, EXP-20261216-001, VER-20261216-001 2/2 PASS; канон+RERUN
+байт-идентичны, pytest 1994 passed) → **E1** каналы C1–C8 (первый час 10:00–11:00 + вход 11:00 и его cost_R;
+дивидендная история; кросс-секция/пиры; IV/skew
 RTS/Si; M2 auction imbalance; path-signature; twin-дистанция; режим) ∥ **E2** Stage A pretrain на панели + M2
 weak-supervision → **E3** FoundryNet (adapters, path, twin-контраст, listwise+pinball+SPO+, CPCV-6 × 5 сидов) →
 **E4** гетерогенный ансамбль (TabM/GBDT/NAM/EB) + allocator v2 (абстенция, 6–10 сделок/мес) → **E5** freeze + один
@@ -41,6 +42,28 @@ weak-supervision → **E3** FoundryNet (adapters, path, twin-контраст, l
 правиле-X5 без согласования не сжигается (trainval 1.913, placebo False).
 **Git:** WIP ≤60 мин; конец волны = полный `pytest` exit 0 + commit + tag `ef-E<n>-done` + `push origin wip/lp-net
 --tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2).
+
+### E0 — итог (2026-12-16, канон `reports/ef-s0-20261215.{json,md}`, payload `67dc9d86…`)
+
+- **Канон-судья готов:** `src/nn_robot/signal/ef_metrics.py` (CPU, без torch) — `zfam`/`book`(X5 caps
+  8/5, RISK 0.004, event cost)/`partial_rank_ic`(SK, внутриклеточные ранги)/`sk_stats`(month-block bootstrap
+  B=2000 seed 20261214 + placebo B=200 seed 20261213)/`bk_stats`(Д книги X5 vs blind `zfam(dyield)`)/`power_tables`
+  (B=600 seed 20261213 + B=300 seed 20261215)/`sk_gate_power`/`oracle_and_caps`/`skill_money_curve` (60 повт.
+  seed 20261215). Anchor S6 X5 **1-в-1** (3.035/−2.574/−16.007; V0 4.064/−4.408; trainval 1.913/−6.484).
+- **Мощность:** Δ-book SD 0.290 → **MDE₈₀ 0.720** (q99 1.363); partial IC SD 0.040 → **MDE₈₀ 0.099** (q99
+  внутриклеточный 0.092 / recheck4-глобальный 0.105 — SD/MDE равны, документально); контроль 0.289/0.718,
+  IC 0.044/0.11; SK-гейт 50/90/99.4 %.
+- **Позитив-контроль:** SK 0.703 (CI [0.673,0.736], LB>0), BK Δ **+1.2715** (CI [0.798,1.792]) = §0 «λ=0.7→+1.27».
+- **Оракул/капы:** 7.694/7.087 (gap +4.66/+5.17); кап-связывание M1a 49.3 %/M1b 34.3 %; кривая 0.02→+0.219 …
+  0.27→+0.611 train, trainval +0.963.
+- **SF-DS2** (`reports/sf-ds2-20261215.{json,md}`, payload `ff07905b…`, parquet sha `606d00c4…`): M1a 574 verbatim
+  E2DS2 + M1b **950/85 мес** (дивиденды 2014+, declared ≤ 2023-09-12) = train **1524**, **val/test 0/0**,
+  train_only_ok, pit 0, lookahead_ok; факт «85 мес / 1524 соб.» vs оценка «~78 / ~1850» (оценка грубая).
+- **Ранк-конвенция (важно для E1+):** SK-метрика и placebo — **внутри клетки** (он же probe_plan10/recheck2/3);
+  probe_recheck4 (первичная мощность) ранжировал глобально — разница только в q99 null (0.105 vs 0.092),
+  SD/MDE тождественны; обе величины в репорте.
+- **Инварианты:** test не читался/не сжигался; цель/риск 0.4 %/сплит 70/15/15/геометрия frozen; живая торговля
+  запрещена (G7/G8).
 
 ## Предыдущий план (закрыт S6 PASS 2026-12-15): [PLAN-20261213j «SIGNAL-FORGE»](research/PLAN-20261213j-signal-forge.md)
 

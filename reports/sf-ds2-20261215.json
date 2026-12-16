@@ -1,0 +1,84 @@
+{
+  "wave": "E0",
+  "pre_reg": "T-20261215-43",
+  "git_sha": "05a15b6dae9b",
+  "generated_utc": "2026-12-16T16:02:43.592665+00:00",
+  "params": {
+    "fut_cost_frac": 0.00021,
+    "families": [
+      "M1a",
+      "M1b"
+    ],
+    "scope": "train-only (immutable panel-pretrain/M2 store)",
+    "m1a_source": "E2DS2 verbatim, train only (574)",
+    "m1b": {
+      "horizon_days": 5,
+      "side": "long",
+      "sigma": "readiness raw 19-return ddof=1",
+      "dividend_window": "2014-01-01..2026-12-31, declared<=2023-09-12 (train era)"
+    },
+    "schema_ncols": 33,
+    "feature_max_idx_before_event": "i-1 (all windows end at day i-1)"
+  },
+  "audit": {
+    "n_m1a_events_full": 784,
+    "n_m1b_built": 950,
+    "seg_counts": {
+      "M1a": {
+        "train": 574,
+        "val": 0,
+        "test": 0
+      },
+      "M1b": {
+        "train": 950,
+        "val": 0,
+        "test": 0
+      }
+    },
+    "n_artefact_rows": 1524,
+    "n_test_events_read_but_never_used": 0,
+    "n_val_events_read_but_never_used": 0,
+    "test_events_in_aggregates": 0,
+    "val_events_in_aggregates": 0,
+    "train_only_ok": true,
+    "dividend_window": {
+      "n_div_full": 1752,
+      "n_div_declared_le_train_end": 1199,
+      "train_end": "2023-09-12",
+      "filter": "declared_date <= 2023-09-12 (last train panel day)"
+    },
+    "m1b_fact_check": {
+      "n_train_events": 950,
+      "n_months": 85,
+      "day_range": [
+        "2016-04-01",
+        "2023-09-04"
+      ],
+      "rate_per_month": 11.1765,
+      "sf_ds1_baseline": {
+        "m1b_train_events": 622,
+        "m1b_trainval_months": 72
+      },
+      "vs_estimate": {
+        "estimate_months_78": 78,
+        "fact_months": 85,
+        "estimate_events_1850": 1850,
+        "fact_total_train": 1524
+      }
+    },
+    "m1b_drops": {
+      "n_div_rows": 1199,
+      "n_declared_na": 0,
+      "n_secid_no_panel": 0,
+      "n_len_lt_25": 0,
+      "n_i_out_of_range": 0,
+      "n_i_lt_21": 225,
+      "n_i_plus5_ge_len": 0,
+      "n_dup_secid_day": 24,
+      "n_kept": 950
+    },
+    "pit_flagged_rows": 0,
+    "lookahead_ok": true
+  },
+  "payload_sha256": "ff07905b3e23a100fee64986223990bcd31d4ff51eafd22745f5b6a5210747fa"
+}

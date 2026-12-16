@@ -1,9 +1,13 @@
 """CLI: T-F1A dividend ingest (T-Invest GetDividends) -> data/raw/dividends/.
 
 Reads the frozen panel secid list (read-only), maps panel secid -> figi via
-MOEX equity shares (TQBR/SMAL), fetches dividends 2019-01-01..2026-12-31 per
-mapped name, and writes a RUN-* store (dividends.parquet / manifest.json /
-run.json / coverage.json) plus a report copy under reports/.
+MOEX equity shares (TQBR/SMAL), fetches dividends [from_ts..to_ts] per mapped
+name, and writes a RUN-* store (dividends.parquet / manifest.json / run.json /
+coverage.json) plus a report copy under reports/.
+
+Default window is 2019-01-01..2026-12-31 (spec T-F1A). EVENT-FOUNDRY E0 passes
+``--start-year 2014`` (T-Invest serves dividends since 2014) so the SF-DS2
+train-part can regress M1b history back to the dividend record.
 
 CPU + network only. Never touches data/reference, never commits.
 """
@@ -33,6 +37,12 @@ def _parse_args() -> argparse.Namespace:
                     help="base dir for RUN-* stores")
     ap.add_argument("--report", default=None,
                     help="report path; default reports/dividends-ingest-<run>.json")
+    ap.add_argument("--start-year", type=int, default=2019, metavar="YYYY",
+                    help="window start year (default 2019; E0 uses 2014)")
+    ap.add_argument("--end-year", type=int, default=2026, metavar="YYYY",
+                    help="window end year (default 2026)")
+    ap.add_argument("--from-ts", default=None, metavar="ISO",
+                    help="explicit window start (overrides --start-year)")
     return ap.parse_args()
 
 
@@ -54,12 +64,19 @@ def main() -> None:
     if not out_root.is_absolute():
         out_root = PROJECT_ROOT / out_root
 
+    from_ts = args.from_ts or f"{args.start_year}-01-01T00:00:00Z"
+    to_ts = f"{args.end_year}-12-31T00:00:00Z"
+    if from_ts >= to_ts:
+        raise ValueError(f"bad window: {from_ts} >= {to_ts}")
+
     summary = dividends.ingest_dividends(
         out_root,
         matched,
         client=client,
         n_panel_secids=len(panel_secids),
         throttle_s=0.25,
+        from_ts=from_ts,
+        to_ts=to_ts,
     )
 
     run_id = summary["run_id"]
@@ -82,7 +99,7 @@ def main() -> None:
         },
         "rows": summary["rows"],
         "dividends_parquet_sha256": summary["sha256"],
-        "window": "2019-01-01T00:00:00Z..2026-12-31T00:00:00Z",
+        "window": f"{from_ts}..{to_ts}",
         "source": "T-Invest GetDividends",
     }
     report_path.write_text(

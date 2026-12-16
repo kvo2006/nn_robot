@@ -1,0 +1,369 @@
+{
+  "wave": "E2",
+  "pre_reg": "T-20261215-45",
+  "git_sha": "8f26047a2738",
+  "generated_utc": "2026-12-16T20:44:33.834534+00:00",
+  "rerun": false,
+  "gpu_start": {
+    "line": "NVIDIA GeForce RTX 5060 Ti, 16311, 711, 0",
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_total_mb": 16311.0,
+    "mem_used_mb": 711.0,
+    "util_pct": 0.0
+  },
+  "gpu_end": {
+    "line": "NVIDIA GeForce RTX 5060 Ti, 16311, 1103, 1",
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_total_mb": 16311.0,
+    "mem_used_mb": 1103.0,
+    "util_pct": 1.0
+  },
+  "elapsed_s": 1177.4,
+  "stage_elapsed_s": {
+    "7": 163.1,
+    "11": 163.2,
+    "15": 162.2,
+    "19": 163.3,
+    "23": 163.3
+  },
+  "metrics": {
+    "verdict": false,
+    "gate": {
+      "sk": {
+        "point": 0.012033148834980295,
+        "ci95": [
+          -0.04801363197144535,
+          0.0727005567815111
+        ],
+        "ci_lb_gt_0": false,
+        "pass_point_ge": false,
+        "boot_b": 2000,
+        "boot_seed": 20261214,
+        "placebo": {
+          "real": 0.012033148834980295,
+          "q99": 0.08064324864850023,
+          "pass_q99": false,
+          "b": 200,
+          "seed": 20261213
+        },
+        "n_cells": 78,
+        "n_months": 46,
+        "min_cell_n": 6
+      },
+      "bk": {
+        "delta": -0.7449,
+        "ci95": [
+          -1.5031,
+          0.0191
+        ],
+        "ci_lb_gt_0": false,
+        "pass_delta_ge": false,
+        "blind_mean": 2.4742,
+        "model_mean": 1.7293,
+        "model_p5": -3.7011,
+        "n_months": 74,
+        "boot_b": 2000,
+        "boot_seed": 20261214
+      },
+      "sk_prev_day": {
+        "point": 0.023571203516392372,
+        "ci95": [
+          -0.033319681399440707,
+          0.08330966385800889
+        ],
+        "ci_lb_gt_0": false,
+        "pass_point_ge": false,
+        "boot_b": 2000,
+        "boot_seed": 20261214,
+        "placebo": {
+          "real": 0.023571203516392372,
+          "q99": 0.08161437613526275,
+          "pass_q99": false,
+          "b": 200,
+          "seed": 20261213
+        },
+        "n_cells": 78,
+        "n_months": 46,
+        "min_cell_n": 6
+      },
+      "per_seed_sk": {
+        "7": -0.03464094816239225,
+        "11": -0.008493004300154604,
+        "15": -0.03442727137358664,
+        "19": -0.04468988771472994,
+        "23": -0.02604783602737191
+      },
+      "seed_ci": {
+        "7": [
+          -0.10345001715996288,
+          0.0307768402553958
+        ],
+        "11": [
+          -0.0736848519955315,
+          0.054808858506689984
+        ],
+        "15": [
+          -0.08930329975541265,
+          0.0233229092011073
+        ],
+        "19": [
+          -0.10655297883024953,
+          0.01248327659139183
+        ],
+        "23": [
+          -0.09047856439149914,
+          0.03776232349143859
+        ]
+      }
+    },
+    "val_ic": {
+      "head5_ens": -0.0061,
+      "head5_seed": [
+        -0.0,
+        -0.0116,
+        0.0039,
+        -0.0086,
+        -0.0111
+      ],
+      "ridge_ens": -0.0085,
+      "ridge_seed": [
+        0.0057,
+        -0.007,
+        0.0081,
+        -0.0063,
+        0.0023
+      ],
+      "train_ens": 0.0879
+    },
+    "m2": {
+      "n_train": 61151,
+      "n_val": 33597,
+      "val_spearman": 0.9996,
+      "val_sign_agree": 0.9321,
+      "flow_cap": 2.0,
+      "n_events_covered": 989,
+      "n_rows_covered": 173440,
+      "sk_noflow": {
+        "point": 0.04810068965442237,
+        "ci95": [
+          -0.035360267305412287,
+          0.13257063882678505
+        ],
+        "ci_lb_gt_0": false,
+        "pass_point_ge": false,
+        "boot_b": 2000,
+        "boot_seed": 20261214,
+        "placebo": {
+          "real": 0.04810068965442237,
+          "q99": 0.09526512354102648,
+          "pass_q99": false,
+          "b": 200,
+          "seed": 20261213
+        },
+        "n_cells": 54,
+        "n_months": 27,
+        "min_cell_n": 6
+      },
+      "sk_flow": {
+        "point": 0.04043510646345796,
+        "ci95": [
+          -0.04228096267923213,
+          0.12242532957680231
+        ],
+        "ci_lb_gt_0": false,
+        "pass_point_ge": false,
+        "boot_b": 2000,
+        "boot_seed": 20261214,
+        "placebo": {
+          "real": 0.04043510646345796,
+          "q99": 0.0974718751650655,
+          "pass_q99": false,
+          "b": 200,
+          "seed": 20261213
+        },
+        "n_cells": 54,
+        "n_months": 27,
+        "min_cell_n": 6
+      },
+      "sk_flow_full": {
+        "point": 0.004999770105607589,
+        "ci95": [
+          -0.05399221141703391,
+          0.06453673663783609
+        ],
+        "ci_lb_gt_0": false,
+        "pass_point_ge": false,
+        "boot_b": 2000,
+        "boot_seed": 20261214,
+        "placebo": {
+          "real": 0.004999770105607589,
+          "q99": 0.08423995010128021,
+          "pass_q99": false,
+          "b": 200,
+          "seed": 20261213
+        },
+        "n_cells": 78,
+        "n_months": 46,
+        "min_cell_n": 6
+      },
+      "delta_sk": -0.0077,
+      "delta_sk_full": -0.007,
+      "train_stats": [
+        {
+          "mean": 0.022951,
+          "std": 9.871797
+        },
+        {
+          "mean": 0.000331,
+          "std": 0.541322
+        },
+        {
+          "mean": -0.003091,
+          "std": 0.996079
+        },
+        {
+          "mean": 0.085326,
+          "std": 0.660421
+        },
+        {
+          "mean": 0.023924,
+          "std": 0.023298
+        }
+      ]
+    },
+    "witness": {
+      "emb_sha": "d740b26b7ce4dd3cf69a9e27c85d2494a3090fd55da57f8c35363bb281aeea0e",
+      "payload_canon": "ebfc2899ac00f5c2433c4dd411c9d728864fb4b0f9f2750025bd5e3167ec8d25",
+      "payload_rerun": "ebfc2899ac00f5c2433c4dd411c9d728864fb4b0f9f2750025bd5e3167ec8d25",
+      "identical": false
+    },
+    "data": {
+      "n_train": 359327,
+      "n_val": 91778,
+      "n_train_days": 1914,
+      "n_val_days": 396,
+      "n_secids": 253,
+      "n_events": 1442,
+      "n_events_matched": 1442,
+      "n_exact": 1440,
+      "panel_train_range": [
+        "2016-01-04 00:00:00",
+        "2023-08-28 00:00:00"
+      ],
+      "event_family": {
+        "M1b": 868,
+        "M1a": 574
+      }
+    },
+    "params": {
+      "smoke": false,
+      "epochs": 30,
+      "m2_epochs": 12,
+      "seeds": [
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      "boot_b": 2000,
+      "placebo_b": 200,
+      "transfer_gate": 0.03,
+      "ridge_alpha": 1.0,
+      "device": "cuda"
+    },
+    "feat_stats": [
+      {
+        "mean": 0.001349,
+        "std": 0.035658
+      },
+      {
+        "mean": 0.0,
+        "std": 0.033567
+      },
+      {
+        "mean": 0.006392,
+        "std": 0.081145
+      },
+      {
+        "mean": 0.0,
+        "std": 0.075515
+      },
+      {
+        "mean": 0.025306,
+        "std": 0.174265
+      },
+      {
+        "mean": 0.0,
+        "std": 0.160148
+      },
+      {
+        "mean": 0.039182,
+        "std": 0.048071
+      },
+      {
+        "mean": 0.0259,
+        "std": 0.024565
+      },
+      {
+        "mean": 14.561956,
+        "std": 3.681957
+      },
+      {
+        "mean": 11.018074,
+        "std": 4.613687
+      },
+      {
+        "mean": 6.449283,
+        "std": 1.007007
+      },
+      {
+        "mean": 0.198432,
+        "std": 0.398819
+      }
+    ],
+    "ctx_stats": [
+      {
+        "mean": 0.001325,
+        "std": 0.011595
+      },
+      {
+        "mean": 0.031259,
+        "std": 0.012999
+      },
+      {
+        "mean": 0.038838,
+        "std": 0.017795
+      },
+      {
+        "mean": 14.491111,
+        "std": 0.883585
+      },
+      {
+        "mean": 5.227392,
+        "std": 0.129266
+      },
+      {
+        "mean": 0.005987,
+        "std": 0.029001
+      },
+      {
+        "mean": 0.024147,
+        "std": 0.066529
+      },
+      {
+        "mean": 0.025959,
+        "std": 0.009144
+      }
+    ],
+    "gpu": {
+      "peak_mb": 110.1,
+      "elapsed_s": 1177.3,
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "torch": "2.14.0+cu132",
+      "cuda_available": true,
+      "deterministic_algorithms": "on"
+    }
+  },
+  "payload_sha256": "ebfc2899ac00f5c2433c4dd411c9d728864fb4b0f9f2750025bd5e3167ec8d25"
+}

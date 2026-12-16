@@ -30,12 +30,10 @@ Stage B (listwise), Stage C (SPO+), path-энкодера и ансамбля в
 LKOH 26 vs 16; TATN с 2017) → +2016–2018 ≈+454 строки → месяцев 48 → ~78, событий +~60 % (оценка 1143 → ~1850).
 
 **Волны:** **E0 ✅ ЗАКРЫТ 2026-12-16** (`ef-E0-done`, EXP-20261216-001, VER-20261216-001 2/2 PASS; канон+RERUN
-байт-идентичны, pytest 1994 passed) → **E1** каналы C1–C8 (первый час 10:00–11:00 + вход 11:00 и его cost_R;
-дивидендная история; кросс-секция/пиры; IV/skew
-RTS/Si; M2 auction imbalance; path-signature; twin-дистанция; режим) ∥ **E2** Stage A pretrain на панели + M2
-weak-supervision → **E3** FoundryNet (adapters, path, twin-контраст, listwise+pinball+SPO+, CPCV-6 × 5 сидов) →
-**E4** гетерогенный ансамбль (TabM/GBDT/NAM/EB) + allocator v2 (абстенция, 6–10 сделок/мес) → **E5** freeze + один
-`test`; **E6** резерв ширины (M6/M8/halt/время решения).
+байт-идентичны, pytest 1994 passed exit 0) → **E1 ⛔ FAIL** (fed: —) ∥ **E2 ⛔ kill** (transfer SK 0.0120) →
+**E3** FoundryNet (от GBDT/TabM без panel-энкодера; адаптеры, path, twin-контраст, listwise+pinball+SPO+,
+CPCV-6 × 5 сидов) → **E4** гетерогенный ансамбль (TabM/GBDT/NAM/EB) + allocator v2 (абстенция, 6–10 сделок/мес)
+→ **E5** freeze + один `test`; **E6** резерв ширины (M6/M8/halt/время решения).
 **Гейты:** SK (primary) = частичный rank-IC, PASS ⇔ point ≥ 0.10 ∧ CI LB > 0 ∧ placebo ≥ q99; BK (secondary) =
 Δ книги X5 ≥ +0.30 %/мес ∧ CI LB > 0; при SK PASS и BK нет — не kill, а «деньги впереди мощности» → E4.
 **Открытый вопрос владельцу (до S7):** X5 = 8+5 = 13 сделок/мес против G-FREQ ≤10 — нужен ADR/решение; `test` на
@@ -64,6 +62,27 @@ weak-supervision → **E3** FoundryNet (adapters, path, twin-контраст, l
   SD/MDE тождественны; обе величины в репорте.
 - **Инварианты:** test не читался/не сжигался; цель/риск 0.4 %/сплит 70/15/15/геометрия frozen; живая торговля
   запрещена (G7/G8).
+
+### E1 + E2 — итог (2026-12-16/17; теги `ef-E1-done` + `ef-E2-done`, EXP-20261217-001/-002,
+### VER-20261217-001/-002 reduced 2/2 PASS, 0 BLOCKER; полный pytest 2021 passed, 1 skipped)
+
+- **E1 = FAIL (fed: —):** каналы C1–C8 не дают навыка по канон-судье (`reports/ef-e1-20261216.{json,md}`,
+  payload `5592860a…`; `scripts/diag/ef_e1_20261216.py`, `tests/test_ef_e1.py` 13). **C1** первый час
+  SK 0.101 (CI 0.035..0.165, FDR q 0.032, placebo да) — проходит пре-рег, но **leak-check на `net_R_post11` =
+  0.018 (LB≤0)** → «pre-reg PASS, но не tradable входом 11:00», не fed; C6 0.090 / C8 0.070 (placebo нет);
+  C2 −0.035 / C3 −0.020 / C4 0.033 / C5 −0.061 / C7 0.048 — FAIL. **C1-cost (вход 11:00):** дрейф
+  R−R_post11 mean +0.101 / med +0.057 / p90 +1.147 (первый час несёт движение); cost_R frozen 2.1 бп/σ.
+  MEDIUM-трекеры для E3+ (не PIT): C7 фича на полном дне 10:00–18:45, C4/C8 as-of `d_ex` для M1b.
+- **E2 = FAIL/kill ветки Stage A:** панельный pretrain + M2 не переносится (`reports/ef-e2-20261216.{json,md}`,
+  payload `ebfc2899…`; `src/nn_robot/models/ef_panel.py`, `scripts/diag/ef_e2_20261216.py`,
+  `tests/test_ef_e2.py` 14). **Transfer SK 0.0120** ≤ 0.03 (гейт §5) → kill; per-seed все <0; BK Δ −0.7449;
+  panel-val IC ≈ −0.006..−0.008 при train +0.088 (переобучение без переноса); **M2-ablation Δ −0.0077**
+  (M2 не помогает); M2 val Spearman 0.9996 = артефакт конструкции (R=−sign(V_sig)·ret/σ детерминированно
+  выражается через входы), не навык. GPU RTX 5060 Ti bf16, peak 110 MB, canon ~1177 s; детерминизм ×2.
+  MEDIUM-трекер для E3+: матч событий ≤ день входа −1 (у E2 — на `d_ex`, 816/868 после закрытия 5-дн окна).
+- **Вывод:** информационный блокер подтверждён и для panel-pretrain (361k) + M2 + 8 каналов. Продукт-минимум =
+  правило `dyield` + издержки + широта (X5, S6). **E3 — от GBDT/TabM, без panel-энкодера и без каналов**;
+  PIT-дисциплина событий (матч ≤ день входа −1, фичи только до времени решения).
 
 ## Предыдущий план (закрыт S6 PASS 2026-12-15): [PLAN-20261213j «SIGNAL-FORGE»](research/PLAN-20261213j-signal-forge.md)
 

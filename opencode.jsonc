@@ -1,9 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // AGENTS.md loads automatically. These files add the current state and detailed rules.
-  // Do not add docs/PROJECT_PLAN.md here: it is large and should be read on demand.
+  // AGENTS.md loads automatically and already carries the condensed rules.
+  // Only the small current-state file is loaded on top (budget: ADR-0035).
+  // Read on demand, never auto-load: docs/RULES.md (full rules), docs/PROJECT_PLAN.md,
+  // docs/NEXT.md, docs/archive/*.
   "instructions": [
-    "docs/STATE.md",
-    "docs/RULES.md"
+    "docs/STATE.md"
   ]
 }

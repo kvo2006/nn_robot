@@ -3,6 +3,10 @@
 Назначение: **единственная точка продолжения** после сжатия контекста / новой сессии. Обновляется в конце
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
+
+> **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
+> история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
+> `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
 ## Действующий план (с 2026-12-15): [PLAN-20261215k «EVENT-FOUNDRY»](research/PLAN-20261215k-event-foundry.md)
 
 **Промпт исполнителю: [PROMPT-20261215k-short](research/PROMPT-20261215k-short.md).**

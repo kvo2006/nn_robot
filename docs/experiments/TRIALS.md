@@ -2467,7 +2467,7 @@ scripts\diag\sf_s6_20261214.py` (+ `--scope trainval` report; `--smoke` → `.tm
 | T-20261215-43 | **E0** канон-судья `ef_metrics` + SF-DS2 | anchor S6 X5 1-в-1 (3.035/−2.574/1.913/−6.484); таблицы мощность (Δ книги MDE 0.720, B=600; partial IC MDE 0.099; SK-гейт мощность 50/90/99 % при IC 0.10/0.15/0.20), оракул 7.694/7.087, капы (49.3 %/34.3 %); SF-DS2 = дивиденды с 2014 (только train-часть) | 1 | **выполнено** (2026-12-16, канон+RERUN байт-идентичны; EXP-20261216-001; VER-20261216-001) | `reports/ef-s0-20261215.{json,md}`, `data/processed/sf_ds2/RUN-20261216-182959-sfds2/` |
 | T-20261215-44 | **E1** каналы C1–C8 | каждый канал: `SK ≥ 0.10 ∧ CI LB > 0` (частичный rank-IC, bootstrap B=2000), BH FDR q ≤ 0.10; C1 также cost_R входа 11:00 | 8 | **выполнено — FAIL** (2026-12-16/17; fed: —; C1 SK 0.101 pre-reg PASS, но leak 0.018 → не tradable в 11:00; C6 0.090/C8 0.070 placebo fail; остальные <0.10; канон+RERUN байт-идентичны payload `5592860a…`; EXP-20261217-001; VER-20261217-001 2/2 PASS) | `reports/ef-e1-20261216-canon.{json,md}`, `reports/ef-e1-20261216.{json,md}` |
 | T-20261215-45 | **E2** Stage A pretrain + M2 | panel-val IC > 0 (report); transfer SK > 0.03; M2-ablation Δ; детерминизм ×2 | 2 модели × 5 сидов | **выполнено — FAIL/kill** (2026-12-16/17; transfer SK **0.0120** ≤ 0.03, CI [−0.048,+0.073] LB≤0, placebo false → ветка Stage A закрыта; BK Δ −0.7449; M2-ablation Δ −0.0077; детерминизм ×2 payload `ebfc2899…`; GPU RTX 5060 Ti; EXP-20261217-002; VER-20261217-002 2/2 PASS) | `reports/ef-e2-20261216.{json,md}` (+ `-rerun`) |
-| T-20261215-46 | **E3** FoundryNet Stage B/C | SK PASS: point ≥ 0.10 ∧ CI LB > 0 ∧ placebo ≥ q99 ∧ знак в ≥2/3 фолдов; BK reporting; twin-placebo > 0; predicted vs realized Δ ≤ ±0.25; kill SK < 0.05 | 5 сидов × 6 фолдов + 10 абляций | зарегистрировано | `reports/ef-e3-*.json`, MDL |
+| T-20261215-46 | **E3** FoundryNet Stage B/C (GBDT/TabM, без panel-энкодера и каналов) | SK PASS: point ≥ 0.10 ∧ CI LB > 0 ∧ placebo ≥ q99 ∧ знак в ≥2/3 фолдов; BK reporting; predicted vs realized Δ ≤ ±0.25; kill SK < 0.05; twin-placebo — N/A (нет path/twin-ветви) | 6 конфигов × 5 сидов × CPCV-6 (детализация — «E3 пре-рег» ниже) | **выполнено 2026-12-17 — weak** (max SK 0.0738 ∈ [0.05,0.10), ни один не прошёл гейт; FDR []; канон+RERUN payload `f68b2070…` байт-идентичны; +AMEND E3-1 до канона) | `reports/ef-e3-20261217.{json,md}`, MDL — нет (нет PASS-модели) |
 | T-20261215-47 | **E4** ансамбль + allocator v2 | BK ≥ +0.30 %/мес ∧ CI LB > 0 **или** SK ≥ 0.25; train-OOF `mean ≥ 2.914 ∧ p5 ≥ −3`; corr ≤ 0.3; частота 6–10/мес; DD-конверт −3 % | 1 ансамбль + сетка аллокатора | зарегистрировано | `reports/ef-e4-*.json`, MDL |
 | T-20261215-48 | **E5** freeze + один `test` | §7 Book-гейт (`mean ≥ 2.914`, `p5 ≥ −3`, `worst` со стопом ≥ −3, CI LB > 0) + SK ≥ 0.15 (CI LB > 0) + n ≥ 100 | 1 прогон | зарегистрировано (только при E4 PASS; согласование владельца) | EXP/VER, MDL |
 | T-20261215-49 | **E6** широта (резерв) | каждый слот: `SK ≥ 0.10 ∧ CI LB > 0`, n_eff ≥ 7/мес; M6/M8/halt/время решения | ≤ 6 слотов | зарегистрировано | `reports/ef-e6-*.json` |
@@ -2482,4 +2482,91 @@ C1/C6/C7 используют 1m-озеро с 2019 → coverage-limited при 
 в полном таргете, поэтому pre-regressed SK может быть механическим от сегмента 10:00–11:00). Канал с
 `SK ≥ 0.10 ∧ LB > 0` на полном таргете, но leak-SK ≈ 0 — «pre-reg PASS, но не tradable в 11:00» —
 не считается fed; C1-cost отчёт = транзакция (frozen cost_R) + дрейф `R − R_post11` (mean/med/p90).
+
+#### E3 пре-рег (T-20261215-46, детализация 2026-12-17 ДО прогона; адаптация под E1/E2)
+
+**Контекст/ограничения.** E1 fed: — → каналы C1–C8 не подаются, path-ветвь (1m-окно) не используется;
+E2 kill Stage A → панельный энкодер и M2-репрезентации не подаются. Из §2.6 применимы абляции:
+**GBDT-only, TabM-only, без listwise (MSE), без SPO+, без адаптеров** (каждая — отдельный конфиг, FDR).
+**N/A (ветки kill/нет входа, фиксируется честно):** без Stage A (вся E3 — без неё), без M2, без path,
+без twin/twin-placebo (нужен path+twin-контраст), SSM↔TCN (нет последовательного входа без path).
+
+**Данные (frozen, sha `606d00c4…`).** Только `sf_ds2.parquet` (1524 train band: M1a 574 + M1b 950, 135 secid,
+88 мес 2016-04…2023-09). Других источников не читаем → PIT-строгость наследуется из манифеста (фичи ≤ бара
+< дня события); кросс-источникового матчинга нет → **E2-трекер «матч ≤ день входа −1» satisfied by
+construction (N/A)**. X = 11 числовых PIT-фич + family (категор.): {dividend_net, ret_1, ret_5, ret_21,
+dist_high, liq_log, vol_z, age_days, pv_intra, pv_range, value_20, family}. Исключены: dyield (blind-якорь,
+SK partial контролирует), R/R_d1/R_d5/sigma/sigma_rc/gap/ret_d (forward/диагностика), cost_frac/cost_R/
+cost_R_stock (комиссия, не предиктор), даты/month/quarter/seg. Target (MSE-режим) = z_group(net_R) внутри
+(family, month); net_R = R − cost_R (комп. судьёй m.load_events).
+
+**CV/OOF (E1-verbatim, CPCV-6 expanding).** Месячные блоки `np.array_split(sorted months, 6)`; блок 0 skip;
+fold i (i=1..5) тестит блок i, тренит на месяцах < start(block_i) − purge 21д; min fit 40 строк. OOF-скор
+для блоков 1..5 → SK/BK по OOF-событиям (блок 0 не оценивается — E1 convention).
+
+**Модели (`src/nn_robot/models/ef_net.py`; каждая 5 сидов {7,11,15,19,23} × CPCV-6; ensemble = mean по сидам
+сырого скора → `zfam` → судья; не best-of-N):**
+1. `gbdt_mse` — LightGBM regress на z_group(net_R), family категориальная; детерм.: `deterministic=True`,
+   `force_col_wise=True`, `num_threads=1`, seed.
+2. `tabm_mse` — TabM-mini: K=16 вирт. MLP, d=64, 2 блока, attention pooling, **FiLM-адаптер по family**,
+   MSE на z_group(net_R); AdamW lr 1e-3 cosine wd 1e-2 dropout 0.2 grad clip 1.0, 300 эпох, AMP bf16,
+   `torch.use_deterministic_algorithms(True)`.
+3. `tabm_listwise` — Stage B: ListNet по (family,month) (softmax(s) vs softmax(−rank)), без SPO+.
+4. `tabm_spop` — Stage C: + SPO+ soft-top-k (reward-weighted soft-селекция, log-τ anneal 1→0.1, loss =
+   −Σ_cells Σ_i p_i·z(net_R)_i; дифференцируемый суррогат caps-книги, документированная релаксация hard top-k).
+5. `tabm_mse_no_adapt` — как (2), но family как числ. 0/1, без FiLM (**без адаптеров**).
+6. `gbdt_listwise` — LightGBM lambdarank, группы = клетки (family,month), label = z(net_R) (**GBDT + listwise**,
+   против (1) даёт «GBDT без listwise»).
+
+**Судьи (§4).** Для ensemble-скора каждого конфига: `m.sk_stats` (B=2000 seed 20261214; placebo B=200
+seed 20261213) + `m.bk_stats`. **SK PASS ⇔ point ≥ 0.10 ∧ CI LB > 0 ∧ placebo real ≥ q99 ∧ знак SK ≥ 2/3
+фолдов**; **kill: SK point < 0.05 → ветка FoundryNet закрыта (продукт = X5)**; BK — report (при SK PASS и
+BK нет — «деньги впереди мощности», MDE 0.720, идём в E4, не kill). Predicted vs realized Δ ≤ ±0.25 %/мес
+(ожидаемый Δ книги от измеренного SK по `skill_money_curve`, реализованный = BK Δ; иначе сигнал ошибки
+измерения). Множественность: 6 конфигов, BH FDR q ≤ 0.10 (p-config по placebo); среднее по сидам/фолдам.
+
+**Ожидание (не подгонка).** Априори после E1/E2 SK ≈ 0; волна — честное измерение последнего форм-фактора
+перед продуктом X5. Ровно один канон `reports/ef-e3-20261217.json` + RERUN байт-детерминизм ×2 (payload
+равный). GPU (RULES §6): TabM — CUDA bf16, fail-fast без CUDA; GBDT — CPU < 5 мин суммарно (обоснование:
+табличный фит ~1 c на конфиг, детерминизм). GPU-бюджет волны ≤ 4 ч; одна GPU-очередь. 
+
+#### **AMEND E3-1 (T-20261215-46 / AMEND-20261217-003, 2026-12-17 ДО канона-верификации, разработано на smoke)**
+
+Смоук-пробой (до канона) вскрыты два пункта — оба зафиксированы ДО оценки канона, правила вердикта не меняются:
+
+1. **Баг юнитов времени (утёк, исправлен).** pandas 3.0 отдаёт `datetime64[us]`, а `pd.Timestamp.value` —
+   наносекунды; сравнение `d_ex(us) < value(ns)` истинно почти всегда → каждый fold CPCV тренился на **всех**
+   событиях (будущее в train) → ложный SK ≈ 0.9 на GBDT. Исправлено: `d_ex_ns` приводится к
+   `datetime64[ns].astype(int64)` в каноне. Эквивалентная l‑единичная проверка блоков: fit < len(d) (фолды 1–5
+   тренируются только на прошлом). Проба `probe_blocks` подтвердила корректные fit-размеры (1442‑базовая
+   шкала) — блок 0 исключён, размеры фолдов 149/285/243/382/233.
+2. **Исключение `dividend_net` из X (AMEND E3-1).** Пре-рег включал `dividend_net` в X. Смоук показал: при
+   **rank-IC гейте** (partial-IC снимает из dyield только ЛИНЕЙНУЮ rank-компоненту) модель, видящая
+   `dividend_net` (числитель dyield), может НЕЛИНЕЙНО восстановить якорь, и частичный IC измерит нелинейный
+   остаток правила как «скилл». Это тот случай, где S4-протокол требовал денежный Δ-book гейт (Δ ≥ +0.15
+   закрывает воспроизведение базы, см. единственную S0b-оговорку «dyield как фича допустим при остаточной цели»
+   — она для Δ-гейта); **у E3 гейт — rank-IC SK, поэтому прокси якоря из X исключается**: цель двухстадийная
+   (res = z(net_R) − b1·z(dyield), b1 — OLS по fit-блоку, E1-verbatim), судимый скор = `zfam(dyield) +
+   W·z_group(res_pred)` (W=1.0, E1-verbatim), а X = **10 PIT-фич + family** = `MODEL_FEATURES` (`dividend_net`
+   исключён как DYIELD_PROXY). Критерии/гейты/kill/FDR не изменились; изменены только состав X и таргет
+   (остаточный вместо z(net_R)) — ровно по тому же принципу, что каналы E1 (та же двухстадийная схема).
+   Вердикт читается честно: «реальный skill сверх правила dyield», без возможности нелинейно выигрывать якорь.
+
+#### **E3-2 — факт. исполнение vs пре-рег (зафиксировано ревью A2 2026-12-17, ПОСЛЕ канона; гейты/вердикт не меняются)**
+
+Ревью A2 (VER-20261217-003) вскрыло два литер. расхождения реализованного кода с буквой пре-рега. Оба
+**не влияют на вердикт** — лучший конфиг `tabm_mse_no_adapt` (max SK 0.0738) не затронут; зафиксировано
+честно как факт исполнения (не «amend до прогона» — обнаружено ретроспективно):
+
+1. **M3 (L-уровень): `gbdt_mse` без family-категории.** Пре-рег (TRIALS:2509) — «family категориальная»;
+   код `scripts/diag/ef_e3_20261217.py` (`run_config`: regression-ветка `Xf,Xo = Xn[fit_idx], Xn[oof_idx]`,
+   без family) передаёт GBDT-регрессии только 10 PIT-фич. Контраст «GBDT без listwise» (против
+   `gbdt_listwise`, где family приходит группами lambdarank) — не идеально чистый (отличается и objective, и
+   информация). Не утечка (family PIT); `gbdt_mse` = 0.0000 (константа) — на вывод «нет конфига, прошедшего
+   гейт» не влияет. Повторный канон НЕ запускался: гейт недостижим и без family (lambdarank-конфиг с family
+   тоже FAIL), цена ≈ 2 ч GPU + инвалидация уже идущей A1-репро непропорциональна.
+2. **M4 (L-уровень): SPO+ reward = `res`, а не `z(net_R)`.** Пре-рег (TRIALS:2516) — `−Σ_cells Σ_i p_i·z(net_R)`;
+   код `ef_net.py:196-211` + раннер (`tabm_fit_predict` передаёт остаток `res`) использует остаток как
+   reward-вход. Когерентно с AMEND E3-1 (таргет — остаток, скор — `zfam(dyield)+z_group(res_pred)`); SK —
+   rank-based, reward-выбор внутри клетки инвариантен к добавлению dyield-якоря → на числах не сказывается.
 

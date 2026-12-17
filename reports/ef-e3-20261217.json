@@ -1,0 +1,457 @@
+{
+  "wave": "E3",
+  "pre_reg": "T-20261215-46",
+  "git_sha": "7c3e1ea4f3b7",
+  "generated_utc": "2026-12-17T09:55:18.947854+00:00",
+  "rerun": false,
+  "gpu_start": {
+    "line": "NVIDIA GeForce RTX 5060 Ti, 16311, 738, 0",
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_total_mb": 16311.0,
+    "mem_used_mb": 738.0,
+    "util_pct": 0.0
+  },
+  "gpu_end": {
+    "line": "NVIDIA GeForce RTX 5060 Ti, 16311, 1088, 1",
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_total_mb": 16311.0,
+    "mem_used_mb": 1088.0,
+    "util_pct": 1.0
+  },
+  "elapsed_s": 1147.2,
+  "metrics": {
+    "results": [
+      {
+        "key": "gbdt_mse",
+        "label": "GBDT-only MSE",
+        "sk": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_lb_gt_0": false,
+          "pass_point_ge": false,
+          "boot_b": 2000,
+          "boot_seed": 20261214,
+          "placebo": {
+            "real": 0.0,
+            "q99": 0.091273410688929,
+            "pass_q99": false,
+            "b": 200,
+            "seed": 20261213
+          },
+          "n_cells": 71,
+          "n_months": 39,
+          "min_cell_n": 6
+        },
+        "bk": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_lb_gt_0": false,
+          "pass_delta_ge": false,
+          "blind_mean": 3.1329,
+          "model_mean": 3.1329,
+          "model_p5": -2.3438,
+          "n_months": 53,
+          "boot_b": 2000,
+          "boot_seed": 20261214
+        },
+        "ens_sha": "09cbfdc48cb8b69d9da224c7ba2e563c7dfc9aa002312e8a21e2be9097ec7695",
+        "n_oof": 1292,
+        "p": 0.4975,
+        "q_bh": 0.4975,
+        "fold_sk": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_pos_folds": 0,
+        "n_folds": 5,
+        "sign_ge_2_3": false,
+        "pass_sk": false
+      },
+      {
+        "key": "gbdt_listwise",
+        "label": "GBDT lambdarank",
+        "sk": {
+          "point": 0.032273859086675454,
+          "ci95": [
+            -0.01973246609967996,
+            0.07896161318475349
+          ],
+          "ci_lb_gt_0": false,
+          "pass_point_ge": false,
+          "boot_b": 2000,
+          "boot_seed": 20261214,
+          "placebo": {
+            "real": 0.032273859086675454,
+            "q99": 0.10170425376429879,
+            "pass_q99": false,
+            "b": 200,
+            "seed": 20261213
+          },
+          "n_cells": 71,
+          "n_months": 39,
+          "min_cell_n": 6
+        },
+        "bk": {
+          "delta": -0.19,
+          "ci95": [
+            -0.9594,
+            0.5741
+          ],
+          "ci_lb_gt_0": false,
+          "pass_delta_ge": false,
+          "blind_mean": 3.1329,
+          "model_mean": 2.9429,
+          "model_p5": -2.4479,
+          "n_months": 53,
+          "boot_b": 2000,
+          "boot_seed": 20261214
+        },
+        "ens_sha": "02c99245c13128cf46bbca86d3f4a201d156e276f60ae03e336b63332069c9f2",
+        "n_oof": 1292,
+        "p": 0.2338,
+        "q_bh": 0.49260000000000004,
+        "fold_sk": [
+          -0.0349,
+          0.0165,
+          -0.0259,
+          0.1366,
+          -0.004
+        ],
+        "n_pos_folds": 2,
+        "n_folds": 5,
+        "sign_ge_2_3": false,
+        "pass_sk": false
+      },
+      {
+        "key": "tabm_mse",
+        "label": "TabM MSE (без listwise/SPO+)",
+        "sk": {
+          "point": 0.006428618542013831,
+          "ci95": [
+            -0.039602306796466966,
+            0.04890692266998059
+          ],
+          "ci_lb_gt_0": false,
+          "pass_point_ge": false,
+          "boot_b": 2000,
+          "boot_seed": 20261214,
+          "placebo": {
+            "real": 0.006428618542013831,
+            "q99": 0.08578093549300642,
+            "pass_q99": false,
+            "b": 200,
+            "seed": 20261213
+          },
+          "n_cells": 71,
+          "n_months": 39,
+          "min_cell_n": 6
+        },
+        "bk": {
+          "delta": -0.513,
+          "ci95": [
+            -1.0745,
+            0.0352
+          ],
+          "ci_lb_gt_0": false,
+          "pass_delta_ge": false,
+          "blind_mean": 3.1329,
+          "model_mean": 2.6199,
+          "model_p5": -2.2947,
+          "n_months": 53,
+          "boot_b": 2000,
+          "boot_seed": 20261214
+        },
+        "ens_sha": "7c456ea363f3d858b443ccc6dc9266ea1033c0f822a1e4c109a4652f31222d09",
+        "n_oof": 1292,
+        "p": 0.4279,
+        "q_bh": 0.4975,
+        "fold_sk": [
+          -0.0685,
+          -0.0555,
+          0.054,
+          0.0495,
+          -0.0025
+        ],
+        "n_pos_folds": 2,
+        "n_folds": 5,
+        "sign_ge_2_3": false,
+        "pass_sk": false
+      },
+      {
+        "key": "tabm_listwise",
+        "label": "TabM listwise Stage B (без SPO+)",
+        "sk": {
+          "point": 0.018815164875506607,
+          "ci95": [
+            -0.044842842990969696,
+            0.07845576975783924
+          ],
+          "ci_lb_gt_0": false,
+          "pass_point_ge": false,
+          "boot_b": 2000,
+          "boot_seed": 20261214,
+          "placebo": {
+            "real": 0.018815164875506607,
+            "q99": 0.09459552523914587,
+            "pass_q99": false,
+            "b": 200,
+            "seed": 20261213
+          },
+          "n_cells": 71,
+          "n_months": 39,
+          "min_cell_n": 6
+        },
+        "bk": {
+          "delta": 0.1396,
+          "ci95": [
+            -0.4289,
+            0.7681
+          ],
+          "ci_lb_gt_0": false,
+          "pass_delta_ge": false,
+          "blind_mean": 3.1329,
+          "model_mean": 3.2725,
+          "model_p5": -2.7577,
+          "n_months": 53,
+          "boot_b": 2000,
+          "boot_seed": 20261214
+        },
+        "ens_sha": "17393fbc323561eca59b411b2394b60c4b564fd7e2fe61cd52d78344ccf069f4",
+        "n_oof": 1292,
+        "p": 0.3284,
+        "q_bh": 0.49260000000000004,
+        "fold_sk": [
+          -0.2616,
+          0.0494,
+          -0.0246,
+          0.1073,
+          0.0521
+        ],
+        "n_pos_folds": 3,
+        "n_folds": 5,
+        "sign_ge_2_3": false,
+        "pass_sk": false
+      },
+      {
+        "key": "tabm_spop",
+        "label": "TabM SPO+ Stage B+C (full mechanism)",
+        "sk": {
+          "point": 0.019337396368088407,
+          "ci95": [
+            -0.04071127249583539,
+            0.07513925596836929
+          ],
+          "ci_lb_gt_0": false,
+          "pass_point_ge": false,
+          "boot_b": 2000,
+          "boot_seed": 20261214,
+          "placebo": {
+            "real": 0.019337396368088407,
+            "q99": 0.09214356005813472,
+            "pass_q99": false,
+            "b": 200,
+            "seed": 20261213
+          },
+          "n_cells": 71,
+          "n_months": 39,
+          "min_cell_n": 6
+        },
+        "bk": {
+          "delta": 0.2249,
+          "ci95": [
+            -0.3615,
+            0.8544
+          ],
+          "ci_lb_gt_0": false,
+          "pass_delta_ge": false,
+          "blind_mean": 3.1329,
+          "model_mean": 3.3578,
+          "model_p5": -1.6515,
+          "n_months": 53,
+          "boot_b": 2000,
+          "boot_seed": 20261214
+        },
+        "ens_sha": "77bdbfccd05e70d11783b37b1ad27a728afd58c06d921e99874eaf33e00d4539",
+        "n_oof": 1292,
+        "p": 0.3035,
+        "q_bh": 0.49260000000000004,
+        "fold_sk": [
+          -0.2309,
+          0.0404,
+          -0.0344,
+          0.1241,
+          0.0343
+        ],
+        "n_pos_folds": 3,
+        "n_folds": 5,
+        "sign_ge_2_3": false,
+        "pass_sk": false
+      },
+      {
+        "key": "tabm_mse_no_adapt",
+        "label": "TabM MSE, без адаптеров (no FiLM)",
+        "sk": {
+          "point": 0.0737743101479152,
+          "ci95": [
+            0.001962323660788933,
+            0.1413777474273435
+          ],
+          "ci_lb_gt_0": true,
+          "pass_point_ge": false,
+          "boot_b": 2000,
+          "boot_seed": 20261214,
+          "placebo": {
+            "real": 0.0737743101479152,
+            "q99": 0.0843308719688779,
+            "pass_q99": false,
+            "b": 200,
+            "seed": 20261213
+          },
+          "n_cells": 71,
+          "n_months": 39,
+          "min_cell_n": 6
+        },
+        "bk": {
+          "delta": 0.2127,
+          "ci95": [
+            -0.416,
+            0.9174
+          ],
+          "ci_lb_gt_0": false,
+          "pass_delta_ge": false,
+          "blind_mean": 3.1329,
+          "model_mean": 3.3456,
+          "model_p5": -2.5284,
+          "n_months": 53,
+          "boot_b": 2000,
+          "boot_seed": 20261214
+        },
+        "ens_sha": "e4b33a1f7d9bd7344c3c4ff60d285da5cb1b2a20510a2388de9452385e1f2fe0",
+        "n_oof": 1292,
+        "p": 0.0398,
+        "q_bh": 0.2388,
+        "fold_sk": [
+          0.2405,
+          0.1249,
+          0.0969,
+          0.0087,
+          -0.014
+        ],
+        "n_pos_folds": 4,
+        "n_folds": 5,
+        "sign_ge_2_3": true,
+        "pass_sk": false
+      }
+    ],
+    "verdict_code": "weak",
+    "verdict_txt": "weak — max SK point 0.074 ∈ [0.05, 0.1); не kill и не PASS; решение владельцу (резерв E6 / E4)",
+    "primary_key": "tabm_spop",
+    "calibration": {
+      "curve_row": {
+        "skill_target": 0.05,
+        "lam": 0.35,
+        "pred_ic": 0.062,
+        "ic_train": 0.116,
+        "ic_trainval": 0.121,
+        "dtrain": 0.13,
+        "dtrain_se": 0.019,
+        "dtrainval": 0.155,
+        "dtrainval_se": 0.017
+      },
+      "predicted_d_book": 0.13,
+      "realized_d_book": 0.2249,
+      "diff": 0.095,
+      "signal": false,
+      "base_train": 2.474,
+      "sk_point": 0.0193
+    },
+    "fdr": {
+      "q": 0.1,
+      "n": 6,
+      "rejected": [],
+      "items": {
+        "gbdt_mse": {
+          "p": 0.4975,
+          "q_bh": 0.4975
+        },
+        "gbdt_listwise": {
+          "p": 0.2338,
+          "q_bh": 0.49260000000000004
+        },
+        "tabm_mse": {
+          "p": 0.4279,
+          "q_bh": 0.4975
+        },
+        "tabm_listwise": {
+          "p": 0.3284,
+          "q_bh": 0.49260000000000004
+        },
+        "tabm_spop": {
+          "p": 0.3035,
+          "q_bh": 0.49260000000000004
+        },
+        "tabm_mse_no_adapt": {
+          "p": 0.0398,
+          "q_bh": 0.2388
+        }
+      }
+    },
+    "witness": {
+      "ens_sha_primary": "77bdbfccd05e70d11783b37b1ad27a728afd58c06d921e99874eaf33e00d4539",
+      "payload_canon": "f68b20706cd0fe26505057ea5d023a54bb50e13de2bd380253277c40da341867",
+      "payload_rerun": "f68b20706cd0fe26505057ea5d023a54bb50e13de2bd380253277c40da341867",
+      "identical": false
+    },
+    "data": {
+      "n_events": 1442,
+      "family": {
+        "M1b": 868,
+        "M1a": 574
+      },
+      "n_secid": 124,
+      "n_months": 74,
+      "month_range": [
+        "2016-04-18 00:00:00",
+        "2023-09-05 00:00:00"
+      ],
+      "n_oof": 1292
+    },
+    "params": {
+      "smoke": false,
+      "epochs": 300,
+      "seeds_list": [
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      "boot_b": 2000,
+      "placebo_b": 200,
+      "purge": 21,
+      "folds": 6,
+      "min_fit": 40,
+      "sk_gate": 0.1,
+      "kill_sk": 0.05,
+      "device": "cuda",
+      "primary": "tabm_spop"
+    },
+    "gpu": {
+      "peak_mb": 100.3,
+      "elapsed_s": 1147.2,
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "torch": "2.14.0+cu132",
+      "deterministic_algorithms": "on"
+    }
+  },
+  "payload_sha256": "f68b20706cd0fe26505057ea5d023a54bb50e13de2bd380253277c40da341867"
+}

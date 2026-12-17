@@ -7,12 +7,39 @@
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
-## Действующий план (с 2026-12-17, ревизия 2): [PLAN-20261217m «HOURGLASS»](research/PLAN-20261217m-hourglass.md)
+## Действующий план (с 2026-12-17, ревизия 3): [PLAN-20261217n «HOURGLASS-PORTFOLIO»](research/PLAN-20261217n-portfolio-hourglass.md)
 
-**Промпт исполнителю: [PROMPT-20261217m-short](research/PROMPT-20261217m-short.md).** ·
+**Промпт исполнителю: [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md).** ·
+**[простыми словами](research/PLAIN-20261217n-portfolio.md).**
+**Решение: [ADR-0038](decisions/ADR-0038-hourglass-portfolio-hourly-restructuring.md).**
+
+**Ревизия 3 (запрос владельца: качественный портфель без крупных просадок):** объект — **портфель, которым модель
+управляет каждый час**: на входе состояние портфеля (позиции, веса, PnL, пики, уровни SL/TP) + рынок + 100–300 имён;
+на выходе действия enter/add/trim/hold/exit/flat, уровни SL/TP (пересмотр в улучшающую сторону, trailing вверх),
+размер f_i ∈ [0.25 %, 2 %], режим invested/defensive/**cash (пустой портфель)**. Пустой портфель разрешён и штатен при
+стрессе/высокой волатильности/отсутствии кандидатов с положительным ожиданием после издержек. Cost-aware правило:
+act ⇔ E[improvement] > cost + δ (δ ≥ 0.029 % эквити на замену 20 %-й позиции + буфер), гистерезис, бюджет текучести.
+**Числа (`reports/probe-plan-h0-portfolio2-20261217.json`, 40 имён, 2019-01…2025-04, 75 мес):** EW40 +0.515 %/мес,
+p5 −10.28, худший −27.2, maxDD −51.0; композит k=5 trail 8 %/TP 20 %: +1.693 %/мес, p5 −7.04, maxDD −26.48,
+trades 4.19/мес, cost 0.123 %/мес, exit 237 trail : 65 TP; +risk-off (vol рынка ≤ p70, разрешено 65.1 % дней):
+**+1.367 %/мес, p5 −4.43, худший −5.20, maxDD −16.46, пусто 22.0 %**; +MA100: +1.131, maxDD −15.03, пусто 25.7 %;
+оба: +0.882, p5 −4.25, maxDD −13.33, пусто 27.8 %; sharpe20 + оба: **+1.102 %/мес, maxDD −13.16, пусто 29.8 %**;
+placebo + фильтры: +0.439, maxDD −10.1; частая пила (rank-exit 15): 7.92 сделки/мес, cost 0.227, mean 1.068,
+maxDD −38.9 (хуже). Качество 20д: 23.43 % / 12.26 %; IC fwd-20д: sharpe20 0.069 (t 11.7), mom20 0.067, composite 0.056.
+**Модель:** ревизия 2 + P1 Portfolio-state encoder, P2 Quality head, P3 Action policy, P4 SL/TP/trailing head,
+P5 cost-aware правило, P6 портфельная цель `r_port − λ·CVaR − γ·turnover − μ·maxDD`, P7 risk-off/empty gate.
+**Волны:** **H0** данные через API + портфельный судья + канон → **H1** скрины качества/реструктуризации →
+**H2** Portfolio-модель (GPU) → **H3** ансамбль+политика+сайзинг+risk-off (OOF `mean ≥ 3.0 %/мес ∧ p5 ≥ −3 % ∧
+worst stopped ≥ −3 % ∧ maxDD ≥ −10 % ∧ CI LB>0 ∧ placebo`, cost drag ≤ 0.30 %/мес) → **H4** freeze + один `test`.
+**Владельцу:** подтвердить предохранители (месячный −3 %, дневной 1–2 %, ≤5 позиций или ≤3, ≤1 на кластер), бюджет
+текучести (≤4–6 замен/мес при k=5; сделок ≤10/мес), сайзинг f ∈ [0.25 %, 2 %] и штатный пустой портфель.
+
+## Предыдущая ревизия (история, заменена ревизией 3): [PLAN-20261217m «HOURGLASS»](research/PLAN-20261217m-hourglass.md)
+
+**Промпт: [PROMPT-20261217m-short](research/PROMPT-20261217m-short.md).** ·
 **[простыми словами](research/PLAIN-20261217m-hourglass.md).**
 **Решения: [ADR-0036](decisions/ADR-0036-hourglass-hourly-big-move-selection.md) +
-[ADR-0037](decisions/ADR-0037-hourglass-rev2-goal3-risk-sizing-wide-geometry-api.md) (ревизия 2).**
+[ADR-0037](decisions/ADR-0037-hourglass-rev2-goal3-risk-sizing-wide-geometry-api.md).**
 
 **Ревизия 2 (поправки владельца 2026-12-17):** цель — **3.0 %/мес**; **риск на сделку не фиксирован 0.4 %** —
 обязательны только TP и SL, размер позиции `f_i ∈ [0.25 %, 2.0 %]` определяет модель/аллокатор (портфельные

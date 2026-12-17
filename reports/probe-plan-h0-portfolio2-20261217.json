@@ -1,0 +1,231 @@
+{
+  "days": 1589,
+  "names": 40,
+  "period": [
+    "2019-01-03",
+    "2025-04-23"
+  ],
+  "allow_share_vol": 0.651,
+  "allow_share_ma": 0.67,
+  "allow_share_both": 0.553,
+  "portfolio_sims": {
+    "composite_k5_trail8_tp20": {
+      "final_equity": 2.8964,
+      "monthly_mean_pct": 1.693,
+      "monthly_p5_pct": -7.035,
+      "monthly_worst_pct": -15.653,
+      "monthly_std_pct": 6.129,
+      "max_drawdown_pct": -26.48,
+      "months": 72,
+      "trades_total": 302,
+      "trades_per_month": 4.19,
+      "avg_hold_days": 21.4,
+      "avg_positions": 4.29,
+      "pct_days_empty": 0.0,
+      "cost_drag_pct_per_month": 0.123,
+      "exit_mix": {
+        "trail": 237,
+        "tp": 65
+      }
+    },
+    "composite_k5_trail8_tp20_rankexit15": {
+      "final_equity": 1.8176,
+      "monthly_mean_pct": 1.068,
+      "monthly_p5_pct": -9.525,
+      "monthly_worst_pct": -17.002,
+      "monthly_std_pct": 6.847,
+      "max_drawdown_pct": -38.9,
+      "months": 72,
+      "trades_total": 570,
+      "trades_per_month": 7.92,
+      "avg_hold_days": 11.0,
+      "avg_positions": 4.12,
+      "pct_days_empty": 0.0,
+      "cost_drag_pct_per_month": 0.227,
+      "exit_mix": {
+        "rank": 294,
+        "trail": 226,
+        "tp": 50
+      }
+    },
+    "mom20_k5_trail8_tp20": {
+      "final_equity": 2.5321,
+      "monthly_mean_pct": 1.572,
+      "monthly_p5_pct": -9.698,
+      "monthly_worst_pct": -18.535,
+      "monthly_std_pct": 7.266,
+      "max_drawdown_pct": -42.31,
+      "months": 72,
+      "trades_total": 404,
+      "trades_per_month": 5.61,
+      "avg_hold_days": 16.3,
+      "avg_positions": 4.35,
+      "pct_days_empty": 0.0,
+      "cost_drag_pct_per_month": 0.172,
+      "exit_mix": {
+        "trail": 317,
+        "tp": 87
+      }
+    },
+    "sharpe20_k5_trail8_tp20": {
+      "final_equity": 2.1701,
+      "monthly_mean_pct": 1.319,
+      "monthly_p5_pct": -9.4,
+      "monthly_worst_pct": -19.07,
+      "monthly_std_pct": 6.866,
+      "max_drawdown_pct": -35.82,
+      "months": 72,
+      "trades_total": 369,
+      "trades_per_month": 5.12,
+      "avg_hold_days": 17.7,
+      "avg_positions": 4.3,
+      "pct_days_empty": 0.0,
+      "cost_drag_pct_per_month": 0.152,
+      "exit_mix": {
+        "trail": 293,
+        "tp": 76
+      }
+    },
+    "composite_mktvol_filter": {
+      "final_equity": 2.4965,
+      "monthly_mean_pct": 1.367,
+      "monthly_p5_pct": -4.432,
+      "monthly_worst_pct": -5.2,
+      "monthly_std_pct": 3.623,
+      "max_drawdown_pct": -16.46,
+      "months": 72,
+      "trades_total": 168,
+      "trades_per_month": 2.33,
+      "avg_hold_days": 28.5,
+      "avg_positions": 3.18,
+      "pct_days_empty": 22.0,
+      "cost_drag_pct_per_month": 0.069,
+      "exit_mix": {
+        "trail": 129,
+        "tp": 39
+      }
+    },
+    "composite_mktma_filter": {
+      "final_equity": 2.1054,
+      "monthly_mean_pct": 1.131,
+      "monthly_p5_pct": -4.516,
+      "monthly_worst_pct": -6.8,
+      "monthly_std_pct": 3.722,
+      "max_drawdown_pct": -15.03,
+      "months": 72,
+      "trades_total": 154,
+      "trades_per_month": 2.14,
+      "avg_hold_days": 30.7,
+      "avg_positions": 3.09,
+      "pct_days_empty": 25.7,
+      "cost_drag_pct_per_month": 0.061,
+      "exit_mix": {
+        "trail": 119,
+        "tp": 35
+      }
+    },
+    "composite_mktvol_and_ma_filter": {
+      "final_equity": 1.7797,
+      "monthly_mean_pct": 0.882,
+      "monthly_p5_pct": -4.253,
+      "monthly_worst_pct": -6.751,
+      "monthly_std_pct": 3.339,
+      "max_drawdown_pct": -13.33,
+      "months": 72,
+      "trades_total": 138,
+      "trades_per_month": 1.92,
+      "avg_hold_days": 31.3,
+      "avg_positions": 2.83,
+      "pct_days_empty": 27.8,
+      "cost_drag_pct_per_month": 0.055,
+      "exit_mix": {
+        "trail": 109,
+        "tp": 29
+      }
+    },
+    "composite_both_filter_minz05": {
+      "final_equity": 1.7797,
+      "monthly_mean_pct": 0.882,
+      "monthly_p5_pct": -4.253,
+      "monthly_worst_pct": -6.751,
+      "monthly_std_pct": 3.339,
+      "max_drawdown_pct": -13.33,
+      "months": 72,
+      "trades_total": 138,
+      "trades_per_month": 1.92,
+      "avg_hold_days": 31.3,
+      "avg_positions": 2.83,
+      "pct_days_empty": 27.8,
+      "cost_drag_pct_per_month": 0.055,
+      "exit_mix": {
+        "trail": 109,
+        "tp": 29
+      }
+    },
+    "sharpe20_both_filter": {
+      "final_equity": 2.075,
+      "monthly_mean_pct": 1.102,
+      "monthly_p5_pct": -4.325,
+      "monthly_worst_pct": -6.275,
+      "monthly_std_pct": 4.021,
+      "max_drawdown_pct": -13.16,
+      "months": 72,
+      "trades_total": 161,
+      "trades_per_month": 2.24,
+      "avg_hold_days": 26.9,
+      "avg_positions": 2.83,
+      "pct_days_empty": 29.8,
+      "cost_drag_pct_per_month": 0.064,
+      "exit_mix": {
+        "trail": 122,
+        "tp": 39
+      }
+    },
+    "sharpe20_both_filter_minz05": {
+      "final_equity": 2.075,
+      "monthly_mean_pct": 1.102,
+      "monthly_p5_pct": -4.325,
+      "monthly_worst_pct": -6.275,
+      "monthly_std_pct": 4.021,
+      "max_drawdown_pct": -13.16,
+      "months": 72,
+      "trades_total": 161,
+      "trades_per_month": 2.24,
+      "avg_hold_days": 26.9,
+      "avg_positions": 2.83,
+      "pct_days_empty": 29.8,
+      "cost_drag_pct_per_month": 0.064,
+      "exit_mix": {
+        "trail": 122,
+        "tp": 39
+      }
+    },
+    "random_both_filter_placebo": {
+      "final_equity": 1.1847,
+      "monthly_mean_pct": 0.439,
+      "monthly_p5_pct": -4.15,
+      "monthly_worst_pct": -5.293,
+      "monthly_std_pct": 2.229,
+      "max_drawdown_pct": -10.1,
+      "months": 44,
+      "trades_total": 141,
+      "trades_per_month": 3.2,
+      "avg_hold_days": 31.4,
+      "avg_positions": 2.91,
+      "pct_days_empty": 28.0,
+      "cost_drag_pct_per_month": NaN,
+      "exit_mix": {
+        "trail": 108,
+        "tp": 33
+      }
+    },
+    "benchmark_equal_weight_40": {
+      "final_equity": 1.2429,
+      "monthly_mean_pct": 0.515,
+      "monthly_p5_pct": -10.275,
+      "monthly_worst_pct": -27.206,
+      "max_drawdown_pct": -51.04,
+      "months": 75
+    }
+  }
+}

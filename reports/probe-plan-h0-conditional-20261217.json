@@ -1,0 +1,91 @@
+{
+  "bars": 692145,
+  "sl150_tp300_h8": {
+    "n": 290451,
+    "cost_r": 0.0953,
+    "rng_z_top20": {
+      "n": 58029,
+      "p_tp_long": 0.069,
+      "p_sl_long": 0.2846,
+      "p_tp_short": 0.2846,
+      "p_sl_short": 0.069,
+      "resolved_share": 0.3537,
+      "rev_p_tp_first": 0.1838,
+      "rev_p_sl_first": 0.1698
+    },
+    "rng_z_top10": {
+      "n": 29015,
+      "p_tp_long": 0.0772,
+      "p_sl_long": 0.3042,
+      "p_tp_short": 0.3042,
+      "p_sl_short": 0.0772,
+      "resolved_share": 0.3813,
+      "rev_p_tp_first": 0.1994,
+      "rev_p_sl_first": 0.1819
+    },
+    "rng_z_bottom50": {
+      "n": 145073,
+      "p_tp_long": 0.0456,
+      "p_sl_long": 0.2274,
+      "p_tp_short": 0.2274,
+      "p_sl_short": 0.0456,
+      "resolved_share": 0.273,
+      "rev_p_tp_first": 0.1431,
+      "rev_p_sl_first": 0.1299
+    },
+    "volz_top20": {
+      "n": 58073,
+      "p_tp_long": 0.0659,
+      "p_sl_long": 0.2637,
+      "p_tp_short": 0.2637,
+      "p_sl_short": 0.0659,
+      "resolved_share": 0.3296,
+      "rev_p_tp_first": 0.1728,
+      "rev_p_sl_first": 0.1569
+    }
+  },
+  "sl100_tp100_h4": {
+    "n": 517391,
+    "cost_r": 0.1435,
+    "rng_z_top20": {
+      "n": 103279,
+      "p_tp_long": 0.245,
+      "p_sl_long": 0.2875,
+      "p_tp_short": 0.2875,
+      "p_sl_short": 0.245,
+      "resolved_share": 0.5325,
+      "rev_p_tp_first": 0.2735,
+      "rev_p_sl_first": 0.259
+    },
+    "rng_z_top10": {
+      "n": 51640,
+      "p_tp_long": 0.2656,
+      "p_sl_long": 0.3077,
+      "p_tp_short": 0.3077,
+      "p_sl_short": 0.2656,
+      "resolved_share": 0.5733,
+      "rev_p_tp_first": 0.2967,
+      "rev_p_sl_first": 0.2766
+    },
+    "rng_z_bottom50": {
+      "n": 258197,
+      "p_tp_long": 0.1738,
+      "p_sl_long": 0.2114,
+      "p_tp_short": 0.2114,
+      "p_sl_short": 0.1738,
+      "resolved_share": 0.3852,
+      "rev_p_tp_first": 0.1961,
+      "rev_p_sl_first": 0.1891
+    },
+    "volz_top20": {
+      "n": 103417,
+      "p_tp_long": 0.2329,
+      "p_sl_long": 0.268,
+      "p_tp_short": 0.268,
+      "p_sl_short": 0.2329,
+      "resolved_share": 0.5009,
+      "rev_p_tp_first": 0.2523,
+      "rev_p_sl_first": 0.2486
+    }
+  }
+}

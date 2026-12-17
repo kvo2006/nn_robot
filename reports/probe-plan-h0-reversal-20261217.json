@@ -1,0 +1,87 @@
+{
+  "cutoff": "2025-04-23",
+  "bars": 692145,
+  "names": 40,
+  "median_half_spread_bp": 2.26,
+  "xsec_ic_by_year": {
+    "2019": {
+      "ic_h1": -0.0353,
+      "t_h1": -5.8,
+      "ic_h4": -0.0233,
+      "n_hours": 1228
+    },
+    "2020": {
+      "ic_h1": -0.0556,
+      "t_h1": -11.8,
+      "ic_h4": -0.0376,
+      "n_hours": 2170
+    },
+    "2021": {
+      "ic_h1": -0.0538,
+      "t_h1": -12.6,
+      "ic_h4": -0.0561,
+      "n_hours": 2400
+    },
+    "2022": {
+      "ic_h1": -0.0765,
+      "t_h1": -17.8,
+      "ic_h4": -0.0508,
+      "n_hours": 2448
+    },
+    "2023": {
+      "ic_h1": -0.0901,
+      "t_h1": -25.8,
+      "ic_h4": -0.0675,
+      "n_hours": 3385
+    },
+    "2024": {
+      "ic_h1": -0.0715,
+      "t_h1": -22.2,
+      "ic_h4": -0.0638,
+      "n_hours": 3555
+    },
+    "2025": {
+      "ic_h1": -0.0848,
+      "t_h1": -14.0,
+      "ic_h4": -0.0738,
+      "n_hours": 1330
+    }
+  },
+  "reversal_book_unlimited": {
+    "extremity>=0.80": {
+      "n": 275395,
+      "gross_bp_h1": 2.65,
+      "net_bp_h1": -11.96,
+      "t_h1": -75.4,
+      "net_bp_h4": -10.82,
+      "cost_bp": 14.6
+    },
+    "extremity>=0.90": {
+      "n": 139238,
+      "gross_bp_h1": 3.32,
+      "net_bp_h1": -11.47,
+      "t_h1": -48.2,
+      "net_bp_h4": -10.43,
+      "cost_bp": 14.79
+    },
+    "extremity>=0.95": {
+      "n": 66055,
+      "gross_bp_h1": 4.15,
+      "net_bp_h1": -10.83,
+      "t_h1": -28.5,
+      "net_bp_h4": -10.38,
+      "cost_bp": 14.98
+    }
+  },
+  "top10_per_month_h1": {
+    "months": 76,
+    "trades": 760,
+    "mean_net_bp": -13.58,
+    "mean_net_r_sl150": -0.0905,
+    "monthly_pct_mean_at_0.4pct_risk": -0.362,
+    "monthly_pct_p5": -1.313,
+    "monthly_pct_min": -11.574,
+    "hit": 0.428,
+    "months_positive": 22
+  }
+}

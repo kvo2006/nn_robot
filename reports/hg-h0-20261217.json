@@ -1,0 +1,839 @@
+{
+  "wave": "H0",
+  "pre_reg": "T-20261217-50",
+  "git_sha": "4438d19cfab8",
+  "generated_utc": "2026-12-17T21:43:34.305470+00:00",
+  "params": {
+    "cost_bp_per_side": 7.25,
+    "base_delay_min": 7,
+    "stress_delay_min": 15,
+    "stress2_delay_min": 60,
+    "k": 5,
+    "trail": 0.08,
+    "tp": 0.2,
+    "f_cap": 0.015,
+    "risk_sum_cap": 0.05,
+    "daily_stop_2pct": 0.02,
+    "daily_stop_3pct": 0.03,
+    "checkpoint_3pct": 0.03,
+    "checkpoint_dd_lookback_days": 21,
+    "data_wait_s": 300,
+    "infer_s": 10.0,
+    "market_filters": "mkt-vol<=p70 AND mkt>MA100 (allow_share_both)",
+    "month_semantics": "month-end equity resample('ME').pct_change()",
+    "mde80_z": 2.485,
+    "boot_b": 2000,
+    "boot_seed": 20261214,
+    "placebo_seed": 20261217,
+    "smoke": false
+  },
+  "results": {
+    "dataset": {
+      "hourly_cache": "D:\\Projects\\nn_robot\\.tmp\\probe_hourly40.parquet",
+      "entry_prices": "D:\\Projects\\nn_robot\\.tmp\\hg_entry_prices_40.parquet",
+      "days": 1589,
+      "names": 40,
+      "period": [
+        "2019-01-03",
+        "2025-04-23"
+      ],
+      "val_end": "2025-04-23",
+      "n_test_in_aggregates_lock": 0
+    },
+    "anchor": {
+      "days": 1589,
+      "names": 40,
+      "period": [
+        "2019-01-03",
+        "2025-04-23"
+      ],
+      "allow_share_vol": 0.651,
+      "allow_share_ma": 0.67,
+      "allow_share_both": 0.553,
+      "composite_k5_trail8_tp20": {
+        "final_equity": 2.8964,
+        "monthly_mean_pct": 1.693,
+        "monthly_p5_pct": -7.035,
+        "monthly_worst_pct": -15.653,
+        "monthly_std_pct": 6.129,
+        "max_drawdown_pct": -26.48,
+        "calmar": 0.767,
+        "months": 72,
+        "trades_total": 302,
+        "trades_per_month": 4.19,
+        "avg_hold_days": 21.4,
+        "avg_positions": 4.29,
+        "pct_days_empty": 0.0,
+        "cost_drag_pct_per_month": 0.123,
+        "exit_mix": {
+          "trail": 237,
+          "tp": 65
+        }
+      },
+      "composite_mktvol_filter": {
+        "final_equity": 2.4965,
+        "monthly_mean_pct": 1.367,
+        "monthly_p5_pct": -4.432,
+        "monthly_worst_pct": -5.2,
+        "monthly_std_pct": 3.623,
+        "max_drawdown_pct": -16.46,
+        "calmar": 0.997,
+        "months": 72,
+        "trades_total": 168,
+        "trades_per_month": 2.33,
+        "avg_hold_days": 28.5,
+        "avg_positions": 3.18,
+        "pct_days_empty": 22.0,
+        "cost_drag_pct_per_month": 0.069,
+        "exit_mix": {
+          "trail": 129,
+          "tp": 39
+        }
+      },
+      "composite_mktvol_and_ma_filter": {
+        "final_equity": 1.7797,
+        "monthly_mean_pct": 0.882,
+        "monthly_p5_pct": -4.253,
+        "monthly_worst_pct": -6.751,
+        "monthly_std_pct": 3.339,
+        "max_drawdown_pct": -13.33,
+        "calmar": 0.794,
+        "months": 72,
+        "trades_total": 138,
+        "trades_per_month": 1.92,
+        "avg_hold_days": 31.3,
+        "avg_positions": 2.83,
+        "pct_days_empty": 27.8,
+        "cost_drag_pct_per_month": 0.055,
+        "exit_mix": {
+          "trail": 109,
+          "tp": 29
+        }
+      },
+      "sharpe20_both_filter": {
+        "final_equity": 2.075,
+        "monthly_mean_pct": 1.102,
+        "monthly_p5_pct": -4.325,
+        "monthly_worst_pct": -6.275,
+        "monthly_std_pct": 4.021,
+        "max_drawdown_pct": -13.16,
+        "calmar": 1.005,
+        "months": 72,
+        "trades_total": 161,
+        "trades_per_month": 2.24,
+        "avg_hold_days": 26.9,
+        "avg_positions": 2.83,
+        "pct_days_empty": 29.8,
+        "cost_drag_pct_per_month": 0.064,
+        "exit_mix": {
+          "trail": 122,
+          "tp": 39
+        }
+      },
+      "random_both_filter_placebo": {
+        "final_equity": 1.1847,
+        "monthly_mean_pct": 0.439,
+        "monthly_p5_pct": -4.15,
+        "monthly_worst_pct": -5.293,
+        "monthly_std_pct": 2.229,
+        "max_drawdown_pct": -10.1,
+        "calmar": 0.522,
+        "months": 44,
+        "trades_total": 141,
+        "trades_per_month": 3.2,
+        "avg_hold_days": 31.4,
+        "avg_positions": 2.91,
+        "pct_days_empty": 28.0,
+        "cost_drag_pct_per_month": NaN,
+        "exit_mix": {
+          "trail": 108,
+          "tp": 33
+        }
+      },
+      "benchmark_equal_weight_40": {
+        "final_equity": 1.2429,
+        "monthly_mean_pct": 0.515,
+        "monthly_p5_pct": -10.275,
+        "monthly_worst_pct": -27.206,
+        "max_drawdown_pct": -51.04,
+        "months": 75
+      }
+    },
+    "anchor_checks": {
+      "monthly_mean_pct_ok": true,
+      "monthly_p5_pct_ok": true,
+      "monthly_worst_pct_ok": true,
+      "max_drawdown_pct_ok": true,
+      "trades_per_month_ok": true,
+      "cost_drag_pct_per_month_ok": true,
+      "months_ok": true,
+      "pct_days_empty_ok": true,
+      "ew40_mean_ok": true,
+      "ew40_p5_ok": true,
+      "ew40_worst_ok": true,
+      "ew40_maxdd_ok": true,
+      "ew40_months_ok": true,
+      "allow_share_vol_ok": true,
+      "allow_share_ma_ok": true,
+      "allow_share_both_ok": true,
+      "exit_mix_trail_ok": true,
+      "exit_mix_tp_ok": true
+    },
+    "anchor_all_ok": true,
+    "constraints": {
+      "base": {
+        "mean_pct": 0.882,
+        "p5_pct": -4.253,
+        "worst_pct": -6.751,
+        "maxdd_pct": -13.33,
+        "trades_per_month": 1.92,
+        "swaps_total": 0,
+        "cost_drag_pct_mo": 0.055,
+        "empty_pct": 27.8,
+        "stop_triggers": 0,
+        "months": 72
+      },
+      "state_based_release": {
+        "mean_pct": 1.046,
+        "p5_pct": -4.277,
+        "worst_pct": -5.68,
+        "maxdd_pct": -13.49,
+        "trades_per_month": 2.1,
+        "swaps_total": 0,
+        "cost_drag_pct_mo": 0.062,
+        "empty_pct": 30.4,
+        "stop_triggers": 12,
+        "months": 72
+      },
+      "calendar_month_end": {
+        "mean_pct": 0.988,
+        "p5_pct": -3.614,
+        "worst_pct": -4.718,
+        "maxdd_pct": -13.73,
+        "trades_per_month": 2.03,
+        "swaps_total": 0,
+        "cost_drag_pct_mo": 0.059,
+        "empty_pct": 36.0,
+        "stop_triggers": 11,
+        "months": 72
+      },
+      "replacement_rank15": {
+        "mean_pct": 0.771,
+        "p5_pct": -5.516,
+        "worst_pct": -7.645,
+        "maxdd_pct": -22.78,
+        "trades_per_month": 3.78,
+        "swaps_total": 155,
+        "cost_drag_pct_mo": 0.109,
+        "empty_pct": 27.0,
+        "stop_triggers": 0,
+        "months": 72
+      },
+      "replacement_score_gap05": {
+        "mean_pct": 1.035,
+        "p5_pct": -5.392,
+        "worst_pct": -8.721,
+        "maxdd_pct": -18.05,
+        "trades_per_month": 9.78,
+        "swaps_total": 619,
+        "cost_drag_pct_mo": 0.275,
+        "empty_pct": 27.3,
+        "stop_triggers": 0,
+        "months": 72
+      }
+    },
+    "constraints_checks": {
+      "c_base_0": true,
+      "c_base_1": true,
+      "c_base_2": true,
+      "c_base_3": true,
+      "c_state_mean_pct": true,
+      "c_state_p5_pct": true,
+      "c_state_worst_pct": true,
+      "c_state_maxdd_pct": true,
+      "c_calendar_mean_pct": true,
+      "c_calendar_p5_pct": true,
+      "c_calendar_worst_pct": true,
+      "c_calendar_maxdd_pct": true,
+      "c_rank15_mean_pct": true,
+      "c_rank15_p5_pct": true,
+      "c_rank15_worst_pct": true,
+      "c_rank15_maxdd_pct": true,
+      "c_gap05_mean_pct": true,
+      "c_gap05_p5_pct": true,
+      "c_gap05_worst_pct": true,
+      "c_gap05_maxdd_pct": true
+    },
+    "constraints_all_ok": true,
+    "quality_ic": {
+      "quality_label": {
+        "base_ret_ge_5pct": 0.2587,
+        "base_dd_ge_8pct": 0.272,
+        "base_quality_ret5_dd8": 0.2343,
+        "base_quality_ret10_dd10": 0.1226
+      },
+      "signal_ic": {
+        "mom20": {
+          "ic_fwd_ret20": 0.0666,
+          "t": 10.7,
+          "ic_quality": 0.0665
+        },
+        "sharpe20": {
+          "ic_fwd_ret20": 0.0691,
+          "t": 11.7,
+          "ic_quality": 0.0645
+        },
+        "lowvol": {
+          "ic_fwd_ret20": -0.0052,
+          "t": -0.9,
+          "ic_quality": -0.0621
+        },
+        "composite": {
+          "ic_fwd_ret20": 0.0558,
+          "t": 9.5,
+          "ic_quality": 0.0433
+        },
+        "rev5": {
+          "ic_fwd_ret20": -0.0423,
+          "t": -7.5,
+          "ic_quality": -0.0504
+        }
+      }
+    },
+    "quality_checks": {
+      "q_ret5_dd8_ok": true,
+      "q_ret10_dd10_ok": true,
+      "ic_sharpe20_ok": true,
+      "ic_mom20_ok": true,
+      "ic_composite_ok": true
+    },
+    "quality_all_ok": true,
+    "oracle_ceiling": {
+      "no_market_filter": {
+        "k": 5,
+        "trail": 0.08,
+        "tp": 0.2,
+        "oracle_monthly_mean_pct": -0.302,
+        "oracle_maxdd_pct": -6.88,
+        "oracle_p5_pct": -3.286,
+        "oracle_trades_per_month": 111.0,
+        "ceiling_ge_goal_3pct": false,
+        "goal_pct_month": 3.0,
+        "note": "forward-looking oracle (not a strategy)"
+      },
+      "with_both_filters": {
+        "k": 5,
+        "trail": 0.08,
+        "tp": 0.2,
+        "oracle_monthly_mean_pct": -0.302,
+        "oracle_maxdd_pct": -6.88,
+        "oracle_p5_pct": -3.286,
+        "oracle_trades_per_month": 111.0,
+        "ceiling_ge_goal_3pct": false,
+        "goal_pct_month": 3.0,
+        "note": "forward-looking oracle (not a strategy)"
+      },
+      "hold_no_market_filter": {
+        "k": 5,
+        "horizon_days": 20,
+        "oracle_monthly_mean_pct": 6.8,
+        "oracle_maxdd_pct": -40.11,
+        "oracle_p5_pct": -5.177,
+        "oracle_trades_per_month": 4.71,
+        "ceiling_ge_goal_3pct": true,
+        "goal_pct_month": 3.0,
+        "note": "forward-looking oracle, hold-to-horizon (no stop geometry); isolates selection information"
+      },
+      "hold_with_both_filters": {
+        "k": 5,
+        "horizon_days": 20,
+        "oracle_monthly_mean_pct": 4.567,
+        "oracle_maxdd_pct": -15.2,
+        "oracle_p5_pct": -0.826,
+        "oracle_trades_per_month": 2.81,
+        "ceiling_ge_goal_3pct": true,
+        "goal_pct_month": 3.0,
+        "note": "forward-looking oracle, hold-to-horizon (no stop geometry); isolates selection information"
+      }
+    },
+    "oracle_all_ok": false,
+    "oracle_hold_all_ok": true,
+    "timing_stand": {
+      "pure_delay_base7": {
+        "final_equity": 1.5884,
+        "monthly_mean_pct": 0.724,
+        "monthly_p5_pct": -3.67,
+        "monthly_worst_pct": -5.672,
+        "monthly_std_pct": 3.547,
+        "max_drawdown_pct": -15.62,
+        "calmar": 0.556,
+        "months": 72,
+        "trades_total": 110,
+        "trades_per_month": 1.53,
+        "avg_hold_days": 33.8,
+        "avg_positions": 2.51,
+        "pct_days_empty": 36.6,
+        "cost_drag_pct_per_month": 0.045,
+        "exit_mix": {
+          "trail": 75,
+          "dstop": 34,
+          "tp": 1
+        },
+        "n_entered": 110,
+        "n_attempts": 1831,
+        "n_missed": 1,
+        "n_drift_rejected": 1214,
+        "defensive_days": 750,
+        "daily_stop_days": 37,
+        "daily_cash_days": 12,
+        "risk_cap_days": 0,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 420.0,
+            "p95": 420.0,
+            "p99": 420.0
+          },
+          "n_entries": 110,
+          "missed_share": 0.0005461496450027307
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "pure_delay_stress15": {
+        "final_equity": 1.4296,
+        "monthly_mean_pct": 0.534,
+        "monthly_p5_pct": -3.578,
+        "monthly_worst_pct": -4.589,
+        "monthly_std_pct": 2.723,
+        "max_drawdown_pct": -11.8,
+        "calmar": 0.543,
+        "months": 72,
+        "trades_total": 109,
+        "trades_per_month": 1.51,
+        "avg_hold_days": 30.5,
+        "avg_positions": 2.25,
+        "pct_days_empty": 43.1,
+        "cost_drag_pct_per_month": 0.044,
+        "exit_mix": {
+          "trail": 75,
+          "dstop": 32,
+          "tp": 2
+        },
+        "n_entered": 109,
+        "n_attempts": 1753,
+        "n_missed": 0,
+        "n_drift_rejected": 1189,
+        "defensive_days": 768,
+        "daily_stop_days": 27,
+        "daily_cash_days": 11,
+        "risk_cap_days": 0,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 900.0,
+            "p95": 900.0,
+            "p99": 900.0
+          },
+          "n_entries": 109,
+          "missed_share": 0.0
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "pure_delay_stress60": {
+        "final_equity": 2.484,
+        "monthly_mean_pct": 1.335,
+        "monthly_p5_pct": -3.361,
+        "monthly_worst_pct": -4.718,
+        "monthly_std_pct": 3.53,
+        "max_drawdown_pct": -11.14,
+        "calmar": 1.439,
+        "months": 72,
+        "trades_total": 103,
+        "trades_per_month": 1.43,
+        "avg_hold_days": 34.2,
+        "avg_positions": 2.37,
+        "pct_days_empty": 38.9,
+        "cost_drag_pct_per_month": 0.043,
+        "exit_mix": {
+          "trail": 66,
+          "dstop": 33,
+          "tp": 4
+        },
+        "n_entered": 103,
+        "n_attempts": 2464,
+        "n_missed": 2,
+        "n_drift_rejected": 1852,
+        "defensive_days": 843,
+        "daily_stop_days": 34,
+        "daily_cash_days": 11,
+        "risk_cap_days": 0,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 3600.0,
+            "p95": 3600.0,
+            "p99": 3600.0
+          },
+          "n_entries": 103,
+          "missed_share": 0.0008116883116883117
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "plan_guards_base7": {
+        "final_equity": 1.4732,
+        "monthly_mean_pct": 0.584,
+        "monthly_p5_pct": -1.804,
+        "monthly_worst_pct": -4.152,
+        "monthly_std_pct": 2.123,
+        "max_drawdown_pct": -6.36,
+        "calmar": 1.102,
+        "months": 72,
+        "trades_total": 64,
+        "trades_per_month": 0.89,
+        "avg_hold_days": 43.8,
+        "avg_positions": 1.88,
+        "pct_days_empty": 30.0,
+        "cost_drag_pct_per_month": 0.021,
+        "exit_mix": {
+          "trail": 61,
+          "tp": 3
+        },
+        "n_entered": 64,
+        "n_attempts": 22853,
+        "n_missed": 5,
+        "n_drift_rejected": 11215,
+        "defensive_days": 508,
+        "daily_stop_days": 6,
+        "daily_cash_days": 0,
+        "risk_cap_days": 11569,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 420.0,
+            "p95": 420.0,
+            "p99": 420.0
+          },
+          "n_entries": 64,
+          "missed_share": 0.00021878965562508205
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "plan_guards_stress15": {
+        "final_equity": 1.3015,
+        "monthly_mean_pct": 0.412,
+        "monthly_p5_pct": -2.823,
+        "monthly_worst_pct": -4.215,
+        "monthly_std_pct": 2.41,
+        "max_drawdown_pct": -12.24,
+        "calmar": 0.404,
+        "months": 72,
+        "trades_total": 67,
+        "trades_per_month": 0.93,
+        "avg_hold_days": 40.0,
+        "avg_positions": 1.8,
+        "pct_days_empty": 32.3,
+        "cost_drag_pct_per_month": 0.022,
+        "exit_mix": {
+          "trail": 62,
+          "dstop": 4,
+          "tp": 1
+        },
+        "n_entered": 67,
+        "n_attempts": 21260,
+        "n_missed": 5,
+        "n_drift_rejected": 11683,
+        "defensive_days": 443,
+        "daily_stop_days": 9,
+        "daily_cash_days": 1,
+        "risk_cap_days": 9505,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 900.0,
+            "p95": 900.0,
+            "p99": 900.0
+          },
+          "n_entries": 67,
+          "missed_share": 0.00023518344308560678
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "plan_guards_stress60": {
+        "final_equity": 1.5543,
+        "monthly_mean_pct": 0.657,
+        "monthly_p5_pct": -2.412,
+        "monthly_worst_pct": -4.756,
+        "monthly_std_pct": 2.241,
+        "max_drawdown_pct": -8.42,
+        "calmar": 0.936,
+        "months": 72,
+        "trades_total": 54,
+        "trades_per_month": 0.75,
+        "avg_hold_days": 46.1,
+        "avg_positions": 1.67,
+        "pct_days_empty": 32.0,
+        "cost_drag_pct_per_month": 0.02,
+        "exit_mix": {
+          "trail": 51,
+          "dstop": 2,
+          "tp": 1
+        },
+        "n_entered": 54,
+        "n_attempts": 24321,
+        "n_missed": 5,
+        "n_drift_rejected": 15753,
+        "defensive_days": 463,
+        "daily_stop_days": 5,
+        "daily_cash_days": 2,
+        "risk_cap_days": 8509,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 3600.0,
+            "p95": 3600.0,
+            "p99": 3600.0
+          },
+          "n_entries": 54,
+          "missed_share": 0.0002055836519879939
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "plan_guards_nofilter_base7": {
+        "final_equity": 1.414,
+        "monthly_mean_pct": 0.544,
+        "monthly_p5_pct": -3.459,
+        "monthly_worst_pct": -4.594,
+        "monthly_std_pct": 2.811,
+        "max_drawdown_pct": -15.29,
+        "calmar": 0.427,
+        "months": 72,
+        "trades_total": 105,
+        "trades_per_month": 1.46,
+        "avg_hold_days": 37.9,
+        "avg_positions": 2.68,
+        "pct_days_empty": 11.1,
+        "cost_drag_pct_per_month": 0.034,
+        "exit_mix": {
+          "trail": 99,
+          "dstop": 4,
+          "tp": 2
+        },
+        "n_entered": 105,
+        "n_attempts": 29473,
+        "n_missed": 8,
+        "n_drift_rejected": 15684,
+        "defensive_days": 341,
+        "daily_stop_days": 16,
+        "daily_cash_days": 3,
+        "risk_cap_days": 13676,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 420.0,
+            "p95": 420.0,
+            "p99": 420.0
+          },
+          "n_entries": 105,
+          "missed_share": 0.00027143487259525666
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      },
+      "plan_null_placebo_base7": {
+        "final_equity": 1.1757,
+        "monthly_mean_pct": 0.251,
+        "monthly_p5_pct": -2.503,
+        "monthly_worst_pct": -3.628,
+        "monthly_std_pct": 2.274,
+        "max_drawdown_pct": -15.76,
+        "calmar": 0.191,
+        "months": 72,
+        "trades_total": 62,
+        "trades_per_month": 0.86,
+        "avg_hold_days": 34.5,
+        "avg_positions": 1.44,
+        "pct_days_empty": 34.7,
+        "cost_drag_pct_per_month": 0.023,
+        "exit_mix": {
+          "trail": 59,
+          "tp": 2,
+          "dstop": 1
+        },
+        "n_entered": 62,
+        "n_attempts": 26824,
+        "n_missed": 6,
+        "n_drift_rejected": 13323,
+        "defensive_days": 582,
+        "daily_stop_days": 4,
+        "daily_cash_days": 1,
+        "risk_cap_days": 13433,
+        "latency": {
+          "data_wait_s": {
+            "p50": 300,
+            "p95": 300,
+            "p99": 300
+          },
+          "infer_s": {
+            "p50": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "e2e_s": {
+            "p50": 420.0,
+            "p95": 420.0,
+            "p99": 420.0
+          },
+          "n_entries": 62,
+          "missed_share": 0.0002236802863107665
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "n_fill_days": 1589,
+          "decision_axis": "daily_close",
+          "fill_semantics": "next_trading_day_session_open_minus_delay"
+        }
+      }
+    },
+    "timing_checks": {
+      "stress15_sign_pure": true,
+      "stress15_sign_plan": true,
+      "timing_missed_le_1pct": true,
+      "timing_lookahead_ok": true,
+      "timing_n_test_in_aggregates_0": true,
+      "timing_infer_p95_le_30s": true,
+      "plan_n_positions_le_5": true
+    },
+    "timing_all_ok": true,
+    "mde80": {
+      "monthly_se": 0.2777,
+      "mde80_monthly_mean_pct": 0.69,
+      "maxdd_se": 5.1059,
+      "mde80_maxdd_pct": 12.688,
+      "z": 2.485,
+      "b": 2000,
+      "seed": 20261214,
+      "null_mean_pct_month": 0.251,
+      "null_maxdd_pct": -15.76,
+      "boot": "month-block (with-replacement, circular; block=1)"
+    },
+    "iss_transport_ms": {
+      "median": 59.1,
+      "max": 88.6,
+      "n": 5
+    }
+  },
+  "payload_sha256": "e18a97dbb74a48171a12625cb03948d7db9d702df503a5b4ebf0714ead17396e"
+}

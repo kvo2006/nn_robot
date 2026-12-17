@@ -8,7 +8,7 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-17, обновление-45 (HOURGLASS-PORTFOLIO ревизия 3: часовое управление портфелем)
+## 0. Сейчас — 2026-12-17, обновление-46 (HOURGLASS-PORTFOLIO ревизия 3: часовое управление портфелем)
 
 **Действующий план:** [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md) · [простыми словами](research/PLAIN-20261217n-portfolio.md) ·
@@ -54,6 +54,22 @@ H4 freeze+один test. **Параметры (ADR-0038 §8 + поправка A
 стресс +15 мин (знак сохраняется) / +60 мин (отчёт), latency-поля p50/p95/p99, missed≤1 %. Пробник constraints
 (`reports/probe-plan-h0-constraints-20261217.json`): state-based release +1.046/−4.28/−5.68/−13.49 vs календарный
 +0.988/−3.61/−4.72/−13.73; без risk-off maxDD −26.5…−27.8 %; замены 9.78/мес → p5 −5.39/maxDD −18.05; rank15 → 0.771/−22.78.
+
+**H0 ЗАКРЫТ (2026-12-17, тег `hg-H0-done`, EXP-20261217-004, VER-20261217-004 reduced 2/2 PASS):** канон
+`reports/hg-h0-20261217.{json,md}`, payload `e18a97db…`, канон==RERUN (детерминизм ×2); **29 тестов**
+(`test_hg_h0.py` 21 + `test_hg_hourly.py` 8), полный pytest **2070 passed, 1 skipped, exit 0**; CPU-only.
+**Anchor/constraints/quality/timing — все True** (якоря см. §3/EXP). **Тайминг ADR-0040 (с гэп-филлом
+ADR-0040 §4 — выход по open дня, если день открылся за барьером):** plan+guards 7′ **+0.584 %/мес /
+maxDD −6.36 / 0.89 tpm / пусто 30.0 %**; pure 7′ +0.724/−15.62; null placebo 7′ +0.251/−15.76;
+стресс +15′ знак сохранён; missed ≤8/≈10.4k ≤1 %; `lookahead_ok`, `n_test_in_aggregates=0`, infer p95 10 с ≤30 с.
+**MDE₈₀** (month-block **with-replacement**, B=2000, seed 20261214): mean **0.69 %/мес** (SE 0.278), maxDD
+**12.69 пп** (SE 5.11). **Oracle-развилка (оба пре-рег):** геометрия-оракул (trail8/TP20, идеальный отбор)
+**−0.302 %/мес** → потолок <3 % ⇒ **текущая геометрия стопов гасит даже идеальное качество**; **hold-оракул**
+(20 торг. дней, без стопов) **+6.8 %/мес** (без фильтра) / **+4.567 %/мес** (оба фильтра) ⇒ **информация есть ⇒
+план НЕ останавливаем; H1 обязан включить абляцию геометрии выходов** (narrow SL/trail, hold-подобный выход).
+**Фиксы в пути (в TRIALS до канона):** `DRIFT_REJECT_BP` 3000→**30 бп** (порог дрейфа был мёртв); MDE-бутстрап
+циклическая перестановка → **with-replacement** (SE mean ≠ 0); **гэп-филл выхода по open дня** (ADR-0040 §4,
+`gap_fill_exit` + 5 юнит-тестов). test не читался/не сжигался.
 
 **История ревизий 1–2 и EVENT-FOUNDRY** (подробно — PLAN-20261217m, EXP-20261217-001/002/003, journal/2026-12-17.md,
 archive): EVENT-FOUNDRY закрыт weak/FAIL (E3 max SK 0.0738, FDR [], BK max +0.225; E0–E2 каналы/панель/M2 — FAIL/kill;
@@ -112,17 +128,12 @@ p_tp 14.55 %, net +0.0635R; месячный supply ≥10 % — 26.69 % имя-�
 
 ## 3. Следующие шаги
 
-1. **H0 HOURGLASS-PORTFOLIO (ревизия 3)** (следующая волна): `hg_hourly.py` (API-фетч часовых свечей T-Invest/ISS +
-   сверка с 1m ≤1 бп/бар + immutable стор, gitignored) + `hg_portfolio_metrics.py` (канон-судья: роллаут портфеля по
-   часам/дням, trailing SL/TP-пересмотр, комиссии 7.25 бп/сторона, дневной/месячный стоп, пустой портфель, метрики
-   mean/p5/worst/maxDD/Calmar/cost drag/%cash/exit mix) + `scripts/diag/hg_h0_20261217.py` + тесты; воспроизвести
-   anchor PLAN-20261217n §7 (EW40 +0.515/maxDD −51; composite +1.693/maxDD −26.48; +risk-off +1.367/p5 −4.43/maxDD −16.46/
-   empty 22 %; +оба фильтра +0.882/maxDD −13.33; sharpe20 +оба +1.102/maxDD −13.16; random +фильтры +0.439; качество
-   23.43/12.26 %; IC 0.043–0.069; constraints/latency probes; MDE₈₀ по доходности и maxDD); **живой замер задержки
-   публикации часовой свечи (p50/p95, опрос 15 с) и тайминг-судья ADR-0040 (снимок T+5, вход T+7, стресс +15/+60,
-   latency-поля p50/p95/p99, missed≤1 %)**; перенести пробники из `.tmp/` в канон; test-строк 0.
-2. **H1** скрины качества/реструктуризации (GBDT/ridge + портфельные правила; OOF mean/p5/worst/maxDD, cost drag,
-   placebo, FDR; стресс +15 мин сохраняет знак) → **H2** Portfolio-модель (GPU: S0/S1/S2, P1–P7; transfer Δmean ≥ +0.3 %/мес
+1. **H1 (следующая волна; H0 ЗАКРЫТ `hg-H0-done`, канон `reports/hg-h0-20261217.{json,md}` payload `e18a97db…`, VER-20261217-004 2/2):**
+   скрины качества/реструктуризации (GBDT/ridge + портфельные правила; OOF mean/p5/worst/maxDD, cost drag, placebo, FDR);
+   **обязательная абляция геометрии выходов** (hold-оракул +6.8/+4.567 %/мес vs геометрия-оракул −0.302 %/мес ⇒ стопы
+   trail-8 % гасят качественную информацию); сравнение по MDE₈₀ (0.69 %/мес, 12.69 пп) и null placebo (+0.251/−15.76);
+   стресс +15 мин сохраняет знак; пре-рег в TRIALS до прогона; test-строк 0.
+2. **H2** Portfolio-модель (GPU: S0/S1/S2, P1–P7; transfer Δmean ≥ +0.3 %/мес
    или ΔmaxDD ≥ +3 пп) → **H3** ансамбль + политика + сайзинг + risk-off + тайминг (OOF `mean ≥ 3.0 %/мес ∧ p5 ≥ −3 % ∧
    worst stopped ≥ −3 % ∧ maxDD ≥ −10 % ∧ CI LB>0 ∧ placebo`, cost drag ≤ 0.30 %/мес, latency p95≤30 с) →
    **H4** freeze + один `test` (параметры ADR-0038 §8/0039/0040 зафиксированы).

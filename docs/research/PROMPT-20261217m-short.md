@@ -1,11 +1,15 @@
 # Короткий промпт для модели (HOURGLASS — часовой отбор крупных движений акций, 2026-12-17)
 
 ```text
-Ты — исполнитель nn_robot. Работай по docs/research/PLAN-20261217m-hourglass.md, docs/STATE.md, docs/NEXT.md,
-ADR-0036. Ветка wip/lp-net. Цель 9 %/кв = 2.914 %/мес, риск 0.4 %/сделку, дневной стоп 1 %, месячный −3 %,
-≤3 позиций, SL+TP обязательны, сплит 70/15/15 (train ≤2023-09-12 / val ≤2025-04-23 / test с 2025-04-24) — НЕ меняются;
+Ты — исполнитель nn_robot. Работай по docs/research/PLAN-20261217m-hourglass.md (ревизия 2), docs/STATE.md,
+docs/NEXT.md, ADR-0036 + ADR-0037. Ветка wip/lp-net. **Цель — 3.0 %/мес.** Обязательны TP и SL у каждой сделки;
+**риск на сделку НЕ фиксирован 0.4 %** — размер позиции f ∈ [0.25 %, 2.0 %] определяет модель/аллокатор (сайзинг-голова;
+портфельные предохранители по умолчанию: дневной стоп 1 %, месячный −3 %, ≤3 позиций, ≤1 на кластер — пределы
+подтверждаются владельцем). Сплит 70/15/15 (train ≤2023-09-12 / val ≤2025-04-23 / test с 2025-04-24) — НЕ меняется;
 живая торговля запрещена (G7/G8); `test` НЕ читать до H4; frozen (1m-лейк, панель, опционы, dividends, w1) — read-only.
-Инвестор неквалифицированный, тесты пройдены ⇒ шорт/плечо/производные доступны (73 шортуемых ликвидных имени).
+**Часовые свечи — через API** (T-Invest MarketDataService/GetCandles интервал час и/или MOEX ISS candles?interval=60),
+сверка с 1m-сборкой ≤ 1 бп/бар; 1m — для микроструктуры, аукционов и точного first-passage. Инвестор
+неквалифицированный, тесты пройдены ⇒ шорт/плечо/производные доступны (73 шортуемых ликвидных имени).
 
 ЧТО УЖЕ ИЗМЕРЕНО 2026-12-17 (не переоткрывать; отчёты reports/probe-plan-h0-*.json; train/val, test не читался):
 - 1m-лейк: 300 имён, 135 148 308 баров, 5.85 ГБ (2019-01-03…2026-12-07); 194 имени с 2019; 112 ≥400k баров.
@@ -22,43 +26,57 @@ ADR-0036. Ветка wip/lp-net. Цель 9 %/кв = 2.914 %/мес, риск 0.
   −0.362 %/мес, p5 −1.313 %, worst −11.57 %, положительных месяцев 22/76. Реверс — признак, не альфа.
 - Условные base (rng_z top10 %): 2:1 p_tp 5.20→7.72 %; 1:1 p_tp 19.43→26.56 % long / 30.77 % short;
   reversal-сторона в top10 %: 29.67 vs 27.66 % (слабый эдж). Волатильность предсказуема; нужен отбор.
-- Арифметика цели: EV_R = 7.285/n → n=10: 0.729; n=30: 0.243; n=40: 0.182. Нужно поднять P(TP first): 2:1 с 5.2 %
-  (high-vol 7.7 %) до 17–25 % (n=30) / 34–51 % (n=10) (диапазон: масса из SL…timeout); 3:1 → 11–15 % / 23–32 %;
-  1:1 при n=10 невозможно (oracle max 0.856R/сделку → ≤3.42 %/мес). Oracle 10/мес = 7.62 %/мес (2:1) — цель внутри
-  потолка. G-FREQ ≤10 — предмет ADR-0036: primary n≤10, n≤30 report.
+- **Ревизия 2 (probe-plan-h0-wide-20261217.json):** месячный supply (20 торг. дней, 57 863 имя-месяцев): ход вверх ≥10 % —
+  26.69 % (≈10.7 из 40 имён/мес), ≥20 % — 7.35 %; вниз ≥10 % — 23.54 %, ≥20 % — 6.98 %. Широкие барьеры:
+  SL300/TP600/10д → p_tp 26.07 %, p_sl 53.54 %, timeout 20.39 %, gross +0.0719, cost_R 0.0479, net +0.0239R;
+  SL300/TP900/10д (3:1) → p_tp 14.55 %, net +0.0635R; SL400/TP800/10д → p_tp 19.41 %, net +0.0358R;
+  SL500/TP1000/10д → p_tp 13.98 %, net +0.0378R (лонг-дрейф 2019–2025 ⇒ drift-null обязателен).
+- **Арифметика (ревизия 2):** месяц = 100·Σ f_i·R_i; 3.0 % = 100·f·n·EV_R ⇒ EV_R = 3/(f_%·n):
+  f=1 %, n=10 → **0.30R**; f=1 %, n=5 → 0.60R; f=1.5 %, n=5 → 0.40R; f=0.5 %, n=10 → 0.60R; f=1 %, n=20 → 0.15R.
+  Планка P(TP first) при 2:1 (base 26.07 %): EV 0.2/0.3/0.5R → 37.2/43.6/56.2 %; при 3:1 (base 14.55 %):
+  20.7/25.6/34.1 % (lift ×1.67–1.76 до EV 0.30R). Oracle при f=1 %, n=10: 2:1 → 19.5 %/мес, 3:1 → 29.5 %/мес.
+  G-FREQ ≤10/мес — дефолт (совместим с f=1 %, n=10); n≤30 — report.
 - МЁРТВО (не повторять): дивидендные события E1–E3 (max SK 0.074), панельный pretrain E2, S4 MLP, сырая часовая
-  реверс-книга, одноинструментный OHLCV intraday ML (лит-нули arXiv:2605.17724 / 2605.04004), издержки 37.5 бп.
+  реверс-книга, одноинструментный OHLCV intraday ML (лит-нули arXiv:2605.17724 / 2605.04004), издержки 37.5 бп,
+  прежняя планка «EV_R ≥ 0.729 при n=10» (артефакт фиксированного риска 0.4 % — снята ADR-0037).
 
 ЗАДАЧА: часовая кросс-секционная система «Hourglass»: каждый час по 100–300 именам оценивает кандидатов
-(имя, сторона, геометрия SL/TP/H) и по умолчанию абстенирует; торгует только редкие крупные движения (k=10 и k=30
-сделок/мес), окупающие издержки. Нужны нестандартная структура и обучение (PLAN §2): своя foundation-предтренировка
-на 135M 1m баров (masked patch + cross-asset masked + twin-контраст), двухсостоятельный рекуррентный кросс-секционный
-трансформер (stock-state + relation-state, MASTER/RRST-style), 1m flow-стрим (TCN/SSM + аукционные принты),
-market-токены (IMOEX/RTS/Si/BR, breadth, IV/skew опционов), regime MoE (TRA/DoubleAdapt), path-analog kNN/signature,
-головы P(TP first|геометрия) + квантили MFE/MAE + c_hat, decision-focused SoftTopK_EV/ListNet/SPO+, гетерогенный
-ансамбль (Hourglass + GBDT + kNN + flow + N-HiTS/TCN + TabM), isotonic/CQR, conformal risk control, абстенция и
-аллокатор (капы 10 и 30/мес). Обязательны 5 сидов, блочный CPCV-6 с purge, bf16, детерминизм, абляции, FDR/PBO,
-placebo, twin-placebo, drift-null (long-only/short-only), MDE в H0.
+(имя, сторона, геометрия SL/TP/H, размер позиции f) и по умолчанию абстенирует; торгует только редкие крупные
+движения (дефолт k≤10/мес, report до 30), окупающие издержки. Нужны нестандартная структура и обучение (PLAN §2):
+своя foundation-предтренировка на 135M 1m баров (masked patch + cross-asset masked + twin-контраст), двухсостоятельный
+рекуррентный кросс-секционный трансформер (stock-state + relation-state, MASTER/RRST-style), 1m flow-стрим
+(TCN/SSM + аукционные принты), market-токены (IMOEX/RTS/Si/BR, breadth, IV/skew опционов), regime MoE
+(TRA/DoubleAdapt), path-analog kNN/signature, головы P(TP first|широкая геометрия) + квантили MFE/MAE + c_hat +
+голова геометрии g + голова сайзинга f_i, decision-focused SoftTopK_EV (utility = f_i·net_r_i)/ListNet/SPO+,
+гетерогенный ансамбль (Hourglass + GBDT + kNN + flow + N-HiTS/TCN + TabM), isotonic/CQR, conformal risk control,
+абстенция, аллокатор (капы 10/30, портфельные стопы 1 %/день и −3 %/мес). Обязательны 5 сидов, блочный CPCV-6
+с purge, bf16, детерминизм, абляции (вкл. широкая vs узкая геометрия, фикс. f vs сайзинг), FDR/PBO, placebo,
+twin-placebo, drift-null (long-only/short-only), MDE в H0.
 
 ВОЛНЫ (каждая: пре-рег в docs/experiments/TRIALS.md ДО прогона; код+тесты+отчёт+EXP+MDL+VER reduced 2/2;
 commit + tag hg-H<n>-done + push origin wip/lp-net --tags; WIP-коммит ≤60 мин; субагентов ≤2 одновременно):
-H0 ЧАСОВОЙ СТОР+СУДЬЯ+КАНОН: src/nn_robot/data/hg_hourly.py, src/nn_robot/signal/hg_metrics.py,
-   scripts/diag/hg_h0_20261217.py, tests/test_hg_h0.py; воспроизвести anchor PLAN §7 (300 имён/135 148 308/5.85 ГБ;
-   692 145/1589; 36.5 бп; 2.26 бп; 14.5 бп; supply; геометрии ±0.02R; IC по годам; условные base; oracle; MDE₈₀;
-   n_test_in_aggregates=0; lookahead_ok=true); 1m first-passage канон; Roll PIT переиспользовать.
-H1 СКРИНЫ F1–F8 (GBDT/ridge): F1 reversal/continuation, F2 vol/range/volume, F3 1m microstructure/аукционы,
-   F4 cross-asset (фьючерсы/IMOEX/опционы), F5 session/calendar/события, F6 path-signature/twin, F7 lead-lag/кластеры,
-   F8 daily context. Гейт на семейство: precision@k и EV_R OOF выше base, CI LB>0, placebo p≤0.05, FDR q≤0.10,
-   precision@k ≥1.5× base, ΔEV_R ≥ +0.05R; печатать fed:[...]; нет ни одного → расширить семейства, H2 не тратить.
+H0 ЧАСОВОЙ СТОР ЧЕРЕЗ API+СУДЬЯ+КАНОН: src/nn_robot/data/hg_hourly.py (API-фетч T-Invest/ISS + сверка с 1m ≤1 бп/бар),
+   src/nn_robot/signal/hg_metrics.py, scripts/diag/hg_h0_20261217.py, tests/test_hg_h0.py; воспроизвести anchor PLAN §7
+   (300 имён/135 148 308/5.85 ГБ; 692 145/1589; 36.5 бп; 2.26 бп; 14.5 бп; supply §0.2; геометрии §0.3 ±0.02R;
+   широкая §0.7: p_tp 26.07/14.55 %, net +0.024/+0.064R, cost_R 0.048; месячный supply 26.69 %/7.35 %; IC по годам;
+   условные base; oracle при f=1 %, n=10 = 19.5/29.5 %/мес; MDE₈₀ по EV_R и f; n_test_in_aggregates=0; lookahead_ok=true);
+   first-passage канон (узкие — 1m, широкие — hourly/daily + 1m-уточнение); Roll PIT переиспользовать.
+H1 СКРИНЫ F1–F8 (GBDT/ridge) на широкой и узкой сетке: F1 reversal/continuation, F2 vol/range/volume, F3 1m
+   microstructure/аукционы, F4 cross-asset (фьючерсы/IMOEX/опционы), F5 session/calendar/события, F6 path-signature/twin,
+   F7 lead-lag/кластеры, F8 daily context. Гейт на семейство: precision@k (10/30), EV_R OOF и книга при f=1 % выше
+   base, CI LB>0, placebo p≤0.05, FDR q≤0.10, precision@k ≥1.5× base, ΔEV_R ≥ +0.05R; печатать геометрию/горизонт
+   и fed:[...]; нет ни одного → расширить семейства, H2 не тратить.
 H2 PRETRAIN+HOURGLASS (S0/S1, GPU): src/nn_robot/models/hg_net.py, scripts/diag/hg_h2_20261217.py, tests;
-   гейт: ΔEV_R ≥ +0.05R (CI LB>0) или precision@k +10 % отн. над лучшим H1; twin-placebo CI LB>0; S0-ablation>0;
-   детерминизм ×2; нет переноса → H3 без нейросетевой ноги (честно).
-H3 АНСАМБЛЬ+DECISION+АЛЛОКАТОР: hg_ensemble.py, hg_allocator.py, hg_h3_20261217.py, tests; книга OOF train для
-   n≤10 (primary) и n≤30 (report): mean ≥ 2.914 %/мес ∧ raw p5 ≥ −3.0 ∧ stopped worst ≥ −3.0 ∧ CI LB>0 ∧ placebo;
-   EV_R ≥ 0.729 / ≥ 0.243; ECE ≤ 0.05; corr ансамбля ≤ 0.3; cost×1.5 знак сохраняется; val — report (не подгонять).
-   Не вышло → H3-fix (широта/геометрия/семейства), пороги не двигать.
-H4 ЗАМОРОЗКА+ОДИН test (после решения владельца по ADR-0036): book-гейт + ECE ≤0.05 + n≥100 + CI LB>0 + placebo;
-   PASS → freeze/deploy (G7/G8); FAIL → test сожжён.
+   гейт: ΔEV_R ≥ +0.05R (CI LB>0) или precision@k +10 % отн. над лучшим H1; проверяются голова геометрии g и голова
+   сайзинга f (абляция фикс. f vs сайзинг); twin-placebo CI LB>0; S0-ablation>0; детерминизм ×2; нет переноса →
+   H3 без нейросетевой ноги (честно).
+H3 АНСАМБЛЬ+DECISION+АЛЛОКАТОР+САЙЗИНГ: hg_ensemble.py, hg_allocator.py, hg_h3_20261217.py, tests; книга OOF train:
+   primary n≤10 при f≤1 %: mean ≥ 3.0 %/мес ∧ raw p5 ≥ −3.0 ∧ stopped worst ≥ −3.0 ∧ CI LB>0 ∧ placebo; EV_R ≥ 0.30R
+   (f=1 %, n=10) или ≥ 0.60R (f=0.5 %) — допускается любая (f,n)-пара из сетки §1.1, дающая ≥3.0 %/мес; report: n≤30
+   и f до 2 %; ECE ≤ 0.05; corr ансамбля ≤ 0.3; cost×1.5 знак сохраняется; val — report (не подгонять).
+   Не вышло → H3-fix (широта/геометрия/семейства/сайзинг), пороги не двигать.
+H4 ЗАМОРОЗКА+ОДИН test (после подтверждения владельцем портфельных стопов/сайзинга): book-гейт mean ≥ 3.0 %/мес +
+   ECE ≤0.05 + n≥100 + CI LB>0 + placebo; PASS → freeze/deploy (G7/G8); FAIL → test сожжён.
 
 ЗАПРЕТЫ: читать test до H4; подгонять геометрию/порог под val; IC/AUC вместо EV_R/precision@k; лучший из N без
 FDR/PBO; обучение на `hit` как единственной цели; сырой реверс как альфа; long-only drift; утечки в нормализации
@@ -67,6 +85,7 @@ FDR/PBO; обучение на `hit` как единственной цели; �
 
 ОБЯЗАТЕЛЬНО: полный pytest exit 0 перед коммитом волны; payload sha256 канон==RERUN; STATE/NEXT/journal/TRIALS + EXP/MDL/VER;
 test не читался (аудит 0 test-строк); GPU bf16/пик VRAM в отчёте; WIP-коммиты ≤60 мин; push origin wip/lp-net --tags.
-ОТВЕТ: пути+SHA256+числа (EV_R с CI, precision@k с base/lift, книга mean/p5/worst, n_kept, ECE, oracle, MDE) + 5 строк статуса.
+ОТВЕТ: пути+SHA256+числа (EV_R с CI, precision@k с base/lift, книга mean/p5/worst при выбранных f и n, n_kept,
+ECE, oracle, MDE) + 5 строк статуса.
 ```
 

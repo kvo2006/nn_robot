@@ -7,39 +7,51 @@
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
-## Действующий план (с 2026-12-17): [PLAN-20261217m «HOURGLASS»](research/PLAN-20261217m-hourglass.md)
+## Действующий план (с 2026-12-17, ревизия 2): [PLAN-20261217m «HOURGLASS»](research/PLAN-20261217m-hourglass.md)
 
-**Промпт исполнителю: [PROMPT-20261217m-short](research/PROMPT-20261217m-short.md).**
-**Решение: [ADR-0036](decisions/ADR-0036-hourglass-hourly-big-move-selection.md).**
+**Промпт исполнителю: [PROMPT-20261217m-short](research/PROMPT-20261217m-short.md).** ·
+**[простыми словами](research/PLAIN-20261217m-hourglass.md).**
+**Решения: [ADR-0036](decisions/ADR-0036-hourglass-hourly-big-move-selection.md) +
+[ADR-0037](decisions/ADR-0037-hourglass-rev2-goal3-risk-sizing-wide-geometry-api.md) (ревизия 2).**
 
-**Объект сменён (числа 2026-12-17, train/val, `test` не читался; `reports/probe-plan-h0-*.json`):** EVENT-FOUNDRY
-закрыт weak (E3 max SK 0.0738, fed: —) → новый объект: **часовая кросс-секция акций MOEX** (300 имён 1m-лейка,
-135 148 308 баров / 5.85 ГБ; train ≤2023-09-12 / val ≤2025-04-23 / test с 2025-04-24). Измерено на 40 ликвидных
-именах: 692 145 часовых баров / 1589 дн; mean |1h| 36.5 бп; Roll half-spread med 2.26 бп; **round-trip 14.5 бп**
-(2×5 бп комиссия + 2×2.26 бп; прежняя оценка 37.5 бп ×2.6 консервативна); cost_R 0.0953 при SL 150 бп. Supply
-≥100/200/300/500 бп: h4 24.57/7.83/3.17/0.90 %, h8 38.75/15.61/7.10/2.12 %. Барьеры (hourly, вход open(t+1),
-SL-first): SL100/TP100/H4 p_tp 19.43 %, net −0.177R; SL150/TP300/H8 p_tp 5.20 %, net −0.1185R (breakeven 0.365);
-SL150/TP450/H8 p_tp 1.79 % (breakeven 0.274); timeout-дрейф лонг +0.164R (бычий сэмпл — drift-null обязателен).
-**Сигнал есть:** кросс-секционный rank-IC часового реверса по годам 2019…2025Q1 = −0.035/−0.056/−0.054/−0.077/−0.090/
-−0.072/−0.085 (t до −25.8), но сырой реверс gross 2.65–4.15 бп против cost 14.6 бп → net −11 бп/сделку; топ-10/мес
-книга −0.362 %/мес (p5 −1.313, worst −11.574, 22/76 мес +) ⇒ реверс — признак, не альфа. Условные base (rng_z
-top10 %): 2:1 p_tp 5.20→7.72 %; 1:1 19.43→26.56 % long / 30.77 % short. **Арифметика:** EV_R = 7.285/n → n=10
-0.729, n=30 0.243, n=40 0.182; нужно поднять P(TP first) при 2:1 с 5.2 % (high-vol 7.7 %) до 17–25 % (n=30) /
-34–51 % (n=10) (диапазон: масса из SL…timeout); 3:1 → 11–15 % / 23–32 %; 1:1 при n=10 невозможно (oracle max
-3.42 %/мес); oracle 10/мес = 7.62 %/мес (2:1). **G-FREQ (ADR-0036):** primary n≤10, n≤30 — report до решения
-владельца (предложение: до 30 сделок/мес при том же риске 0.4 %, стопах 1 %/день и −3 %/мес).
+**Ревизия 2 (поправки владельца 2026-12-17):** цель — **3.0 %/мес**; **риск на сделку не фиксирован 0.4 %** —
+обязательны только TP и SL, размер позиции `f_i ∈ [0.25 %, 2.0 %]` определяет модель/аллокатор (портфельные
+предохранители по умолчанию 1 %/день, −3 %/мес, ≤3 позиций, ≤1 на кластер — подтверждаются владельцем); **часовые
+свечи — через API** (T-Invest/ISS, сверка с 1m ≤1 бп/бар); **геометрия расширена** на многодневные горизонты.
+
+**Объект (числа 2026-12-17, train/val, `test` не читался; `reports/probe-plan-h0-*.json`):** EVENT-FOUNDRY закрыт weak
+(E3 max SK 0.0738, fed: —) → **часовая кросс-секция акций MOEX** (300 имён 1m-лейка, 135 148 308 баров / 5.85 ГБ;
+train ≤2023-09-12 / val ≤2025-04-23 / test с 2025-04-24). 40 ликвидных имён → 692 145 часовых баров / 1589 дн;
+mean |1h| 36.5 бп; Roll half-spread med 2.26 бп; **round-trip 14.5 бп** (2×5 бп + 2×2.26 бп); cost_R 0.095 при
+SL 150 бп. Supply ≥100/200/300/500 бп: h4 24.57/7.83/3.17/0.90 %, h8 38.75/15.61/7.10/2.12 %. Узкие барьеры:
+SL100/TP100/H4 p_tp 19.43 %, net −0.177R; SL150/TP300/H8 p_tp 5.20 %, net −0.1185R. **Сигнал есть:** кросс-секционный
+rank-IC часового реверса по годам 2019…2025Q1 = −0.035/−0.056/−0.054/−0.077/−0.090/−0.072/−0.085 (t до −25.8), но
+сырой реверс gross 2.65–4.15 бп против cost 14.6 бп → net −11 бп/сделку; книга топ-10/мес −0.362 %/мес (p5 −1.313,
+worst −11.574, 22/76 мес +) ⇒ реверс — признак, не альфа.
+**Ревизия 2 — широкая геометрия и месячный supply (`probe-plan-h0-wide`):** 20-дн ход вверх ≥10 % у **26.69 %**
+имя-месяцев (≈10.7 из 40 имён/мес), ≥20 % — 7.35 %; вниз ≥10 % — 23.54 %, ≥20 % — 6.98 %. SL300/TP600/10д:
+p_tp **26.07 %**, cost_R **0.0479**, net **+0.0239R**; SL300/TP900/10д (3:1): p_tp **14.55 %**, net **+0.0635R**;
+SL400/TP800/10д: p_tp 19.41 %, net +0.0358R; SL500/TP1000/10д: p_tp 13.98 %, net +0.0378R (лонг-дрейф 2019–2025 ⇒
+drift-null обязателен). **Арифметика:** месяц = `100·Σ f_i·R_i`, `3.0 % = 100·f·n·EV_R` ⇒ `EV_R = 3/(f_%·n)`:
+f=1 %, n=10 → **0.30R**; f=1 %, n=5 → 0.60R; f=1.5 %, n=5 → 0.40R; f=0.5 %, n=10 → 0.60R; f=1 %, n=20 → 0.15R.
+Нужная P(TP first): 2:1 (base 26.07 %) → 37.2/43.6/56.2 % для EV 0.2/0.3/0.5R; 3:1 (base 14.55 %) → 20.7/25.6/34.1 %
+(lift ×1.67–1.76 до EV 0.30R). Oracle при f=1 %, n=10: 2:1 → 19.5 %/мес, 3:1 → 29.5 %/мес. Дефолт частоты ≤10/мес
+(совместим с f=1 %, n=10), n≤30 — report; отдельный ADR по частоте не нужен.
 
 **Модель «Hourglass» (PLAN §2):** foundation-предтренировка на 135M 1m баров (masked patch + next-patch +
 cross-asset masked + twin-контраст), двухсостоятельный кросс-секционный трансформер (stock-state + relation-state,
 MASTER/RRST), 1m flow TCN/SSM + аукционные принты, market-токены (IMOEX/RTS/Si/BR + IV/skew опционов), regime MoE
-(TRA/DoubleAdapt), path-analog kNN/signature, hazard-головы P(TP first|g) + квантили MFE/MAE + c_hat, decision-focused
-SoftTopK_EV/ListNet/SPO+, гетерогенный ансамбль (Hourglass/GBDT/kNN/flow/N-HiTS/TabM), isotonic/CQR, CRC, абстенция
-и аллокатор. **Волны:** **H0** стор+судья+канон (anchor §7, 1m first-passage, MDE, test 0) → **H1** скрины F1–F8
-(precision@k/EV_R OOF, CI LB>0, FDR) → **H2** pretrain+Hourglass (transfer ΔEV_R ≥ +0.05R или precision@k +10 %,
-twin-placebo) → **H3** ансамбль+decision+аллокатор (книга OOF mean ≥ 2.914 %/мес, p5 ≥ −3, EV_R ≥ 0.729/0.243,
-ECE ≤ 0.05, cost×1.5) → **H4** freeze + один `test` (book + n ≥ 100 + CI LB>0). **Git:** WIP ≤60 мин; конец волны =
-полный pytest exit 0 + commit + tag `hg-H<n>-done` + push origin wip/lp-net --tags + STATE/NEXT/journal/TRIALS
-(пре-рег до прогона) + EXP/MDL/VER (reduced 2/2; полная 3×2 на H4/merge). `test` не читается до H4; субагентов ≤2.
+(TRA/DoubleAdapt), path-analog kNN/signature, hazard-головы P(TP first|широкая геометрия g) + квантили MFE/MAE +
+c_hat + **голова геометрии g** + **голова сайзинга f_i**, decision-focused SoftTopK_EV (utility = f_i·net_r_i)/
+ListNet/SPO+, гетерогенный ансамбль (Hourglass/GBDT/kNN/flow/N-HiTS/TabM), isotonic/CQR, CRC, абстенция и аллокатор
+(капы 10/30, стопы 1 %/день и −3 %/мес, ≤3 позиций). **Волны:** **H0** стор через API+судья+канон (anchor §7, first-passage
+узкий/широкий, MDE по f, test 0) → **H1** скрины F1–F8 на широкой и узкой сетке (precision@k/EV_R/книга при f=1 %,
+CI LB>0, FDR) → **H2** pretrain+Hourglass (transfer ΔEV_R ≥ +0.05R или precision@k +10 %, голова геометрии/сайзинга,
+twin-placebo) → **H3** ансамбль+decision+аллокатор+сайзинг (книга OOF mean ≥ 3.0 %/мес при f≤1 %, n≤10; p5 ≥ −3,
+EV_R ≥ 0.30R; report n≤30 / f до 2 %; ECE ≤ 0.05, cost×1.5) → **H4** freeze + один `test` (book + n ≥ 100 + CI LB>0).
+**Git:** WIP ≤60 мин; конец волны = полный pytest exit 0 + commit + tag `hg-H<n>-done` + push origin wip/lp-net --tags +
+STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2; полная 3×2 на H4/merge). `test` не читается
+до H4; субагентов ≤2.
 
 ## Предыдущий план (закрыт weak 2026-12-17): [PLAN-20261215k «EVENT-FOUNDRY»](research/PLAN-20261215k-event-foundry.md)
 

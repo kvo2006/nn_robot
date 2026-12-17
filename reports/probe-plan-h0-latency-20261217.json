@@ -1,0 +1,11 @@
+{
+  "probe": "iss_hour_candles_transport_latency",
+  "date": "2026-12-17",
+  "source": "MOEX ISS public candles?interval=60 (SBER, TQBR, 500 rows, 2026-11-01..2026-12-17)",
+  "samples_ms": [88.6, 66.5, 54.6, 59.1, 46.3],
+  "median_ms": 59.1,
+  "max_ms": 88.6,
+  "rows": 500,
+  "last_candle_begin": "2026-12-04 11:00:00",
+  "note": "transport request latency only; publication delay of the just-closed bar is NOT measured - H0 measures it live (poll every 15 s) and sets margin max(2*p95, 5 min)"
+}

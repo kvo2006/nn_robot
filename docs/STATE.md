@@ -13,7 +13,8 @@
 **Действующий план:** [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md) · [простыми словами](research/PLAIN-20261217n-portfolio.md) ·
 [ADR-0038](decisions/ADR-0038-hourglass-portfolio-hourly-restructuring.md) +
-[ADR-0039](decisions/ADR-0039-hourglass-portfolio-drop-calendar-stop-and-hard-turnover-caps.md); [ADR-0036](decisions/ADR-0036-hourglass-hourly-big-move-selection.md) +
+[ADR-0039](decisions/ADR-0039-hourglass-portfolio-drop-calendar-stop-and-hard-turnover-caps.md) +
+[ADR-0040](decisions/ADR-0040-hourglass-portfolio-latency-and-runtime-margins.md); [ADR-0036](decisions/ADR-0036-hourglass-hourly-big-move-selection.md) +
 [ADR-0037](decisions/ADR-0037-hourglass-rev2-goal3-risk-sizing-wide-geometry-api.md) — история. Ветка `wip/lp-net`.
 
 **Ревизия 3 (запрос владельца):** не «редкие крупные ставки», а **качественный портфель, которым модель управляет
@@ -45,7 +46,11 @@ H4 freeze+один test. **Параметры (ADR-0038 §8 + поправка A
 гистерезис, штраф γ·turnover, отчётный guardrail cost drag ≤0.30 %/мес и сделок ≤10/мес (≤30 report);
 мин. удержание/часовые капы — только абляции; SL 2–10 % (или ATR), **TP ≥ 2×SL всегда** (включая пересмотры: SL только
 вверх и только при TP ≥ 2×SL, иначе TP поднимается/сделка закрывается); пустой портфель — штатное
-состояние; торгуем только акции MOEX TQBR, фьючерсы/индекс/опционы — только информация. Пробник constraints
+состояние; торгуем только акции MOEX TQBR, фьючерсы/индекс/опционы — только информация. **Тайминг (ADR-0040, с запасом):**
+снимок данных T+5 мин (Δ_data=max(2×p95 публикации, 5 мин); H0 измеряет живьём опросом 15 с; транспорт ISS 59/89 мс),
+вход — первая минутная свеча ≥T+Δ_data+Δ_infer+1 мин, инференс p50≤10/p95≤30/hard 60 с, fail-closed при превышении/сбое,
+только закрытые свечи (пропуск к T+15 / возраст >90 мин → абстенция), SL-first в минуте, гэп-филл, сверка с брокером,
+стресс +15 мин (знак сохраняется) / +60 мин (отчёт), latency-поля p50/p95/p99, missed≤1 %. Пробник constraints
 (`reports/probe-plan-h0-constraints-20261217.json`): state-based release +1.046/−4.28/−5.68/−13.49 vs календарный
 +0.988/−3.61/−4.72/−13.73; без risk-off maxDD −26.5…−27.8 %; замены 9.78/мес → p5 −5.39/maxDD −18.05; rank15 → 0.771/−22.78.
 

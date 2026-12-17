@@ -1,0 +1,173 @@
+{
+  "months": 72,
+  "variants": {
+    "base_composite_filter": {
+      "mean_pct": 0.882,
+      "p5_pct": -4.253,
+      "worst_pct": -6.751,
+      "maxdd_pct": -13.33,
+      "trades_per_month": 1.92,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.055,
+      "empty_pct": 27.8,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "base_composite_nofilter": {
+      "mean_pct": 1.693,
+      "p5_pct": -7.035,
+      "worst_pct": -15.653,
+      "maxdd_pct": -26.48,
+      "trades_per_month": 4.19,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.123,
+      "empty_pct": 0.0,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "stop_cash_to_month_end": {
+      "mean_pct": 0.988,
+      "p5_pct": -3.614,
+      "worst_pct": -4.718,
+      "maxdd_pct": -13.73,
+      "trades_per_month": 2.03,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.059,
+      "empty_pct": 36.0,
+      "stop_triggers": 11,
+      "months": 72
+    },
+    "stop_no_new_to_month_end": {
+      "mean_pct": 1.083,
+      "p5_pct": -4.601,
+      "worst_pct": -6.356,
+      "maxdd_pct": -14.54,
+      "trades_per_month": 1.93,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.056,
+      "empty_pct": 27.4,
+      "stop_triggers": 10,
+      "months": 72
+    },
+    "stop_cooldown5_keep_positions": {
+      "mean_pct": 1.007,
+      "p5_pct": -4.547,
+      "worst_pct": -6.416,
+      "maxdd_pct": -13.76,
+      "trades_per_month": 1.89,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.054,
+      "empty_pct": 27.8,
+      "stop_triggers": 8,
+      "months": 72
+    },
+    "stop_close_until_regime_clear": {
+      "mean_pct": 1.046,
+      "p5_pct": -4.277,
+      "worst_pct": -5.68,
+      "maxdd_pct": -13.49,
+      "trades_per_month": 2.1,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.062,
+      "empty_pct": 30.4,
+      "stop_triggers": 12,
+      "months": 72
+    },
+    "stop_cash_to_month_end_nofilter": {
+      "mean_pct": 0.966,
+      "p5_pct": -4.964,
+      "worst_pct": -6.823,
+      "maxdd_pct": -27.75,
+      "trades_per_month": 4.06,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.118,
+      "empty_pct": 22.1,
+      "stop_triggers": 29,
+      "months": 72
+    },
+    "stop_cooldown5_nofilter": {
+      "mean_pct": 0.802,
+      "p5_pct": -6.815,
+      "worst_pct": -10.213,
+      "maxdd_pct": -30.87,
+      "trades_per_month": 3.58,
+      "swaps_total": 0,
+      "cost_drag_pct_mo": 0.105,
+      "empty_pct": 0.9,
+      "stop_triggers": 26,
+      "months": 72
+    },
+    "turnover_rank15_nocap": {
+      "mean_pct": 0.771,
+      "p5_pct": -5.516,
+      "worst_pct": -7.645,
+      "maxdd_pct": -22.78,
+      "trades_per_month": 3.78,
+      "swaps_total": 155,
+      "cost_drag_pct_mo": 0.109,
+      "empty_pct": 27.0,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "turnover_score_gap0.05_min1": {
+      "mean_pct": 1.035,
+      "p5_pct": -5.392,
+      "worst_pct": -8.721,
+      "maxdd_pct": -18.05,
+      "trades_per_month": 9.78,
+      "swaps_total": 619,
+      "cost_drag_pct_mo": 0.275,
+      "empty_pct": 27.3,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "turnover_score_gap0.30_min1": {
+      "mean_pct": 1.035,
+      "p5_pct": -5.392,
+      "worst_pct": -8.721,
+      "maxdd_pct": -18.05,
+      "trades_per_month": 9.78,
+      "swaps_total": 619,
+      "cost_drag_pct_mo": 0.275,
+      "empty_pct": 27.3,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "turnover_score_gap0.40_min1": {
+      "mean_pct": 0.96,
+      "p5_pct": -5.486,
+      "worst_pct": -8.12,
+      "maxdd_pct": -18.9,
+      "trades_per_month": 8.82,
+      "swaps_total": 545,
+      "cost_drag_pct_mo": 0.251,
+      "empty_pct": 26.3,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "turnover_score_gap0.50_min1": {
+      "mean_pct": 0.96,
+      "p5_pct": -5.486,
+      "worst_pct": -8.12,
+      "maxdd_pct": -18.9,
+      "trades_per_month": 8.82,
+      "swaps_total": 545,
+      "cost_drag_pct_mo": 0.251,
+      "empty_pct": 26.3,
+      "stop_triggers": 0,
+      "months": 72
+    },
+    "turnover_score_gap0.60_min1": {
+      "mean_pct": 0.96,
+      "p5_pct": -5.486,
+      "worst_pct": -8.12,
+      "maxdd_pct": -18.9,
+      "trades_per_month": 8.82,
+      "swaps_total": 545,
+      "cost_drag_pct_mo": 0.251,
+      "empty_pct": 26.3,
+      "stop_triggers": 0,
+      "months": 72
+    }
+  }
+}

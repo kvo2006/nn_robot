@@ -8,7 +8,7 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-17, обновление-46 (HOURGLASS-PORTFOLIO ревизия 3: часовое управление портфелем)
+## 0. Сейчас — 2026-12-18, обновление-47 (HOURGLASS-PORTFOLIO ревизия 3: часовое управление портфелем; H0 ЗАКРЫТ 2026-12-17/18, коммит `764f03b`, тег `hg-H0-done` — pushed `wip/lp-net --tags`)
 
 **Действующий план:** [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md) · [простыми словами](research/PLAIN-20261217n-portfolio.md) ·

@@ -7,7 +7,15 @@
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
-## Действующий план (с 2026-12-17, ревизия 3): [PLAN-20261217n «HOURGLASS-PORTFOLIO»](research/PLAN-20261217n-portfolio-hourglass.md)
+## Действующий план (с 2026-12-19): [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)
+
+- **Промпт:** [PROMPT-20261219s-short](research/PROMPT-20261219s-short.md) · **решение:** [ADR-0042](decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md) · **пре-рег:** T-20261219-61…66 ([TRIALS](experiments/TRIALS.md)).
+- **Почему:** GOAL-3 рев. 2 закрыт в терминале (§4 D10), NN не обучалась: порог `IC ≥ 0.4145` был недостижим по построению (линейная экстраполяция; IC ≤ 1). Вывод «стена информации» отменён (ADR-0042): опровергнут подход, а не информация.
+- **Шаги:** шаг 0 (git-фиксация терминала G4: commit + tag `hg-goal3-final` + push) → D0 диагностика данных → D1 гипотезы с механизмом → D2 признаки/таргеты (1m, 300 имён, hard-cut ≤2025-04-23) → D3 модели на GPU (**обязательно**, ≤12 GPU-ч; лестница L1–L5) → D4 сборка кандидата → D5 freeze + один `test`.
+- **Единственный числовой порог — T-20261217-54** (финальная приёмка, D5); промежуточных абсолютных порогов и терминала «план исчерпан» нет; метрики — в решательном пространстве; `data/raw/forward` не используется; `test` не читать до D5.
+- **Бюджет:** ≤10 рабочих дней, ≤26 GPU-ч; конец плана = обученная на GPU модель + числа. Ветка `wip/lp-net`.
+
+## Предыдущий план (2026-12-17, ревизия 3): [PLAN-20261217n «HOURGLASS-PORTFOLIO»](research/PLAN-20261217n-portfolio-hourglass.md)
 
 **Промпт исполнителю: [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md).** ·
 **[простыми словами](research/PLAIN-20261217n-portfolio.md).**

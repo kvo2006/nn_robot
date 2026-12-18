@@ -1,0 +1,207 @@
+{
+  "wave": "G4-FINAL",
+  "pre_reg": "T-20261218-59",
+  "git_sha": "9cc8a3e",
+  "generated_utc": "2026-12-18T22:33:40.761935+00:00",
+  "params": {
+    "source": "frozen canons hg-g{0,1,2}-20261218 (payloads verified)",
+    "forward_trigger": 60,
+    "smoke": false
+  },
+  "results": {
+    "frequency": "hourly",
+    "terminal": {
+      "state": "plan exhausted",
+      "branch_reading": "D6 -> X5 закрыт (test не сжигать) -> G4 -> D10 -> «план исчерпан»",
+      "reason": "G1 FAIL (OOF IC 0.0114 << IC_bar 0.4145, FDR 0/24) ∧ G2 FAIL (событийный трек без навыка, FDR 0/4) ∧ G4 FAIL (ADR-0022 каталог пуст — триггер >=60 сессий недостижим)",
+      "gate_note": "G4 FAIL по триггеру (0 forward-сессий) -> D10 «план исчерпан»; новых волн/порогов в этом плане не изобретать; следующий план — снаружи"
+    },
+    "forward": {
+      "exists": false,
+      "path": "data/raw/forward",
+      "complete_sessions": 0,
+      "trigger_sessions": 60,
+      "training_sessions": 130,
+      "pass_by_trigger": false,
+      "note": "data/raw/forward отсутствует: 0 complete-сессий < 60 — экран D_*/обучение недостижимы в горизонте плана (сбор ADR-0022 требует >=60 торговых дней, окно 18:45–18:58 MSK)."
+    },
+    "ic": {
+      "ic_req_3pct": 1.2436,
+      "ic_req_base_plus_0p5": 0.208,
+      "mde80_ic": 0.015,
+      "ic_bar": 0.4145,
+      "formula_ic_bar": "max(MDE80(IC), IC_req(3.0)/3)",
+      "best_oof_ic": {
+        "source": "S_ALL|gbdt_rank|H8",
+        "screen": "S_ALL",
+        "model": "gbdt_rank",
+        "H": 8,
+        "mean_ic": 0.0114,
+        "meets_ic_bar": false
+      },
+      "gap_to_bar": 0.4031
+    },
+    "best_book": {
+      "mean": 0.859,
+      "maxdd": -8.64,
+      "p5": -2.456,
+      "cost": 0.152,
+      "trades_pm": 6.69,
+      "source": "G1 S_H1|ridge_rank|H8",
+      "rejected_reason": "FDR q=0.480 и OOF IC 0.0009 -> артефакт множественных сравнений; существенной навык отсутствует (Δmean LB не выживает FDR)."
+    },
+    "base": {
+      "comp": {
+        "mean": 0.074,
+        "p5": -4.011,
+        "worst": -5.202,
+        "maxdd": -16.17,
+        "trades_pm": 9.86,
+        "cost": 0.25,
+        "empty": 46.3
+      },
+      "reversal": {
+        "mean": 0.219,
+        "p5": -3.694,
+        "worst": -5.611,
+        "maxdd": -15.76,
+        "trades_pm": 16.32,
+        "cost": 0.384,
+        "empty": 43.0
+      },
+      "daily_anchor": {
+        "mean": 0.584,
+        "maxdd": -6.36,
+        "anchor_ok": true
+      }
+    },
+    "g2": {
+      "any_scenario_pass": false,
+      "fdr_n_tests": 4,
+      "n_events_trainval": 1636,
+      "n_usable": 525,
+      "by_family": {
+        "M1b": 278,
+        "M1a": 247
+      },
+      "scenarios": {
+        "presence_both": {
+          "mode": "presence",
+          "description": "M1a short + M1b long",
+          "book": {
+            "mean": -0.134,
+            "p5": -2.619,
+            "worst": -4.323,
+            "maxdd": -23.46,
+            "trades_pm": 1.86,
+            "cost": 0.049,
+            "empty": 48.7
+          },
+          "sparse_ic": null,
+          "h3_pass": false
+        },
+        "presence_long": {
+          "mode": "presence",
+          "description": "M1b long only",
+          "book": {
+            "mean": -0.065,
+            "p5": -1.723,
+            "worst": -5.496,
+            "maxdd": -15.04,
+            "trades_pm": 1.58,
+            "cost": 0.043,
+            "empty": 64.0
+          },
+          "sparse_ic": null,
+          "h3_pass": false
+        },
+        "presence_short": {
+          "mode": "presence",
+          "description": "M1a short only",
+          "book": {
+            "mean": -0.106,
+            "p5": -2.935,
+            "worst": -4.522,
+            "maxdd": -21.05,
+            "trades_pm": 0.85,
+            "cost": 0.022,
+            "empty": 46.3
+          },
+          "sparse_ic": null,
+          "h3_pass": false
+        },
+        "dyield_both": {
+          "mode": "dyield",
+          "description": "M1a+M1b, score=dyield(PIT)",
+          "book": {
+            "mean": 0.059,
+            "p5": -2.081,
+            "worst": -3.783,
+            "maxdd": -14.4,
+            "trades_pm": 1.89,
+            "cost": 0.049,
+            "empty": 46.4
+          },
+          "sparse_ic": null,
+          "h3_pass": false
+        }
+      }
+    },
+    "waves": {
+      "G0": {
+        "pre_reg": "T-20261218-55",
+        "status": "PASS",
+        "detail": "инварианты часового судьи, часовые базы, skill->money, IC_bar=0.4145",
+        "branch_out": "D1 -> G1",
+        "payload": "010fa78ff76babd4ee7294027945565492a0ed8455a34ddafa784174f409e3b7"
+      },
+      "G1": {
+        "pre_reg": "T-20261218-56",
+        "status": "FAIL",
+        "detail": "OOF IC всех 24 тестов в [-0.0053, +0.0114] << IC_bar; FDR 0/24; S_U не помогает",
+        "branch_out": "D4 -> G2",
+        "payload": "095f1a83fdab56c11884582a79d67d3b3dbb74be93282f3c10cf170d11ea1f0b"
+      },
+      "G2": {
+        "pre_reg": "T-20261218-57",
+        "status": "FAIL",
+        "detail": "событийный трек X5: any_scenario_pass=False, FDR 0/4 значимых, OOF IC не определён (спарс); все книги Δmean<0 vs comp",
+        "branch_out": "D6 -> X5 закрыт (test не сжигать) -> G4",
+        "payload": "f6b095d1ba138423f7eff783d4dab8f68766ac083fe6e223ebd9f24e4a7c19b4"
+      },
+      "G3": {
+        "pre_reg": "T-20261218-58",
+        "status": "not invoked",
+        "detail": "кандидата нет (G1 FAIL ∧ IC < IC_bar); GPU не финансируется",
+        "branch_out": null,
+        "payload": null
+      },
+      "G4": {
+        "pre_reg": "T-20261218-59",
+        "status": "FAIL",
+        "detail": "триггер не выполнен: 0 forward-сессий < 60; экран D_*/обучение недостижимы",
+        "branch_out": "D10 -> «план исчерпан»",
+        "payload": null
+      },
+      "G5": {
+        "pre_reg": "T-20261218-60",
+        "status": "not invoked",
+        "detail": "кандидата нет; `test` никогда не читался/не сжигался",
+        "branch_out": null,
+        "payload": null
+      }
+    },
+    "gates_evaluated": {
+      "n_test_in_aggregates_zero": true,
+      "lookahead_ok": true,
+      "test_burned": false,
+      "live_trading": "forbidden (G7/G8)"
+    },
+    "verification": "reduced 2/2 (A1+A2) на каждой волне G0/G1/G2 — VER-20261218-00{2,3,4}",
+    "timing_s": {
+      "compile": 0.0,
+      "total": 0.0
+    }
+  },
+  "payload_sha256": "48a1421fc0a8a93039f1209df82cfdaa9297e1e1a5a470b5d0f8a3fc1ce5c919"
+}

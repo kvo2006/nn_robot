@@ -582,6 +582,7 @@ def judge_rollout(panels: Panels, score_df: pd.DataFrame, entry_prices: pd.DataF
                   delay_min: int = 7, allow: np.ndarray | None = None,
                   sizing: str = "anchor", guards: bool = True,
                   cluster: dict[str, str] | None = None,
+                  exit_mode: str = "stop", hold_horizon_days: int = 20,
                   cost_bp: float = COST_BP_PER_SIDE,
                   drift_bp: float = DRIFT_REJECT_BP) -> JudgedResult:
     """Canonical ADR-0040 portfolio rollout (daily decisions, timed fill).
@@ -597,6 +598,13 @@ def judge_rollout(panels: Panels, score_df: pd.DataFrame, entry_prices: pd.DataF
     when ``allow`` is True); daily stop 2 % (entries off) / -3 % (cash for the day);
     <= k names, <= 1 per cluster; sizing ``'plan'`` caps per-name risk <= 1.5 % and
     total risk <= 5 %; ``'anchor'`` keeps equal-weight ``nav/k`` (delay-only stand).
+
+    ``exit_mode`` (H1 exit-geometry ablation, T-20261217-51; default ``'stop'`` is the
+    **byte-identical** canonical path): ``'stop'`` = SL-first + trailing-up + TP with
+    ``TP >= 2*SL`` invariant (canon); ``'hold'`` = no SL/TP/trailing — the position is
+    sold at the close exactly ``hold_horizon_days`` trading days after its fill day
+    (hold-like exit; guards still apply, so it is comparable to the base stand).
+    The default path does not read ``hold_horizon_days``.
     """
     C, H, L, V = panels.C, panels.H, panels.L, panels.V
     O = panels.op.to_numpy(float)          # raw daily open (PIT) for ADR-0040 gap-fill
@@ -658,22 +666,30 @@ def judge_rollout(panels: Panels, score_df: pd.DataFrame, entry_prices: pd.DataF
             # first FULL day after its fill day (conservative: no same-day exit)
             if i < p["bless_day"]:
                 continue
-            li, hi_i, ci = L[i, col], H[i, col], C[i, col]
-            if not (np.isfinite(li) and np.isfinite(hi_i) and np.isfinite(ci)):
-                continue
-            exit_px, reason = None, None
-            if li <= p["level"]:                       # SL-first when both touched
-                exit_px, reason = p["level"], "trail"
-            elif hi_i >= p["tp"]:
-                exit_px, reason = p["tp"], "tp"
-            if exit_px is None:
-                # trailing up only + hard invariant TP >= 2*SL at every review
-                p["peak"], p["level"], p["tp"] = stop_review(
-                    p["entry"], p["level"], p["tp"], ci, p["peak"],
-                    trail=trail, tp_dist=tp)
-                continue
-            # ADR-0040 gap-fill: exit day opened through the barrier -> fill at open
-            exit_px = gap_fill_exit(reason, exit_px, O[i, col], p["level"], p["tp"])
+            if exit_mode == "hold":
+                # H1 hold-like exit: no SL/TP/trailing; close exactly at horizon.
+                if i < p["exp_day"]:
+                    continue
+                exit_px, reason = C[i, col], "hold"
+                if not np.isfinite(exit_px):
+                    continue
+            else:
+                li, hi_i, ci = L[i, col], H[i, col], C[i, col]
+                if not (np.isfinite(li) and np.isfinite(hi_i) and np.isfinite(ci)):
+                    continue
+                exit_px, reason = None, None
+                if li <= p["level"]:                       # SL-first when both touched
+                    exit_px, reason = p["level"], "trail"
+                elif hi_i >= p["tp"]:
+                    exit_px, reason = p["tp"], "tp"
+                if exit_px is None:
+                    # trailing up only + hard invariant TP >= 2*SL at every review
+                    p["peak"], p["level"], p["tp"] = stop_review(
+                        p["entry"], p["level"], p["tp"], ci, p["peak"],
+                        trail=trail, tp_dist=tp)
+                    continue
+                # ADR-0040 gap-fill: exit day opened through the barrier -> fill at open
+                exit_px = gap_fill_exit(reason, exit_px, O[i, col], p["level"], p["tp"])
             gross = p["units"] * exit_px
             fee = gross * cost_bp / 1e4
             cash += gross - fee
@@ -792,6 +808,7 @@ def judge_rollout(panels: Panels, score_df: pd.DataFrame, entry_prices: pd.DataF
                     "bless_day": i + 2,                   # first FULL day after fill
                     "level": fx * (1 - trail), "tp": fx * (1 + tp),
                     "fmin": fmin, "f": weight * trail,
+                    "exp_day": i + 1 + hold_horizon_days,  # only used by exit_mode='hold'
                 }
                 n_entered += 1
                 # continue filling remaining slots in the same morning window (multiple

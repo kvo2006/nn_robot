@@ -1,0 +1,344 @@
+{
+  "wave": "G0",
+  "pre_reg": "T-20261218-55",
+  "git_sha": "2e10dd1",
+  "generated_utc": "2026-12-18T11:48:19.311257+00:00",
+  "params": {
+    "frequency": "hourly",
+    "k": 5,
+    "trail": 0.08,
+    "tp": 0.2,
+    "delay_min": 7,
+    "stress_delay_min": 15,
+    "stress2_delay_min": 60,
+    "market_filters": "allow_both (mkt-vol<=p70 AND mkt>MA100, daily -> slots)",
+    "sizing": "plan",
+    "guards": true,
+    "cost_bp_per_side": 7.25,
+    "warmup_days": 60,
+    "skill_horizon_own_bars": 24,
+    "ic_levels": [
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.08,
+      0.12
+    ],
+    "repeats": 30,
+    "skill_seed": 20261218,
+    "min_ic_names_per_slot": 20,
+    "smoke": false
+  },
+  "results": {
+    "dataset": {
+      "hourly_cache": "D:\\Projects\\nn_robot\\.tmp\\probe_hourly40.parquet",
+      "hourly_entry": "D:\\Projects\\nn_robot\\.tmp\\hg_hourly_entry_40.parquet",
+      "n_slots": 20087,
+      "n_names": 40,
+      "n_trading_days": 1589,
+      "period": [
+        "2019-01-03",
+        "2025-04-23"
+      ],
+      "val_end": "2025-04-23",
+      "n_test_in_aggregates_lock": 0,
+      "bars_per_day": "as in cache (sessions 7-23, evening from 2020-06-22)"
+    },
+    "frequency": "hourly",
+    "base_books": {
+      "comp_both": {
+        "mean": 0.074,
+        "p5": -4.011,
+        "worst": -5.202,
+        "maxdd": -16.17,
+        "trades_pm": 9.86,
+        "cost": 0.25,
+        "empty": 46.3,
+        "n_entered": 710,
+        "missed": 2,
+        "missed_share": 9.3335386711841e-06
+      },
+      "reversal_both": {
+        "mean": 0.219,
+        "p5": -3.694,
+        "worst": -5.611,
+        "maxdd": -15.76,
+        "trades_pm": 16.32,
+        "cost": 0.384,
+        "empty": 43.0,
+        "n_entered": 1176,
+        "missed": 1,
+        "missed_share": 1.1851009113426008e-05
+      },
+      "reversal_noallow": {
+        "mean": -0.263,
+        "p5": -5.237,
+        "worst": -7.692,
+        "maxdd": -31.57,
+        "trades_pm": 33.71,
+        "cost": 0.826,
+        "empty": 33.6,
+        "n_entered": 2431,
+        "missed": 2,
+        "missed_share": 0.00018709073900841907
+      },
+      "comp_noallow": {
+        "mean": -0.124,
+        "p5": -3.957,
+        "worst": -5.938,
+        "maxdd": -26.53,
+        "trades_pm": 15.35,
+        "cost": 0.396,
+        "empty": 21.1,
+        "n_entered": 1109,
+        "missed": 4,
+        "missed_share": 1.191792127617101e-05
+      },
+      "daily_reference": {
+        "mean": 0.584,
+        "maxdd": -6.36,
+        "expected": {
+          "mean": 0.584,
+          "maxdd": -6.36,
+          "p5": -1.804,
+          "worst": -4.152
+        },
+        "anchor_ok": true
+      }
+    },
+    "base_decomposition": {
+      "avg_gross_exposure": 0.237,
+      "avg_positions": 1.3,
+      "pct_hours_empty": 46.3,
+      "beta_r2_vs_ew": 0.0003,
+      "overnight_share": 0.2408,
+      "note": "diagnostics (informational, not gates)"
+    },
+    "skill_to_money": {
+      "levels": {
+        "0.01": {
+          "repeats": 30,
+          "book_mean_pct": 0.11,
+          "book_sd_pct": 0.2077,
+          "book_p5_pct_mean": -2.8498,
+          "book_worst_pct_mean": -4.743,
+          "book_maxdd_pct_mean": -16.3483,
+          "realized_mean_ic": 0.0088,
+          "ic_diag": {
+            "mean_ic": 0.0091,
+            "std_ic": 0.1759,
+            "n_slots": 19880,
+            "n_eff": 828.3,
+            "se": 0.0061,
+            "mde80_ic": 0.0152,
+            "horizon_h": 24
+          },
+          "mde_book_se_mean": 0.2968,
+          "mde_book_se_maxdd_pp": 4.779
+        },
+        "0.02": {
+          "repeats": 30,
+          "book_mean_pct": 0.2083,
+          "book_sd_pct": 0.2194,
+          "book_p5_pct_mean": -2.8194,
+          "book_worst_pct_mean": -4.4969,
+          "book_maxdd_pct_mean": -13.4427,
+          "realized_mean_ic": 0.0177,
+          "ic_diag": {
+            "mean_ic": 0.0178,
+            "std_ic": 0.1759,
+            "n_slots": 19880,
+            "n_eff": 828.3,
+            "se": 0.0061,
+            "mde80_ic": 0.0152,
+            "horizon_h": 24
+          },
+          "mde_book_se_mean": 0.2483,
+          "mde_book_se_maxdd_pp": 7.5045
+        },
+        "0.03": {
+          "repeats": 30,
+          "book_mean_pct": 0.2289,
+          "book_sd_pct": 0.2209,
+          "book_p5_pct_mean": -2.7662,
+          "book_worst_pct_mean": -4.2257,
+          "book_maxdd_pct_mean": -13.9707,
+          "realized_mean_ic": 0.0265,
+          "ic_diag": {
+            "mean_ic": 0.0267,
+            "std_ic": 0.1758,
+            "n_slots": 19880,
+            "n_eff": 828.3,
+            "se": 0.0061,
+            "mde80_ic": 0.0152,
+            "horizon_h": 24
+          },
+          "mde_book_se_mean": 0.2619,
+          "mde_book_se_maxdd_pp": 2.8987
+        },
+        "0.05": {
+          "repeats": 30,
+          "book_mean_pct": 0.2275,
+          "book_sd_pct": 0.204,
+          "book_p5_pct_mean": -2.6277,
+          "book_worst_pct_mean": -3.9547,
+          "book_maxdd_pct_mean": -12.3627,
+          "realized_mean_ic": 0.0439,
+          "ic_diag": {
+            "mean_ic": 0.0442,
+            "std_ic": 0.1756,
+            "n_slots": 19880,
+            "n_eff": 828.3,
+            "se": 0.0061,
+            "mde80_ic": 0.0152,
+            "horizon_h": 24
+          },
+          "mde_book_se_mean": 0.1896,
+          "mde_book_se_maxdd_pp": 3.7623
+        },
+        "0.08": {
+          "repeats": 30,
+          "book_mean_pct": 0.2863,
+          "book_sd_pct": 0.1486,
+          "book_p5_pct_mean": -2.5333,
+          "book_worst_pct_mean": -4.1188,
+          "book_maxdd_pct_mean": -11.9247,
+          "realized_mean_ic": 0.0701,
+          "ic_diag": {
+            "mean_ic": 0.0707,
+            "std_ic": 0.1748,
+            "n_slots": 19880,
+            "n_eff": 828.3,
+            "se": 0.0061,
+            "mde80_ic": 0.0151,
+            "horizon_h": 24
+          },
+          "mde_book_se_mean": 0.2089,
+          "mde_book_se_maxdd_pp": 6.0116
+        },
+        "0.12": {
+          "repeats": 30,
+          "book_mean_pct": 0.3677,
+          "book_sd_pct": 0.1341,
+          "book_p5_pct_mean": -2.3869,
+          "book_worst_pct_mean": -3.7479,
+          "book_maxdd_pct_mean": -10.0117,
+          "realized_mean_ic": 0.1056,
+          "ic_diag": {
+            "mean_ic": 0.1059,
+            "std_ic": 0.1736,
+            "n_slots": 19880,
+            "n_eff": 828.3,
+            "se": 0.006,
+            "mde80_ic": 0.015,
+            "horizon_h": 24
+          },
+          "mde_book_se_mean": 0.202,
+          "mde_book_se_maxdd_pp": 3.6869
+        }
+      },
+      "cinv": {}
+    },
+    "horizon_diag": {
+      "8": {
+        "0.03": 0.268,
+        "0.12": 0.3597
+      },
+      "1": {
+        "0.03": 0.1422,
+        "0.12": 0.3117
+      }
+    },
+    "curve": {
+      "rho": [
+        0.01,
+        0.02,
+        0.03,
+        0.05,
+        0.08,
+        0.12
+      ],
+      "book_mean_pct": [
+        0.11,
+        0.2083,
+        0.2289,
+        0.2275,
+        0.2863,
+        0.3677
+      ]
+    },
+    "ic_requirements": {
+      "ic_req_3pct": {
+        "ic_req": 1.2436,
+        "extrapolated": true,
+        "in_range": false
+      },
+      "ic_req_base_plus_0p5": {
+        "ic_req": 0.208,
+        "extrapolated": true,
+        "in_range": false
+      },
+      "mde80_ic": 0.015,
+      "mde_ic_horizon_h": 24,
+      "ic_bar": 0.4145,
+      "formula_ic_bar": "max(MDE80(IC), IC_req(3.0)/3)",
+      "levels": [
+        0.01,
+        0.02,
+        0.03,
+        0.05,
+        0.08,
+        0.12
+      ],
+      "repeats_per_level": 30
+    },
+    "stress": {
+      "delay15_comp": {
+        "mean": 0.028,
+        "p5": -3.341,
+        "worst": -5.62,
+        "maxdd": -17.85,
+        "trades_pm": 14.21,
+        "cost": 0.34,
+        "empty": 43.6,
+        "n_entered": 1023,
+        "missed": 1,
+        "missed_share": 6.4700630184138e-06
+      },
+      "delay60_comp": {
+        "mean": -0.552,
+        "p5": -4.124,
+        "worst": -4.938,
+        "maxdd": -36.63,
+        "trades_pm": 19.6,
+        "cost": 0.496,
+        "empty": 49.2,
+        "n_entered": 1411,
+        "missed": 0,
+        "missed_share": 0.0
+      },
+      "sign_15_preserved_comp": true
+    },
+    "timing_s": {
+      "load_panels": 0.9,
+      "bases": 34.2,
+      "skill": 2794.4,
+      "decomp_stress": 19.0
+    },
+    "invariants": {
+      "determinism": true,
+      "n_test_in_aggregates": 0,
+      "lookahead_ok": true,
+      "missed_le_1pct": true,
+      "avg_positions_le_5": true,
+      "finite_metrics": true
+    },
+    "gate": {
+      "pre_reg": "T-20261218-55",
+      "gate_type": "informational (no gate; D0 invariants only)",
+      "d0_invariants_ok": true
+    }
+  },
+  "payload_sha256": "010fa78ff76babd4ee7294027945565492a0ed8455a34ddafa784174f409e3b7"
+}

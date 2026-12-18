@@ -30,8 +30,12 @@ The daily judge (:func:`nn_robot.signal.hg_portfolio_metrics.judge_rollout`) is
 the H0/H1 canonical paths stay byte-identical.
 
 Standards: chronological; no ``test`` day (VAL_END = 2025-04-23) is ever loaded
-(asserted + audited); deterministic (fixed seeds); CPU-only.  Long-only (shorts
-are out of G0 scope).
+(asserted + audited); deterministic (fixed seeds); CPU-only.  Long-only by
+default (shorts are out of G0 scope); the G2 event track (T-20261218-57) enables
+shorts via the optional ``sides`` array (M1a short ex-date mirrors the geometry:
+SL above the entry, TP below, trailing only *down*, the hard invariant mirrored
+as ``close - tp >= 2*(level - close)``).  ``sides=None`` is the **byte-identical**
+G0/G1 long-only path (verified: comp base book reproduces 0.074 %/мес / −16.17).
 """
 from __future__ import annotations
 
@@ -348,6 +352,47 @@ def _carry_forward(M: np.ndarray) -> np.ndarray:
     return out
 
 
+def _stop_review_short(entry: float, level: float, tp: float, close: float,
+                       peak: float, *, trail: float, tp_dist: float,
+                       tp_k: float = 2.0) -> tuple[float, float, float]:
+    """Hourly review of a SHORT position — mirror of ``stop_review`` (G2).
+
+    Trailing only **down** (price falling = improving); the stop ``level`` sits
+    ABOVE the entry and only moves down toward ``peak*(1+trail)``; the take-profit
+    ``tp`` sits BELOW the entry with the initial ``entry*(1-tp_dist)`` floor, then
+    the hard invariant ``close - tp >= tp_k * (level - close)`` is enforced by
+    pulling ``tp`` down (mirror of the ADR invariant for long positions).
+    """
+    if close < peak:                     # trailing only down
+        peak = close
+        level = min(level, peak * (1 + trail))
+    tp = min(tp, entry * (1 - tp_dist))
+    sl_dist = max(level - close, 0.0)
+    if close - tp < tp_k * sl_dist:
+        tp = close - tp_k * sl_dist
+    return peak, level, tp
+
+
+def _gap_fill_exit_short(reason: str, fill: float, open_px: float, level: float,
+                         tp: float) -> float:
+    """ADR-0040 ``gap-fill`` mirrored for a SHORT (G2).
+
+    If the exit bar opened *through* the resting barrier on the short side (long:
+    open below the stop or above the TP → the real fill is the open of the bar;
+    short: open ABOVE the stop or BELOW the TP).  ``open_px`` NaN → the barrier
+    fill is kept.
+    """
+    if np.isfinite(open_px):
+        if reason == "trail" and open_px > level:
+            return open_px
+        if reason == "tp" and open_px < tp:
+            return open_px
+    return fill
+
+
+
+
+
 def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
                          entry_table: pd.DataFrame, *, k: int = 5,
                          trail: float = 0.08, tp: float = 0.20,
@@ -356,7 +401,8 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
                          cluster: dict[str, str] | None = None,
                          drift_bp: float = DRIFT_REJECT_BP,
                          cost_bp: float = COST_BP_PER_SIDE,
-                         warmup_days: int = WARMUP_DAYS) -> HourlyJudgedResult:
+                         warmup_days: int = WARMUP_DAYS,
+                         sides: np.ndarray | None = None) -> HourlyJudgedResult:
     """Canonical **hourly** ADR-0040 portfolio rollout.
 
     Decision at the close of the hourly bar of slot ``s``; the position is filled
@@ -373,6 +419,11 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
     evaluated on the running intraday low vs the day start; <= k names, <= 1 per
     cluster; plan sizing caps per-name risk <= 1.5 % and total risk <= 5 %;
     ``anchor`` keeps equal-weight ``nav/k`` (delay-only stand).
+
+    ``sides`` (G2 event track, T-20261218-57): optional ``(n, m)`` int array in
+    ``{0, +1, -1}`` — ``+1`` enters the name at ``s`` LONG (default), ``-1``
+    SHORT (geometry mirrored: SL above, TP below, trailing down), ``0`` never.
+    ``sides=None`` is the **byte-identical** G0/G1 long-only path.
     """
     C, H, L, O, V = panel.close, panel.high, panel.low, panel.open, panel.valid
     Cff = _carry_forward(C)
@@ -389,6 +440,7 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
 
     allow_arr = None if allow is None else np.asarray(allow, dtype=bool)
     S = score_df.to_numpy(float)
+    SN = None if sides is None else np.asarray(sides, dtype=int)
 
     warm_start = int(np.searchsorted(day_idx, warmup_days, side="left"))
 
@@ -437,28 +489,48 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
             li, hi_i, ci = L[s, col], H[s, col], C[s, col]
             if not (np.isfinite(li) and np.isfinite(hi_i) and np.isfinite(ci)):
                 continue
+            side = int(p["side"])
             exit_px, reason = None, None
-            if li <= p["level"]:                       # SL-first when both touched
-                exit_px, reason = p["level"], "trail"
-            elif hi_i >= p["tp"]:
-                exit_px, reason = p["tp"], "tp"
-            if exit_px is None:
-                p["peak"], p["level"], p["tp"] = stop_review(
-                    p["entry"], p["level"], p["tp"], ci, p["peak"],
-                    trail=trail, tp_dist=tp)
-                continue
-            exit_px = gap_fill_exit(reason, exit_px, O[s, col], p["level"], p["tp"])
+            if side == 1:                            # long: SL below, TP above
+                if li <= p["level"]:                 # SL-first when both touched
+                    exit_px, reason = p["level"], "trail"
+                elif hi_i >= p["tp"]:
+                    exit_px, reason = p["tp"], "tp"
+                if exit_px is None:
+                    p["peak"], p["level"], p["tp"] = stop_review(
+                        p["entry"], p["level"], p["tp"], ci, p["peak"],
+                        trail=trail, tp_dist=tp)
+                    continue
+                exit_px = gap_fill_exit(reason, exit_px, O[s, col], p["level"], p["tp"])
+                r = exit_px / p["entry"] - 1.0
+            else:                                    # short: SL above, TP below
+                if hi_i >= p["level"]:               # SL-first when both touched
+                    exit_px, reason = p["level"], "trail"
+                elif li <= p["tp"]:
+                    exit_px, reason = p["tp"], "tp"
+                if exit_px is None:
+                    p["peak"], p["level"], p["tp"] = _stop_review_short(
+                        p["entry"], p["level"], p["tp"], ci, p["peak"],
+                        trail=trail, tp_dist=tp)
+                    continue
+                exit_px = _gap_fill_exit_short(reason, exit_px, O[s, col],
+                                               p["level"], p["tp"])
+                r = p["entry"] / exit_px - 1.0
             gross = p["units"] * exit_px
             fee = gross * cost_bp / 1e4
-            cash += gross - fee
+            if side == 1:
+                cash += gross - fee
+            else:
+                cash -= gross + fee
             costs += fee
-            trades.append((exit_px / p["entry"] - 1.0, s - p["slot"], reason))
+            trades.append((r, s - p["slot"], reason))
             del pos[col]
 
         nav = cash
         for col, p in pos.items():
             v = Cff[s, col]
-            nav += p["units"] * (v if np.isfinite(v) else p["entry"])
+            px = v if np.isfinite(v) else p["entry"]
+            nav += p["units"] * (px if int(p["side"]) == 1 else -px)
         eq[s] = nav
 
         # ---- guards ---------------------------------------------------------
@@ -497,11 +569,14 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
             if defensive:
                 defensive_hours += 1
 
-            # running intraday low (portfolio MTM at the hour's low)
+            # running intraday low (portfolio MTM at the hour's low / short high)
             if pos:
                 nav_low = cash + sum(
-                    p["units"] * L[s, col] for col, p in pos.items()
-                    if np.isfinite(L[s, col]))
+                    (p["units"] * L[s, col] if int(p["side"]) == 1
+                     else -p["units"] * H[s, col])
+                    for col, p in pos.items()
+                    if (np.isfinite(L[s, col]) if int(p["side"]) == 1
+                        else np.isfinite(H[s, col])))
             else:
                 nav_low = cash
             if np.isfinite(nav_low):
@@ -521,9 +596,14 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
                     if np.isfinite(px):
                         gross = p["units"] * px
                         fee = gross * cost_bp / 1e4
-                        cash += gross - fee
+                        if int(p["side"]) == 1:
+                            cash += gross - fee
+                        else:
+                            cash -= gross + fee
                         costs += fee
-                        trades.append((px / p["entry"] - 1.0, s - p["slot"], "dstop"))
+                        r = (px / p["entry"] - 1.0) if int(p["side"]) == 1 \
+                            else (p["entry"] / px - 1.0)
+                        trades.append((r, s - p["slot"], "dstop"))
                         del pos[col]
                 nav = cash
                 eq[s] = nav
@@ -537,6 +617,8 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
             cand = []
             for col in range(m):
                 if col in pos:
+                    continue
+                if SN is not None and SN[s, col] == 0:
                     continue
                 if not (V[s, col] and np.isfinite(S[s, col])):
                     continue
@@ -584,20 +666,28 @@ def judge_rollout_hourly(panel: HourlyPanel, score_df: pd.DataFrame,
                 if cash < notional * (1 + cost_bp / 1e4):
                     break
                 fee = notional * cost_bp / 1e4
-                cash -= notional + fee
+                side0 = 1 if SN is None else int(SN[s, col])
+                if side0 == 1:
+                    cash -= notional + fee
+                    level0, tp0 = fx * (1 - trail), fx * (1 + tp)
+                else:
+                    cash += notional - fee
+                    level0, tp0 = fx * (1 + trail), fx * (1 - tp)
                 costs += fee
                 pos[col] = {
                     "entry": fx, "units": notional / fx, "peak": fx, "slot": s,
                     "bless": s + 2,               # first FULL hour after the fill hour
-                    "level": fx * (1 - trail), "tp": fx * (1 + tp),
+                    "level": level0, "tp": tp0,
                     "f": weight * trail,
+                    "side": side0,
                 }
                 n_entered += 1
 
         eq[s] = cash
         for col, p in pos.items():
             v = Cff[s, col]
-            eq[s] += p["units"] * (v if np.isfinite(v) else p["entry"])
+            px = v if np.isfinite(v) else p["entry"]
+            eq[s] += p["units"] * (px if int(p["side"]) == 1 else -px)
         pos_counts[s] = len(pos)
         gross_exposure[s] = (sum(abs(p["units"] * (Cff[s, col] if np.isfinite(Cff[s, col]) else p["entry"]))
                                  for col, p in pos.items()) / nav) if nav > 0 and len(pos) else 0.0

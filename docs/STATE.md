@@ -10,7 +10,7 @@
 
 ## 0. Сейчас — 2026-12-18, обновление-48 (HOURGLASS-PORTFOLIO ревизия 3: часовое управление портфелем; H0 ЗАКРЫТ 2026-12-17/18, коммит `764f03b`, тег `hg-H0-done` **и H1 ЗАКРЫТ 2026-12-18 — FAIL по гейту улучшения, тег `hg-H1-done`** — pushed `wip/lp-net --tags`)
 
-**Действующий план:** [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
+**Действующий план (с 2026-12-18):** [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md) + [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md) + [ADR-0041](decisions/ADR-0041-goal3-plan-after-h1-kill.md) (волны G0–G5, развилки §4); предыдущий: [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md) · [простыми словами](research/PLAIN-20261217n-portfolio.md) ·
 [ADR-0038](decisions/ADR-0038-hourglass-portfolio-hourly-restructuring.md) +
 [ADR-0039](decisions/ADR-0039-hourglass-portfolio-drop-calendar-stop-and-hard-turnover-caps.md) +
@@ -96,8 +96,7 @@ PASS) на реализуемых скринах **+0.28…+0.44 %/мес — Н
 placebo_worse True (+0.314<+0.706); cost drag 0.018≤0.30, missed≤1 %, `n_test_in_aggregates=0`,
 `lookahead_ok=true`; цель НЕ достигнута (mean +0.706/p5 −2.779/worst −4.687/maxDD −8.23; gaps mean −2.29,
 worst −1.69, maxDD +1.77). **Kill-ворота H1 сработала (пре-рег)** → H2 по пре-регу не финансировать;
-вопрос следующего шага — владельцу (A: H1-loop — расширить признаки/лейблы/правила; B: H2 с
-пересогласованием гейта; C: ре-планирование, no-idle ADR-0024).
+**решение 2026-12-18: [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md)** (ADR-0041), волны G0–G5 (§3).
 
 **Git и инварианты:** WIP ≤60 мин; конец волны = pytest exit 0 + commit + tag `ef-E<n>-done` + push
 `wip/lp-net --tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2). test не
@@ -156,13 +155,12 @@ worst −1.69, maxDD +1.77). **Kill-ворота H1 сработала (пре-�
    hold-оракул +4.567/+6.8** ⇒ связывает не геометрия, а отсутствие навыка отбора; narrow trail4/TP8
    +0.854/−9.43 (незначимо). Стресс +15′ знак сохранён, placebo_worse True, cost/missed зелёные, n_test=0.
    **Kill-ворота H1 сработали (пре-рег)** → H2 как есть не финансировать.
-2. **H2 (отложено — решение владельца после kill-ворот H1, см. «Открыто владельцу» в итоге):** Portfolio-модель
-   (GPU: S0/S1/S2, P1–P7) только после выбора шага: (A) H1-loop — расширить признаки/лейблы/правила
-   (часовые/MoE, market-контекст, горизонты >20д, правила реструктуризации) и повторить скрины; (B) H2 с
-   пересогласованным гейтом (transfer Δmean ≥ +0.3 %/мес или ΔmaxDD ≥ +3 пп); (C) ре-планирование.
-   Далее при любом варианте: → **H3** ансамбль + политика + сайзинг + risk-off + тайминг (OOF
-   `mean ≥ 3.0 %/мес ∧ p5 ≥ −3 % ∧ worst stopped ≥ −3 % ∧ maxDD ≥ −10 % ∧ CI LB>0 ∧ placebo`,
-   cost drag ≤ 0.30 %/мес, latency p95≤30 с) → **H4** freeze + один `test` (ADR-0038 §8/0039/0040).
+2. **Действующий план с 2026-12-18 — [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md)** (ADR-0041,
+   промпт [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md)): волны **G0** «сколько надо» → **G1** скрины
+   на новых осях (универсум до ~300, горизонты 40/60д, market-context, часовые/аукционные агрегаты) → **G2**
+   событийный трек X5 в судье rev3 → **G3** сборка (GPU только при G1 PASS ∧ IC ≥ IC_bar) → **G4** новая
+   информация (G4.0 forward-сбор ADR-0022) → **G5** freeze + один `test`; развилки §4 — без вопросов владельцу;
+   T-20261218-55…60.
 3. **Параметры (ADR-0038 §8 + ADR-0039):** чекпоинт −3 % → defensive (state-based release, без календарного кэша);
    дневной стоп 2 %; ≤5 позиций, ≤1 на кластер; f_i ∈ [0.25 %, 1.5 %], сумма рисков ≤5 %, вал. экспозиция ≤100 % без
    плеча; жёсткие лимиты текучести сняты — экономический порог действия + гистерезис + штраф γ·turnover; отчётный

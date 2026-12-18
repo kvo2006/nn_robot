@@ -1,14 +1,15 @@
 # Короткий промпт для модели (DATA-FIRST → GPU-NN; PLAN-20261219s, 2026-12-19)
 
 План: `docs/research/PLAN-20261219s-data-first-gpu-nn.md`. Решение: `docs/decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md`.
-Пре-рег: T-20261219-61…66 (`docs/experiments/TRIALS.md`). Предыдущий план (закрыт): `docs/research/PLAN-20261218p-goal3.md`.
+Правила: `docs/RULES.md` §7.5 + ADR-0043 (тесты), ADR-0042 (план). Пре-рег: T-20261219-61…66
+(`docs/experiments/TRIALS.md`). Предыдущий план (закрыт): `docs/research/PLAN-20261218p-goal3.md`.
 
 ## Ультра-короткий промпт (для запуска)
 
 ```text
 Ты — исполнитель nn_robot (ветка wip/lp-net). Прочитай docs/STATE.md, затем действуй по
-docs/research/PLAN-20261219s-data-first-gpu-nn.md (ADR-0042).
-0) Зафиксируй незакоммиченный терминал G4: commit + tag hg-goal3-final + push origin wip/lp-net --tags.
+docs/research/PLAN-20261219s-data-first-gpu-nn.md (ADR-0042). Терминал G4 уже зафиксирован и запушен (тег
+hg-goal3-final, коммит 7bfbeba), шаг 0 выполнен — начинай с D0.
 Цель — 3.0 %/мес; единственный числовой порог — T-20261217-54 (не менять). Сплит train ≤2023-09-12 / val ≤2025-04-23
 / test ≥2025-04-24; test не читать до D5; frozen read-only; data/raw/forward не использовать; живая торговля
 запрещена; субагентов ≤2.
@@ -16,6 +17,8 @@ docs/research/PLAN-20261219s-data-first-gpu-nn.md (ADR-0042).
 hit rate TP-раньше-SL, mean/p5/maxDD, cost drag, trades/mo); средний IC — только диагностика.
 ЗАПРЕЩЕНО: промежуточные абсолютные пороги (IC_bar, IC_req, kill-гейты); терминал «план исчерпан»; вывод «стена
 информации» — только «подход/гипотеза X не извлёк edge на данных Y» с числами.
+Тесты (RULES §7.5, ADR-0043): после каждой правки — .\scripts\test_fast.ps1 (≤60 с); полный pytest (~9 мин) —
+только на закрытии волны/перед merge; волна добавляет ≤12 тестов; тяжёлые data-тесты — skipif и не в быстром гейте.
 Волны (пре-рег до прогона; код+тесты; канон==RERUN; EXP/VER reduced 2/2; commit+push после волны):
 D0 Диагностика: декомпозиция дисперсии (рынок/сектор/имя/время), power/потолки для 3 %/мес при ≤5 позициях,
    event-study по бакетам (|ret|, volume-z, время дня/аукцион, гэп, вола, ликвидность, дивиденды/экспирации, режим)

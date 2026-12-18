@@ -10,7 +10,7 @@
 
 ## 0. Сейчас — 2026-12-18, обновление-48 (HOURGLASS-PORTFOLIO ревизия 3: часовое управление портфелем; H0 ЗАКРЫТ 2026-12-17/18, коммит `764f03b`, тег `hg-H0-done` **и H1 ЗАКРЫТ 2026-12-18 — FAIL по гейту улучшения, тег `hg-H1-done`** — pushed `wip/lp-net --tags`)
 
-**Действующий план (с 2026-12-18):** [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md) + [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md) + [ADR-0041](decisions/ADR-0041-goal3-plan-after-h1-kill.md) (волны G0–G5, развилки §4); предыдущий: [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
+**Действующий план (с 2026-12-18):** [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md) + [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md) + [ADR-0041](decisions/ADR-0041-goal3-plan-after-h1-kill.md) (ревизия 2 — часовая частота; волны G0–G5, развилки §4); предыдущий: [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [PROMPT-20261217n-short](research/PROMPT-20261217n-short.md) · [простыми словами](research/PLAIN-20261217n-portfolio.md) ·
 [ADR-0038](decisions/ADR-0038-hourglass-portfolio-hourly-restructuring.md) +
 [ADR-0039](decisions/ADR-0039-hourglass-portfolio-drop-calendar-stop-and-hard-turnover-caps.md) +
@@ -130,6 +130,8 @@ worst −1.69, maxDD +1.77). **Kill-ворота H1 сработала (пре-�
   **2026-12-18 — H1 (скрины качества rev3):** дневные PIT-скрины (ridge/HGB raw+rank) не бьют базу `comp`
   (kill-ворота сработали; precision lift ≤1.13, IC fwd20 ≤0.043; hold-оракул +4.567 реализуемо не
   восстанавливается — отсутствует навык отбора).
+  **Частота (ревизия 2 плана, 2026-12-18):** канон-судья H0/H1 — дневной (`judge_rollout`), ревизия 3 требует
+  часовое управление ⇒ часовой объект не измерялся; G0 строит часовой судья `judge_rollout_hourly`.
   MED/LOW-трекеры прошлых циклов — [архив §4](archive/STATE-history-2026-12.md).
 - **Сайзинг/предохранители (ADR-0038 §8 + ADR-0039 + ADR-0040):** риск на позицию f_i ∈ [0.25 %, 1.5 %], сумма рисков
   ≤5 %, вал. экспозиция ≤100 % без плеча; чекпоинт −3 % → defensive (state-based release), дневной стоп 2 %, ≤5 позиций,
@@ -156,8 +158,8 @@ worst −1.69, maxDD +1.77). **Kill-ворота H1 сработала (пре-�
    +0.854/−9.43 (незначимо). Стресс +15′ знак сохранён, placebo_worse True, cost/missed зелёные, n_test=0.
    **Kill-ворота H1 сработали (пре-рег)** → H2 как есть не финансировать.
 2. **Действующий план с 2026-12-18 — [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md)** (ADR-0041,
-   промпт [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md)): волны **G0** «сколько надо» → **G1** скрины
-   на новых осях (универсум до ~300, горизонты 40/60д, market-context, часовые/аукционные агрегаты) → **G2**
+   промпт [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md)): **часовая частота** (ревизия 2): волны
+   **G0** «сколько надо» + часовой судья `judge_rollout_hourly` → **G1** часовые скрины/правила (H=8/24 ч, до ~300 имён) → **G2**
    событийный трек X5 в судье rev3 → **G3** сборка (GPU только при G1 PASS ∧ IC ≥ IC_bar) → **G4** новая
    информация (G4.0 forward-сбор ADR-0022) → **G5** freeze + один `test`; развилки §4 — без вопросов владельцу;
    T-20261218-55…60.

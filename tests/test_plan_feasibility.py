@@ -57,3 +57,9 @@ def test_adr_and_prompt_exist_and_link_plan() -> None:
     assert "PLAN-20261219s-data-first-gpu-nn.md" in adr_text
     prompt_text = PROMPT.read_text(encoding="utf-8")
     assert "docs/research/PLAN-20261219s-data-first-gpu-nn.md" in prompt_text
+    # Discoverability: модель обязана находить план из STATE, NEXT и индекса research/ADR.
+    for rel in ("docs/STATE.md", "docs/NEXT.md", "docs/research/README.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "PLAN-20261219s-data-first-gpu-nn.md" in text, f"план не указан в {rel}"
+    assert "ADR-0042-data-first-gpu-nn-ban-derived-gates.md" in (
+        ROOT / "docs" / "STATE.md").read_text(encoding="utf-8")

@@ -10,7 +10,7 @@
 
 ## 0. Сейчас — 2026-12-19, обновление-52 (**действующий план — [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)**, [PROMPT-20261219s-short](research/PROMPT-20261219s-short.md), [ADR-0042](decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md), пре-рег T-20261219-61…66; шаги: 0 git-фиксация терминала → D0 диагностика данных → D1 гипотезы → D2 признаки/таргеты → D3 модели на GPU (обязательно) → D4 кандидат → D5 freeze + один `test`; единственный числовой порог — T-20261217-54; ≤10 д, ≤26 GPU-ч)
 
-**Терминал GOAL-3 рев. 2:** H0 PASS (`hg-H0-done`), H1 FAIL (`hg-H1-done`), G0 PASS (`hg-G0-done`), G1 FAIL (`hg-G1-done`), G2 FAIL (`hg-G2-done`), G4 → §4 D10 ([PLAN-20261218p](research/PLAN-20261218p-goal3.md), [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md), [ADR-0041](decisions/ADR-0041-goal3-plan-after-h1-kill.md)). **Файлы терминала G4 лежат в рабочем дереве, тег `hg-goal3-final` в git ещё не создан — шаг 0 нового плана.** Предыдущие: [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
+**Терминал GOAL-3 рев. 2:** H0 PASS (`hg-H0-done`), H1 FAIL (`hg-H1-done`), G0 PASS (`hg-G0-done`), G1 FAIL (`hg-G1-done`), G2 FAIL (`hg-G2-done`), G4 → §4 D10 ([PLAN-20261218p](research/PLAN-20261218p-goal3.md), [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md), [ADR-0041](decisions/ADR-0041-goal3-plan-after-h1-kill.md)); фиксация — тег `hg-goal3-final` (шаг 0 сделан). Предыдущие: [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [ADR-0038](decisions/ADR-0038-hourglass-portfolio-hourly-restructuring.md) +
 [ADR-0039](decisions/ADR-0039-hourglass-portfolio-drop-calendar-stop-and-hard-turnover-caps.md) +
 [ADR-0040](decisions/ADR-0040-hourglass-portfolio-latency-and-runtime-margins.md); [ADR-0036](decisions/ADR-0036-hourglass-hourly-big-move-selection.md) +
@@ -28,61 +28,70 @@ stopped ≥ −3.0 % ∧ maxDD ≥ −10 % ∧ CI LB>0 ∧ placebo` (он же T
 сохранён. **Модель (H2-класс):** P1 Portfolio-state encoder, P2 Quality head, P3 Action policy, P4 SL/TP/trailing head,
 P5 cost-aware правило, P6 портфельная цель `r_port − λ·CVaR − γ·turnover − μ·maxDD`, P7 risk-off/empty gate.
 **Волны H0–H4:** H0 данные+судья → H1 скрины → H2 GPU-модель → H3 ансамбль+политика → H4 freeze+test.
-**Параметры (ADR-0038 §8 + ADR-0039/0040):** чекпоинт −3 % → defensive (state-based release; без календарного кэша);
-дневной стоп 2 %; ≤5 позиций, ≤1 на кластер; усреднение вниз запрещено; SL 2–10 % (или ATR), **TP ≥ 2×SL всегда**
-(trailing только вверх при сохранении инварианта); торгуем только акции MOEX TQBR (фьючерсы/индекс/опционы —
-информация); **тайминг:** снимок T+5′, вход — первая 1m-свеча ≥T+7′, инференс p50≤10/p95≤30/hard 60 с fail-closed,
-только закрытые свечи, SL-first в минуте, гэп-филл, стресс +15′ (знак) / +60′ (отчёт), missed ≤1 % (детали — ADR-0040).
+**Параметры (ADR-0038 §8 + ADR-0039/0040):** чекпоинт −3 % → defensive (state-based, без календарного кэша);
+SL 2–10 % (или ATR), **TP ≥ 2×SL всегда**, trailing только вверх; тайминг ADR-0040 (снимок T+5′, вход ≥T+7′, missed ≤1 %).
 
 **H0 ЗАКРЫТ (2026-12-17, тег `hg-H0-done`, EXP-20261217-004, VER-20261217-004 2/2; канон
 `reports/hg-h0-20261217.{json,md}` payload `e18a97db…`, 29 тестов): Anchor/constraints/quality/timing — True;
 план+guards 7′ **+0.584/−6.36**; **Oracle-развилка:** геометрия-оракул −0.302 (потолок <3 %) vs **hold-оракул
-+6.8/+4.567** ⇒ информация есть, стопы гасят геометрию; H1 обязана включить абляцию геометрии. Фиксы:
-DRIFT_REJECT 3000→30 бп; MDE with-replacement; гэп-филл выхода. test не читался.
++6.8/+4.567** ⇒ информация есть, стопы гасят геометрию; H1 — абляция геометрии. Фиксы канона: DRIFT_REJECT
+3000→30 бп, MDE with-replacement, гэп-филл выхода. test не читался.
 
 **История ревизий 1–2 и EVENT-FOUNDRY** (PLAN-20261217m, EXP-20261217-001/002/003, journal/2026-12-17.md, archive):
-E0–E2 FAIL/kill, E3 weak (max SK 0.0738), X5 сохранён; 1m-лейк 300 имён / 135 148 308 баров / 5.85 ГБ; 40 имён → 692 145
-часовых баров / 1589 дн; mean |1h| 36.5 бп; **round-trip 14.5 бп**; часовой реверс IC −0.035…−0.090 (gross 2.6–4.2 бп
-против cost 14.6 бп → признак, не альфа).
+E0–E2 FAIL/kill, E3 weak (max SK 0.0738), X5 сохранён; 1m-лейк 300 имён; 40 имён → 692 145 часовых баров / 1589 дн;
+mean |1h| 36.5 бп; **round-trip 14.5 бп**; часовой реверс IC −0.035…−0.090 (gross 2.6–4.2 бп против cost 14.6 бп →
+признак, не альфа).
 
 **H1 ЗАКРЫТ (2026-12-18, тег `hg-H1-done`, EXP-20261218-001, VER-20261218-001 2/2; канон
-`reports/hg-h1-20261217.{json,md}` payload `877634bb…`): FAIL по гейту улучшения — ни один дневной PIT-скрин
-(ridge/HGB raw+rank, F1–F8, OOF 8 блоков/эмбарго 20д) не бьёт базу `comp` (лучший gbdt_rank +0.706/−8.23,
-Δmean LB −0.256, FDR пусто).** **Абляция геометрии:** hold-выход 20д на реализуемых скринах +0.28…+0.44 — НЕ
-восстанавливает hold-оракул +4.567/+6.8 ⇒ связывает не геометрия, а отсутствие навыка отбора; narrow trail4/TP8
-+0.854/−9.43 (незначимо). **Kill-ворота H1 сработали (пре-рег)** → H2 как есть не финансировать; решение
-2026-12-18 — [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md) (ADR-0041), волны G0–G5 (§3).
+`reports/hg-h1-20261217.{json,md}` payload `877634bb…`): FAIL по гейту — ни один дневной PIT-скрин
+(ridge/HGB raw+rank, F1–F8, OOF 8 блоков/эмбарго 20д) не бьёт базу `comp` (лучший gbdt_rank +0.706/−8.23).
+Абляция геометрии: hold-выход 20д +0.28…+0.44 — НЕ восстанавливает hold-оракул +4.567/+6.8 ⇒ связывает
+отсутствие навыка отбора, не геометрия. **Kill-ворота H1 сработали (пре-рег)** → H2 не финансировать;
+решение 2026-12-18 — [PLAN-20261218p «GOAL-3»](research/PLAN-20261218p-goal3.md) (ADR-0041), волны G0–G5 (§3).
 
-**G0 ЗАКРЫТ (2026-12-18, тег `hg-G0-done`, EXP-20261218-002, VER-20261218-002 2/2; канон `reports/hg-g0-20261218.{json,md}` payload `010fa78f…`, канон==RERUN ×2):** часовой судья `judge_rollout_hourly` (решение каждый час, вход 1m ≥ T+7′, SL-first, TP ≥ 2×SL, trailing вверх, дневной стоп 2 %/−3 %, чекпоинт −3 % → defensive на дневном закрытии, ≤5 позиций, Σrisk ≤5 %, последний час имя-дня → 10:07) — **D0-инварианты PASS** (детерминизм, n_test=0 — `test` с 2025-04-24 не читался, lookahead_ok, missed≤1 %, ≤5 позиций, finite) → **ветка D1 → G1**. Базы (plan+guards 7′, allow=both): **comp +0.074/−16.17**, reversal +0.219/−15.76; анкор дневной **0.584/−6.36 anchor_ok True** (дневной судья не изменён). skill→money (H=24, 30 повт/ур): книга 0.01→0.11…**0.12→0.368 %/мес** (realised IC 0.106) — кривая плоская. **IC_req(3.0)=1.244 (extrap), MDE₈₀(IC)=0.015, IC_bar = max(MDE₈₀, IC_req/3) = 0.4145** — гейт G1 жёсткий (дизайн, база не подгонялась). 12 новых тестов.
+**G0 ЗАКРЫТ (2026-12-18, тег `hg-G0-done`, EXP-20261218-002, VER-20261218-002 2/2; канон
+`reports/hg-g0-20261218.{json,md}` payload `010fa78f…`, канон==RERUN ×2):** часовой судья `judge_rollout_hourly`
+(решение каждый час, вход 1m ≥ T+7′, SL-first, TP ≥ 2×SL, trailing вверх, дневной стоп 2 %/−3 %, чекпоинт −3 % →
+defensive, ≤5 позиций, Σrisk ≤5 %) — **D0-инварианты PASS → ветка D1 → G1**. Базы (plan+guards 7′, allow=both):
+**comp +0.074/−16.17**, reversal +0.219/−15.76; анкор дневной **0.584/−6.36 anchor_ok True**. skill→money плоская
+(книга 0.11→0.368 %/мес); **IC_req(3.0)=1.244 (extrap), MDE₈₀(IC)=0.015, IC_bar = max(MDE₈₀, IC_req/3) = 0.4145** —
+гейт G1 жёсткий (дизайн, база не подгонялась). 12 тестов.
 
-**G1 ЗАКРЫТ (2026-12-18, тег `hg-G1-done`, EXP-20261218-003, VER-20261218-003 2/2; канон `reports/hg-g1-20261218.{json,md}` payload `095f1a83…`, канон==RERUN ×2; pytest 2106 passed/1 skip): FAIL по гейту улучшения — ни один из 24 тестов (6 скринов × ridge_rank/gbdt_rank × H=8/24) не достигает OOF-IC ≥ IC_bar, FDR 0/24, `any_screen_pass=False`.** Скрины/правила (T-20261218-56): `src/nn_robot/signal/hg_hourly_screen.py` (own-bar PIT-фичи ret1/2/4/8/24/40, vol8/24, range, lval_z24, vwap_dev, h_vol_share, overnight, up/dn_move8, asym8; S_H1 +дневной контекст H1 shift-1д; S_M EW-рынок; метки `quality_H` forward-H, **пороги заморожены**: H=8 ret≥+1 % ∧ dd≥−1.5 % — 18.1 %; H=24 ret≥+2 % ∧ dd≥−3 % — 17.7 %; OOF expanding 8 блоков, warmup 250 дн, **эмбарго = H слотов**), раннер `scripts/diag/hg_g1_20261218.py` (canon+RERUN), `tests/test_hg_g1.py` (12, в т.ч. эмбарго no-lookahead). **Числа (40u, база comp +0.074/−16.17 cost 0.25 пусто 46.3 %; S_U 153 имени/база −0.513/−39.99 cost 0.557):** **OOF IC лучший +0.0114** (S_ALL gbdt H8) при IC_bar=0.4145 (разрыв ≥0.40); единственный книжный Δ CI LB>0 — **S_H1|ridge|H8 +0.859/−8.64 (Δmean +0.785 LB +0.166 p=0.020)** — отвергнут FDR (q=0.480) и IC (0.0009): артефакт множественных сравнений; S_U расширение универсума НЕ помогает (cost>0.30, книги отрицательные); стресс +15′ знак сохранён, placebo_worse, cost/missed/n_test=0/lookahead зелёные. **По развилке §4: G1 FAIL → ветка D4 → G2** (событийный трек X5 `sf_ds1` в часовом судье, полный H3-гейт §1, T-20261218-57) — немедленно.
+**G1 ЗАКРЫТ (2026-12-18, тег `hg-G1-done`, EXP-20261218-003, VER-20261218-003 2/2; канон `reports/hg-g1-20261218.{json,md}` payload `095f1a83…`, канон==RERUN ×2; pytest 2106 passed/1 skip): FAIL по гейту — ни один из 24 тестов (6 скринов × ridge_rank/gbdt_rank × H=8/24) не достигает OOF-IC ≥ IC_bar, FDR 0/24, `any_screen_pass=False`.** Скрины (T-20261218-56): `src/nn_robot/signal/hg_hourly_screen.py` (own-bar PIT-фичи; метки `quality_H`, пороги заморожены: H8 ret≥+1%/dd≥−1.5% — 18.1 %; H24 ret≥+2%/dd≥−3% — 17.7 %; OOF expanding 8 блоков, эмбарго = H слотов), раннер `scripts/diag/hg_g1_20261218.py`, `tests/test_hg_g1.py` (12). **Числа (40u, база comp +0.074/−16.17; S_U 153 имени −0.513/−39.99 — расширение универсума НЕ помогает): OOF IC лучший +0.0114 (S_ALL|gbdt|H8) при IC_bar=0.4145; единственный книжный Δ CI LB>0 — S_H1|ridge|H8 +0.859/−8.64 — отвергнут FDR (q=0.480) и IC (0.0009): артефакт МС; стресс +15′ знак сохранён, placebo_worse, n_test=0/lookahead зелёные. **§4: G1 FAIL → ветка D4 → G2** (событийный трек X5 `sf_ds1` в часовом судье, полный H3-гейт §1, T-20261218-57) — немедленно.
 
 **G2 ЗАКРЫТ (2026-12-18, тег `hg-G2-done`, EXP-20261218-004, VER-20261218-004 2/2; канон
 `reports/hg-g2-20261218.{json,md}` payload `f6b095d1…`, канон==RERUN ×2; pytest 2117 passed/1 skip): FAIL
-по полному H3-гейту — событийный трек X5 `sf_ds1` в часовом судье (`src/nn_robot/signal/hg_hourly_event.py`
-+ `sides` SHORT-зеркало в судье; T-20261218-57): **any_scenario_pass=False, FDR 0/4, OOF-IC None**
-(разреженный трек: ≤6 конечных ячеек/слот, 0 слотов ≥20 имён → гейт IC ≥ IC_bar=0.4145 провален по
-построению, зафиксировано честно). **525 usable (M1a short 247, M1b long 278)** из 1636 train/val; книги
-presence_both −0.134/−23.46, presence_long −0.065/−15.04, presence_short −0.106/−21.05, dyield_both
-+0.059/−14.44 — все Δmean<0 к базе comp +0.074/−16.17 (`sides=None` байт-идентичен long-only). **Развилка
+по полному H3-гейту — событийный трек X5 `sf_ds1` в часовом судье (T-20261218-57): **any_scenario_pass=False,
+FDR 0/4, OOF-IC None** (разреженный трек: ≤6 конечных ячеек/слот — гейт IC ≥ IC_bar=0.4145 провален по
+построению, зафиксировано честно). **525 usable** (M1a short 247, M1b long 278) из 1636 train/val; книги
+presence_* / dyield_both все Δmean<0 к базе comp +0.074/−16.17 (`sides=None` байт-идентичен long-only). **Развилка
 §4: G2 FAIL ∧ G1 FAIL → D6 → X5 закрыт (`test` не сжигать) → G4 (D6)** — немедленно.
 
 **G4/ТЕРМИНАЛ ЗАКРЫТ (2026-12-19, тег `hg-goal3-final`, EXP-20261218-005, VER-20261218-005 2/2; канон
 `reports/hg-goal3-final-20261218.{json,md}` payload `48a1421f…`, канон==RERUN==RERUN; pytest 2127 passed/
 1 skip) — «план исчерпан» §4 D10 (пре-рег T-20261218-59):** G4 триггерный — **`data/raw/forward/`
 отсутствует, 0 complete-сессий < 60** (сбор ADR-0022 требует ≥60 торговых дней) → экран D_* недостижим →
-**D10 «план исчерпан» — терминал GOAL-3 ревизии 2**. Компилятор терминала `src/nn_robot/signal/
-hg_goal3_final.py` (std-lib: payload-верификация frozen-канонов G0/G1/G2 fail-fast, check_forward ADR-0022,
-compile_terminal), раннер `scripts/diag/hg_goal3_final_20261218.py`, `tests/test_hg_goal3_final.py` (10).
-**Числа (frozen):** **IC_req(3.0)=1.2436 (extrap), MDE₈₀(IC)=0.015, IC_bar=0.4145**; лучший OOF IC
-**+0.0114** (G1 S_ALL|gbdt_rank|H8; разрыв 0.4031); лучшая книга **+0.859/−8.64** (G1 S_H1|ridge|H8 —
-отвергнута FDR q=0.480 ∧ IC 0.0009, артефакт МС; все G2-книги Δmean<0); база comp **+0.074/−16.17**
-(cost 0.25, пусто 46.3 %, 9.86 сд/мес), анкор дневной **+0.584/−6.36 (anchor_ok True)**; G2
-any_scenario_pass=False/FDR 0/4/OOF IC None (спарс); G3/G5 not invoked; n_test=0/test_burned=False/
-lookahead_ok по всем канонам; живая торговля запрещена (G7/G8); вопросов владельцу не задавалось.
+**D10 «план исчерпан» — терминал GOAL-3 ревизии 2**. Компилятор `src/nn_robot/signal/hg_goal3_final.py`,
+раннер `scripts/diag/hg_goal3_final_20261218.py`, `tests/test_hg_goal3_final.py` (10).
+**Числа (frozen):** IC_req(3.0)=1.2436 (extrap), MDE₈₀=0.015, IC_bar=0.4145; лучший OOF IC **+0.0114**
+(S_ALL|gbdt_rank|H8; разрыв 0.4031); лучшая книга **+0.859/−8.64** (S_H1|ridge|H8 — отвергнута FDR q=0.480 ∧
+IC 0.0009, артефакт МС); база comp **+0.074/−16.17**, анкор **+0.584/−6.36 (anchor_ok True)**; G2 спарс;
+G3/G5 not invoked; n_test=0/test_burned=False/lookahead_ok; живая торговля запрещена (G7/G8).
 **Чтение (ADR-0042, отменяет прежний вывод):** кандидата 3 %/мес в GOAL-3 рев. 2 нет — G1 (дн. и час.) FAIL, G2 FAIL;
 это опровергает подход (безусловное ранжирование, средняя IC, порог 0.4145), а не информацию; новый план —
 [PLAN-20261219s](research/PLAN-20261219s-data-first-gpu-nn.md) (D0–D5). Детали — journal/2026-12-19.md, PLAN §4.
+
+**D0 ЗАКРЫТ (2026-12-19, EXP-20261219-001, VER-20261219-001 2/2; канон
+`reports/df-d0-20261219.{json,md}` payload `b8a3962e…`, канон==RERUN ×2; `tests/test_df_d0.py` 12): диагностика
+(T-20261219-61, без гейта) → **ALWAYS → D1**.** Дисперсия (pooled 692k): рынок EW 36.3 %, сектор 11.21 %,
+имя/время 0.0 %, идиосинкразия **52.48 %**; overnight 8.23 %. Power: база 0.004 R/сделку → нужно **0.16 R/сделку**
+(0.304 % NAV) ⇒ **40.54×** к comp +0.074/−16.17. Потолки: hold-oracle top-5 H8 188.5 бп / H24 355.7 (hit 0.92);
+judge-oracle H8 **+1.227**/−3.87, H24 +1.500/−5.98. Event-study (net после 14.5 бп):
+**2 кандидата — див. пред-экз `DV_-5..-1` H8 −60.6 бп (n 15890, стаб. 7/7) и `DV_0` H8 −30.67 (n 3160, 6/6)**;
+MORN H8 −57.4 — стаб. 3/3, отвергнут. **IC ≠ top-k EV: D1 mean IC −0.0059 ↔ книга +1.107 (p@5 0.9472); D2 mean IC
++0.2275 ↔ книга +0.573 (p@5 0.0067)** ⇒ метрики D3 — top-k EV/precision@k/hit; IC — диагностика. Инварианты все
+True (`n_test_in_aggregates=0` — `test` не читался, lookahead_ok, missed≤1 %, base_matches_g0); GPU не использован
+(40u мала). Вход D1 — див. пред-экз трек. **Переход D0 → D1** (T-20261219-62).
 
 **Git и инварианты:** WIP ≤60 мин; конец волны = pytest exit 0 + commit + tag `hg-G<n>-done` + push
 `wip/lp-net --tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2). test не
@@ -127,6 +136,10 @@ lookahead_ok по всем канонам; живая торговля запр�
   **лучший OOF IC +0.0114 ≪ IC_bar 0.4145; лучшая книга +0.859/−8.64 — артефакт МС (FDR q=0.480 ∧ IC 0.0009)**;
   кандидата 3 %/мес в доступной информации нет; единственный неразведанный источник — forward-микроструктура
   ADR-0022 (≥60 торговых дней реального сбора); новый план — [PLAN-20261219s](research/PLAN-20261219s-data-first-gpu-nn.md) (ADR-0042).
+  **2026-12-19 — D0 (диагностика, T-20261219-61, без гейта):** единственная устойчивая условная структура —
+  **див. пред-экз окно `DV_-5..-1` H8 −60.6 бп net, n 15 890, 7/7**; навык не утверждается (механизм проверит D1);
+  потолки (lookahead-инт.): judge-oracle H8 +1.227 / H24 +1.500; средняя IC не инвариантна к top-k EV (D0-D) ⇒
+  метрики D3 — top-k EV/precision@k/hit.
   MED/LOW-трекеры прошлых циклов — [архив §4](archive/STATE-history-2026-12.md).
 - **Сайзинг/предохранители (ADR-0038 §8 + ADR-0039 + ADR-0040):** риск на позицию f_i ∈ [0.25 %, 1.5 %], сумма рисков
   ≤5 %, вал. экспозиция ≤100 % без плеча; чекпоинт −3 % → defensive (state-based release), дневной стоп 2 %, ≤5 позиций,
@@ -148,10 +161,11 @@ lookahead_ok по всем канонам; живая торговля запр�
 **Действующий план — [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)** (ADR-0042; пре-рег T-20261219-61…66; ветка `wip/lp-net`):
 
 0. **Шаг 0 (≤0.25 д):** закоммитить незакоммиченный терминал G4 + tag `hg-goal3-final` + push `--tags`; гарды
-   `tests/test_plan_feasibility.py`, `tests/test_docs_budget.py` — зелёные.
+   `tests/test_plan_feasibility.py`, `tests/test_docs_budget.py` — зелёные. **ВЫПОЛНЕН (коммит `7bfbeba`, тег.)**
 1. **D0 диагностика данных (≤2 д):** декомпозиция дисперсии (рынок/сектор/имя/время), power/потолки 3 %/мес,
    event-study по бакетам (|ret|, volume-z, время/аукцион, гэп, вола, ликвидность, события, режим) → net EV
    после 14.5 бп; чувствительность метрик (средняя IC≈0 vs top-k EV) → `reports/df-d0-*`.
+   **ВЫПОЛНЕН (2026-12-19, §0): переход D0 → D1.**
 2. **D1 гипотезы с механизмом (≤1 д):** 5–8 событийно-условных гипотез, судья `judge_rollout_hourly`,
    отбор 2–3 (net EV/сделку, n, CI, стабильность по годам, FDR; fallback — 2 с наибольшим point EV).
 3. **D2 признаки/таргеты (≤1.5 д):** 1m-микроструктура 300 имён (hard-cut ≤2025-04-23), residual-доходности,

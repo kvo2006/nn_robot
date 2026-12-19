@@ -1,0 +1,4275 @@
+{
+  "wave": "D0",
+  "pre_reg": "T-20261219-61",
+  "git_sha": "1ae0400",
+  "generated_utc": "2026-12-19T03:23:53.214471+00:00",
+  "params": {
+    "object": "hourly 40u GOAL-3 rev2 (G0/G1 canonical)",
+    "cost_bp_rt": 14.5,
+    "cost_bp_per_side": 7.25,
+    "k": 5,
+    "trail": 0.08,
+    "tp": 0.2,
+    "delay_min": 7,
+    "market_filters": "allow_both (daily -> slots)",
+    "sizing": "plan",
+    "guards": true,
+    "warmup_days": 60,
+    "event_study_hset": [
+      1,
+      4,
+      8,
+      24
+    ],
+    "judge_oracle_hset": [
+      8,
+      24
+    ],
+    "sensitivity_H": 8,
+    "sensitivity_seed": 20261219,
+    "smoke": false
+  },
+  "results": {
+    "dataset": {
+      "hourly_cache": "D:\\Projects\\nn_robot\\.tmp\\probe_hourly40.parquet",
+      "hourly_entry": "D:\\Projects\\nn_robot\\.tmp\\hg_hourly_entry_40.parquet",
+      "n_slots": 20087,
+      "n_names": 40,
+      "n_trading_days": 1589,
+      "period": [
+        "2019-01-03",
+        "2025-04-23"
+      ],
+      "val_end": "2025-04-23",
+      "n_test_in_aggregates_lock": 0,
+      "sector_groups": [
+        "Финансы",
+        "НефтьГаз",
+        "МеталлыДобыча",
+        "Энергетика",
+        "ТелекомИТ",
+        "ПотребТранспорт"
+      ],
+      "sector_map_count": 40
+    },
+    "base_comp_reference": {
+      "book": {
+        "mean": 0.074,
+        "p5": -4.011,
+        "worst": -5.202,
+        "maxdd": -16.17,
+        "trades_pm": 9.86,
+        "cost": 0.25,
+        "empty": 46.3,
+        "n_entered": 710,
+        "n_attempts": 214281,
+        "n_missed": 2,
+        "trades_total": 710,
+        "missed_share": 9.3335386711841e-06
+      },
+      "expected_g0": {
+        "mean": 0.074,
+        "maxdd": -16.17,
+        "empty": 46.3,
+        "trades_pm": 9.86,
+        "cost": 0.25
+      },
+      "matches_g0": true
+    },
+    "A_variance": {
+      "market_first": {
+        "method": "sequential (market EW -> sector -> name -> time-of-day -> idio)",
+        "total_var": 5.1e-05,
+        "r2_market_pct": 36.3,
+        "r2_sector_after_market_pct": 11.21,
+        "r2_name_after_sector_pct": 0.0,
+        "r2_timeofday_after_name_pct": 0.0,
+        "r2_idiosyn_pct": 52.48,
+        "r2_timeofday_after_market_pct_diag": 0.0,
+        "corr_resid_market": -0.0,
+        "sd_ratio_resid_raw": 0.7981,
+        "beta_market": 1.0,
+        "alpha_market": -0.0,
+        "n_pooled": 692105,
+        "n_slots": 20087,
+        "beta_r2_vs_ew_diag": 1.0
+      },
+      "overnight": {
+        "overnight_share": 0.0823,
+        "sum_abs_overnight": 234.55,
+        "sum_abs_intraday": 2615.23,
+        "n_names": 40
+      }
+    },
+    "B1_power": {
+      "goal_pct_month": 3.0,
+      "trades_per_month_base": 9.86,
+      "avg_gross_exposure": 0.237,
+      "fbar_engaged_risk": 0.019,
+      "base_book_mean_pct": 0.074,
+      "base_ev_pct_nav_per_trade": 0.0075,
+      "base_ev_R_per_trade": 0.004,
+      "req_ev_R_per_trade": 0.16,
+      "req_ev_pct_nav_per_trade": 0.304,
+      "multiplier_over_base_ev": 40.54,
+      "formula": "E[R_net](R) = goal/(fbar*nu); EV% NAV = goal/nu; multiplier = req/actual"
+    },
+    "B2_hold_oracle": {
+      "H1": {
+        "H": 1,
+        "k": 5,
+        "cost_bp_rt": 14.5,
+        "n": 97730,
+        "ev_bp_per_trade": 53.96,
+        "hit_rate": 0.8773,
+        "se_year_mean_bp": 5.78,
+        "sign_stable_share": 1.0,
+        "per_year_ev_bp": {
+          "2019": 43.29,
+          "2020": 53.37,
+          "2021": 45.73,
+          "2022": 87.66,
+          "2023": 46.04,
+          "2024": 49.22,
+          "2025": 55.16
+        },
+        "note": "forward-looking oracle (upper bound, not a strategy)"
+      },
+      "H4": {
+        "H": 4,
+        "k": 5,
+        "cost_bp_rt": 14.5,
+        "n": 97715,
+        "ev_bp_per_trade": 125.04,
+        "hit_rate": 0.917,
+        "se_year_mean_bp": 10.68,
+        "sign_stable_share": 1.0,
+        "per_year_ev_bp": {
+          "2019": 108.1,
+          "2020": 124.17,
+          "2021": 112.56,
+          "2022": 188.24,
+          "2023": 111.64,
+          "2024": 111.9,
+          "2025": 122.48
+        },
+        "note": "forward-looking oracle (upper bound, not a strategy)"
+      },
+      "H8": {
+        "H": 8,
+        "k": 5,
+        "cost_bp_rt": 14.5,
+        "n": 97695,
+        "ev_bp_per_trade": 188.46,
+        "hit_rate": 0.917,
+        "se_year_mean_bp": 15.23,
+        "sign_stable_share": 1.0,
+        "per_year_ev_bp": {
+          "2019": 168.02,
+          "2020": 189.83,
+          "2021": 172.1,
+          "2022": 278.58,
+          "2023": 170.27,
+          "2024": 165.21,
+          "2025": 180.15
+        },
+        "note": "forward-looking oracle (upper bound, not a strategy)"
+      },
+      "H24": {
+        "H": 24,
+        "k": 5,
+        "cost_bp_rt": 14.5,
+        "n": 97615,
+        "ev_bp_per_trade": 355.72,
+        "hit_rate": 0.9225,
+        "se_year_mean_bp": 23.01,
+        "sign_stable_share": 1.0,
+        "per_year_ev_bp": {
+          "2019": 338.11,
+          "2020": 367.59,
+          "2021": 337.36,
+          "2022": 487.93,
+          "2023": 333.23,
+          "2024": 298.27,
+          "2025": 341.69
+        },
+        "note": "forward-looking oracle (upper bound, not a strategy)"
+      }
+    },
+    "B2_judge_oracle": {
+      "H8": {
+        "book": {
+          "mean": 1.227,
+          "p5": -0.785,
+          "worst": -1.122,
+          "maxdd": -3.87,
+          "trades_pm": 3.33,
+          "cost": 0.068,
+          "empty": 38.3,
+          "n_entered": 240,
+          "n_attempts": 315169,
+          "n_missed": 4,
+          "trades_total": 240,
+          "missed_share": 1.2691603552379835e-05
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "decision_axis": "hourly_bar_close",
+          "fill_semantics": "first_1m_bar_ge_decision_plus_delay_(next_session_for_last_hour)",
+          "n_slots": 20087
+        },
+        "ev_R_per_trade_diag": 0.276
+      },
+      "H24": {
+        "book": {
+          "mean": 1.5,
+          "p5": -0.618,
+          "worst": -1.806,
+          "maxdd": -5.98,
+          "trades_pm": 3.44,
+          "cost": 0.058,
+          "empty": 37.6,
+          "n_entered": 248,
+          "n_attempts": 316424,
+          "n_missed": 4,
+          "trades_total": 248,
+          "missed_share": 1.2641266149217506e-05
+        },
+        "audit": {
+          "n_test_in_aggregates": 0,
+          "lookahead_ok": true,
+          "val_end": "2025-04-23",
+          "decision_axis": "hourly_bar_close",
+          "fill_semantics": "first_1m_bar_ge_decision_plus_delay_(next_session_for_last_hour)",
+          "n_slots": 20087
+        },
+        "ev_R_per_trade_diag": 0.317
+      }
+    },
+    "C_event_study": {
+      "features": {
+        "abs_ret1h_decile": {
+          "1": [
+            {
+              "bucket": "AR1",
+              "n": 72061,
+              "mean_bp": -14.56,
+              "se_year_bp": 0.52,
+              "share_pos": 0.285,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.2,
+                "2020": -13.71,
+                "2021": -14.44,
+                "2022": -17.35,
+                "2023": -13.56,
+                "2024": -14.63,
+                "2025": -14.89
+              }
+            },
+            {
+              "bucket": "AR2",
+              "n": 66787,
+              "mean_bp": -14.87,
+              "se_year_bp": 0.6,
+              "share_pos": 0.286,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.65,
+                "2020": -14.04,
+                "2021": -14.85,
+                "2022": -18.24,
+                "2023": -13.81,
+                "2024": -14.5,
+                "2025": -14.62
+              }
+            },
+            {
+              "bucket": "AR3",
+              "n": 68458,
+              "mean_bp": -14.82,
+              "se_year_bp": 0.36,
+              "share_pos": 0.29,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.05,
+                "2020": -14.46,
+                "2021": -14.51,
+                "2022": -16.72,
+                "2023": -13.95,
+                "2024": -15.11,
+                "2025": -14.64
+              }
+            },
+            {
+              "bucket": "AR4",
+              "n": 64169,
+              "mean_bp": -14.73,
+              "se_year_bp": 0.39,
+              "share_pos": 0.299,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.17,
+                "2020": -14.87,
+                "2021": -14.53,
+                "2022": -16.74,
+                "2023": -13.58,
+                "2024": -14.98,
+                "2025": -13.9
+              }
+            },
+            {
+              "bucket": "AR5",
+              "n": 62092,
+              "mean_bp": -14.5,
+              "se_year_bp": 0.31,
+              "share_pos": 0.303,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.77,
+                "2020": -14.3,
+                "2021": -14.55,
+                "2022": -15.9,
+                "2023": -13.43,
+                "2024": -14.76,
+                "2025": -14.93
+              }
+            },
+            {
+              "bucket": "AR6",
+              "n": 68836,
+              "mean_bp": -14.24,
+              "se_year_bp": 0.36,
+              "share_pos": 0.31,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.93,
+                "2020": -13.56,
+                "2021": -13.72,
+                "2022": -15.28,
+                "2023": -12.96,
+                "2024": -15.45,
+                "2025": -13.96
+              }
+            },
+            {
+              "bucket": "AR7",
+              "n": 67496,
+              "mean_bp": -14.18,
+              "se_year_bp": 0.32,
+              "share_pos": 0.319,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.48,
+                "2020": -13.58,
+                "2021": -14.03,
+                "2022": -15.83,
+                "2023": -13.47,
+                "2024": -14.47,
+                "2025": -14.23
+              }
+            },
+            {
+              "bucket": "AR8",
+              "n": 65063,
+              "mean_bp": -14.07,
+              "se_year_bp": 0.46,
+              "share_pos": 0.329,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.74,
+                "2020": -13.95,
+                "2021": -12.94,
+                "2022": -15.65,
+                "2023": -12.51,
+                "2024": -15.06,
+                "2025": -15.27
+              }
+            },
+            {
+              "bucket": "AR9",
+              "n": 67903,
+              "mean_bp": -13.7,
+              "se_year_bp": 0.3,
+              "share_pos": 0.342,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.97,
+                "2020": -12.98,
+                "2021": -13.75,
+                "2022": -13.19,
+                "2023": -12.88,
+                "2024": -15.17,
+                "2025": -13.69
+              }
+            },
+            {
+              "bucket": "AR10",
+              "n": 73876,
+              "mean_bp": -12.88,
+              "se_year_bp": 0.51,
+              "share_pos": 0.372,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.83,
+                "2020": -13.46,
+                "2021": -11.51,
+                "2022": -13.67,
+                "2023": -12.31,
+                "2024": -14.76,
+                "2025": -12.22
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "AR1",
+              "n": 72049,
+              "mean_bp": -14.56,
+              "se_year_bp": 1.95,
+              "share_pos": 0.397,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.25,
+                "2020": -12.5,
+                "2021": -12.55,
+                "2022": -25.12,
+                "2023": -10.35,
+                "2024": -16.29,
+                "2025": -13.65
+              }
+            },
+            {
+              "bucket": "AR2",
+              "n": 66775,
+              "mean_bp": -14.27,
+              "se_year_bp": 1.51,
+              "share_pos": 0.4,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.09,
+                "2020": -11.92,
+                "2021": -14.73,
+                "2022": -21.91,
+                "2023": -10.85,
+                "2024": -15.41,
+                "2025": -11.04
+              }
+            },
+            {
+              "bucket": "AR3",
+              "n": 68447,
+              "mean_bp": -14.09,
+              "se_year_bp": 1.38,
+              "share_pos": 0.402,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.39,
+                "2020": -11.53,
+                "2021": -13.73,
+                "2022": -20.99,
+                "2023": -9.61,
+                "2024": -15.57,
+                "2025": -15.05
+              }
+            },
+            {
+              "bucket": "AR4",
+              "n": 64155,
+              "mean_bp": -14.87,
+              "se_year_bp": 1.35,
+              "share_pos": 0.404,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.56,
+                "2020": -15.13,
+                "2021": -13.3,
+                "2022": -21.5,
+                "2023": -10.78,
+                "2024": -16.44,
+                "2025": -14.75
+              }
+            },
+            {
+              "bucket": "AR5",
+              "n": 62083,
+              "mean_bp": -13.67,
+              "se_year_bp": 1.28,
+              "share_pos": 0.406,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.39,
+                "2020": -12.52,
+                "2021": -13.0,
+                "2022": -19.58,
+                "2023": -9.64,
+                "2024": -15.51,
+                "2025": -15.11
+              }
+            },
+            {
+              "bucket": "AR6",
+              "n": 68824,
+              "mean_bp": -13.15,
+              "se_year_bp": 1.25,
+              "share_pos": 0.413,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.97,
+                "2020": -11.72,
+                "2021": -12.25,
+                "2022": -17.23,
+                "2023": -8.08,
+                "2024": -17.44,
+                "2025": -12.54
+              }
+            },
+            {
+              "bucket": "AR7",
+              "n": 67482,
+              "mean_bp": -14.01,
+              "se_year_bp": 1.33,
+              "share_pos": 0.41,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.78,
+                "2020": -12.87,
+                "2021": -13.34,
+                "2022": -20.35,
+                "2023": -9.94,
+                "2024": -16.26,
+                "2025": -13.14
+              }
+            },
+            {
+              "bucket": "AR8",
+              "n": 65054,
+              "mean_bp": -13.0,
+              "se_year_bp": 1.25,
+              "share_pos": 0.418,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.99,
+                "2020": -11.06,
+                "2021": -10.61,
+                "2022": -18.32,
+                "2023": -9.47,
+                "2024": -16.46,
+                "2025": -12.52
+              }
+            },
+            {
+              "bucket": "AR9",
+              "n": 67892,
+              "mean_bp": -12.74,
+              "se_year_bp": 1.14,
+              "share_pos": 0.426,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.32,
+                "2020": -11.0,
+                "2021": -10.56,
+                "2022": -16.51,
+                "2023": -8.93,
+                "2024": -16.55,
+                "2025": -14.14
+              }
+            },
+            {
+              "bucket": "AR10",
+              "n": 73860,
+              "mean_bp": -10.66,
+              "se_year_bp": 1.63,
+              "share_pos": 0.439,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.82,
+                "2020": -10.54,
+                "2021": -6.3,
+                "2022": -16.56,
+                "2023": -7.33,
+                "2024": -15.54,
+                "2025": -10.92
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "AR1",
+              "n": 72033,
+              "mean_bp": -14.08,
+              "se_year_bp": 3.54,
+              "share_pos": 0.429,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.33,
+                "2020": -10.87,
+                "2021": -10.57,
+                "2022": -32.72,
+                "2023": -5.35,
+                "2024": -18.21,
+                "2025": -12.38
+              }
+            },
+            {
+              "bucket": "AR2",
+              "n": 66760,
+              "mean_bp": -13.4,
+              "se_year_bp": 3.07,
+              "share_pos": 0.434,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.48,
+                "2020": -7.32,
+                "2021": -14.05,
+                "2022": -28.27,
+                "2023": -5.53,
+                "2024": -16.84,
+                "2025": -11.68
+              }
+            },
+            {
+              "bucket": "AR3",
+              "n": 68433,
+              "mean_bp": -13.47,
+              "se_year_bp": 2.81,
+              "share_pos": 0.434,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.19,
+                "2020": -10.57,
+                "2021": -11.48,
+                "2022": -27.78,
+                "2023": -3.91,
+                "2024": -17.04,
+                "2025": -13.56
+              }
+            },
+            {
+              "bucket": "AR4",
+              "n": 64143,
+              "mean_bp": -14.31,
+              "se_year_bp": 2.59,
+              "share_pos": 0.434,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.19,
+                "2020": -11.98,
+                "2021": -11.45,
+                "2022": -26.76,
+                "2023": -7.38,
+                "2024": -18.36,
+                "2025": -14.28
+              }
+            },
+            {
+              "bucket": "AR5",
+              "n": 62070,
+              "mean_bp": -12.54,
+              "se_year_bp": 2.62,
+              "share_pos": 0.437,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.47,
+                "2020": -11.2,
+                "2021": -10.72,
+                "2022": -24.57,
+                "2023": -3.69,
+                "2024": -16.46,
+                "2025": -15.29
+              }
+            },
+            {
+              "bucket": "AR6",
+              "n": 68805,
+              "mean_bp": -12.54,
+              "se_year_bp": 2.26,
+              "share_pos": 0.442,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.22,
+                "2020": -8.45,
+                "2021": -11.07,
+                "2022": -19.53,
+                "2023": -3.67,
+                "2024": -20.66,
+                "2025": -11.91
+              }
+            },
+            {
+              "bucket": "AR7",
+              "n": 67469,
+              "mean_bp": -12.57,
+              "se_year_bp": 2.27,
+              "share_pos": 0.442,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.78,
+                "2020": -11.47,
+                "2021": -11.46,
+                "2022": -22.86,
+                "2023": -5.02,
+                "2024": -16.78,
+                "2025": -11.5
+              }
+            },
+            {
+              "bucket": "AR8",
+              "n": 65035,
+              "mean_bp": -12.21,
+              "se_year_bp": 2.55,
+              "share_pos": 0.445,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.55,
+                "2020": -8.2,
+                "2021": -8.46,
+                "2022": -22.55,
+                "2023": -5.5,
+                "2024": -19.2,
+                "2025": -11.18
+              }
+            },
+            {
+              "bucket": "AR9",
+              "n": 67873,
+              "mean_bp": -11.4,
+              "se_year_bp": 2.24,
+              "share_pos": 0.448,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.26,
+                "2020": -9.8,
+                "2021": -8.55,
+                "2022": -20.47,
+                "2023": -3.77,
+                "2024": -17.21,
+                "2025": -12.01
+              }
+            },
+            {
+              "bucket": "AR10",
+              "n": 73840,
+              "mean_bp": -8.43,
+              "se_year_bp": 3.69,
+              "share_pos": 0.457,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -2.28,
+                "2020": -5.65,
+                "2021": 1.89,
+                "2022": -25.52,
+                "2023": -1.34,
+                "2024": -17.27,
+                "2025": -7.42
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "AR1",
+              "n": 71963,
+              "mean_bp": -11.45,
+              "se_year_bp": 9.45,
+              "share_pos": 0.469,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 10.1,
+                "2020": -1.76,
+                "2021": -3.73,
+                "2022": -59.01,
+                "2023": 15.03,
+                "2024": -24.62,
+                "2025": -12.62
+              }
+            },
+            {
+              "bucket": "AR2",
+              "n": 66694,
+              "mean_bp": -8.85,
+              "se_year_bp": 8.36,
+              "share_pos": 0.47,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 12.18,
+                "2020": 4.11,
+                "2021": -6.27,
+                "2022": -46.96,
+                "2023": 17.06,
+                "2024": -23.25,
+                "2025": -9.8
+              }
+            },
+            {
+              "bucket": "AR3",
+              "n": 68367,
+              "mean_bp": -11.29,
+              "se_year_bp": 8.33,
+              "share_pos": 0.469,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 6.63,
+                "2020": -3.74,
+                "2021": -7.92,
+                "2022": -52.26,
+                "2023": 14.48,
+                "2024": -23.38,
+                "2025": -4.25
+              }
+            },
+            {
+              "bucket": "AR4",
+              "n": 64082,
+              "mean_bp": -10.8,
+              "se_year_bp": 7.86,
+              "share_pos": 0.471,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 10.38,
+                "2020": -2.19,
+                "2021": -3.51,
+                "2022": -48.26,
+                "2023": 10.81,
+                "2024": -23.27,
+                "2025": -11.52
+              }
+            },
+            {
+              "bucket": "AR5",
+              "n": 62016,
+              "mean_bp": -7.46,
+              "se_year_bp": 8.4,
+              "share_pos": 0.474,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 15.61,
+                "2020": 0.73,
+                "2021": -2.23,
+                "2022": -46.93,
+                "2023": 16.86,
+                "2024": -20.04,
+                "2025": -13.0
+              }
+            },
+            {
+              "bucket": "AR6",
+              "n": 68741,
+              "mean_bp": -9.76,
+              "se_year_bp": 7.9,
+              "share_pos": 0.472,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 2.21,
+                "2020": 2.51,
+                "2021": -5.95,
+                "2022": -44.27,
+                "2023": 18.48,
+                "2024": -27.86,
+                "2025": -9.03
+              }
+            },
+            {
+              "bucket": "AR7",
+              "n": 67409,
+              "mean_bp": -6.9,
+              "se_year_bp": 7.72,
+              "share_pos": 0.477,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 13.38,
+                "2020": 1.84,
+                "2021": -1.91,
+                "2022": -40.73,
+                "2023": 16.19,
+                "2024": -24.5,
+                "2025": -2.3
+              }
+            },
+            {
+              "bucket": "AR8",
+              "n": 64966,
+              "mean_bp": -6.32,
+              "se_year_bp": 7.36,
+              "share_pos": 0.475,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 9.31,
+                "2020": 2.37,
+                "2021": 4.59,
+                "2022": -38.58,
+                "2023": 15.56,
+                "2024": -24.31,
+                "2025": -3.65
+              }
+            },
+            {
+              "bucket": "AR9",
+              "n": 67809,
+              "mean_bp": -7.94,
+              "se_year_bp": 8.7,
+              "share_pos": 0.476,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 7.64,
+                "2020": -0.11,
+                "2021": 6.89,
+                "2022": -48.82,
+                "2023": 17.62,
+                "2024": -26.29,
+                "2025": -6.65
+              }
+            },
+            {
+              "bucket": "AR10",
+              "n": 73774,
+              "mean_bp": -2.97,
+              "se_year_bp": 10.17,
+              "share_pos": 0.477,
+              "stable_years": 2,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 13.62,
+                "2020": 2.5,
+                "2021": 25.29,
+                "2022": -51.09,
+                "2023": 16.08,
+                "2024": -25.75,
+                "2025": 4.24
+              }
+            }
+          ]
+        },
+        "volume_z": {
+          "1": [
+            {
+              "bucket": "VZ_neg",
+              "n": 122611,
+              "mean_bp": -14.07,
+              "se_year_bp": 0.54,
+              "share_pos": 0.257,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.25,
+                "2020": -12.4,
+                "2021": -13.8,
+                "2022": -16.01,
+                "2023": -14.1,
+                "2024": -14.7,
+                "2025": -11.74
+              }
+            },
+            {
+              "bucket": "VZ_mid",
+              "n": 444492,
+              "mean_bp": -14.19,
+              "se_year_bp": 0.27,
+              "share_pos": 0.316,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.51,
+                "2020": -14.05,
+                "2021": -13.98,
+                "2022": -15.09,
+                "2023": -13.2,
+                "2024": -15.07,
+                "2025": -14.08
+              }
+            },
+            {
+              "bucket": "VZ_pos",
+              "n": 109285,
+              "mean_bp": -14.66,
+              "se_year_bp": 0.9,
+              "share_pos": 0.368,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.8,
+                "2020": -14.86,
+                "2021": -13.5,
+                "2022": -18.64,
+                "2023": -12.54,
+                "2024": -14.38,
+                "2025": -17.72
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "VZ_neg",
+              "n": 122581,
+              "mean_bp": -15.26,
+              "se_year_bp": 2.37,
+              "share_pos": 0.407,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.32,
+                "2020": -7.26,
+                "2021": -16.66,
+                "2022": -26.58,
+                "2023": -9.72,
+                "2024": -16.26,
+                "2025": -16.56
+              }
+            },
+            {
+              "bucket": "VZ_mid",
+              "n": 444406,
+              "mean_bp": -13.06,
+              "se_year_bp": 0.99,
+              "share_pos": 0.409,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.98,
+                "2020": -12.58,
+                "2021": -11.54,
+                "2022": -16.81,
+                "2023": -9.77,
+                "2024": -16.15,
+                "2025": -12.65
+              }
+            },
+            {
+              "bucket": "VZ_pos",
+              "n": 109281,
+              "mean_bp": -13.18,
+              "se_year_bp": 2.28,
+              "share_pos": 0.427,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.89,
+                "2020": -15.49,
+                "2021": -7.98,
+                "2022": -23.75,
+                "2023": -8.11,
+                "2024": -16.06,
+                "2025": -12.33
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "VZ_neg",
+              "n": 122571,
+              "mean_bp": -17.39,
+              "se_year_bp": 5.2,
+              "share_pos": 0.425,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.46,
+                "2020": -2.39,
+                "2021": -20.14,
+                "2022": -40.0,
+                "2023": -4.84,
+                "2024": -18.95,
+                "2025": -27.99
+              }
+            },
+            {
+              "bucket": "VZ_mid",
+              "n": 444272,
+              "mean_bp": -11.22,
+              "se_year_bp": 2.01,
+              "share_pos": 0.441,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.12,
+                "2020": -9.77,
+                "2021": -8.16,
+                "2022": -18.48,
+                "2023": -4.43,
+                "2024": -17.75,
+                "2025": -11.14
+              }
+            },
+            {
+              "bucket": "VZ_pos",
+              "n": 109265,
+              "mean_bp": -12.05,
+              "se_year_bp": 4.73,
+              "share_pos": 0.453,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -4.78,
+                "2020": -16.73,
+                "2021": -1.53,
+                "2022": -34.11,
+                "2023": -4.43,
+                "2024": -16.83,
+                "2025": 1.95
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "VZ_neg",
+              "n": 122534,
+              "mean_bp": -12.19,
+              "se_year_bp": 10.36,
+              "share_pos": 0.465,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 6.77,
+                "2020": 13.84,
+                "2021": -14.22,
+                "2022": -54.13,
+                "2023": 23.31,
+                "2024": -31.53,
+                "2025": -21.37
+              }
+            },
+            {
+              "bucket": "VZ_mid",
+              "n": 443817,
+              "mean_bp": -5.84,
+              "se_year_bp": 7.06,
+              "share_pos": 0.475,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 11.3,
+                "2020": 2.98,
+                "2021": 1.85,
+                "2022": -33.56,
+                "2023": 16.73,
+                "2024": -25.11,
+                "2025": -9.96
+              }
+            },
+            {
+              "bucket": "VZ_pos",
+              "n": 109117,
+              "mean_bp": -14.34,
+              "se_year_bp": 15.58,
+              "share_pos": 0.475,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 10.35,
+                "2020": -24.76,
+                "2021": 15.02,
+                "2022": -96.57,
+                "2023": 4.74,
+                "2024": -13.69,
+                "2025": 24.99
+              }
+            }
+          ]
+        },
+        "hour_of_day": {
+          "1": [
+            {
+              "bucket": "MORN",
+              "n": 11815,
+              "mean_bp": -21.51,
+              "se_year_bp": 3.78,
+              "share_pos": 0.344,
+              "stable_years": 3,
+              "active_years": 3,
+              "per_year_mean_bp": {
+                "2021": -14.28,
+                "2022": -27.36,
+                "2025": -20.41
+              }
+            },
+            {
+              "bucket": "OPEN",
+              "n": 111919,
+              "mean_bp": -16.23,
+              "se_year_bp": 1.31,
+              "share_pos": 0.33,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.91,
+                "2020": -14.88,
+                "2021": -16.39,
+                "2022": -20.57,
+                "2023": -14.61,
+                "2024": -14.15,
+                "2025": -22.6
+              }
+            },
+            {
+              "bucket": "MID",
+              "n": 110319,
+              "mean_bp": -15.16,
+              "se_year_bp": 0.77,
+              "share_pos": 0.308,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.37,
+                "2020": -14.85,
+                "2021": -13.78,
+                "2022": -18.12,
+                "2023": -12.7,
+                "2024": -17.45,
+                "2025": -15.19
+              }
+            },
+            {
+              "bucket": "PM",
+              "n": 219475,
+              "mean_bp": -13.84,
+              "se_year_bp": 0.38,
+              "share_pos": 0.328,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.62,
+                "2020": -14.39,
+                "2021": -13.99,
+                "2022": -12.1,
+                "2023": -13.23,
+                "2024": -15.13,
+                "2025": -13.45
+              }
+            },
+            {
+              "bucket": "CLOSE",
+              "n": 50743,
+              "mean_bp": -11.55,
+              "se_year_bp": 0.85,
+              "share_pos": 0.367,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.9,
+                "2020": -11.05,
+                "2021": -9.6,
+                "2022": -10.69,
+                "2023": -13.49,
+                "2024": -14.57,
+                "2025": -10.91
+              }
+            },
+            {
+              "bucket": "EVE",
+              "n": 172477,
+              "mean_bp": -13.15,
+              "se_year_bp": 1.07,
+              "share_pos": 0.272,
+              "stable_years": 6,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2020": -12.06,
+                "2021": -13.43,
+                "2022": -16.35,
+                "2023": -12.82,
+                "2024": -13.97,
+                "2025": -8.36
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "MORN",
+              "n": 11815,
+              "mean_bp": -49.47,
+              "se_year_bp": 8.04,
+              "share_pos": 0.335,
+              "stable_years": 3,
+              "active_years": 3,
+              "per_year_mean_bp": {
+                "2021": -28.92,
+                "2022": -53.58,
+                "2025": -52.43
+              }
+            },
+            {
+              "bucket": "OPEN",
+              "n": 111918,
+              "mean_bp": -17.59,
+              "se_year_bp": 2.17,
+              "share_pos": 0.388,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.99,
+                "2020": -15.88,
+                "2021": -15.37,
+                "2022": -23.87,
+                "2023": -12.24,
+                "2024": -20.09,
+                "2025": -27.45
+              }
+            },
+            {
+              "bucket": "MID",
+              "n": 110318,
+              "mean_bp": -14.43,
+              "se_year_bp": 1.42,
+              "share_pos": 0.397,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -16.75,
+                "2020": -17.58,
+                "2021": -13.97,
+                "2022": -12.22,
+                "2023": -9.33,
+                "2024": -19.33,
+                "2025": -10.66
+              }
+            },
+            {
+              "bucket": "PM",
+              "n": 219468,
+              "mean_bp": -10.42,
+              "se_year_bp": 1.23,
+              "share_pos": 0.422,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.26,
+                "2020": -9.87,
+                "2021": -8.04,
+                "2022": -10.71,
+                "2023": -9.95,
+                "2024": -16.3,
+                "2025": -6.53
+              }
+            },
+            {
+              "bucket": "CLOSE",
+              "n": 50742,
+              "mean_bp": -10.44,
+              "se_year_bp": 1.83,
+              "share_pos": 0.417,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.65,
+                "2020": -9.44,
+                "2021": -7.73,
+                "2022": -17.38,
+                "2023": -13.6,
+                "2024": -9.71,
+                "2025": -2.82
+              }
+            },
+            {
+              "bucket": "EVE",
+              "n": 172367,
+              "mean_bp": -12.5,
+              "se_year_bp": 5.45,
+              "share_pos": 0.427,
+              "stable_years": 5,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2020": -8.0,
+                "2021": -13.33,
+                "2022": -37.45,
+                "2023": -7.01,
+                "2024": -14.28,
+                "2025": 2.22
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "MORN",
+              "n": 11814,
+              "mean_bp": -57.37,
+              "se_year_bp": 12.5,
+              "share_pos": 0.362,
+              "stable_years": 3,
+              "active_years": 3,
+              "per_year_mean_bp": {
+                "2021": -27.6,
+                "2022": -69.22,
+                "2025": -58.81
+              }
+            },
+            {
+              "bucket": "OPEN",
+              "n": 111917,
+              "mean_bp": -13.33,
+              "se_year_bp": 2.2,
+              "share_pos": 0.43,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.02,
+                "2020": -13.43,
+                "2021": -10.43,
+                "2022": -14.21,
+                "2023": -5.74,
+                "2024": -22.38,
+                "2025": -19.97
+              }
+            },
+            {
+              "bucket": "MID",
+              "n": 110310,
+              "mean_bp": -9.74,
+              "se_year_bp": 2.28,
+              "share_pos": 0.441,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.91,
+                "2020": -10.17,
+                "2021": -5.7,
+                "2022": -9.34,
+                "2023": -6.46,
+                "2024": -21.17,
+                "2025": -2.48
+              }
+            },
+            {
+              "bucket": "PM",
+              "n": 219380,
+              "mean_bp": -8.44,
+              "se_year_bp": 3.18,
+              "share_pos": 0.452,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -4.63,
+                "2020": -9.06,
+                "2021": -4.49,
+                "2022": -19.43,
+                "2023": -4.27,
+                "2024": -13.4,
+                "2025": 7.36
+              }
+            },
+            {
+              "bucket": "CLOSE",
+              "n": 50710,
+              "mean_bp": -11.01,
+              "se_year_bp": 4.87,
+              "share_pos": 0.453,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.15,
+                "2020": -10.37,
+                "2021": -7.25,
+                "2022": -30.11,
+                "2023": -6.34,
+                "2024": -12.08,
+                "2025": 13.95
+              }
+            },
+            {
+              "bucket": "EVE",
+              "n": 172337,
+              "mean_bp": -16.09,
+              "se_year_bp": 7.77,
+              "share_pos": 0.432,
+              "stable_years": 6,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2020": -4.99,
+                "2021": -15.53,
+                "2022": -55.35,
+                "2023": -2.85,
+                "2024": -19.33,
+                "2025": -14.49
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "MORN",
+              "n": 11699,
+              "mean_bp": -86.33,
+              "se_year_bp": 54.13,
+              "share_pos": 0.416,
+              "stable_years": 3,
+              "active_years": 3,
+              "per_year_mean_bp": {
+                "2021": -6.66,
+                "2022": -187.95,
+                "2025": -55.84
+              }
+            },
+            {
+              "bucket": "OPEN",
+              "n": 111829,
+              "mean_bp": -9.05,
+              "se_year_bp": 6.6,
+              "share_pos": 0.468,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 1.46,
+                "2020": -6.42,
+                "2021": 5.36,
+                "2022": -32.77,
+                "2023": 13.09,
+                "2024": -28.16,
+                "2025": -18.36
+              }
+            },
+            {
+              "bucket": "MID",
+              "n": 110229,
+              "mean_bp": -1.55,
+              "se_year_bp": 5.29,
+              "share_pos": 0.476,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 9.47,
+                "2020": -2.94,
+                "2021": 7.3,
+                "2022": -13.36,
+                "2023": 15.36,
+                "2024": -23.63,
+                "2025": 7.11
+              }
+            },
+            {
+              "bucket": "PM",
+              "n": 219249,
+              "mean_bp": -4.12,
+              "se_year_bp": 8.68,
+              "share_pos": 0.48,
+              "stable_years": 2,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 14.45,
+                "2020": 0.92,
+                "2021": 6.43,
+                "2022": -44.2,
+                "2023": 18.3,
+                "2024": -21.22,
+                "2025": 14.01
+              }
+            },
+            {
+              "bucket": "CLOSE",
+              "n": 50675,
+              "mean_bp": -8.52,
+              "se_year_bp": 9.56,
+              "share_pos": 0.474,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 12.86,
+                "2020": -2.21,
+                "2021": 0.75,
+                "2022": -54.86,
+                "2023": 13.71,
+                "2024": -22.44,
+                "2025": 13.43
+              }
+            },
+            {
+              "bucket": "EVE",
+              "n": 172147,
+              "mean_bp": -12.29,
+              "se_year_bp": 13.96,
+              "share_pos": 0.468,
+              "stable_years": 4,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2020": 12.53,
+                "2021": -10.24,
+                "2022": -78.04,
+                "2023": 15.49,
+                "2024": -26.17,
+                "2025": -8.48
+              }
+            }
+          ]
+        },
+        "overnight_gap": {
+          "1": [
+            {
+              "bucket": "OV_-big",
+              "n": 9340,
+              "mean_bp": -18.11,
+              "se_year_bp": 4.77,
+              "share_pos": 0.359,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.97,
+                "2020": -8.13,
+                "2021": -14.07,
+                "2022": -45.82,
+                "2023": -16.6,
+                "2024": -15.63,
+                "2025": -12.97
+              }
+            },
+            {
+              "bucket": "OV_-small",
+              "n": 8820,
+              "mean_bp": -18.54,
+              "se_year_bp": 3.15,
+              "share_pos": 0.338,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -16.96,
+                "2020": -10.48,
+                "2021": -14.44,
+                "2022": -35.12,
+                "2023": -15.03,
+                "2024": -17.49,
+                "2025": -25.54
+              }
+            },
+            {
+              "bucket": "OV_+small",
+              "n": 19147,
+              "mean_bp": -16.18,
+              "se_year_bp": 1.02,
+              "share_pos": 0.336,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.48,
+                "2020": -17.01,
+                "2021": -18.36,
+                "2022": -19.29,
+                "2023": -13.14,
+                "2024": -15.31,
+                "2025": -18.34
+              }
+            },
+            {
+              "bucket": "OV_+big",
+              "n": 15647,
+              "mean_bp": -14.9,
+              "se_year_bp": 1.0,
+              "share_pos": 0.331,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.08,
+                "2020": -18.5,
+                "2021": -16.61,
+                "2022": -16.25,
+                "2023": -11.79,
+                "2024": -13.49,
+                "2025": -17.13
+              }
+            },
+            {
+              "bucket": "OV_intraday",
+              "n": 620007,
+              "mean_bp": -14.03,
+              "se_year_bp": 0.24,
+              "share_pos": 0.312,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.6,
+                "2020": -13.83,
+                "2021": -13.63,
+                "2022": -14.9,
+                "2023": -13.22,
+                "2024": -14.84,
+                "2025": -13.97
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "OV_-big",
+              "n": 9340,
+              "mean_bp": -20.87,
+              "se_year_bp": 8.5,
+              "share_pos": 0.413,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.69,
+                "2020": -6.22,
+                "2021": -15.22,
+                "2022": -69.6,
+                "2023": -5.47,
+                "2024": -17.46,
+                "2025": -27.34
+              }
+            },
+            {
+              "bucket": "OV_-small",
+              "n": 8820,
+              "mean_bp": -22.29,
+              "se_year_bp": 6.69,
+              "share_pos": 0.39,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -17.68,
+                "2020": -9.26,
+                "2021": -16.42,
+                "2022": -57.5,
+                "2023": -6.22,
+                "2024": -22.83,
+                "2025": -35.28
+              }
+            },
+            {
+              "bucket": "OV_+small",
+              "n": 19147,
+              "mean_bp": -20.87,
+              "se_year_bp": 3.95,
+              "share_pos": 0.379,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.96,
+                "2020": -22.08,
+                "2021": -17.77,
+                "2022": -26.99,
+                "2023": -14.65,
+                "2024": -21.87,
+                "2025": -42.89
+              }
+            },
+            {
+              "bucket": "OV_+big",
+              "n": 15647,
+              "mean_bp": -18.08,
+              "se_year_bp": 3.72,
+              "share_pos": 0.378,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.22,
+                "2020": -21.91,
+                "2021": -19.46,
+                "2022": -19.74,
+                "2023": -11.75,
+                "2024": -15.99,
+                "2025": -40.42
+              }
+            },
+            {
+              "bucket": "OV_intraday",
+              "n": 619888,
+              "mean_bp": -12.86,
+              "se_year_bp": 1.19,
+              "share_pos": 0.414,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.37,
+                "2020": -11.61,
+                "2021": -11.46,
+                "2022": -18.1,
+                "2023": -9.36,
+                "2024": -15.88,
+                "2025": -11.55
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "OV_-big",
+              "n": 9340,
+              "mean_bp": -16.28,
+              "se_year_bp": 6.84,
+              "share_pos": 0.45,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -4.28,
+                "2020": -10.74,
+                "2021": -9.08,
+                "2022": -46.89,
+                "2023": 3.67,
+                "2024": -20.51,
+                "2025": -36.36
+              }
+            },
+            {
+              "bucket": "OV_-small",
+              "n": 8820,
+              "mean_bp": -20.99,
+              "se_year_bp": 5.93,
+              "share_pos": 0.428,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -17.75,
+                "2020": -14.3,
+                "2021": -17.37,
+                "2022": -41.95,
+                "2023": 1.46,
+                "2024": -29.79,
+                "2025": -41.38
+              }
+            },
+            {
+              "bucket": "OV_+small",
+              "n": 19147,
+              "mean_bp": -16.6,
+              "se_year_bp": 5.58,
+              "share_pos": 0.416,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.05,
+                "2020": -15.67,
+                "2021": -9.56,
+                "2022": -9.08,
+                "2023": -13.88,
+                "2024": -23.25,
+                "2025": -51.32
+              }
+            },
+            {
+              "bucket": "OV_+big",
+              "n": 15647,
+              "mean_bp": -15.59,
+              "se_year_bp": 4.66,
+              "share_pos": 0.413,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.56,
+                "2020": -20.14,
+                "2021": -19.81,
+                "2022": -9.62,
+                "2023": -5.14,
+                "2024": -17.35,
+                "2025": -43.27
+              }
+            },
+            {
+              "bucket": "OV_intraday",
+              "n": 619730,
+              "mean_bp": -12.05,
+              "se_year_bp": 2.8,
+              "share_pos": 0.442,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.96,
+                "2020": -8.87,
+                "2021": -9.06,
+                "2022": -25.54,
+                "2023": -4.41,
+                "2024": -17.46,
+                "2025": -9.73
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "OV_-big",
+              "n": 9337,
+              "mean_bp": -13.14,
+              "se_year_bp": 15.19,
+              "share_pos": 0.485,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -4.29,
+                "2020": 2.43,
+                "2021": 16.04,
+                "2022": -93.14,
+                "2023": 9.86,
+                "2024": -26.91,
+                "2025": 25.1
+              }
+            },
+            {
+              "bucket": "OV_-small",
+              "n": 8815,
+              "mean_bp": -15.95,
+              "se_year_bp": 10.38,
+              "share_pos": 0.475,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.25,
+                "2020": -1.7,
+                "2021": 3.69,
+                "2022": -69.8,
+                "2023": 10.06,
+                "2024": -29.89,
+                "2025": -2.9
+              }
+            },
+            {
+              "bucket": "OV_+small",
+              "n": 19130,
+              "mean_bp": -9.73,
+              "se_year_bp": 10.53,
+              "share_pos": 0.458,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 7.45,
+                "2020": -13.53,
+                "2021": 11.61,
+                "2022": -23.6,
+                "2023": 12.65,
+                "2024": -28.27,
+                "2025": -64.37
+              }
+            },
+            {
+              "bucket": "OV_+big",
+              "n": 15637,
+              "mean_bp": -9.78,
+              "se_year_bp": 10.31,
+              "share_pos": 0.46,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 9.4,
+                "2020": -12.64,
+                "2021": -9.45,
+                "2022": -13.32,
+                "2023": 16.71,
+                "2024": -25.05,
+                "2025": -67.17
+              }
+            },
+            {
+              "bucket": "OV_intraday",
+              "n": 619135,
+              "mean_bp": -8.03,
+              "se_year_bp": 8.48,
+              "share_pos": 0.474,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 11.52,
+                "2020": 1.4,
+                "2021": 0.51,
+                "2022": -48.53,
+                "2023": 16.01,
+                "2024": -24.09,
+                "2025": -4.31
+              }
+            }
+          ]
+        },
+        "vol20_decile": {
+          "1": [
+            {
+              "bucket": "V1",
+              "n": 72667,
+              "mean_bp": -14.69,
+              "se_year_bp": 0.38,
+              "share_pos": 0.246,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.64,
+                "2020": -14.57,
+                "2021": -15.07,
+                "2022": -16.55,
+                "2023": -13.56,
+                "2024": -14.65,
+                "2025": -14.45
+              }
+            },
+            {
+              "bucket": "V2",
+              "n": 66254,
+              "mean_bp": -14.38,
+              "se_year_bp": 0.35,
+              "share_pos": 0.279,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.56,
+                "2020": -14.11,
+                "2021": -14.38,
+                "2022": -16.2,
+                "2023": -13.46,
+                "2024": -14.56,
+                "2025": -13.95
+              }
+            },
+            {
+              "bucket": "V3",
+              "n": 67876,
+              "mean_bp": -14.21,
+              "se_year_bp": 0.26,
+              "share_pos": 0.294,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.63,
+                "2020": -13.11,
+                "2021": -14.41,
+                "2022": -14.65,
+                "2023": -13.64,
+                "2024": -14.98,
+                "2025": -14.65
+              }
+            },
+            {
+              "bucket": "V4",
+              "n": 64663,
+              "mean_bp": -14.72,
+              "se_year_bp": 0.4,
+              "share_pos": 0.3,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.22,
+                "2020": -14.67,
+                "2021": -14.87,
+                "2022": -16.22,
+                "2023": -13.44,
+                "2024": -15.38,
+                "2025": -14.57
+              }
+            },
+            {
+              "bucket": "V5",
+              "n": 62104,
+              "mean_bp": -14.29,
+              "se_year_bp": 0.3,
+              "share_pos": 0.313,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.52,
+                "2020": -13.91,
+                "2021": -13.83,
+                "2022": -15.88,
+                "2023": -13.47,
+                "2024": -14.43,
+                "2025": -14.65
+              }
+            },
+            {
+              "bucket": "V6",
+              "n": 68811,
+              "mean_bp": -14.23,
+              "se_year_bp": 0.41,
+              "share_pos": 0.322,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.82,
+                "2020": -13.9,
+                "2021": -14.08,
+                "2022": -15.95,
+                "2023": -12.53,
+                "2024": -14.88,
+                "2025": -14.81
+              }
+            },
+            {
+              "bucket": "V7",
+              "n": 67223,
+              "mean_bp": -14.17,
+              "se_year_bp": 0.27,
+              "share_pos": 0.329,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.65,
+                "2020": -13.94,
+                "2021": -14.32,
+                "2022": -15.15,
+                "2023": -13.06,
+                "2024": -14.52,
+                "2025": -14.76
+              }
+            },
+            {
+              "bucket": "V8",
+              "n": 65320,
+              "mean_bp": -14.11,
+              "se_year_bp": 0.42,
+              "share_pos": 0.34,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.08,
+                "2020": -13.78,
+                "2021": -13.55,
+                "2022": -15.56,
+                "2023": -13.69,
+                "2024": -14.97,
+                "2025": -13.73
+              }
+            },
+            {
+              "bucket": "V9",
+              "n": 67899,
+              "mean_bp": -14.01,
+              "se_year_bp": 0.57,
+              "share_pos": 0.347,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.2,
+                "2020": -12.51,
+                "2021": -13.64,
+                "2022": -16.48,
+                "2023": -12.34,
+                "2024": -15.36,
+                "2025": -13.93
+              }
+            },
+            {
+              "bucket": "V10",
+              "n": 73875,
+              "mean_bp": -13.66,
+              "se_year_bp": 0.62,
+              "share_pos": 0.369,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.83,
+                "2020": -14.0,
+                "2021": -10.8,
+                "2022": -15.78,
+                "2023": -13.25,
+                "2024": -15.14,
+                "2025": -12.82
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "V1",
+              "n": 72655,
+              "mean_bp": -14.48,
+              "se_year_bp": 1.42,
+              "share_pos": 0.376,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.16,
+                "2020": -13.78,
+                "2021": -15.94,
+                "2022": -20.61,
+                "2023": -10.52,
+                "2024": -15.33,
+                "2025": -13.88
+              }
+            },
+            {
+              "bucket": "V2",
+              "n": 66240,
+              "mean_bp": -14.01,
+              "se_year_bp": 1.13,
+              "share_pos": 0.391,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.67,
+                "2020": -13.34,
+                "2021": -14.12,
+                "2022": -19.55,
+                "2023": -9.82,
+                "2024": -15.28,
+                "2025": -12.76
+              }
+            },
+            {
+              "bucket": "V3",
+              "n": 67868,
+              "mean_bp": -13.62,
+              "se_year_bp": 1.15,
+              "share_pos": 0.402,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.59,
+                "2020": -12.45,
+                "2021": -13.87,
+                "2022": -17.67,
+                "2023": -9.74,
+                "2024": -16.26,
+                "2025": -13.96
+              }
+            },
+            {
+              "bucket": "V4",
+              "n": 64651,
+              "mean_bp": -14.42,
+              "se_year_bp": 1.27,
+              "share_pos": 0.405,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.86,
+                "2020": -14.41,
+                "2021": -13.87,
+                "2022": -18.78,
+                "2023": -10.05,
+                "2024": -17.24,
+                "2025": -15.51
+              }
+            },
+            {
+              "bucket": "V5",
+              "n": 62094,
+              "mean_bp": -13.01,
+              "se_year_bp": 1.08,
+              "share_pos": 0.416,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.76,
+                "2020": -10.41,
+                "2021": -11.87,
+                "2022": -18.3,
+                "2023": -10.31,
+                "2024": -14.62,
+                "2025": -14.2
+              }
+            },
+            {
+              "bucket": "V6",
+              "n": 68799,
+              "mean_bp": -13.89,
+              "se_year_bp": 1.35,
+              "share_pos": 0.416,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.76,
+                "2020": -12.55,
+                "2021": -14.0,
+                "2022": -19.27,
+                "2023": -7.95,
+                "2024": -16.23,
+                "2025": -15.83
+              }
+            },
+            {
+              "bucket": "V7",
+              "n": 67211,
+              "mean_bp": -12.7,
+              "se_year_bp": 0.97,
+              "share_pos": 0.42,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.41,
+                "2020": -11.35,
+                "2021": -13.15,
+                "2022": -15.67,
+                "2023": -9.41,
+                "2024": -15.2,
+                "2025": -13.48
+              }
+            },
+            {
+              "bucket": "V8",
+              "n": 65311,
+              "mean_bp": -13.68,
+              "se_year_bp": 1.79,
+              "share_pos": 0.423,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.07,
+                "2020": -10.26,
+                "2021": -11.4,
+                "2022": -21.85,
+                "2023": -9.69,
+                "2024": -17.47,
+                "2025": -12.66
+              }
+            },
+            {
+              "bucket": "V9",
+              "n": 67887,
+              "mean_bp": -12.28,
+              "se_year_bp": 1.67,
+              "share_pos": 0.432,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -8.08,
+                "2020": -9.2,
+                "2021": -11.05,
+                "2022": -19.25,
+                "2023": -7.38,
+                "2024": -16.24,
+                "2025": -12.59
+              }
+            },
+            {
+              "bucket": "V10",
+              "n": 73856,
+              "mean_bp": -12.72,
+              "se_year_bp": 2.94,
+              "share_pos": 0.437,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.07,
+                "2020": -12.14,
+                "2021": -1.56,
+                "2022": -26.41,
+                "2023": -10.05,
+                "2024": -17.53,
+                "2025": -8.09
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "V1",
+              "n": 72636,
+              "mean_bp": -13.91,
+              "se_year_bp": 2.79,
+              "share_pos": 0.418,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -3.14,
+                "2020": -10.85,
+                "2021": -16.86,
+                "2022": -25.28,
+                "2023": -6.33,
+                "2024": -16.77,
+                "2025": -13.59
+              }
+            },
+            {
+              "bucket": "V2",
+              "n": 66229,
+              "mean_bp": -13.91,
+              "se_year_bp": 2.54,
+              "share_pos": 0.429,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -8.09,
+                "2020": -13.1,
+                "2021": -12.96,
+                "2022": -26.35,
+                "2023": -5.45,
+                "2024": -16.83,
+                "2025": -12.78
+              }
+            },
+            {
+              "bucket": "V3",
+              "n": 67853,
+              "mean_bp": -13.12,
+              "se_year_bp": 2.54,
+              "share_pos": 0.437,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.88,
+                "2020": -9.83,
+                "2021": -13.52,
+                "2022": -25.25,
+                "2023": -5.02,
+                "2024": -16.18,
+                "2025": -12.93
+              }
+            },
+            {
+              "bucket": "V4",
+              "n": 64635,
+              "mean_bp": -13.78,
+              "se_year_bp": 2.6,
+              "share_pos": 0.439,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -4.7,
+                "2020": -12.94,
+                "2021": -13.41,
+                "2022": -22.58,
+                "2023": -4.6,
+                "2024": -19.71,
+                "2025": -16.01
+              }
+            },
+            {
+              "bucket": "V5",
+              "n": 62079,
+              "mean_bp": -11.48,
+              "se_year_bp": 2.01,
+              "share_pos": 0.444,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.75,
+                "2020": -8.84,
+                "2021": -9.17,
+                "2022": -18.99,
+                "2023": -4.6,
+                "2024": -16.63,
+                "2025": -15.23
+              }
+            },
+            {
+              "bucket": "V6",
+              "n": 68782,
+              "mean_bp": -12.37,
+              "se_year_bp": 2.26,
+              "share_pos": 0.448,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.26,
+                "2020": -9.9,
+                "2021": -12.83,
+                "2022": -20.83,
+                "2023": -2.48,
+                "2024": -17.24,
+                "2025": -14.79
+              }
+            },
+            {
+              "bucket": "V7",
+              "n": 67197,
+              "mean_bp": -12.02,
+              "se_year_bp": 2.57,
+              "share_pos": 0.447,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.32,
+                "2020": -8.26,
+                "2021": -11.41,
+                "2022": -23.74,
+                "2023": -4.14,
+                "2024": -16.37,
+                "2025": -12.96
+              }
+            },
+            {
+              "bucket": "V8",
+              "n": 65296,
+              "mean_bp": -12.84,
+              "se_year_bp": 3.51,
+              "share_pos": 0.447,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -6.58,
+                "2020": -2.57,
+                "2021": -9.72,
+                "2022": -28.96,
+                "2023": -5.44,
+                "2024": -19.84,
+                "2025": -10.68
+              }
+            },
+            {
+              "bucket": "V9",
+              "n": 67873,
+              "mean_bp": -10.16,
+              "se_year_bp": 2.9,
+              "share_pos": 0.453,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -0.85,
+                "2020": -8.39,
+                "2021": -7.46,
+                "2022": -21.89,
+                "2023": -1.53,
+                "2024": -16.93,
+                "2025": -9.57
+              }
+            },
+            {
+              "bucket": "V10",
+              "n": 73832,
+              "mean_bp": -11.1,
+              "se_year_bp": 5.6,
+              "share_pos": 0.443,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.8,
+                "2020": -9.52,
+                "2021": 10.67,
+                "2022": -36.08,
+                "2023": -5.35,
+                "2024": -21.53,
+                "2025": -2.9
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "V1",
+              "n": 72571,
+              "mean_bp": -11.64,
+              "se_year_bp": 8.63,
+              "share_pos": 0.465,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 25.46,
+                "2020": -0.86,
+                "2021": -13.82,
+                "2022": -46.28,
+                "2023": 6.18,
+                "2024": -24.19,
+                "2025": -10.51
+              }
+            },
+            {
+              "bucket": "V2",
+              "n": 66165,
+              "mean_bp": -9.34,
+              "se_year_bp": 7.71,
+              "share_pos": 0.474,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 14.43,
+                "2020": -2.94,
+                "2021": -10.41,
+                "2022": -43.78,
+                "2023": 14.63,
+                "2024": -20.63,
+                "2025": -5.11
+              }
+            },
+            {
+              "bucket": "V3",
+              "n": 67793,
+              "mean_bp": -9.11,
+              "se_year_bp": 7.09,
+              "share_pos": 0.472,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 9.96,
+                "2020": 2.79,
+                "2021": -10.42,
+                "2022": -41.58,
+                "2023": 12.1,
+                "2024": -19.65,
+                "2025": -7.83
+              }
+            },
+            {
+              "bucket": "V4",
+              "n": 64579,
+              "mean_bp": -9.63,
+              "se_year_bp": 7.59,
+              "share_pos": 0.474,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 8.95,
+                "2020": -1.43,
+                "2021": -10.34,
+                "2022": -39.34,
+                "2023": 19.18,
+                "2024": -26.88,
+                "2025": -11.58
+              }
+            },
+            {
+              "bucket": "V5",
+              "n": 62025,
+              "mean_bp": -6.28,
+              "se_year_bp": 6.64,
+              "share_pos": 0.481,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 3.21,
+                "2020": 0.5,
+                "2021": -0.94,
+                "2022": -34.37,
+                "2023": 18.82,
+                "2024": -22.21,
+                "2025": -10.42
+              }
+            },
+            {
+              "bucket": "V6",
+              "n": 68714,
+              "mean_bp": -8.45,
+              "se_year_bp": 7.64,
+              "share_pos": 0.479,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 4.84,
+                "2020": 4.27,
+                "2021": -4.78,
+                "2022": -38.66,
+                "2023": 19.55,
+                "2024": -26.91,
+                "2025": -16.33
+              }
+            },
+            {
+              "bucket": "V7",
+              "n": 67139,
+              "mean_bp": -7.89,
+              "se_year_bp": 8.62,
+              "share_pos": 0.474,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 22.41,
+                "2020": -0.94,
+                "2021": -4.83,
+                "2022": -43.65,
+                "2023": 16.61,
+                "2024": -20.79,
+                "2025": -18.16
+              }
+            },
+            {
+              "bucket": "V8",
+              "n": 65233,
+              "mean_bp": -9.56,
+              "se_year_bp": 9.39,
+              "share_pos": 0.473,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 7.58,
+                "2020": 8.0,
+                "2021": 3.96,
+                "2022": -54.47,
+                "2023": 14.18,
+                "2024": -28.26,
+                "2025": -6.58
+              }
+            },
+            {
+              "bucket": "V9",
+              "n": 67808,
+              "mean_bp": -3.17,
+              "se_year_bp": 8.07,
+              "share_pos": 0.476,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 19.01,
+                "2020": 4.75,
+                "2021": 7.26,
+                "2022": -33.54,
+                "2023": 22.21,
+                "2024": -24.66,
+                "2025": -10.06
+              }
+            },
+            {
+              "bucket": "V10",
+              "n": 73745,
+              "mean_bp": -8.24,
+              "se_year_bp": 17.86,
+              "share_pos": 0.464,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.08,
+                "2020": -5.76,
+                "2021": 47.13,
+                "2022": -97.91,
+                "2023": 15.39,
+                "2024": -29.29,
+                "2025": 27.24
+              }
+            }
+          ]
+        },
+        "liquidity_tercile": {
+          "1": [
+            {
+              "bucket": "LQ1",
+              "n": 185745,
+              "mean_bp": -14.24,
+              "se_year_bp": 0.38,
+              "share_pos": 0.319,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.84,
+                "2020": -13.67,
+                "2021": -13.03,
+                "2022": -15.91,
+                "2023": -13.48,
+                "2024": -15.13,
+                "2025": -14.1
+              }
+            },
+            {
+              "bucket": "LQ2",
+              "n": 219373,
+              "mean_bp": -14.21,
+              "se_year_bp": 0.36,
+              "share_pos": 0.317,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.08,
+                "2020": -13.98,
+                "2021": -14.29,
+                "2022": -15.68,
+                "2023": -12.95,
+                "2024": -14.8,
+                "2025": -14.33
+              }
+            },
+            {
+              "bucket": "LQ3",
+              "n": 271630,
+              "mean_bp": -14.26,
+              "se_year_bp": 0.33,
+              "share_pos": 0.308,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.7,
+                "2020": -13.88,
+                "2021": -14.02,
+                "2022": -15.93,
+                "2023": -13.3,
+                "2024": -14.78,
+                "2025": -14.23
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "LQ1",
+              "n": 185706,
+              "mean_bp": -13.53,
+              "se_year_bp": 1.52,
+              "share_pos": 0.411,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.81,
+                "2020": -11.42,
+                "2021": -8.66,
+                "2022": -20.13,
+                "2023": -10.47,
+                "2024": -17.13,
+                "2025": -12.8
+              }
+            },
+            {
+              "bucket": "LQ2",
+              "n": 219334,
+              "mean_bp": -13.31,
+              "se_year_bp": 1.41,
+              "share_pos": 0.412,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -8.81,
+                "2020": -12.44,
+                "2021": -13.7,
+                "2022": -18.95,
+                "2023": -8.31,
+                "2024": -15.81,
+                "2025": -13.68
+              }
+            },
+            {
+              "bucket": "LQ3",
+              "n": 271588,
+              "mean_bp": -13.56,
+              "se_year_bp": 1.32,
+              "share_pos": 0.412,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.25,
+                "2020": -12.05,
+                "2021": -12.57,
+                "2022": -20.25,
+                "2023": -9.7,
+                "2024": -15.66,
+                "2025": -13.28
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "LQ1",
+              "n": 185654,
+              "mean_bp": -12.58,
+              "se_year_bp": 3.01,
+              "share_pos": 0.436,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.16,
+                "2020": -8.28,
+                "2021": -2.98,
+                "2022": -25.63,
+                "2023": -6.46,
+                "2024": -19.74,
+                "2025": -11.22
+              }
+            },
+            {
+              "bucket": "LQ2",
+              "n": 219282,
+              "mean_bp": -12.12,
+              "se_year_bp": 2.81,
+              "share_pos": 0.439,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -3.18,
+                "2020": -10.29,
+                "2021": -12.88,
+                "2022": -23.3,
+                "2023": -2.21,
+                "2024": -17.14,
+                "2025": -12.92
+              }
+            },
+            {
+              "bucket": "LQ3",
+              "n": 271532,
+              "mean_bp": -12.64,
+              "se_year_bp": 2.66,
+              "share_pos": 0.444,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -8.11,
+                "2020": -9.48,
+                "2021": -10.61,
+                "2022": -26.24,
+                "2023": -4.87,
+                "2024": -16.85,
+                "2025": -12.01
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "LQ1",
+              "n": 185446,
+              "mean_bp": -8.5,
+              "se_year_bp": 8.99,
+              "share_pos": 0.466,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 1.94,
+                "2020": 5.24,
+                "2021": 19.33,
+                "2022": -47.6,
+                "2023": 9.92,
+                "2024": -30.08,
+                "2025": -3.82
+              }
+            },
+            {
+              "bucket": "LQ2",
+              "n": 219074,
+              "mean_bp": -7.54,
+              "se_year_bp": 9.01,
+              "share_pos": 0.471,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 23.44,
+                "2020": -3.03,
+                "2021": -9.42,
+                "2022": -43.7,
+                "2023": 22.61,
+                "2024": -22.32,
+                "2025": -10.05
+              }
+            },
+            {
+              "bucket": "LQ3",
+              "n": 271308,
+              "mean_bp": -8.9,
+              "se_year_bp": 8.22,
+              "share_pos": 0.479,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 4.45,
+                "2020": 0.94,
+                "2021": -2.4,
+                "2022": -51.25,
+                "2023": 14.8,
+                "2024": -21.58,
+                "2025": -6.24
+              }
+            }
+          ]
+        },
+        "day_of_week": {
+          "1": [
+            {
+              "bucket": "Mon",
+              "n": 133474,
+              "mean_bp": -14.66,
+              "se_year_bp": 1.07,
+              "share_pos": 0.311,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.5,
+                "2020": -10.21,
+                "2021": -13.24,
+                "2022": -18.66,
+                "2023": -14.5,
+                "2024": -17.11,
+                "2025": -13.72
+              }
+            },
+            {
+              "bucket": "Tue",
+              "n": 135289,
+              "mean_bp": -14.17,
+              "se_year_bp": 0.45,
+              "share_pos": 0.317,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.14,
+                "2020": -12.81,
+                "2021": -13.08,
+                "2022": -14.54,
+                "2023": -13.39,
+                "2024": -16.21,
+                "2025": -15.02
+              }
+            },
+            {
+              "bucket": "Wed",
+              "n": 134330,
+              "mean_bp": -14.29,
+              "se_year_bp": 0.74,
+              "share_pos": 0.312,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.68,
+                "2020": -15.78,
+                "2021": -14.69,
+                "2022": -13.13,
+                "2023": -14.26,
+                "2024": -15.94,
+                "2025": -10.35
+              }
+            },
+            {
+              "bucket": "Thu",
+              "n": 134536,
+              "mean_bp": -15.69,
+              "se_year_bp": 0.7,
+              "share_pos": 0.307,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.42,
+                "2020": -15.31,
+                "2021": -15.21,
+                "2022": -19.17,
+                "2023": -15.51,
+                "2024": -13.8,
+                "2025": -17.4
+              }
+            },
+            {
+              "bucket": "Fri",
+              "n": 139119,
+              "mean_bp": -12.45,
+              "se_year_bp": 0.85,
+              "share_pos": 0.323,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.85,
+                "2020": -15.26,
+                "2021": -13.08,
+                "2022": -13.63,
+                "2023": -8.67,
+                "2024": -11.52,
+                "2025": -14.74
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "Mon",
+              "n": 133474,
+              "mean_bp": -14.49,
+              "se_year_bp": 4.32,
+              "share_pos": 0.41,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.63,
+                "2020": 4.24,
+                "2021": -10.93,
+                "2022": -30.22,
+                "2023": -15.54,
+                "2024": -22.95,
+                "2025": -5.74
+              }
+            },
+            {
+              "bucket": "Tue",
+              "n": 135286,
+              "mean_bp": -14.21,
+              "se_year_bp": 2.37,
+              "share_pos": 0.416,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.89,
+                "2020": -10.04,
+                "2021": -9.68,
+                "2022": -18.86,
+                "2023": -9.19,
+                "2024": -20.69,
+                "2025": -23.75
+              }
+            },
+            {
+              "bucket": "Wed",
+              "n": 134213,
+              "mean_bp": -15.09,
+              "se_year_bp": 3.09,
+              "share_pos": 0.397,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.7,
+                "2020": -19.82,
+                "2021": -15.87,
+                "2022": -9.84,
+                "2023": -16.7,
+                "2024": -21.75,
+                "2025": 2.5
+              }
+            },
+            {
+              "bucket": "Thu",
+              "n": 134536,
+              "mean_bp": -17.18,
+              "se_year_bp": 1.99,
+              "share_pos": 0.386,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -15.08,
+                "2020": -19.64,
+                "2021": -16.57,
+                "2022": -27.59,
+                "2023": -15.4,
+                "2024": -10.57,
+                "2025": -17.77
+              }
+            },
+            {
+              "bucket": "Fri",
+              "n": 139119,
+              "mean_bp": -6.63,
+              "se_year_bp": 3.49,
+              "share_pos": 0.449,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.65,
+                "2020": -14.92,
+                "2021": -6.72,
+                "2022": -12.33,
+                "2023": 8.87,
+                "2024": -5.24,
+                "2025": -20.32
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "Mon",
+              "n": 133474,
+              "mean_bp": -13.13,
+              "se_year_bp": 8.18,
+              "share_pos": 0.44,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -3.72,
+                "2020": 22.92,
+                "2021": -7.3,
+                "2022": -38.69,
+                "2023": -12.79,
+                "2024": -33.84,
+                "2025": 6.89
+              }
+            },
+            {
+              "bucket": "Tue",
+              "n": 135286,
+              "mean_bp": -14.2,
+              "se_year_bp": 4.51,
+              "share_pos": 0.443,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -2.73,
+                "2020": -6.67,
+                "2021": -5.86,
+                "2022": -23.24,
+                "2023": -7.74,
+                "2024": -23.6,
+                "2025": -33.92
+              }
+            },
+            {
+              "bucket": "Wed",
+              "n": 134057,
+              "mean_bp": -18.44,
+              "se_year_bp": 5.45,
+              "share_pos": 0.409,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.86,
+                "2020": -26.94,
+                "2021": -15.92,
+                "2022": -21.13,
+                "2023": -20.02,
+                "2024": -27.34,
+                "2025": 13.93
+              }
+            },
+            {
+              "bucket": "Thu",
+              "n": 134535,
+              "mean_bp": -15.79,
+              "se_year_bp": 2.8,
+              "share_pos": 0.41,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -17.46,
+                "2020": -21.83,
+                "2021": -19.78,
+                "2022": -26.66,
+                "2023": -10.88,
+                "2024": -4.09,
+                "2025": -16.96
+              }
+            },
+            {
+              "bucket": "Fri",
+              "n": 139116,
+              "mean_bp": -1.12,
+              "se_year_bp": 6.67,
+              "share_pos": 0.496,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -2.15,
+                "2020": -14.93,
+                "2021": 1.65,
+                "2022": -16.02,
+                "2023": 28.1,
+                "2024": -0.85,
+                "2025": -27.04
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "Mon",
+              "n": 133457,
+              "mean_bp": -10.32,
+              "se_year_bp": 15.92,
+              "share_pos": 0.471,
+              "stable_years": 2,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 19.35,
+                "2020": 56.31,
+                "2021": 6.94,
+                "2022": -55.35,
+                "2023": 2.68,
+                "2024": -63.81,
+                "2025": 5.07
+              }
+            },
+            {
+              "bucket": "Tue",
+              "n": 134987,
+              "mean_bp": -24.68,
+              "se_year_bp": 9.18,
+              "share_pos": 0.443,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 2.64,
+                "2020": -18.62,
+                "2021": -3.95,
+                "2022": -62.97,
+                "2023": -19.61,
+                "2024": -42.56,
+                "2025": 0.27
+              }
+            },
+            {
+              "bucket": "Wed",
+              "n": 133734,
+              "mean_bp": -19.72,
+              "se_year_bp": 9.02,
+              "share_pos": 0.434,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -3.92,
+                "2020": -45.1,
+                "2021": -16.4,
+                "2022": -52.03,
+                "2023": -8.26,
+                "2024": -12.56,
+                "2025": 16.65
+              }
+            },
+            {
+              "bucket": "Thu",
+              "n": 134535,
+              "mean_bp": 4.01,
+              "se_year_bp": 11.5,
+              "share_pos": 0.498,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 7.53,
+                "2020": -3.31,
+                "2021": -2.1,
+                "2022": -38.02,
+                "2023": 51.07,
+                "2024": 11.85,
+                "2025": -36.12
+              }
+            },
+            {
+              "bucket": "Fri",
+              "n": 139115,
+              "mean_bp": 8.36,
+              "se_year_bp": 10.97,
+              "share_pos": 0.518,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 24.43,
+                "2020": 13.99,
+                "2021": 19.95,
+                "2022": -30.83,
+                "2023": 52.36,
+                "2024": -14.48,
+                "2025": -17.14
+              }
+            }
+          ]
+        },
+        "dividend_window": {
+          "1": [
+            {
+              "bucket": "DV_-5..-1",
+              "n": 15890,
+              "mean_bp": -20.15,
+              "se_year_bp": 1.7,
+              "share_pos": 0.286,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -20.49,
+                "2020": -18.07,
+                "2021": -18.26,
+                "2022": -26.22,
+                "2023": -17.55,
+                "2024": -22.38,
+                "2025": -29.22
+              }
+            },
+            {
+              "bucket": "DV_0",
+              "n": 3160,
+              "mean_bp": -16.95,
+              "se_year_bp": 0.81,
+              "share_pos": 0.285,
+              "stable_years": 6,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2019": -16.55,
+                "2020": -16.66,
+                "2021": -16.53,
+                "2022": -16.49,
+                "2023": -21.07,
+                "2024": -15.43
+              }
+            },
+            {
+              "bucket": "DV_+1..5",
+              "n": 15673,
+              "mean_bp": -13.99,
+              "se_year_bp": 0.48,
+              "share_pos": 0.29,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -15.93,
+                "2020": -13.43,
+                "2021": -13.98,
+                "2022": -13.54,
+                "2023": -13.25,
+                "2024": -14.22,
+                "2025": -11.66
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "DV_-5..-1",
+              "n": 15890,
+              "mean_bp": -37.35,
+              "se_year_bp": 5.45,
+              "share_pos": 0.382,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -38.88,
+                "2020": -29.18,
+                "2021": -29.88,
+                "2022": -60.51,
+                "2023": -27.58,
+                "2024": -46.58,
+                "2025": -60.85
+              }
+            },
+            {
+              "bucket": "DV_0",
+              "n": 3160,
+              "mean_bp": -23.79,
+              "se_year_bp": 3.22,
+              "share_pos": 0.366,
+              "stable_years": 6,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2019": -22.6,
+                "2020": -18.26,
+                "2021": -21.8,
+                "2022": -22.84,
+                "2023": -39.95,
+                "2024": -19.91
+              }
+            },
+            {
+              "bucket": "DV_+1..5",
+              "n": 15673,
+              "mean_bp": -12.35,
+              "se_year_bp": 2.09,
+              "share_pos": 0.393,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -19.51,
+                "2020": -10.34,
+                "2021": -12.45,
+                "2022": -10.77,
+                "2023": -9.4,
+                "2024": -13.41,
+                "2025": -0.95
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "DV_-5..-1",
+              "n": 15890,
+              "mean_bp": -60.6,
+              "se_year_bp": 9.6,
+              "share_pos": 0.392,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -62.52,
+                "2020": -45.73,
+                "2021": -45.62,
+                "2022": -107.74,
+                "2023": -41.81,
+                "2024": -78.15,
+                "2025": -89.86
+              }
+            },
+            {
+              "bucket": "DV_0",
+              "n": 3160,
+              "mean_bp": -30.67,
+              "se_year_bp": 5.67,
+              "share_pos": 0.377,
+              "stable_years": 6,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2019": -33.64,
+                "2020": -18.97,
+                "2021": -24.0,
+                "2022": -23.11,
+                "2023": -56.93,
+                "2024": -25.51
+              }
+            },
+            {
+              "bucket": "DV_+1..5",
+              "n": 15673,
+              "mean_bp": -11.43,
+              "se_year_bp": 5.05,
+              "share_pos": 0.424,
+              "stable_years": 6,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -23.9,
+                "2020": -6.45,
+                "2021": -12.48,
+                "2022": -9.91,
+                "2023": -5.28,
+                "2024": -14.34,
+                "2025": 19.28
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "DV_-5..-1",
+              "n": 15890,
+              "mean_bp": -160.02,
+              "se_year_bp": 27.35,
+              "share_pos": 0.323,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -169.78,
+                "2020": -122.08,
+                "2021": -113.16,
+                "2022": -284.15,
+                "2023": -111.37,
+                "2024": -208.69,
+                "2025": -264.47
+              }
+            },
+            {
+              "bucket": "DV_0",
+              "n": 3160,
+              "mean_bp": -42.83,
+              "se_year_bp": 11.5,
+              "share_pos": 0.382,
+              "stable_years": 5,
+              "active_years": 6,
+              "per_year_mean_bp": {
+                "2019": -68.14,
+                "2020": 8.03,
+                "2021": -50.37,
+                "2022": -23.69,
+                "2023": -60.81,
+                "2024": -48.17
+              }
+            },
+            {
+              "bucket": "DV_+1..5",
+              "n": 15673,
+              "mean_bp": -1.6,
+              "se_year_bp": 12.61,
+              "share_pos": 0.461,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -18.91,
+                "2020": 6.08,
+                "2021": -0.09,
+                "2022": -2.25,
+                "2023": 10.16,
+                "2024": -13.43,
+                "2025": 80.98
+              }
+            }
+          ]
+        },
+        "expiration_window": {
+          "1": [
+            {
+              "bucket": "exp_off",
+              "n": 516749,
+              "mean_bp": -14.18,
+              "se_year_bp": 0.46,
+              "share_pos": 0.314,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.2,
+                "2020": -13.6,
+                "2021": -13.4,
+                "2022": -16.0,
+                "2023": -12.82,
+                "2024": -15.43,
+                "2025": -14.67
+              }
+            },
+            {
+              "bucket": "exp_on",
+              "n": 159999,
+              "mean_bp": -14.42,
+              "se_year_bp": 0.38,
+              "share_pos": 0.314,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.6,
+                "2020": -14.72,
+                "2021": -15.3,
+                "2022": -15.34,
+                "2023": -14.63,
+                "2024": -13.13,
+                "2025": -12.8
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "exp_off",
+              "n": 516629,
+              "mean_bp": -12.94,
+              "se_year_bp": 1.76,
+              "share_pos": 0.416,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -8.99,
+                "2020": -11.24,
+                "2021": -9.53,
+                "2022": -19.55,
+                "2023": -7.74,
+                "2024": -18.0,
+                "2025": -14.73
+              }
+            },
+            {
+              "bucket": "exp_on",
+              "n": 159999,
+              "mean_bp": -15.21,
+              "se_year_bp": 1.68,
+              "share_pos": 0.399,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -15.74,
+                "2020": -14.58,
+                "2021": -19.62,
+                "2022": -20.6,
+                "2023": -15.23,
+                "2024": -10.08,
+                "2025": -8.65
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "exp_off",
+              "n": 516473,
+              "mean_bp": -11.14,
+              "se_year_bp": 3.33,
+              "share_pos": 0.446,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -4.03,
+                "2020": -8.05,
+                "2021": -4.24,
+                "2022": -23.08,
+                "2023": -1.21,
+                "2024": -21.12,
+                "2025": -15.38
+              }
+            },
+            {
+              "bucket": "exp_on",
+              "n": 159995,
+              "mean_bp": -16.7,
+              "se_year_bp": 3.88,
+              "share_pos": 0.421,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -15.52,
+                "2020": -14.04,
+                "2021": -25.83,
+                "2022": -31.64,
+                "2023": -15.31,
+                "2024": -6.97,
+                "2025": -1.71
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "exp_off",
+              "n": 515850,
+              "mean_bp": -4.27,
+              "se_year_bp": 8.83,
+              "share_pos": 0.483,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 16.59,
+                "2020": -0.47,
+                "2021": 15.57,
+                "2022": -32.99,
+                "2023": 22.03,
+                "2024": -31.26,
+                "2025": -17.82
+              }
+            },
+            {
+              "bucket": "exp_on",
+              "n": 159978,
+              "mean_bp": -21.51,
+              "se_year_bp": 15.23,
+              "share_pos": 0.44,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -10.99,
+                "2020": 4.19,
+                "2021": -45.88,
+                "2022": -94.97,
+                "2023": -4.58,
+                "2024": -1.82,
+                "2025": 27.34
+              }
+            }
+          ]
+        },
+        "regime_allow": {
+          "1": [
+            {
+              "bucket": "RA_on",
+              "n": 366468,
+              "mean_bp": -13.35,
+              "se_year_bp": 0.15,
+              "share_pos": 0.289,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.6,
+                "2020": -13.19,
+                "2021": -13.74,
+                "2022": -13.1,
+                "2023": -12.78,
+                "2024": -13.93,
+                "2025": -13.53
+              }
+            },
+            {
+              "bucket": "RA_off",
+              "n": 310280,
+              "mean_bp": -15.29,
+              "se_year_bp": 0.39,
+              "share_pos": 0.344,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.38,
+                "2020": -14.6,
+                "2021": -14.14,
+                "2022": -16.58,
+                "2023": -15.14,
+                "2024": -15.48,
+                "2025": -14.76
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "RA_on",
+              "n": 366468,
+              "mean_bp": -10.39,
+              "se_year_bp": 0.68,
+              "share_pos": 0.402,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.31,
+                "2020": -9.22,
+                "2021": -11.88,
+                "2022": -12.51,
+                "2023": -7.77,
+                "2024": -12.59,
+                "2025": -11.28
+              }
+            },
+            {
+              "bucket": "RA_off",
+              "n": 310160,
+              "mean_bp": -17.11,
+              "se_year_bp": 1.56,
+              "share_pos": 0.423,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.03,
+                "2020": -15.11,
+                "2021": -12.11,
+                "2022": -21.76,
+                "2023": -16.48,
+                "2024": -18.35,
+                "2025": -14.82
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "RA_on",
+              "n": 366468,
+              "mean_bp": -6.99,
+              "se_year_bp": 1.62,
+              "share_pos": 0.437,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -8.77,
+                "2020": -3.92,
+                "2021": -9.69,
+                "2022": -14.5,
+                "2023": -1.73,
+                "2024": -11.02,
+                "2025": -9.11
+              }
+            },
+            {
+              "bucket": "RA_off",
+              "n": 310000,
+              "mean_bp": -18.92,
+              "se_year_bp": 3.14,
+              "share_pos": 0.444,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -2.45,
+                "2020": -15.53,
+                "2021": -8.72,
+                "2022": -27.99,
+                "2023": -15.76,
+                "2024": -22.0,
+                "2025": -14.42
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "RA_on",
+              "n": 366468,
+              "mean_bp": 3.73,
+              "se_year_bp": 7.74,
+              "share_pos": 0.475,
+              "stable_years": 3,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -1.3,
+                "2020": 13.75,
+                "2021": 0.99,
+                "2022": -42.72,
+                "2023": 20.89,
+                "2024": -7.96,
+                "2025": -9.93
+              }
+            },
+            {
+              "bucket": "RA_off",
+              "n": 309360,
+              "mean_bp": -22.66,
+              "se_year_bp": 10.06,
+              "share_pos": 0.47,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 34.01,
+                "2020": -13.68,
+                "2021": 0.49,
+                "2022": -49.14,
+                "2023": -4.79,
+                "2024": -34.5,
+                "2025": -4.23
+              }
+            }
+          ]
+        },
+        "regime_imoex20d_q": {
+          "1": [
+            {
+              "bucket": "IQ1",
+              "n": 177614,
+              "mean_bp": -14.81,
+              "se_year_bp": 0.43,
+              "share_pos": 0.352,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.99,
+                "2020": -15.34,
+                "2021": -15.03,
+                "2022": -13.86,
+                "2023": -13.07,
+                "2024": -15.35,
+                "2025": -16.61
+              }
+            },
+            {
+              "bucket": "IQ2",
+              "n": 156742,
+              "mean_bp": -15.2,
+              "se_year_bp": 1.08,
+              "share_pos": 0.299,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -14.03,
+                "2020": -14.73,
+                "2021": -12.97,
+                "2022": -21.44,
+                "2023": -13.43,
+                "2024": -15.77,
+                "2025": -14.86
+              }
+            },
+            {
+              "bucket": "IQ3",
+              "n": 165232,
+              "mean_bp": -13.27,
+              "se_year_bp": 0.24,
+              "share_pos": 0.285,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -12.93,
+                "2020": -12.44,
+                "2021": -13.7,
+                "2022": -13.16,
+                "2023": -12.9,
+                "2024": -13.59,
+                "2025": -14.35
+              }
+            },
+            {
+              "bucket": "IQ4",
+              "n": 174410,
+              "mean_bp": -13.71,
+              "se_year_bp": 0.4,
+              "share_pos": 0.317,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -13.13,
+                "2020": -13.02,
+                "2021": -14.43,
+                "2022": -15.71,
+                "2023": -13.45,
+                "2024": -14.36,
+                "2025": -12.77
+              }
+            }
+          ],
+          "4": [
+            {
+              "bucket": "IQ1",
+              "n": 177494,
+              "mean_bp": -15.49,
+              "se_year_bp": 1.76,
+              "share_pos": 0.429,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -16.51,
+                "2020": -18.18,
+                "2021": -16.49,
+                "2022": -10.68,
+                "2023": -8.53,
+                "2024": -18.64,
+                "2025": -21.79
+              }
+            },
+            {
+              "bucket": "IQ2",
+              "n": 156742,
+              "mean_bp": -17.25,
+              "se_year_bp": 4.46,
+              "share_pos": 0.397,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -11.76,
+                "2020": -16.51,
+                "2021": -8.09,
+                "2022": -43.14,
+                "2023": -10.24,
+                "2024": -18.7,
+                "2025": -16.03
+              }
+            },
+            {
+              "bucket": "IQ3",
+              "n": 165232,
+              "mean_bp": -9.78,
+              "se_year_bp": 0.99,
+              "share_pos": 0.402,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.71,
+                "2020": -6.04,
+                "2021": -11.55,
+                "2022": -6.7,
+                "2023": -8.59,
+                "2024": -10.67,
+                "2025": -13.34
+              }
+            },
+            {
+              "bucket": "IQ4",
+              "n": 174410,
+              "mean_bp": -11.34,
+              "se_year_bp": 2.04,
+              "share_pos": 0.417,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -7.32,
+                "2020": -7.97,
+                "2021": -14.3,
+                "2022": -21.87,
+                "2023": -10.0,
+                "2024": -14.57,
+                "2025": -7.14
+              }
+            }
+          ],
+          "8": [
+            {
+              "bucket": "IQ1",
+              "n": 177334,
+              "mean_bp": -16.81,
+              "se_year_bp": 3.06,
+              "share_pos": 0.448,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -17.38,
+                "2020": -20.0,
+                "2021": -18.39,
+                "2022": -8.86,
+                "2023": -3.79,
+                "2024": -23.09,
+                "2025": -27.2
+              }
+            },
+            {
+              "bucket": "IQ2",
+              "n": 156742,
+              "mean_bp": -18.71,
+              "se_year_bp": 7.74,
+              "share_pos": 0.429,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -9.38,
+                "2020": -18.47,
+                "2021": -2.86,
+                "2022": -63.14,
+                "2023": -4.71,
+                "2024": -22.42,
+                "2025": -18.13
+              }
+            },
+            {
+              "bucket": "IQ3",
+              "n": 165232,
+              "mean_bp": -6.34,
+              "se_year_bp": 1.36,
+              "share_pos": 0.437,
+              "stable_years": 7,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -5.47,
+                "2020": -1.69,
+                "2021": -8.68,
+                "2022": -4.75,
+                "2023": -4.07,
+                "2024": -8.03,
+                "2025": -12.61
+              }
+            },
+            {
+              "bucket": "IQ4",
+              "n": 174410,
+              "mean_bp": -7.59,
+              "se_year_bp": 4.34,
+              "share_pos": 0.446,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 0.2,
+                "2020": -0.48,
+                "2021": -12.41,
+                "2022": -31.48,
+                "2023": -4.93,
+                "2024": -11.77,
+                "2025": 0.63
+              }
+            }
+          ],
+          "24": [
+            {
+              "bucket": "IQ1",
+              "n": 176694,
+              "mean_bp": -13.54,
+              "se_year_bp": 9.94,
+              "share_pos": 0.477,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": -3.81,
+                "2020": -8.22,
+                "2021": -29.54,
+                "2022": 5.63,
+                "2023": 18.73,
+                "2024": -25.27,
+                "2025": -60.79
+              }
+            },
+            {
+              "bucket": "IQ2",
+              "n": 156742,
+              "mean_bp": -29.57,
+              "se_year_bp": 22.91,
+              "share_pos": 0.456,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 5.06,
+                "2020": -38.95,
+                "2021": 22.27,
+                "2022": -146.69,
+                "2023": 25.94,
+                "2024": -61.8,
+                "2025": -50.19
+              }
+            },
+            {
+              "bucket": "IQ3",
+              "n": 165232,
+              "mean_bp": 6.23,
+              "se_year_bp": 6.25,
+              "share_pos": 0.476,
+              "stable_years": 4,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 9.18,
+                "2020": 26.38,
+                "2021": 2.97,
+                "2022": -26.22,
+                "2023": 14.24,
+                "2024": -1.19,
+                "2025": -4.45
+              }
+            },
+            {
+              "bucket": "IQ4",
+              "n": 174410,
+              "mean_bp": 2.71,
+              "se_year_bp": 14.28,
+              "share_pos": 0.48,
+              "stable_years": 5,
+              "active_years": 7,
+              "per_year_mean_bp": {
+                "2019": 25.22,
+                "2020": 20.84,
+                "2021": -7.43,
+                "2022": -80.02,
+                "2023": 9.13,
+                "2024": 8.56,
+                "2025": 29.71
+              }
+            }
+          ]
+        }
+      },
+      "n_hours": 4,
+      "cost_bp_rt": 14.5,
+      "warmup_days": 60,
+      "candidate_zone": [
+        {
+          "feature": "dividend_window",
+          "bucket": "DV_-5..-1",
+          "H": 8,
+          "mean_bp": -60.6,
+          "n": 15890,
+          "stable_years": 7,
+          "active_years": 7
+        },
+        {
+          "feature": "dividend_window",
+          "bucket": "DV_0",
+          "H": 8,
+          "mean_bp": -30.67,
+          "n": 3160,
+          "stable_years": 6,
+          "active_years": 6
+        }
+      ],
+      "candidate_condition": "|mean fwd1h or fwd8h| >= 29 bp ∧ n>=500 ∧ sign stable in >=5 of 7 years (diagnostic only)",
+      "n_candidates": 2
+    },
+    "D_metric_sensitivity": {
+      "d1": {
+        "mean_ic_diag": {
+          "mean_ic": -0.0059,
+          "n_slots": 19896,
+          "horizon_h": 8
+        },
+        "book": {
+          "mean": 1.107,
+          "p5": -1.263,
+          "worst": -2.801,
+          "maxdd": -5.11,
+          "trades_pm": 4.44,
+          "cost": 0.086,
+          "empty": 37.8,
+          "n_entered": 320,
+          "n_attempts": 308185,
+          "n_missed": 4,
+          "trades_total": 320,
+          "missed_share": 1.2979217028732742e-05
+        },
+        "topk_precision": 0.9472
+      },
+      "d2": {
+        "mean_ic_diag": {
+          "mean_ic": 0.2275,
+          "n_slots": 19896,
+          "horizon_h": 8
+        },
+        "book": {
+          "mean": 0.573,
+          "p5": -1.946,
+          "worst": -3.234,
+          "maxdd": -9.83,
+          "trades_pm": 9.19,
+          "cost": 0.21,
+          "empty": 33.2,
+          "n_entered": 662,
+          "n_attempts": 274940,
+          "n_missed": 1,
+          "trades_total": 662,
+          "missed_share": 3.6371571979340945e-06
+        },
+        "topk_precision": 0.0067
+      },
+      "comp_ref": {
+        "mean_ic_diag": {
+          "mean_ic": 0.0243,
+          "n_slots": 19706,
+          "horizon_h": 8
+        },
+        "book": {
+          "mean": 0.074,
+          "p5": -4.011,
+          "worst": -5.202,
+          "maxdd": -16.17,
+          "trades_pm": 9.86,
+          "cost": 0.25,
+          "empty": 46.3,
+          "n_entered": 710,
+          "n_attempts": 214281,
+          "n_missed": 2,
+          "trades_total": 710,
+          "missed_share": 9.3335386711841e-06
+        }
+      }
+    },
+    "invariants": {
+      "determinism_canon_vs_rerun": true,
+      "n_test_in_aggregates_is_zero": true,
+      "lookahead_ok": true,
+      "no_test_day_in_imoex": true,
+      "panel_bounded_le_val_end": true,
+      "missed_le_1pct": true,
+      "avg_positions_le_5": true,
+      "finite_metrics": true,
+      "base_matches_g0": true
+    },
+    "gate": {
+      "pre_reg": "T-20261219-61",
+      "gate_type": "informational (no gate; wave ends with a report)",
+      "d0_invariants_ok": true,
+      "transition": "ALWAYS -> D1"
+    },
+    "timing_s": {
+      "load": 0.9,
+      "A_B1": 14.1,
+      "B2": 16.8,
+      "C_event": 3.5,
+      "D_sens": 42.6
+    }
+  },
+  "payload_sha256": "b8a3962e961dbd7505d0b8af19244933b25eb00d5cfd22ea242c938a6087ca13"
+}

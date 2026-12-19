@@ -1,0 +1,929 @@
+{
+  "wave": "D2",
+  "pre_reg": "T-20261219-63",
+  "git_sha": "a7a233c",
+  "generated_utc": "2026-12-19T21:29:41.649606+00:00",
+  "params": {
+    "object": "153u (names passing 1m QA in the hourly-300 hourly cache)",
+    "cost_bp_rt": 14.5,
+    "ret_horizons": [
+      1,
+      4,
+      8,
+      24
+    ],
+    "barrier": {
+      "sl": 0.08,
+      "tp": 0.2,
+      "horizon": 24,
+      "fill_delay_min": 7
+    },
+    "split": "last <=15% days -> val; external test (>= 2025-04-24) never read",
+    "val_end": "2025-04-23",
+    "smoke": false,
+    "features_built_in": "hg_d2_features (parallel contract)"
+  },
+  "results": {
+    "dataset": {
+      "hourly_cache": "D:\\Projects\\nn_robot\\.tmp\\hg_hourly_300.parquet",
+      "hourly_entry": "D:\\Projects\\nn_robot\\.tmp\\hg_hourly_entry_300.parquet",
+      "candles_root": "data\\raw\\moex_shares\\RUN-20261207-224128-ca68936\\candles",
+      "universe": "153u (names passing 1m QA in the hourly-300 hourly cache)",
+      "n_obs": 1197785,
+      "n_slots": 20087,
+      "n_names": 153,
+      "n_trading_days": 1589,
+      "period": [
+        "2019-01-03",
+        "2025-04-23"
+      ],
+      "val_end": "2025-04-23",
+      "max_day": "2025-04-23",
+      "n_test_in_aggregates_lock": 0,
+      "split_train_days_pct": 85.02,
+      "split_val_days_pct": 14.98,
+      "split_val_obs_pct": 17.23
+    },
+    "cache": {
+      "dir": "data/processed/datasets/df-d2-20261219",
+      "manifest": {
+        "dataset": "df-d2-20261219",
+        "wave": "D2",
+        "pre_reg": "T-20261219-63",
+        "git_sha": "a7a233c",
+        "val_end": "2025-04-23",
+        "N_obs": 1197785,
+        "n_names": 153,
+        "n_slots": 20087,
+        "files": {
+          "features.raw": {
+            "sha256": "b9187185f2adc833f5dec8329881f824210ad1be5f1cdc1ad77dcf2c0054284b",
+            "size_bytes": 88636090,
+            "dtype": "float16",
+            "shape": [
+              1197785,
+              37
+            ],
+            "n_nan": 2065146
+          },
+          "targets.raw": {
+            "sha256": "b9e68e2e12c194647151c3bbf156988cd376625d5038e0bb29aa169fe16b5265",
+            "size_bytes": 43120260,
+            "dtype": "float32",
+            "shape": [
+              1197785,
+              9
+            ],
+            "n_nan": 9572
+          },
+          "index.parquet": {
+            "sha256": "ede53c8b7bcbf10cef055e172ba9f4dc34c4f555bc31e68219525a7987923d8f",
+            "size_bytes": 3222539
+          },
+          "feature_names.json": {
+            "sha256": "d5fe62f2e19a18ccae188071d11a92e8170e869fb739dd8ae06fff2ce81c45e6",
+            "size_bytes": 619
+          },
+          "target_names.json": {
+            "sha256": "e98051dc37dabf269495c4a072ef705de383c9149ca09fd12228ea2d5ce45651",
+            "size_bytes": 168
+          }
+        },
+        "params": {
+          "object": "hourly 153u GOAL-3 rev.2 (PLAN-20261219s)",
+          "cost_bp_rt": 14.5,
+          "ret_horizons": [
+            1,
+            4,
+            8,
+            24
+          ],
+          "barrier_horizon": 24,
+          "barrier_sl": 0.08,
+          "barrier_tp": 0.2,
+          "barrier_fill_delay_min": 7,
+          "split": "last <=15% trading days -> val (floor 0.15)",
+          "n_features": 37,
+          "n_targets": 9,
+          "n_trading_days": 1589
+        },
+        "shape": {
+          "features": [
+            1197785,
+            37
+          ],
+          "targets": [
+            1197785,
+            9
+          ]
+        },
+        "clip": {
+          "policy": "absolute PIT-safe winsorization applied to the float16 cache only; the raw feature frame is kept for QA outlier stats (pre-reg D2 QA: count + clip fraction)",
+          "caps": {
+            "vwap_dev": 3000.0,
+            "jump_max_1m": 5000.0,
+            "rv_1m": 5000.0,
+            "skew_1m": 200.0,
+            "kurt_1m": 500.0,
+            "ret_1h": 5000.0,
+            "ret_intraday": 5000.0,
+            "ret_overnight": 5000.0,
+            "ret_xs_mkt": 5000.0,
+            "ret_xs_sector": 5000.0,
+            "vol_z": 50.0,
+            "val_z": 50.0,
+            "log_value": 60.0,
+            "days_to_div": 500.0,
+            "days_to_exp": 200.0,
+            "imx_ret20_pit": 1.0
+          },
+          "n_clipped_total": 94283,
+          "clip_fraction": 0.078714,
+          "per_feature_counts": {
+            "vwap_dev": 74100,
+            "days_to_div": 20183
+          }
+        },
+        "schema": {
+          "row_axis": "valid hourly bar (secid, day, hour); index.parquet maps row -> (slot_row, name_col, split)",
+          "index_columns": [
+            "secid",
+            "day",
+            "hour",
+            "slot_row",
+            "name_col",
+            "split"
+          ],
+          "features_dtype": "float16",
+          "targets_dtype": "float32",
+          "features": [
+            "rv_1m",
+            "skew_1m",
+            "kurt_1m",
+            "jump_max_1m",
+            "jump_n_3sig",
+            "vwap_dev",
+            "active_min_density",
+            "range_pos",
+            "hour_dir",
+            "ret_intraday",
+            "log_value",
+            "ret_1h",
+            "ret_overnight",
+            "vol_z",
+            "val_z",
+            "hour_int",
+            "hour_MORN",
+            "hour_OPEN",
+            "hour_MID",
+            "hour_PM",
+            "hour_CLOSE",
+            "hour_EVE",
+            "imx_ret20_pit",
+            "imx_ret20_q",
+            "ret_xs_mkt",
+            "ret_xs_sector",
+            "rank_ret_1h",
+            "rank_vwap_dev",
+            "rank_vol_z",
+            "days_to_div",
+            "div_pre_window",
+            "div_ex_day",
+            "days_to_exp",
+            "exp_window",
+            "sector_id",
+            "sector_cov",
+            "opts_cov"
+          ],
+          "targets": [
+            "ret_net_h1",
+            "ret_net_h4",
+            "ret_net_h8",
+            "ret_net_h24",
+            "tp_before_sl_24",
+            "barrier_outcome_24",
+            "meta_ok",
+            "is_top5_h8",
+            "rank_pct_h8"
+          ]
+        },
+        "caveats": [
+          "ret_net_h*: forward own-H close-to-close net of 14.5 bp RT (D0_COST_BP_RT); fill-vs-close caveat — the decision/entry is the delay=7 first-1m fill, the return is measured from the hourly close of the decision bar (oracle-layer semantics of D0).",
+          "tp_before_sl_24/barrier_outcome_24: long-only SL/TP walk over the NEXT up-to-24 own hourly bars strictly after the decision slot; SL=entry*0.92, TP=entry*1.20 (TP>=2*SL), SL-first both-touch (ADR-0002); no exit within the horizon -> 0; entry = delay-7 fill, has=False -> NaN. Gap-fill (exit-bar open through the barrier -> open fill) affects the fill price only; the outcome class is unchanged and only the class is stored.",
+          "meta_ok = (tp_before_sl_24==1) OR (ret_net_h8>0); NaN where both are NaN.",
+          "is_top5_h8/rank_pct_h8: surrogates from the true forward-H8 cross-section (forward-looking labels, analysis only).",
+          "split: chronological trading-day ranks — last <=15% of days -> val, rest -> train; no test days (hard-cut <= VAL_END 2025-04-23).",
+          "dividend PIT: ex = last_buy_date+1; days_to_div uses the DIV lake ex-dates — announcement (declared_date) is NOT enforced, so days_to_div may reference an ex-date announced after slot s (advisory - forward-PIT caveat, see hg_d2_features).",
+          "manifest.json is not self-hashed (a manifest cannot contain a stable hash of itself - circular by construction; the A1 verifier flagged that a former self-entry carried a stale sha/size of an earlier draft). Integrity of manifest.json itself is enforced via the canon payload sha256 and canon==RERUN byte-determinism; ``files`` lists the 5 data/name files with per-file sha256."
+        ]
+      },
+      "tensor_shape": {
+        "features": [
+          1197785,
+          37
+        ],
+        "targets": [
+          1197785,
+          9
+        ]
+      }
+    },
+    "targets_overview": {
+      "ret_net_h1": {
+        "nan_share_full": 0.61031,
+        "n_finite": 1197632,
+        "min": -0.846963,
+        "max": 1.960423,
+        "mean": -0.001347,
+        "n_val_pos": null
+      },
+      "ret_net_h4": {
+        "nan_share_full": 0.61046,
+        "n_finite": 1197173,
+        "min": -0.852732,
+        "max": 2.269772,
+        "mean": -0.001068,
+        "n_val_pos": null
+      },
+      "ret_net_h8": {
+        "nan_share_full": 0.61066,
+        "n_finite": 1196561,
+        "min": -0.851385,
+        "max": 2.205447,
+        "mean": -0.000711,
+        "n_val_pos": null
+      },
+      "ret_net_h24": {
+        "nan_share_full": 0.61146,
+        "n_finite": 1194113,
+        "min": -0.859171,
+        "max": 2.193487,
+        "mean": 0.000677,
+        "n_val_pos": null
+      },
+      "tp_before_sl_24": {
+        "nan_share_full": 0.61048,
+        "n_finite": 1197105,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.014939,
+        "n_val_pos": 1959
+      },
+      "barrier_outcome_24": {
+        "nan_share_full": 0.61048,
+        "n_finite": 1197105,
+        "min": -1.0,
+        "max": 1.0,
+        "mean": -0.058657,
+        "n_val_pos": 1959
+      },
+      "meta_ok": {
+        "nan_share_full": 0.6103,
+        "n_finite": 1197682,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.446713,
+        "n_val_pos": 117840
+      },
+      "is_top5_h8": {
+        "nan_share_full": 0.61066,
+        "n_finite": 1196561,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.083903,
+        "n_val_pos": 17260
+      },
+      "rank_pct_h8": {
+        "nan_share_full": 0.61066,
+        "n_finite": 1196561,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.5,
+        "n_val_pos": null
+      }
+    },
+    "features_source": {
+      "module": "nn_robot.data.hg_d2_features",
+      "n_features": 37,
+      "contract": "build_feature_frame(hourly, panel, candles_root, imx_daily, div_path, *, val_end) -> MultiIndex(secid, day, hour), columns == FEATURE_NAMES"
+    },
+    "qa": {
+      "n_obs": 1197785,
+      "n_features": 37,
+      "n_targets": 9,
+      "nan_fraction_by_split": {
+        "train": {
+          "rv_1m": 0.0,
+          "skew_1m": 0.00018,
+          "kurt_1m": 0.00018,
+          "jump_max_1m": 0.0,
+          "jump_n_3sig": 0.0,
+          "vwap_dev": 0.0,
+          "active_min_density": 0.0,
+          "range_pos": 0.0,
+          "hour_dir": 0.0,
+          "ret_intraday": 0.0,
+          "log_value": 0.0,
+          "ret_1h": 0.00015,
+          "ret_overnight": 0.88203,
+          "vol_z": 0.00756,
+          "val_z": 0.00756,
+          "hour_int": 0.0,
+          "hour_MORN": 0.0,
+          "hour_OPEN": 0.0,
+          "hour_MID": 0.0,
+          "hour_PM": 0.0,
+          "hour_CLOSE": 0.0,
+          "hour_EVE": 0.0,
+          "imx_ret20_pit": 0.0,
+          "imx_ret20_q": 0.0,
+          "ret_xs_mkt": 0.00015,
+          "ret_xs_sector": 0.39582,
+          "rank_ret_1h": 0.00015,
+          "rank_vwap_dev": 0.0,
+          "rank_vol_z": 0.00756,
+          "days_to_div": 0.27571,
+          "div_pre_window": 0.0,
+          "div_ex_day": 0.0,
+          "days_to_exp": 0.0,
+          "exp_window": 0.0,
+          "sector_id": 0.0,
+          "sector_cov": 0.0,
+          "opts_cov": 0.0
+        },
+        "val": {
+          "rv_1m": 0.0,
+          "skew_1m": 0.00117,
+          "kurt_1m": 0.00117,
+          "jump_max_1m": 0.0,
+          "jump_n_3sig": 0.0,
+          "vwap_dev": 0.0,
+          "active_min_density": 0.0,
+          "range_pos": 0.0,
+          "hour_dir": 0.0,
+          "ret_intraday": 0.0,
+          "log_value": 0.0,
+          "ret_1h": 4e-05,
+          "ret_overnight": 0.89937,
+          "vol_z": 0.00181,
+          "val_z": 0.00181,
+          "hour_int": 0.0,
+          "hour_MORN": 0.0,
+          "hour_OPEN": 0.0,
+          "hour_MID": 0.0,
+          "hour_PM": 0.0,
+          "hour_CLOSE": 0.0,
+          "hour_EVE": 0.0,
+          "imx_ret20_pit": 0.0,
+          "imx_ret20_q": 0.0,
+          "ret_xs_mkt": 4e-05,
+          "ret_xs_sector": 0.51232,
+          "rank_ret_1h": 4e-05,
+          "rank_vwap_dev": 0.0,
+          "rank_vol_z": 0.00181,
+          "days_to_div": 0.80747,
+          "div_pre_window": 0.0,
+          "div_ex_day": 0.0,
+          "days_to_exp": 0.0,
+          "exp_window": 0.0,
+          "sector_id": 0.0,
+          "sector_cov": 0.0,
+          "opts_cov": 0.0
+        }
+      },
+      "outliers_mad6": {
+        "rv_1m": {
+          "n_outliers": 75955,
+          "clip_fraction": 0.06341,
+          "median": 7.5687,
+          "mad": 3.285339,
+          "threshold": 19.712032
+        },
+        "skew_1m": {
+          "n_outliers": 34152,
+          "clip_fraction": 0.02852,
+          "median": -0.045207,
+          "mad": 0.45031,
+          "threshold": 2.701863
+        },
+        "kurt_1m": {
+          "n_outliers": 73203,
+          "clip_fraction": 0.06114,
+          "median": 1.743899,
+          "mad": 1.331712,
+          "threshold": 7.990272
+        },
+        "jump_max_1m": {
+          "n_outliers": 82651,
+          "clip_fraction": 0.069,
+          "median": 24.254196,
+          "mad": 11.405884,
+          "threshold": 68.435306
+        },
+        "jump_n_3sig": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 1.0,
+          "mad": 1.0,
+          "threshold": 6.0
+        },
+        "vwap_dev": {
+          "n_outliers": 119785,
+          "clip_fraction": 0.10001,
+          "median": -0.026428,
+          "mad": 14.326299,
+          "threshold": 85.957793
+        },
+        "active_min_density": {
+          "n_outliers": 183820,
+          "clip_fraction": 0.15347,
+          "median": 0.966667,
+          "mad": 0.033333,
+          "threshold": 0.2
+        },
+        "range_pos": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.511111,
+          "mad": 0.250794,
+          "threshold": 1.504762
+        },
+        "hour_dir": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.428571,
+          "threshold": 2.571429
+        },
+        "ret_intraday": {
+          "n_outliers": 69890,
+          "clip_fraction": 0.05835,
+          "median": 0.0,
+          "mad": 0.002574,
+          "threshold": 0.015443
+        },
+        "log_value": {
+          "n_outliers": 2,
+          "clip_fraction": 0.0,
+          "median": 16.930826,
+          "mad": 1.252107,
+          "threshold": 7.51264
+        },
+        "ret_1h": {
+          "n_outliers": 75857,
+          "clip_fraction": 0.06334,
+          "median": 0.0,
+          "mad": 0.002635,
+          "threshold": 0.015811
+        },
+        "ret_overnight": {
+          "n_outliers": 12229,
+          "clip_fraction": 0.08952,
+          "median": 0.001033,
+          "mad": 0.003005,
+          "threshold": 0.018029
+        },
+        "vol_z": {
+          "n_outliers": 448,
+          "clip_fraction": 0.00038,
+          "median": -0.004594,
+          "mad": 0.710549,
+          "threshold": 4.263295
+        },
+        "val_z": {
+          "n_outliers": 462,
+          "clip_fraction": 0.00039,
+          "median": -0.005098,
+          "mad": 0.710426,
+          "threshold": 4.262559
+        },
+        "hour_int": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 15.0,
+          "mad": 3.0,
+          "threshold": 18.0
+        },
+        "hour_MORN": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "hour_OPEN": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "hour_MID": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "hour_PM": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "hour_CLOSE": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "hour_EVE": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "imx_ret20_pit": {
+          "n_outliers": 13539,
+          "clip_fraction": 0.0113,
+          "median": 0.015578,
+          "mad": 0.039161,
+          "threshold": 0.234969
+        },
+        "imx_ret20_q": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 3.0,
+          "mad": 1.0,
+          "threshold": 6.0
+        },
+        "ret_xs_mkt": {
+          "n_outliers": 66760,
+          "clip_fraction": 0.05574,
+          "median": -0.000182,
+          "mad": 0.002443,
+          "threshold": 0.014659
+        },
+        "ret_xs_sector": {
+          "n_outliers": 23925,
+          "clip_fraction": 0.03457,
+          "median": -3.7e-05,
+          "mad": 0.001737,
+          "threshold": 0.010423
+        },
+        "rank_ret_1h": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.5,
+          "mad": 0.254386,
+          "threshold": 1.526316
+        },
+        "rank_vwap_dev": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.5,
+          "mad": 0.254386,
+          "threshold": 1.526316
+        },
+        "rank_vol_z": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.5,
+          "mad": 0.254386,
+          "threshold": 1.526316
+        },
+        "days_to_div": {
+          "n_outliers": 35774,
+          "clip_fraction": 0.04945,
+          "median": 85.0,
+          "mad": 56.0,
+          "threshold": 336.0
+        },
+        "div_pre_window": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "div_ex_day": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "days_to_exp": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 2.0,
+          "mad": 5.0,
+          "threshold": 30.0
+        },
+        "exp_window": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "sector_id": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 1.0,
+          "mad": 1.0,
+          "threshold": 6.0
+        },
+        "sector_cov": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 1.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        },
+        "opts_cov": {
+          "n_outliers": 0,
+          "clip_fraction": 0.0,
+          "median": 0.0,
+          "mad": 0.0,
+          "note": "constant feature (MAD=0)"
+        }
+      },
+      "year_stats": {
+        "ret_1h": {
+          "2019": {
+            "mean": 0.00021,
+            "std": 0.01106,
+            "n": 78965
+          },
+          "2020": {
+            "mean": 0.00017,
+            "std": 0.01348,
+            "n": 128534
+          },
+          "2021": {
+            "mean": 0.00017,
+            "std": 0.01072,
+            "n": 178227
+          },
+          "2022": {
+            "mean": -0.00014,
+            "std": 0.0171,
+            "n": 155316
+          },
+          "2023": {
+            "mean": 0.00033,
+            "std": 0.01287,
+            "n": 264092
+          },
+          "2024": {
+            "mean": -7e-05,
+            "std": 0.00963,
+            "n": 285837
+          },
+          "2025": {
+            "mean": 8e-05,
+            "std": 0.00957,
+            "n": 106661
+          }
+        },
+        "vol_z": {
+          "2019": {
+            "mean": 0.01015,
+            "std": 1.03848,
+            "n": 75254
+          },
+          "2020": {
+            "mean": -0.01832,
+            "std": 1.05487,
+            "n": 126930
+          },
+          "2021": {
+            "mean": -0.00261,
+            "std": 1.02014,
+            "n": 177570
+          },
+          "2022": {
+            "mean": -0.01378,
+            "std": 1.0491,
+            "n": 155202
+          },
+          "2023": {
+            "mean": 0.00813,
+            "std": 1.0296,
+            "n": 263592
+          },
+          "2024": {
+            "mean": 0.00577,
+            "std": 1.03242,
+            "n": 285175
+          },
+          "2025": {
+            "mean": -0.02679,
+            "std": 1.03319,
+            "n": 106565
+          }
+        },
+        "log_value": {
+          "2019": {
+            "mean": 17.40273,
+            "std": 1.66672,
+            "n": 79068
+          },
+          "2020": {
+            "mean": 17.2787,
+            "std": 1.94208,
+            "n": 128550
+          },
+          "2021": {
+            "mean": 17.09114,
+            "std": 1.95591,
+            "n": 178235
+          },
+          "2022": {
+            "mean": 16.55624,
+            "std": 1.82534,
+            "n": 155317
+          },
+          "2023": {
+            "mean": 16.74343,
+            "std": 1.59071,
+            "n": 264102
+          },
+          "2024": {
+            "mean": 16.96764,
+            "std": 1.62064,
+            "n": 285850
+          },
+          "2025": {
+            "mean": 17.21819,
+            "std": 1.68539,
+            "n": 106663
+          }
+        },
+        "vwap_dev": {
+          "2019": {
+            "mean": 1433410.16328,
+            "std": 8344655.2365,
+            "n": 79068
+          },
+          "2020": {
+            "mean": 1136424.29016,
+            "std": 7453485.21409,
+            "n": 128550
+          },
+          "2021": {
+            "mean": 1016728.27657,
+            "std": 7058658.38523,
+            "n": 178235
+          },
+          "2022": {
+            "mean": 891374.37347,
+            "std": 6617822.47862,
+            "n": 155317
+          },
+          "2023": {
+            "mean": 672732.73729,
+            "std": 5762287.9012,
+            "n": 264102
+          },
+          "2024": {
+            "mean": 317358.43303,
+            "std": 3972162.03322,
+            "n": 285850
+          },
+          "2025": {
+            "mean": -190.72114,
+            "std": 1296.62873,
+            "n": 106663
+          }
+        },
+        "rv_1m": {
+          "2019": {
+            "mean": 7.73854,
+            "std": 11.98819,
+            "n": 79068
+          },
+          "2020": {
+            "mean": 10.85979,
+            "std": 14.06704,
+            "n": 128550
+          },
+          "2021": {
+            "mean": 9.76721,
+            "std": 12.66927,
+            "n": 178235
+          },
+          "2022": {
+            "mean": 16.61091,
+            "std": 21.475,
+            "n": 155317
+          },
+          "2023": {
+            "mean": 11.50627,
+            "std": 13.17185,
+            "n": 264102
+          },
+          "2024": {
+            "mean": 10.10411,
+            "std": 8.90612,
+            "n": 285850
+          },
+          "2025": {
+            "mean": 10.69136,
+            "std": 8.24961,
+            "n": 106663
+          }
+        },
+        "rank_ret_1h": {
+          "2019": {
+            "mean": 0.5,
+            "std": 0.29708,
+            "n": 78965
+          },
+          "2020": {
+            "mean": 0.5,
+            "std": 0.29533,
+            "n": 128534
+          },
+          "2021": {
+            "mean": 0.5,
+            "std": 0.29461,
+            "n": 178227
+          },
+          "2022": {
+            "mean": 0.5,
+            "std": 0.29387,
+            "n": 155316
+          },
+          "2023": {
+            "mean": 0.5,
+            "std": 0.29258,
+            "n": 264092
+          },
+          "2024": {
+            "mean": 0.5,
+            "std": 0.2923,
+            "n": 285837
+          },
+          "2025": {
+            "mean": 0.5,
+            "std": 0.29235,
+            "n": 106661
+          }
+        }
+      },
+      "coverage": {
+        "sector": {
+          "map_size": 40,
+          "names_in_map": 40,
+          "names_share": 0.2614,
+          "obs_share": 0.5779
+        },
+        "options": {
+          "opts_cov_mean": 0.067
+        }
+      },
+      "target_nan_share": {
+        "ret_net_h1": 0.00013,
+        "ret_net_h4": 0.00051,
+        "ret_net_h8": 0.00102,
+        "ret_net_h24": 0.00307,
+        "tp_before_sl_24": 0.00057,
+        "barrier_outcome_24": 0.00057,
+        "meta_ok": 9e-05,
+        "is_top5_h8": 0.00102,
+        "rank_pct_h8": 0.00102
+      }
+    },
+    "invariants": {
+      "n_test_in_aggregates_is_zero": true,
+      "panel_bounded_le_val_end": true,
+      "lookahead_ok": true,
+      "val_days_le_15pct": true,
+      "determinism_cache_manifest": true,
+      "determinism_qa": true,
+      "determinism_split": true,
+      "determinism_targets": true,
+      "determinism_payload_x2": true,
+      "obs_equals_valid_bars": true,
+      "feature_columns_match": true
+    },
+    "gate": {
+      "pre_reg": "T-20261219-63",
+      "gate_type": "dataset construction invariants (not model gates)",
+      "d2_invariants_ok": true,
+      "transition": "D2 -> D3 (GPU) when the dataset + QA are accepted"
+    },
+    "timing_s": {
+      "load": 1.1,
+      "features": 61.5,
+      "dataset_build_x2": 28.9,
+      "total": 91.6
+    }
+  },
+  "payload_sha256": "6429437e54fca2d076492d1611fbdbc24fa5a63d937f759948fcc698f5308f2c"
+}

@@ -8,7 +8,7 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-19, обновление-53 (**действующий план — [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)**, [PROMPT-20261219s-short](research/PROMPT-20261219s-short.md), [ADR-0042](decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md), пре-рег T-20261219-61…66; шаги: 0 git-фиксация терминала → D0 диагностика данных → D1 гипотезы → D2 признаки/таргеты → D3 модели на GPU (обязательно) → D4 кандидат → D5 freeze + один `test`; единственный числовой порог — T-20261217-54; ≤10 д, ≤26 GPU-ч)
+## 0. Сейчас — 2026-12-20, обновление-54 (**действующий план — [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)**, [PROMPT-20261219s-short](research/PROMPT-20261219s-short.md), [ADR-0042](decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md), пре-рег T-20261219-61…66; шаги: 0 git-фиксация терминала (**done**) → D0 диагностика (**done**) → D1 гипотезы (**done**) → D2 признаки/таргеты (**done**) → **D3 модели на GPU (обязательно, сейчас)** → D4 кандидат → D5 freeze + один `test`; единственный числовой порог — T-20261217-54; ≤10 д, ≤26 GPU-ч)
 
 **Терминал GOAL-3 рев. 2:** H0 PASS (`hg-H0-done`), H1 FAIL (`hg-H1-done`), G0 PASS (`hg-G0-done`), G1 FAIL (`hg-G1-done`), G2 FAIL (`hg-G2-done`), G4 → §4 D10 ([PLAN-20261218p](research/PLAN-20261218p-goal3.md), [PROMPT-20261218p-short](research/PROMPT-20261218p-short.md), [ADR-0041](decisions/ADR-0041-goal3-plan-after-h1-kill.md)); фиксация — тег `hg-goal3-final` (шаг 0 сделан). Предыдущие: [PLAN-20261217n «HOURGLASS-PORTFOLIO» (ревизия 3)](research/PLAN-20261217n-portfolio-hourglass.md) ·
 [ADR-0038](decisions/ADR-0038-hourglass-portfolio-hourly-restructuring.md) +
@@ -58,27 +58,34 @@ OOF-IC недостижим (разреженный трек), книги Δmean
 (безусловное ранжирование, средняя IC, порог 0.4145), а не информацию; новый план — [PLAN-20261219s](research/
 PLAN-20261219s-data-first-gpu-nn.md) (D0–D5). Детали — journal/2026-12-18.md, journal/2026-12-19.md, PLAN §4.
 
-**D0 ЗАКРЫТ (2026-12-19, EXP-20261219-001, VER-20261219-001 2/2; канон `reports/df-d0-20261219.{json,md}`
-payload `b8a3962e…`, канон==RERUN ×2; `tests/test_df_d0.py` 12): диагностика (T-20261219-61, без гейта) →
-**ALWAYS → D1**.** Дисперсия: рынок 36.3 %/сектор 11.21 %/имя+время 0/идио **52.48 %**; overnight 8.23 %.
-Power: 0.004 → нужно **0.16 R/сделку** (0.304 % NAV) ⇒ **40.54×** к comp. Потолки: hold-oracle top-5 H8 **188.5 бп**/
-H24 355.7; judge-oracle H8 +1.227/−3.87, H24 +1.500/−5.98. Event-study: **2 кандидата — див. пред-экз `DV_-5..-1`
-H8 −60.6 бп (n 15890, стаб. 7/7) и `DV_0` H8 −30.67 (n 3160, 6/6)**. **IC ≠ top-k EV** (D1 IC −0.0059 ↔ книга
-+1.107/p@5 0.9472; D2 IC +0.2275 ↔ книга +0.573/p@5 0.0067) ⇒ метрики D3 — top-k EV/precision@k/hit; IC —
-диагностика. Инварианты True (n_test=0, lookahead_ok, missed≤1 %); GPU не использован (40u мала). Вход D1 —
-див. пред-экз трек.
+**D0 ЗАКРЫТ (2026-12-19, EXP-20261219-001/VER-20261219-001 2/2; канон `reports/df-d0-20261219.{json,md}`
+payload `b8a3962e…`, канон==RERUN ×2): диагностика (T-20261219-61, без гейта) → **ALWAYS → D1**.** Дисп:
+идио **52.48 %**; power: нужно **0.16 R/сделку** ⇒ **40.54×** к comp; потолки judge-oracle H8 +1.227 / H24 +1.500;
+event-study: див. пред-экз `DV_-5..-1` H8 −60.6 бп (n 15890, стаб. 7/7), `DV_0` −30.67 (n 3160, 6/6). **IC ≠ top-k EV**
+⇒ метрики D3 — top-k EV/precision@k/hit. Инварианты True (n_test=0, lookahead_ok, missed≤1 %); GPU не использован
+(40u мала). Вход D1 — див. пред-экз трек.
 
-**D1 ЗАКРЫТ (2026-12-19, EXP-20261219-002, VER-20261219-002 2/2; канон `reports/df-d1-20261219.{json,md}`
-payload `813e073a…`, канон==RERUN ×3; `tests/test_d1_hypo.py` 12): 6 событийно-условных гипотез с механизмом
-(T-20261219-62, судья G0 plan+guards, k=5, allow=both, 7.25 бп/сторона; вход — первый собственный бар
-событийного дня) → **отбор fallback → D2**.** Книги (net EV/сделку в % NAV; FDR BH q=0.10 vs comp +0.074/−16.17):
-**H-div-pre** (+0.124/−11.41, **net EV +0.1632**, 55 сд., стаб. 3/7, p 0.4325), H-div-ex (+0.016, +0.0195),
-**H-shock** (+0.248/−11.32, **net EV +0.0560**, 319 сд., стаб. 4/7, p 0.3235), H-vol (−0.596/−38.13, −0.0856),
-H-gap (−0.345/−36.58, −0.0647), H-exp (−0.100/−29.50, −0.0461). **FDR 0/6 значимых**; кандидатов 0 (net EV>0 ∧
-trades≥100 ∧ стаб.≥5/7 не выполняется) → **отбор по point EV: H-div-pre + H-shock** (диагностические зоны для D2,
-не альфа). Sanity (диагностика): lead H-div-pre placebo +0.124 (не отделяет на 55 сд.), стресс +15′ +0.152, знак
-сохранён. Инварианты все True (n_test=0 во всех 6 книгах, lookahead_ok, panel/div ≤ VAL_END, детерминизм).
-`test` не читался; GPU не использован (40u мала, CPU ~1.3 мин). **Переход D1 → D2** (T-20261219-63).
+**D1 ЗАКРЫТ (2026-12-19, EXP-20261219-002/VER-20261219-002 2/2; канон `reports/df-d1-20261219.{json,md}`
+payload `813e073a…`, канон==RERUN ×3): 6 событийно-условных гипотез с механизмом (T-20261219-62, судья G0
+plan+guards, k=5, 7.25 бп/сторона) → **отбор fallback → D2**.** Книги (net EV/сделку % NAV; FDR q=0.10):
+**H-div-pre** (+0.124/−11.41, **+0.1632**, 55 сд., стаб. 3/7, p 0.4325), **H-shock** (+0.248/−11.32, **+0.0560**,
+319 сд., стаб. 4/7, p 0.3235), H-vol −0.0856, H-gap −0.0647, H-exp −0.0461; **FDR 0/6, кандидатов 0 → отбор по
+point EV: H-div-pre + H-shock** (диагностические зоны, не альфа). Sanity (диагностика): placebo +0.124, стресс
++15′ +0.152, знак сохранён. Инварианты True (n_test=0 во всех 6 книгах, lookahead_ok, panel/div ≤ VAL_END);
+`test` не читался; GPU не использован (CPU ~1.3 мин). **Переход D1 → D2** (T-20261219-63).
+
+**D2 ЗАКРЫТ (2026-12-19→20, EXP-20261219-003, VER-20261219-003 2/2 A1+A2 PASS; канон
+`reports/df-d2-20261219.{json,md}` payload `6429437e…`, канон==RERUN ×2; `tests/test_d2_*` 24; pytest 2179
+passed/1 skip): immutable датасет 153u — **1 197 785 валидных час. баров / 20087 слотов / 1589 дн
+(≤2025-04-23, `test` не читался)**; features.raw f16 37 PIT-признаков / targets f32 9 (ret_net_h{1,4,8,24},
+tp_before_sl_24, barrier_outcome_24, meta_ok, is_top5_h8, rank_pct_h8); сплит по дням train 85.02 % /
+val 14.98 % (n_test=0); кэш `data/processed/datasets/df-d2-20261219/` (features.raw `b9187185f2ad…`).
+Пер-фич PIT-safe кэпы (raw 1m-озеро 7 имён искажено, vwap_dev до 5.2e7 бп) — clip 94 283 obs (7.87 %, только
+кэш); сектора 40/153 (obs 57.8 %), опционы 4/153 → вне датасета (флаг `opts_cov`); **манифест без самозаписи
+(фикс по A1)**, тензоры не менялись. Инварианты True (n_test=0, lookahead_ok, panel ≤ VAL_END, val ≤15 %,
+детерминизм). Топ-риск D3 (A2): div-announcement lookahead `days_to_div` (кавеат в манифесте).
+**Переход D2 → D3** (T-20261219-64, пре-рег до кода): GPU обязателен, L1–L5, purged CV 8 блоков
+purge 8/embargo 24, метрики top-k EV/precision@k/hit, ≤12 GPU-ч.
 
 **Git и инварианты:** WIP ≤60 мин; конец волны = pytest exit 0 + commit + tag `hg-G<n>-done` + push
 `wip/lp-net --tags` + STATE/NEXT/journal/TRIALS (пре-рег до прогона) + EXP/MDL/VER (reduced 2/2). test не
@@ -158,11 +165,13 @@ trades≥100 ∧ стаб.≥5/7 не выполняется) → **отбор �
    **ВЫПОЛНЕН (2026-12-19, §0): 6 гипотез, FDR 0/6, отбор fallback → H-div-pre + H-shock; переход D1 → D2.**
 3. **D2 признаки/таргеты (≤1.5 д):** 1m-микроструктура 300 имён (hard-cut ≤2025-04-23), residual-доходности,
    события/календарь/опционы; таргеты net return / P(TP раньше SL) / мета-разметка / top-k ранг; тензор-кэш + QA.
-   **Зоны-кандидаты из D1:** H-div-pre (див. пред-экз `[ex−5,ex−1]` SHORT) + H-shock (|1h ret|≥p90 ∧ volume-z≥+1,
-   реверс) — признаки/таргеты под эти зоны.
-4. **D3 модели на GPU (≤3 д, ≤12 GPU-ч, обязательно):** лестница L1 ridge → L2 GBDT → L3 low-cap MLP → L4 TCN →
-   L5 TCN+cross-attention на одних purged-фолдах; правило парсимонии и правило выбора кандидата — до прогона;
-   ансамбль 5 сидов, калибровка на val (ECE ≤ 0.05), abstention, OOF → судья; `run.json`.
+   **ВЫПОЛНЕН (2026-12-19→20, §0): immutable датасет 153u, payload `6429437e…`, VER 2/2 PASS; переход D2 → D3.**
+   Детали — `reports/df-d2-20261219.{json,md}`, EXP-20261219-003.
+4. **D3 модели на GPU (≤3 д, ≤12 GPU-ч, обязательно) — СЕЙЧАС:** лестница L1 ridge → L2 GBDT → L3 low-cap MLP →
+   L4 TCN → L5 TCN+cross-attention на одних purged-фолдах (8 блоков, purge 8/embargo 24 own-bar); правило
+   парсимонии и правило выбора кандидата — до прогона (**зафиксированы в пре-реге T-20261219-64**); ансамбль
+   5 сидов, калибровка на val (ECE ≤ 0.05), abstention, OOF → судья; топ-k EV/precision@k/hit + книга
+   (средний IC — диагностика); `run.json`. GPU подтверждён (RTX 5060 Ti 16 ГБ, sm 12.0, bf16).
 5. **D4 кандидат (≤1.5 д, ≤8 GPU-ч):** политика/сайзинг/risk-off/геометрия/тайминг ADR-0038/0039/0040; latency
    300 имён; стресс +15′/+60′; OOF train+val книга по T-20261217-54.
 6. **D5 freeze + один `test` (≤1 д, ≤2 GPU-ч):** fit train+val, model card, один прогон test; PASS → deploy (G7/G8);

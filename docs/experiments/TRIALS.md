@@ -3064,4 +3064,151 @@ panel/div ≤ VAL_END, missed ≤ 1 %, avg_positions ≤ 5, base_matches_g0 (+0.
 SHORT-зона пред-экз; H-shock → удар+объём с реверсом; H-vol/H-gap закрыты как отрицатели механизма реверса на
 объёме/гэпе на 40u; H-exp ≈ 0). Детали — EXP-20261219-002, VER-20261219-002, journal/2026-12-19.md.
 
+### Пре-рег D2 (T-20261219-63) — «Признаки и таргеты под зоны D1», 2026-12-19 (фиксировано ДО кода)
+
+**Цель:** immutable датасет/тензор-кэш **153u** (из 300-имённого 1m-хранилища, только имена, прошедшие QA) с
+1m-микроструктурой, residual/кросс-секционными признаками, событиями и таргетами под зоны **H-div-pre + H-shock**;
+QA + no-lookahead + `n_test_in_aggregates=0`; **канон == RERUN**. Без промежуточных гейтов (числовой порог один —
+T-20261217-54, только на D5); `test` ≥ 2025-04-24 не читается (hard-cut ≤ `VAL_END` 2025-04-23, assert); метрики —
+в решательном пространстве; средний IC — диагностика; `data/raw/forward` не используется.
+
+**Вселенная и obs-сетка (=153u):** наблюдение = валидный часовой бар имён из `.tmp/hg_hourly_300.parquet` (QA:
+≥1000 дней, ≥40 1m-строк/час, ≥500 баров → **153 имени** из 300 в 1m-хранилище). Панель — `build_hourly_panels(h)`
+(хидx/слот_день/час/day_idx, OHLCV(value)/valid/hbp/secids; N=1 197 785 валидных баров, 1 589 дн, 2019-01-03…2025-04-23).
+Вход заполнения — `.tmp/hg_hourly_entry_300.parquet` (delay 7/15/60), для таргетов — delay=7 (`has=False` → NaN).
+**Секторы:** статический `SECTOR_MAP_40` (40 имён, покрытие **26.1%**); для остальных sector-признак NaN,
+`sector_cov`=0. **Опционы:** `SHARE_TO_ASSETCODE` покрывает 4 имени (**2.6%**) < фикс. порог покрытия **25%** →
+опционные признаки в датасет **НЕ входят**, остаётся флаг `opts_cov` (покрытие фиксируется в отчёте).
+
+**Признаки (F ≈ 36, все PIT к закрытию слота s; имена/порядок — в `feature_names.json`):**
+- 1m-микро (бакет = MSK-час из `candles/<SECID>/1m.parquet`; только строки begin < конца часа): `rv_1m`
+  (σ лог-дох. 1m, бп), `skew_1m`, `kurt_1m`, `jump_max_1m` (макс |лог-ret| 1m, бп), `jump_n_3sig`,
+  `vwap_dev` (close/VWAP_часа −1, бп), `active_min_density` (# мин с vol>0 /60), `range_pos`
+  ((close−low)/(high−low)), `hour_dir` ((close−open)/(high−low+ε)), `ret_intraday` (close/open−1),
+  `log_value` (log1p value часа).
+- own-bar (из часового кэша): `ret_1h`, `ret_overnight` (open/prev_close−1), `vol_z`, `val_z` (окно 200,
+  VOLZ_MINP 50), `hour_int` + 6 dummy `hour_{MORN,OPEN,MID,PM,CLOSE,EVE}` (HOUR_LABELS).
+- рынок/residual/ранги: `imx_ret20_pit` + `imx_ret20_q` (IMOEX 20д, PIT shift 1 — как D0), `ret_xs_mkt`
+  (= ret_1h − EW-среднее слота), `ret_xs_sector` (= − сектор-EW слота, только SECTOR_MAP_40), `rank_ret_1h`,
+  `rank_vwap_dev`, `rank_vol_z` (кросс-секц. percent rank 0..1 по слотам).
+- события: `days_to_div` (дни до экс-дивиденда, ex = last_buy_date+1 по лейку DIV; PIT-оговорка объявления —
+  фиксируется в манифесте), `div_pre_window` (1 при days_to_div ∈ [1,5] — зона H-div-pre SHORT), `div_ex_day`,
+  `days_to_exp` (дни до 3-го чт.), `exp_window` (|days_to_exp| ≤ 3), `sector_id` (1..6 / NaN→0), `sector_cov`, `opts_cov`.
+
+**Таргеты (T):**
+- `ret_net_h{1,4,8,24}` — forward H own-bar close-to-close **− 14.5 бп RT** (`D0_COST_BP_RT`; от close решения —
+  совпадает со слоем оракула D0; кавеат fill-vs-close в манифесте).
+- `tp_before_sl_24` — бинарный барьер: SL=entry×0.92, TP=entry×1.20 (**TP ≥ 2×SL**), SL-first both-touch по
+  часовым high/low, горизонт 24 own-бара; entry = fill (entry_300, delay=7); `has=False` → NaN.
+- `barrier_outcome_24` ∈ {+1 (TP), −1 (SL), 0 (нет исхода к 24)}.
+- `meta_ok` («успех сетапа») = (tp_before_sl_24==1) ∨ (ret_net_h8 > 0).
+- `is_top5_h8`, `rank_pct_h8` — вхождение в истинный fwd-H8 top-5 слота / percentile (анализ, суррогат ранга).
+
+**Сплит (внутри окна ≤2025-04-23):** `split` ∈ {train, val} по хронологии торговых дней: **train = первые 85%**,
+**val = последние 15%** (assert val ≤15%). Внешний `test` (≥2025-04-24) в датасете **отсутствует** (hard-cut);
+сжигается один раз на D5. Признаки/таргеты/QA-агрегаты не смешивают train и val.
+
+**Кэш/манифест (`data/processed/datasets/df-d2-20261219/`):** `features.raw` float16 memmap (N_obs×F),
+`targets.raw` float32 memmap (N_obs×T), `index.parquet` (secid, day, hour, slot_row, name_col, split),
+`feature_names.json`/`target_names.json`, `manifest.json` (SHA256 каждого файла, параметры, git SHA, val_end,
+N_obs, схема, кавеат fill-vs-close и PIT-объявлений). Указатель для D3 `run.json`.
+
+**QA (report, не гейт):** пропуски по признакам (train/val), выбросы (|z|>6 MAD: count+clip fraction),
+стационарность (средние/σ по календарным годам ключевых признаков), coverage секторов/опционов.
+
+**Инварианты (гейты по RULES):** `n_test_in_aggregates=0` (аудит: max day ≤ VAL_END), `lookahead_ok` (см. тесты),
+val ≤15%, детерминизм **канон == RERUN** (payload sha256 без `generated_utc`/`timing_s`, sort_keys,
+ensure_ascii=False, default=str).
+
+**No-lookahead (тесты `tests/test_d2_features.py` + `tests/test_d2_dataset.py`, суммарно ≤12):** (1) шок в
+1m слота s+1 не меняет признаки слота s; (2) `imx_ret20_pit` не использует день ≥ s; (3) таргеты s используют
+только бары > s (барьерный walk не читает slot ≤ s); (4) кэш-раундтрип и совпадение index/features.
+
+**Бюджет:** CPU/I-O ≤ ~15-30 мин (чтение 153×1m — I/O, PLAN §5 разрешает); **GPU не используется** (D3 —
+принудительно GPU). **Выход:** `src/nn_robot/data/hg_d2_features.py`, `src/nn_robot/data/hg_d2_dataset.py`,
+`scripts/diag/hg_d2_20261219.py`, `tests/test_d2_features.py`, `tests/test_d2_dataset.py`, датасет `df-d2-20261219/`,
+`reports/df-d2-20261219.{json,md}`; EXP-20261219-003, VER (reduced 2/2). `test` не читается; frozen не тронуты;
+цель/риск/сплит/порог T-20261217-54 не меняются; живая торговля запрещена (G7/G8).
+
+### Итог D2 (T-20261219-63), 2026-12-19 — датасет/кэш immutable, инварианты PASS, канон == RERUN
+
+**Код:** `src/nn_robot/data/hg_d2_features.py` (37 PIT-признаков), `src/nn_robot/data/hg_d2_dataset.py`
+(9 таргетов, split, tensor-кэш + манифест SHA), `scripts/diag/hg_d2_20261219.py` (детерминизм ×2 в одном прогоне),
+`tests/test_d2_features.py` + `tests/test_d2_dataset.py` (**24 passed**). Отчёт `reports/df-d2-20261219.{json,md}`
+payload `e8f6ea4f8feabb7ef16945201578dc838c9dd19fb796fd777f4512ecde1f684c` — **canon == RERUN ×2** (payload/кэш
+байт-идентичны в двух отдельных процессах).
+
+- **Объект:** 153u из 300-имённого 1m-хранилища (QA: ≥1000 дней, ≥40 1m-строк/час, ≥500 баров) —
+  **1 197 785 валидных часовых баров / 20087 слотов / 1589 торговых дней (2019-01-03…2025-04-23)**; `test` ≥ 2025-04-24
+  не читался (hard-cut VAL_END, assert). Сплит по торговым дням: train **85.02% / val 14.98%** (последние ≤15%);
+  внешний test отсутствует (`n_test_in_aggregates=0`).
+- **Кэш `data/processed/datasets/df-d2-20261219/`:** features.raw float16 **1197785×37** (sha `b9187185f2ad…`),
+  targets.raw float32 **1197785×9** (sha `b9e68e2e12c1…`), index.parquet, manifest.json (пофайловый SHA256 + параметры).
+- **Канон-решение по аномалиям:** raw 1m-озеро 7 имён (VTBR/PLZL/T/GMKN/TRNFP/ROLO/LENT) — искажение масштаба
+  value/volume (vwap_dev до 5.2e7 бп) ⇒ **пер-фич абсолютные PIT-safe кэп-кэпы** (только кэш; raw-фрейм — для QA):
+  **clip total 94 283 obs (7.87%) = vwap_dev 74 100 + days_to_div 20 183**; float16 |max| ≤ 60000 после клипа.
+- **Coverage:** сектора 40/153 (26.1%, obs 57.8%; остальным sector-признак NaN, `sector_cov`=0); опционы 4/153
+  (2.6% < 25%) ⇒ опционные признаки **НЕ входят** в датасет, флаг `opts_cov` оставлен.
+- **QA (report, не гейт):** MAD-выбросы (|z|>6) — активные минуты 15.3%, искажённые имена vwap_dev 10.0%, остальное
+  < ~6.3%; пропуски: ret_overnight ~88% (NaN на не-первых барах дня — овернайт-гэп), forward-таргеты ~0.61 (хвосты);
+  стационарность (средние/σ по годам) — в отчёте.
+- **Инварианты:** все True — `n_test_in_aggregates=0`, `lookahead_ok`, `panel_bounded_le_val_end` (≤ 2025-04-23),
+  `val_days_le_15pct` (14.98%), `obs_equals_valid_bars`, `feature_columns_match`, `determinism_payload_x2`.
+- **Решение:** D2 ЗАКРЫТ → переход D2 → **D3** (модели на GPU, T-20261219-64). `test` не читался; frozen не тронуты;
+  GPU не использован (D2 — CPU/I-O: чтение 153×1m, ~90 с прогон; GPU — обязательный D3). Детали — EXP-20261219-003,
+  VER-20261219-003, journal/2026-12-19.md.
+
+### Пре-рег D3 (T-20261219-64) — «Модели на GPU», 2026-12-19 (фиксировано ДО кода D3)
+
+**Цель:** обучить лестницу L1–L5 на одном immutable датасете `df-d2-20261219` и одних purged-фолдах; **все ступени
+измерены** на OOF (одинаковые фолды); NN (L3/L4/L5) — **обязательно на GPU** (fail-fast без CUDA) и зафиксирована
+числами даже при проигрыше; кандидат — по правилу ниже; `run.json`. Без промежуточных гейтов (единственный числовой
+порог T-20261217-54 — D5); `test` ≥ 2025-04-24 не читается (кэш ограничен VAL_END); метрики — в решательном
+пространстве (OOF IC — диагностика); `data/raw/forward` не используется.
+
+**Данные (immutable):** `data/processed/datasets/df-d2-20261219/` — features.raw float16 1197785×37, targets.raw
+float32 1197785×9 (ret_net_h{1,4,8,24}, tp_before_sl_24, barrier_outcome_24, meta_ok, is_top5_h8, rank_pct_h8),
+index.parquet (secid, day, hour, slot_row, name_col, split). SHA файлов — в manifest.json (проверка при загрузке).
+Сплит: train 85.02% / val 14.98% (последние дни). Кэш не модифицируется; признаки/таргеты не пересчитываются.
+
+**Purge/CV (одинаково для всех ступеней):** 8 последовательных блоков только по train-дням (train-блок → val-блок,
+хронология); **purge = 8** own-bar таргета (H=8, ret_net_h8 — первичный таргет), **embargo = 24** own-bar
+(консервативный запас по серийной корреляции часовых кросс-секций; H+24 между краями train/val блоков); фолды
+фиксируются набором (fold, day-range) в `run.json`. Калибровка (Platt/ECE ≤ 0.05) и early stop — **только на val**
+(последний 15%); OOF-метрики — по фолдовым val-блокам + финальный срез на общем val.
+
+**Лестница (одни фолды, один импитный протокол — per-feature median на train-блоке фолда):**
+- **L1** ridge/линейная регрессия (сильная L2), признаки: 37 фич (NaN→mediane train-фолда), цель ret_net_h8.
+- **L2** GBDT-ранжирование (XGB/HistGB rank; GPU, если доступен; CPU — допустимо для GBDT), те же признаки+цель,
+  кросс-секционный ранг.
+- **L3** low-cap MLP (torch, **GPU**, bf16, deterministic, 5 сидов, early stop на val): скрытые слои малой ёмкости,
+  регрессия на ret_net_h8; probability-голова на tp_before_sl_24 (ECE ≤ 0.05).
+- **L4** per-name причинный TCN (малый) + линейная голова (**GPU**): вход — окно 24–72 собственных баров признаков
+  имени, выход — ret_net_h8; 5 сидов.
+- **L5** TCN + cross-sectional attention по именам слота (**GPU**): разделяет per-name кодировку и слот-контекст
+  (сектор/рынок/ранги); 5 сидов.
+
+**Ансамбль/калибровка/abstention:** NN — ансамбль 5 сидов (среднее); вероятностные головы калибруются на val
+(ECE ≤ 0.05, проверка); abstention разрешён (пустой портфель штатен) — на основе OOF и/или неопределённости модели.
+
+**Метрики (все ступени, OOF + val; метрики — в решательном пространстве):** OOF IC Spearman (диагностика, НЕ гейт);
+**top-k EV / precision@k / hit (k=5, слот = торговый час)** — главные решательные метрики (решение D0: средний IC не
+инвариантен к top-k EV); книга канон-судьи `judge_rollout_hourly` (delay 7, k=5, plan+guards, net после 14.5 бп RT):
+mean %/мес, p5, worst stopped, maxDD, cost drag ≤ 0.30 %/мес, trades/мес, missed ≤ 1 %; placebo (direction-shuffle);
+стресс +15′; latency инференса 300 имён (p50 ≤ 10 с / p95 ≤ 30 с).
+
+**Правило парсимонии (до прогона):** ступень L(k+1) принимается вместо L(k) только при подтверждённом приросте OOF:
+Δmean книги судьи > 0 и maxDD не хуже более чем на 2 п.п. (на тех же фолдах); иначе в кандидаты идёт L(k). NN
+(L3–L5) обучается и фиксируется с числами всегда, даже если не выигрывает (требование плана + ADR-0042).
+
+**Правило выбора кандидата (до прогона):** среди конфигураций D3, прошедших QA (lookahead_ok, n_test=0, missed ≤ 1 %,
+cost drag ≤ 0.30 %/мес), **кандидат = максимальный OOF IC point**; тай-брейк — лучший mean книги судьи. Кандидат —
+не приёмка (приёмка только D5 по T-20261217-54); передаётся в D4.
+
+**Бюджет:** ≤ 12 GPU-ч (RTX 5060 Ti 16 ГБ, bf16, pin_memory, num_workers 4–8, utilization ≥ 70 %); ноутбуки — только
+исследование, production-код — в `src/`; одна GPU-очередь, не запускать два обучения параллельно. **Выход:**
+`src/nn_robot/models/…` (L1–L5), `scripts/…`, `tests/…` (быстрый гейт зелёный), `run.json` (git SHA, seed, manifest
+SHA, GPU/VRAM/время), `reports/df-d3-*`, EXP-20261219-004, VER (reduced 2/2). `test` не читается; frozen не тронуты;
+живая торговля запрещена (G7/G8).
+
 

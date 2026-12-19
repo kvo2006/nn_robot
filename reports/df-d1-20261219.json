@@ -1,0 +1,468 @@
+{
+  "wave": "D1",
+  "pre_reg": "T-20261219-62",
+  "git_sha": "afd1c97",
+  "generated_utc": "2026-12-19T09:34:54.201876+00:00",
+  "params": {
+    "object": "hourly 40u GOAL-3 rev2 (G0/G1 canonical)",
+    "judge": {
+      "k": 5,
+      "trail": 0.08,
+      "tp": 0.2,
+      "delay_min": 7,
+      "sizing": "plan",
+      "guards": true,
+      "allow": "both",
+      "cost_bp_per_side": 7.25
+    },
+    "bootstrap": {
+      "b": 2000,
+      "seed": 20261219,
+      "block": "month"
+    },
+    "placebo": {
+      "seed": 20261219,
+      "type": "direction-shuffle within month"
+    },
+    "selection": {
+      "max": 3,
+      "fallback": 2,
+      "min_trades_total": 100,
+      "min_stable_years": 5
+    },
+    "metrics": "decision space: net EV/trade, book, yearly sign stability; mean IC = diagnostics (not used)",
+    "smoke": false
+  },
+  "results": {
+    "dataset": {
+      "hourly_cache": "D:\\Projects\\nn_robot\\.tmp\\probe_hourly40.parquet",
+      "n_slots": 20087,
+      "n_names": 40,
+      "n_trading_days": 1589,
+      "period": [
+        "2019-01-03",
+        "2025-04-23"
+      ],
+      "val_end": "2025-04-23",
+      "n_years": 7,
+      "n_test_in_aggregates_lock": 0
+    },
+    "dividends": {
+      "audit": {
+        "n_ex_dates": 336,
+        "n_pre_entry": 333,
+        "n_ex_entry": 273,
+        "n_dropped_no_rank": 3,
+        "n_dropped_after_val_end": 0,
+        "n_secids_40u": 37
+      },
+      "source_stem": "data\\raw\\dividends\\RUN-20261209-153338-86195cf\\dividends.parquet",
+      "note": "ex = last_buy_date+1 (PIT); entry days > VAL_END dropped (inert)"
+    },
+    "base_comp": {
+      "mean": 0.074,
+      "p5": -4.011,
+      "worst": -5.202,
+      "maxdd": -16.17,
+      "trades_pm": 9.86,
+      "cost": 0.25,
+      "empty": 46.3,
+      "n_entered": 710,
+      "missed": 2,
+      "missed_share": 9.3335386711841e-06,
+      "n_test": 0,
+      "lookahead_ok": true,
+      "trades_total": 710
+    },
+    "base_matches_g0": true,
+    "hypotheses": {
+      "H-div-pre": {
+        "description": "SHORT; div-capture risk pulls price into ex",
+        "expected": "book > 0 (D0 DV_-5..-1 H8 -60.6bp, n15890, 7/7)",
+        "n_trigger": 295,
+        "n_trigger_warm": 293,
+        "book": {
+          "mean": 0.124,
+          "p5": -2.022,
+          "worst": -3.32,
+          "maxdd": -11.41,
+          "trades_pm": 0.76,
+          "cost": 0.018,
+          "empty": 48.0,
+          "trades_total": 55,
+          "n_entered": 55,
+          "n_attempts": 108,
+          "missed": 0,
+          "missed_share": 0.0,
+          "avg_positions": 1.28,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "net_ev_pct_trade": 0.1632,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": -0.151,
+            "2020": -0.217,
+            "2021": 0.131,
+            "2022": -0.0,
+            "2023": 0.561,
+            "2024": 0.372,
+            "2025": 0.0
+          },
+          "active_years": 7,
+          "stable_years": 3,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        },
+        "boot": {
+          "d_mean_pct_month": 0.05,
+          "d_mean_ci_lb": -0.618,
+          "p_mean": 0.4325,
+          "d_maxdd_pp": 6.37,
+          "n_months": 72
+        }
+      },
+      "H-div-ex": {
+        "description": "SHORT; ex-gap / mechanical negative drift on ex day",
+        "expected": "book > 0 (D0 DV_0 H8 -30.67bp, n3160, 6/6)",
+        "n_trigger": 273,
+        "n_trigger_warm": 271,
+        "book": {
+          "mean": 0.016,
+          "p5": -2.206,
+          "worst": -4.158,
+          "maxdd": -13.98,
+          "trades_pm": 0.82,
+          "cost": 0.02,
+          "empty": 43.8,
+          "trades_total": 59,
+          "n_entered": 59,
+          "n_attempts": 105,
+          "missed": 0,
+          "missed_share": 0.0,
+          "avg_positions": 1.29,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "net_ev_pct_trade": 0.0195,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": 0.066,
+            "2020": -0.412,
+            "2021": 0.264,
+            "2022": -0.066,
+            "2023": -0.052,
+            "2024": 0.32,
+            "2025": 0.0
+          },
+          "active_years": 7,
+          "stable_years": 3,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        },
+        "boot": {
+          "d_mean_pct_month": -0.057,
+          "d_mean_ci_lb": -0.705,
+          "p_mean": 0.5525,
+          "d_maxdd_pp": 3.22,
+          "n_months": 72
+        }
+      },
+      "H-shock": {
+        "description": "two-sided reversal (-sign ret); overreaction on volume-confirmed shocks",
+        "expected": "book > 0",
+        "n_trigger": 28111,
+        "n_trigger_warm": 27454,
+        "book": {
+          "mean": 0.248,
+          "p5": -2.228,
+          "worst": -2.832,
+          "maxdd": -11.32,
+          "trades_pm": 4.43,
+          "cost": 0.104,
+          "empty": 28.5,
+          "trades_total": 319,
+          "n_entered": 319,
+          "n_attempts": 11424,
+          "missed": 2,
+          "missed_share": 0.00017507002801120448,
+          "avg_positions": 1.84,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "net_ev_pct_trade": 0.056,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": 0.421,
+            "2020": -0.332,
+            "2021": 1.072,
+            "2022": 0.591,
+            "2023": -0.386,
+            "2024": 0.569,
+            "2025": -0.928
+          },
+          "active_years": 7,
+          "stable_years": 4,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        },
+        "boot": {
+          "d_mean_pct_month": 0.174,
+          "d_mean_ci_lb": -0.485,
+          "p_mean": 0.3235,
+          "d_maxdd_pp": 5.81,
+          "n_months": 72
+        }
+      },
+      "H-vol": {
+        "description": "two-sided reversal (-sign ret); transient volume imbalance mean-reverts",
+        "expected": "book > 0",
+        "n_trigger": 15335,
+        "n_trigger_warm": 14878,
+        "book": {
+          "mean": -0.596,
+          "p5": -3.478,
+          "worst": -5.249,
+          "maxdd": -38.13,
+          "trades_pm": 6.96,
+          "cost": 0.173,
+          "empty": 37.0,
+          "trades_total": 501,
+          "n_entered": 501,
+          "n_attempts": 1327,
+          "missed": 0,
+          "missed_share": 0.0,
+          "avg_positions": 2.23,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "net_ev_pct_trade": -0.0856,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": -0.851,
+            "2020": -0.485,
+            "2021": -0.464,
+            "2022": -0.374,
+            "2023": -0.692,
+            "2024": -0.681,
+            "2025": -0.945
+          },
+          "active_years": 7,
+          "stable_years": 0,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        },
+        "boot": {
+          "d_mean_pct_month": -0.67,
+          "d_mean_ci_lb": -1.338,
+          "p_mean": 0.958,
+          "d_maxdd_pp": -21.23,
+          "n_months": 72
+        }
+      },
+      "H-gap": {
+        "description": "two-sided fade (-sign gap); overnight overreaction / thin overnight liquidity",
+        "expected": "book > 0",
+        "n_trigger": 6345,
+        "n_trigger_warm": 6109,
+        "book": {
+          "mean": -0.345,
+          "p5": -4.15,
+          "worst": -4.878,
+          "maxdd": -36.58,
+          "trades_pm": 5.33,
+          "cost": 0.135,
+          "empty": 31.7,
+          "trades_total": 384,
+          "n_entered": 384,
+          "n_attempts": 990,
+          "missed": 0,
+          "missed_share": 0.0,
+          "avg_positions": 2.21,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "net_ev_pct_trade": -0.0647,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": -0.562,
+            "2020": 0.549,
+            "2021": -0.992,
+            "2022": -0.367,
+            "2023": -1.284,
+            "2024": 0.712,
+            "2025": -0.943
+          },
+          "active_years": 7,
+          "stable_years": 2,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        },
+        "boot": {
+          "d_mean_pct_month": -0.419,
+          "d_mean_ci_lb": -1.169,
+          "p_mean": 0.82,
+          "d_maxdd_pp": -18.47,
+          "n_months": 72
+        }
+      },
+      "H-exp": {
+        "description": "two-sided reversal (-sign ret); pinning / vol compression at derivatives expiry",
+        "expected": "weak (honest possible zero)",
+        "n_trigger": 13720,
+        "n_trigger_warm": 13242,
+        "book": {
+          "mean": -0.1,
+          "p5": -3.531,
+          "worst": -4.662,
+          "maxdd": -29.5,
+          "trades_pm": 2.17,
+          "cost": 0.054,
+          "empty": 43.8,
+          "trades_total": 156,
+          "n_entered": 156,
+          "n_attempts": 400,
+          "missed": 0,
+          "missed_share": 0.0,
+          "avg_positions": 1.57,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "net_ev_pct_trade": -0.0461,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": -0.623,
+            "2020": -0.005,
+            "2021": -1.183,
+            "2022": 0.613,
+            "2023": -1.638,
+            "2024": 1.057,
+            "2025": 2.922
+          },
+          "active_years": 7,
+          "stable_years": 3,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        },
+        "boot": {
+          "d_mean_pct_month": -0.173,
+          "d_mean_ci_lb": -0.947,
+          "p_mean": 0.6315,
+          "d_maxdd_pp": -12.56,
+          "n_months": 72
+        }
+      }
+    },
+    "selection": {
+      "rule": "candidate iff net_ev>0 AND trades_total>=100 AND stable_years>=5 AND active_years>=5; select <=3 by point net EV; else fallback top-2 by point EV",
+      "candidates": [],
+      "selected": [
+        "H-div-pre",
+        "H-shock"
+      ],
+      "mode": "fallback",
+      "fallback_reason": "no hypothesis met net_ev>0 ∧ trades_total>=100 ∧ stable>=5 ∧ active>=5",
+      "selected_point_ev": {
+        "H-div-pre": 0.1632,
+        "H-shock": 0.056
+      },
+      "all_6_protocoled": true
+    },
+    "sanity": {
+      "lead": "H-div-pre",
+      "lead_mean_pct": 0.124,
+      "placebo": {
+        "mean_pct": 0.124,
+        "worse_than_lead": false
+      },
+      "stress15": {
+        "mean_pct": 0.152,
+        "sign15_preserved": true,
+        "note": "diagnostics (NOT gates)"
+      }
+    },
+    "fdr_bh_10": {
+      "q": 0.1,
+      "n_tests": 6,
+      "tests": {
+        "H-div-pre": {
+          "p": 0.4325,
+          "fdr_q_value": 1.0,
+          "significant": false
+        },
+        "H-div-ex": {
+          "p": 0.5525,
+          "fdr_q_value": 1.0,
+          "significant": false
+        },
+        "H-shock": {
+          "p": 0.3235,
+          "fdr_q_value": 1.0,
+          "significant": false
+        },
+        "H-vol": {
+          "p": 0.958,
+          "fdr_q_value": 0.958,
+          "significant": false
+        },
+        "H-gap": {
+          "p": 0.82,
+          "fdr_q_value": 0.984,
+          "significant": false
+        },
+        "H-exp": {
+          "p": 0.6315,
+          "fdr_q_value": 0.9472,
+          "significant": false
+        }
+      }
+    },
+    "invariants": {
+      "builders_deterministic": true,
+      "judge_deterministic": true,
+      "n_test_in_aggregates_is_zero": true,
+      "lookahead_ok": true,
+      "panel_bounded_le_val_end": true,
+      "all_hypo_books_audited_zero_test": true,
+      "missed_le_1pct": true,
+      "avg_positions_le_5": true,
+      "finite_book_metrics": true,
+      "base_matches_g0": true,
+      "div_entries_bounded_le_val_end": true,
+      "div_source_may_contain_later_ex_dates_inert": true
+    },
+    "gate": {
+      "pre_reg": "T-20261219-62",
+      "gate_type": "informational (no gate): wave selects 2-3 hypotheses for D2/D3",
+      "single_numeric_gate": "T-20261217-54 (D5 only, not applied here)",
+      "invariants_ok": true,
+      "transition": "report -> D2 (features/targets under the selected zones)"
+    },
+    "timing_s": {
+      "load": 2.1,
+      "build": 8.0,
+      "hypo_build": 13.8,
+      "judge_6": 46.5,
+      "selection_sanity": 14.1
+    }
+  },
+  "payload_sha256": "813e073a08845513ae7c9f15fbf61ac4c32639bc06d0d2ba00da223569396dcd"
+}

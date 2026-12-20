@@ -3301,3 +3301,81 @@ ref +0.340/−8.34); стресс +15′/+60′ знак сохранён (L3 +0
 **Переход D4 → D5 (T-20261219-66, пре-рег):** см. ADR-0044 — D5 (freeze + fit train+val + один `test`) запускается
 только при достижении цели по T-20261217-54; пока целевого кандидата нет, `test` не читается и не сжигается;
 сравнения — только на train/val (Δ с CI, placebo, FDR, бюджеты).
+
+### PLAN-20261220t «HARVESTER-1H» — пре-рег T-20261220-67…72 (зафиксировано ДО кода волн, 2026-12-20)
+
+**Основание (probe HH-P0, `reports/hh-p0-20261220.md`, не гейт):** канонический судья с идеальным
+fwd8-оракулом +1.778 %/мес (2.79 сд/мес, 40 523 drift-отказа, 177/201 выходов — дневной стоп); горизонт-
+выровненный harness с оракулом +8.92 %/мес (52.7 сд/мес, EV +91.5 бп/сделка); LGBM rank-pct signed top-5
+на val +37.3±3.2 бп (IC 0.0858), книги val +3.15 %/мес (+2.45 %/мес без дивидендных признаков), MSE-цель
+−11.3 бп. Требуемый EV/сделку для 3 %/мес при 70–85 сд/мес и весе 20 % NAV = 17.6–21.4 бп net.
+Единственный числовой порог — T-20261217-54 (не меняется). `test` не читается до H5 (ADR-0044).
+
+### H0 (T-20261220-67) — judge v2 (horizon-exit) + канон probe + дивиденды PIT (≤1 д; CPU; GPU 0)
+
+**Параметры judge v2 (заморожены ДО кода; ADR-0045):** `k=5`; `sides ∈ {0,+1,−1}` (long/short, gross ≤100 %);
+`SL_i = 2.0 %` (или ATR-производная 1.5–3.0 %); `TP_i = 2×SL_i` (инвариант TP≥2×SL всегда, шорт зеркально);
+`H_i ∈ {4,8,24}` **собственных** баров имени; выход = первый тач SL/TP (SL-first при обоих в одном баре) либо
+close бара H; трейлинг только в улучшающую сторону с сохранением инварианта; вход T+7 мин (ADR-0040);
+издержки 7.25 бп/сторона; вес `nav/k`, `f_i ∈ [0.25 %,1.5 %]`, Σrisk ≤5 %, ≤1 на кластер; guards: дневной
+стоп −2 % (запрет входов) / −3 % (кэш) по **close NAV**, чекпоинт −3 % (месяц / 21 торг. день по дневным
+close) → defensive со state-based release; отсутствие фила у кандидата → пропуск кандидата (без `break`);
+PIT-фильтр ликвидности (медиана оборота и half-spread по train); `warmup 60` торг. дней.
+**Дивиденды:** `days_to_div`/`div_pre_window`/`div_ex_day` пересобираются по дате объявления (`≤ t`), иначе
+исключаются из датасета; в манифесте — статус.
+**Выход:** `src/nn_robot/signal/hh_harvest_judge.py`, `tests/test_hh_judge.py` (≤12: TP≥2×SL, SL-first,
+шорт-зеркало, time-exit по own-bar, guards, детерминизм, n_test=0, no-lookahead, cost/missed),
+`scripts/diag/hh_h0_20261220.py` → `reports/hh-h0-20261220.{json,md}` (**канон == RERUN ×2**), EXP-20261220-002,
+VER reduced 2/2. Инварианты: n_test=0, lookahead_ok, TP≥2×SL в каждой сделке, missed ≤1 %, cost drag ≤0.30 %/мес
+(отчёт), панель ≤ VAL_END. `test` не читается.
+
+### H1 (T-20261220-68) — датасет `df-h1` (≤1.5 д; CPU/I-O; GPU ≤2 ч)
+
+**Признаки (PIT, hard-cut ≤ `VAL_END` = 2025-04-23):** (a) 1m-микроструктура 300 имён: BVC signed-volume
+(Easley–López de Prado–O'Hara 2012), VPIN-прокси, realized skew/kurt (Amaya et al. 2015), jump/bipower-тест,
+Amihud (2002), VWAP-dev, range-pos, active-minute density, аукционные/пограничные эффекты (10:00, 18:00),
+time-of-day dummies; (b) кросс-актив/режим: IMOEX hourly PIT (лаги), EW-рынок, breadth/dispersion, секторные
+остатки, overnight gap, дни до экспирации, дивиденды PIT; (c) лаги 1–3 слота ключевых признаков.
+**Таргеты:** `ret_net` H∈{2,4,8,24}; `rank_pct` внутри слота; барьерные исходы (SL 2 %/TP 4 %, H 8/24;
+SL 1.5 %/TP 3 %, H 8); `magnitude` (|move| ≥ 1×ATR); `meta` (успех сетапа).
+**Выход:** immutable кэш f16 memmap + `manifest.json` (SHA256 каждого файла, git SHA, split, n_test=0) + QA
+(пропуски, выбросы, стационарность) + тесты no-lookahead + `tests/test_hh_h1.py` (≤12); EXP-20261220-003.
+
+### H2 (T-20261220-69) — лестница моделей на GPU + decision-focused обучение (≤2.5 д; ≤12 GPU-ч)
+
+**Ступени (один набор purged-фолдов: 8 блоков, purge 8 / embargo 24 own-bar, fold 0 warm-up; 5 сидов NN;
+bf16; early stop + калибровка только на val):** B0 rank-pct LGBM (df-d2, воспроизводит probe) → B1
+GBDT-rank (lambdarank/попарный, GPU hist, df-h1) → B2 CatBoost/ridge → N1 MLP multitask (голова ранга
+listwise CE + голова 3-класса барьера + magnitude + meta) → N2 per-name TCN по 1m/5m → N3 cross-sectional
+Transformer (имена как токены, market-state token, market-guided gating, temporal routing, masked-patch
+pretraining) → N4 mixture-of-experts по режиму → E мета-модель + изотоническая калибровка + conformal-abstention.
+**Decision-focused loss:** soft top-k (Blondel et al. 2020) / SPO+ (Elmachtoub & Grigas) на утилите «сумма
+signed net-return топ-k слота» — сравнение с rank-pct CE на одних фолдах.
+**Правило парсимонии (до прогона):** ступень принимается, если ΔEV/сделку > 0 **и** judge v2 mean не хуже
+(на тех же фолдах); **правило кандидата:** max OOF EV/сделку среди QA-прошедших; тай-брейк — judge v2 mean.
+**Оценка:** judge v2 (EV/сделку, mean/p5/worst/maxDD, trades/мес, cost drag), placebo, стресс +15′/+60′,
+latency 300 имён; CPCV/PBO для топ-конфигураций; FDR по конфигам. **Выход:** OOF-числа всех ступеней +
+`run.json` (git SHA, seed, manifest SHA, GPU/VRAM/время), `reports/hh-h2-20261220.{json,md}` (канон==RERUN ×2),
+EXP-20261220-004, VER reduced 2/2, `tests/test_hh_h2.py` (≤12).
+
+### H3 (T-20261220-70) — политика и ёмкость (≤1 д; GPU ≤2 ч)
+
+Per-trade геометрия (SL=ATR×m ∈ [1.5 %,3 %], TP=2×SL, H по модели), signed top-k с δ-гейтом по
+ожидаемому EV и гистерезисом/cooldown, портфель k=5 / ≤1 кластер / вес `nav/k`, ликвидностный PIT-фильтр,
+цель по ёмкости 40–120 сделок/мес, cost drag ≤0.30 %/мес, latency 300 имён (p50 ≤10 с / p95 ≤30 с).
+**Выход:** `reports/hh-h3-20261220.{json,md}` + `tests/test_hh_h3.py` (≤12); EXP-20261220-005, VER 2/2.
+
+### H4 (T-20261220-71) — OOF-книга train+val и отчёт T-20261217-54 (≤2 д; GPU ≤2 ч)
+
+Полная OOF-книга (walk-forward, train+val), отчёт по пунктам T-20261217-54 (report, не гейт): оба судьи
+(judge v2 + канонический `judge_rollout_hourly`), placebo, FDR, стабильность по годам, cost drag, missed,
+n_test=0. При достижении — кандидат; иначе ≤2 итерации признаков/моделей (каждая — с пре-рег и числами).
+**Выход:** `reports/hh-h4-20261220.{json,md}` + EXP-20261220-006, VER 2/2.
+
+### H5 (T-20261220-72) — freeze + один `test` (≤1 д; GPU ≤2 ч) — ТОЛЬКО при достижении цели
+
+По ADR-0044: fit train+val (85 %), model card `MDL-…`, манифесты, SHA256, **один** прогон `test`
+(≥2025-04-24) по T-20261217-54 (оба судьи). PASS → freeze/deploy (G7/G8); FAIL → `test` сожжён, честный
+отчёт; новый цикл — только на новых данных/объектах.
+
+

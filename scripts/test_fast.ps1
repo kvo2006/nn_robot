@@ -1,7 +1,7 @@
-# Быстрый гейт тестов nn_robot (RULES §7, ADR-0042): критические инварианты за ~1-2 с.
-# Полный прогон (медленный, ~9 мин, 2100+ тестов) — только на закрытии волны / перед merge:
+﻿# Р‘С‹СЃС‚СЂС‹Р№ РіРµР№С‚ С‚РµСЃС‚РѕРІ nn_robot (RULES В§7, ADR-0042): РєСЂРёС‚РёС‡РµСЃРєРёРµ РёРЅРІР°СЂРёР°РЅС‚С‹ Р·Р° ~1-2 СЃ.
+# РџРѕР»РЅС‹Р№ РїСЂРѕРіРѕРЅ (РјРµРґР»РµРЅРЅС‹Р№, ~9 РјРёРЅ, 2100+ С‚РµСЃС‚РѕРІ) вЂ” С‚РѕР»СЊРєРѕ РЅР° Р·Р°РєСЂС‹С‚РёРё РІРѕР»РЅС‹ / РїРµСЂРµРґ merge:
 #   .\scripts\run.ps1 -m pytest -q -x
-# Запуск: .\scripts\test_fast.ps1
+# Р—Р°РїСѓСЃРє: .\scripts\test_fast.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $files = @(
@@ -20,6 +20,7 @@ $files = @(
     'tests\test_metrics.py',
     'tests\test_docs_budget.py',
     'tests\test_plan_feasibility.py',
+    'tests\test_hh_plan_guard.py',
     'tests\test_hg_goal3_final.py'
 )
 Push-Location $root

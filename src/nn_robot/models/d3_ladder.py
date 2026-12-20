@@ -469,13 +469,21 @@ def fit_predict_nn(net_factory: Callable[[], nn.Module],
 
 def fit_seed_ensemble(net_factory, X, WI, *, tr, va, pr, y, a, seeds=SEEDS,
                       device="cuda", tmean=0.0, tstd=1.0, windowed=False,
-                      batch=NN_BATCH, keep_net_last=False) -> tuple:
+                      batch=NN_BATCH, keep_net_last=False,
+                      return_std: bool = False) -> tuple:
     """Fit ``seeds`` nets, average predictions; returns (mean_pred, metas).
 
-    With ``keep_net_last=True`` returns a third element — the fitted net of the
-    last seed (for the latency probe).
+    With ``keep_net_last=True`` returns a further element — the fitted net of
+    the last seed (for the latency probe).  With ``return_std=True`` the
+    ensemble standard deviation of the per-seed predictions (the D4
+    uncertainty-abstention input, pre-reg T-20261219-65) is returned right
+    after the mean.  Tuple layout: (mean, [std], metas, [net]) in that order.
+    The default path (``return_std=False``, ``keep_net_last=False``) is
+    byte-identical to the D3 canon — only optional extra outputs are added.
     """
     acc = np.zeros(len(pr))
+    acc_sq = np.zeros(len(pr))
+    n_seeds = len(seeds)
     metas = []
     last_net = None
     for sd in seeds:
@@ -488,10 +496,21 @@ def fit_seed_ensemble(net_factory, X, WI, *, tr, va, pr, y, a, seeds=SEEDS,
         if keep_net_last and sd == seeds[-1]:
             last_net = out[2]
         acc += p
+        if return_std:
+            fin = np.isfinite(p)
+            acc_sq[fin] += p[fin] ** 2     # sum of squares across seeds
         metas.append(meta)
+    mean = acc / n_seeds
+    tail: list = [metas]
+    if return_std:
+        mean_sq = acc_sq / n_seeds
+        var = mean_sq - mean ** 2
+        std = np.sqrt(np.maximum(var, 0.0))
+        std[~np.isfinite(std)] = np.nan   # no finite seed pred -> unknown
+        tail = [std, metas]
     if keep_net_last:
-        return acc / len(seeds), metas, last_net
-    return acc / len(seeds), metas
+        tail.append(last_net)
+    return (mean, *tail)
 
 
 # ---------------------------------------------------------------------------

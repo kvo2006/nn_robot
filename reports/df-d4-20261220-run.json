@@ -1,0 +1,64 @@
+{
+  "wave": "D4",
+  "pre_reg": "T-20261219-65",
+  "git_sha": "aa8e8e9",
+  "seed": [
+    7,
+    11,
+    15,
+    19,
+    23
+  ],
+  "manifest_sha256": "29dcc2ba129d92585b206be3d1f18fccfc835863cc4a43d795761ac0ba7d8cfd",
+  "features_raw_sha256": "b9187185f2adc833f5dec8329881f824210ad1be5f1cdc1ad77dcf2c0054284b",
+  "targets_raw_sha256": "b9e68e2e12c194647151c3bbf156988cd376625d5038e0bb29aa169fe16b5265",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "total_vram_gb": 17.07,
+    "sm": "12.0",
+    "torch": "2.14.0+cu132",
+    "cuda": "13.2",
+    "bf16_supported": true,
+    "peak_mem_gb": 0.07,
+    "util_pct_end": 6,
+    "mem_used_mb": 1373
+  },
+  "timing_s": {
+    "load_panel_s": 1.6,
+    "base_comp_s": 12.6,
+    "folds_s": 1.2,
+    "refit_l2l3_s": 364.7,
+    "books_s": 179.5,
+    "total_s": 559.6,
+    "total_min": 9.3
+  },
+  "payload_sha256": "449e8f31d5ff37dae65ee36febf584afe38bdfb29925966b67a9136c2a245a5c",
+  "folds_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "policy": {
+    "delta_grid_bp": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0
+    ],
+    "delta_chosen_l3_bp": 6.0,
+    "delta_select_rule": "argmax val-only book mean; tie-break net EV/trade; >= MIN_VAL_TRADES=10 trades",
+    "delta_applies_to": "L3 only (score=predicted net return); L2 rank-score has no return scale",
+    "uncert_t": 1.0,
+    "uncert_applies_to": "L3 only (5-seed ensemble); L2: disabled (T=0)",
+    "cooldown_h": 4,
+    "cooldown_applies_to": "both L2 and L3 (scale-free hysteresis)",
+    "gamma_turnover": "realised by the cooldown/hysteresis rule; headline book = real economics (costs charged by the judge at 7.25 bp/side)"
+  }
+}

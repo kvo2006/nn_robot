@@ -1,0 +1,508 @@
+{
+  "wave": "D4",
+  "describe": "FULL",
+  "pre_reg": "T-20261219-65",
+  "git_sha": "aa8e8e9",
+  "generated_utc": "2026-12-20T12:52:45.766454+00:00",
+  "manifest_sha": "29dcc2ba129d92585b206be3d1f18fccfc835863cc4a43d795761ac0ba7d8cfd",
+  "cache_sha_ok": true,
+  "params": {
+    "object": "hourly 153u DATA-FIRST (PLAN-20261219s); candidates L2+L3 (duality)",
+    "folds": {
+      "n": 8,
+      "purge_own": 8,
+      "embargo_own": 24,
+      "fold0_warmup": true,
+      "interpretation": "identical to D3 (one folds set)"
+    },
+    "seeds_nn": [
+      7,
+      11,
+      15,
+      19,
+      23
+    ],
+    "primary_target": "ret_net_h8",
+    "imputation": "per-feature fold-train median (same as D3)",
+    "ladder": {
+      "L2": "XGBRanker rank:pairwise (unchanged from D3)",
+      "L3": "low-cap MLP, GPU, 5-seed ensemble (unchanged from D3)"
+    },
+    "policy": {
+      "delta_grid_bp": [
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0,
+        10.0
+      ],
+      "delta_chosen_l3_bp": 6.0,
+      "delta_select_rule": "argmax val-only book mean; tie-break net EV/trade; >= MIN_VAL_TRADES=10 trades",
+      "delta_applies_to": "L3 only (score=predicted net return); L2 rank-score has no return scale",
+      "uncert_t": 1.0,
+      "uncert_applies_to": "L3 only (5-seed ensemble); L2: disabled (T=0)",
+      "cooldown_h": 4,
+      "cooldown_applies_to": "both L2 and L3 (scale-free hysteresis)",
+      "gamma_turnover": "realised by the cooldown/hysteresis rule; headline book = real economics (costs charged by the judge at 7.25 bp/side)"
+    },
+    "metrics": "OOF(train+val) judge book (delay7 k=5 plan+guards net 14.5 bp RT), stress +15/+60 sign, latency 300u; report per T-20261217-54 (NOT a gate; the only numeric gate is D5)",
+    "comp_reference_300u": {
+      "mean": -0.513,
+      "maxdd": -39.99
+    },
+    "val_end": "2025-04-23",
+    "smoke": false
+  },
+  "results": {
+    "cache": {
+      "dir": "data/processed/datasets/df-d2-20261219",
+      "N_obs": 1197785,
+      "features_sha": "b9187185f2adc833f5dec8329881f824210ad1be5f1cdc1ad77dcf2c0054284b",
+      "targets_sha": "b9e68e2e12c194647151c3bbf156988cd376625d5038e0bb29aa169fe16b5265",
+      "features_ok": true,
+      "targets_ok": true
+    },
+    "base_comp_reference": {
+      "book": {
+        "mean": -0.513,
+        "p5": -3.469,
+        "worst": -5.162,
+        "maxdd": -39.99,
+        "trades_pm": 21.86,
+        "cost": 0.557,
+        "empty": 59.2,
+        "n_entered": 1574,
+        "missed": 24,
+        "missed_share": 0.0003421581626106668,
+        "n_test": 0,
+        "lookahead_ok": true,
+        "trades_total": 1574,
+        "n_attempts": 70143,
+        "avg_positions": 1.07,
+        "n_drift_rejected": 8111,
+        "net_ev_pct_trade": -0.0235,
+        "yearly": {
+          "per_year_mean_pct": {
+            "2019": 0.415,
+            "2020": 0.354,
+            "2021": -1.329,
+            "2022": -0.577,
+            "2023": -0.197,
+            "2024": -0.543,
+            "2025": -3.191
+          },
+          "active_years": 7,
+          "stable_years": 2,
+          "needed": {
+            "stable_ge": 5,
+            "active_ge": 5,
+            "of_years": 7
+          }
+        }
+      },
+      "matches_d3": true
+    },
+    "bridge_d3": {
+      "L2": {
+        "book": {
+          "mean": -0.345,
+          "maxdd": -32.65,
+          "cost": 0.096,
+          "trades_pm": 3.86,
+          "trades_total": 278,
+          "n_entered": 278,
+          "n_attempts": 246986,
+          "missed_share": 8.907387463257027e-05,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "equal": true,
+        "diffs": {}
+      },
+      "L3": {
+        "book": {
+          "mean": 0.34,
+          "maxdd": -8.34,
+          "cost": 0.038,
+          "trades_pm": 1.44,
+          "trades_total": 104,
+          "n_entered": 104,
+          "n_attempts": 440397,
+          "missed_share": 7.493239054761953e-05,
+          "n_test": 0,
+          "lookahead_ok": true
+        },
+        "equal": true,
+        "diffs": {}
+      }
+    },
+    "delta_calibration_l3": {
+      "rule": "argmax val-only book mean; tie-break net EV/trade; >= MIN_VAL_TRADES=10 trades",
+      "per_delta": [
+        {
+          "delta_bp": 0.0,
+          "val_mean": 0.051,
+          "val_maxdd": -4.37,
+          "val_trades_total": 14,
+          "net_ev_pct_trade": 0.2684,
+          "passes": true
+        },
+        {
+          "delta_bp": 2.0,
+          "val_mean": 0.051,
+          "val_maxdd": -4.37,
+          "val_trades_total": 14,
+          "net_ev_pct_trade": 0.2684,
+          "passes": true
+        },
+        {
+          "delta_bp": 4.0,
+          "val_mean": 0.054,
+          "val_maxdd": -4.15,
+          "val_trades_total": 14,
+          "net_ev_pct_trade": 0.2842,
+          "passes": true
+        },
+        {
+          "delta_bp": 6.0,
+          "val_mean": 0.131,
+          "val_maxdd": -2.89,
+          "val_trades_total": 14,
+          "net_ev_pct_trade": 0.6895,
+          "passes": true
+        },
+        {
+          "delta_bp": 8.0,
+          "val_mean": -0.005,
+          "val_maxdd": -0.85,
+          "val_trades_total": 5,
+          "net_ev_pct_trade": -0.0714,
+          "passes": false
+        },
+        {
+          "delta_bp": 10.0,
+          "val_mean": 0.02,
+          "val_maxdd": -0.39,
+          "val_trades_total": 3,
+          "net_ev_pct_trade": 0.5,
+          "passes": false
+        }
+      ],
+      "chosen_delta": 6.0
+    },
+    "books": {
+      "L2": {
+        "ref": {
+          "mean": -0.345,
+          "p5": -3.279,
+          "worst": -4.927,
+          "maxdd": -32.65,
+          "trades_pm": 3.86,
+          "cost": 0.096,
+          "empty": 46.2,
+          "n_entered": 278,
+          "missed": 22,
+          "missed_share": 8.907387463257027e-05,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "trades_total": 278,
+          "n_attempts": 246986,
+          "avg_positions": 1.42,
+          "n_drift_rejected": 35832,
+          "net_ev_pct_trade": -0.0894,
+          "yearly": {
+            "per_year_mean_pct": {
+              "2019": 0.408,
+              "2020": -0.085,
+              "2021": 0.379,
+              "2022": 0.168,
+              "2023": -1.234,
+              "2024": -1.212,
+              "2025": -1.072
+            },
+            "active_years": 7,
+            "stable_years": 3,
+            "needed": {
+              "stable_ge": 5,
+              "active_ge": 5,
+              "of_years": 7
+            }
+          }
+        },
+        "policy": {
+          "mean": -0.034,
+          "p5": -2.72,
+          "worst": -5.251,
+          "maxdd": -19.73,
+          "trades_pm": 3.6,
+          "cost": 0.088,
+          "empty": 44.0,
+          "n_entered": 259,
+          "missed": 18,
+          "missed_share": 7.601800782140836e-05,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "trades_total": 259,
+          "n_attempts": 236786,
+          "avg_positions": 1.48,
+          "net_ev_pct_trade": -0.0094,
+          "yearly": {
+            "per_year_mean_pct": {
+              "2019": 0.408,
+              "2020": -0.085,
+              "2021": 0.379,
+              "2022": 0.168,
+              "2023": -0.961,
+              "2024": -0.093,
+              "2025": 0.346
+            },
+            "active_years": 7,
+            "stable_years": 4,
+            "needed": {
+              "stable_ge": 5,
+              "active_ge": 5,
+              "of_years": 7
+            }
+          }
+        },
+        "t54": {
+          "policy": {
+            "mean_ge_3pct": false,
+            "p5_ge_minus3pct": true,
+            "worst_ge_minus3pct": false,
+            "maxdd_ge_minus10pct": false,
+            "all_four_items": false,
+            "ci_lb_gt_0": null,
+            "placebo": null,
+            "note": "отчёт в D4 (не гейт); единственный числовой порог — D5 (T-20261217-54); CI LB и placebo — только на D5"
+          },
+          "stress15": {
+            "mean_ge_3pct": false,
+            "p5_ge_minus3pct": false,
+            "worst_ge_minus3pct": false,
+            "maxdd_ge_minus10pct": false,
+            "all_four_items": false,
+            "ci_lb_gt_0": null,
+            "placebo": null,
+            "note": "отчёт в D4 (не гейт); единственный числовой порог — D5 (T-20261217-54); CI LB и placebo — только на D5"
+          },
+          "stress60": {
+            "mean_ge_3pct": false,
+            "p5_ge_minus3pct": false,
+            "worst_ge_minus3pct": false,
+            "maxdd_ge_minus10pct": false,
+            "all_four_items": false,
+            "ci_lb_gt_0": null,
+            "placebo": null,
+            "note": "отчёт в D4 (не гейт); единственный числовой порог — D5 (T-20261217-54); CI LB и placebo — только на D5"
+          }
+        },
+        "stress15": {
+          "mean": -0.412,
+          "p5": -4.164,
+          "worst": -5.932,
+          "maxdd": -36.25,
+          "cost": 0.144,
+          "trades_pm": 5.85,
+          "missed_share": 0.0002349900129244507,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "sign_preserved": true
+        },
+        "stress60": {
+          "mean": -0.208,
+          "p5": -3.758,
+          "worst": -4.121,
+          "maxdd": -29.41,
+          "cost": 0.156,
+          "trades_pm": 6.22,
+          "missed_share": 0.0003018832872767805,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "sign_preserved": true
+        }
+      },
+      "L3": {
+        "ref": {
+          "mean": 0.34,
+          "p5": -3.319,
+          "worst": -4.857,
+          "maxdd": -8.34,
+          "trades_pm": 1.44,
+          "cost": 0.038,
+          "empty": 38.3,
+          "n_entered": 104,
+          "missed": 33,
+          "missed_share": 7.493239054761953e-05,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "trades_total": 104,
+          "n_attempts": 440397,
+          "avg_positions": 1.42,
+          "n_drift_rejected": 65670,
+          "net_ev_pct_trade": 0.2361,
+          "yearly": {
+            "per_year_mean_pct": {
+              "2019": 0.911,
+              "2020": -0.159,
+              "2021": 0.617,
+              "2022": 0.383,
+              "2023": 0.462,
+              "2024": 0.195,
+              "2025": -0.199
+            },
+            "active_years": 7,
+            "stable_years": 5,
+            "needed": {
+              "stable_ge": 5,
+              "active_ge": 5,
+              "of_years": 7
+            }
+          }
+        },
+        "policy": {
+          "mean": 0.299,
+          "p5": -3.266,
+          "worst": -4.411,
+          "maxdd": -11.13,
+          "trades_pm": 1.78,
+          "cost": 0.046,
+          "empty": 42.4,
+          "n_entered": 128,
+          "missed": 1,
+          "missed_share": 0.0002099517111064455,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "trades_total": 128,
+          "n_attempts": 4763,
+          "avg_positions": 1.29,
+          "net_ev_pct_trade": 0.168,
+          "yearly": {
+            "per_year_mean_pct": {
+              "2019": -0.198,
+              "2020": -0.065,
+              "2021": 1.647,
+              "2022": 0.487,
+              "2023": -0.685,
+              "2024": 0.249,
+              "2025": 0.887
+            },
+            "active_years": 7,
+            "stable_years": 4,
+            "needed": {
+              "stable_ge": 5,
+              "active_ge": 5,
+              "of_years": 7
+            }
+          }
+        },
+        "t54": {
+          "policy": {
+            "mean_ge_3pct": false,
+            "p5_ge_minus3pct": false,
+            "worst_ge_minus3pct": false,
+            "maxdd_ge_minus10pct": false,
+            "all_four_items": false,
+            "ci_lb_gt_0": null,
+            "placebo": null,
+            "note": "отчёт в D4 (не гейт); единственный числовой порог — D5 (T-20261217-54); CI LB и placebo — только на D5"
+          },
+          "stress15": {
+            "mean_ge_3pct": false,
+            "p5_ge_minus3pct": true,
+            "worst_ge_minus3pct": false,
+            "maxdd_ge_minus10pct": false,
+            "all_four_items": false,
+            "ci_lb_gt_0": null,
+            "placebo": null,
+            "note": "отчёт в D4 (не гейт); единственный числовой порог — D5 (T-20261217-54); CI LB и placebo — только на D5"
+          },
+          "stress60": {
+            "mean_ge_3pct": false,
+            "p5_ge_minus3pct": true,
+            "worst_ge_minus3pct": false,
+            "maxdd_ge_minus10pct": false,
+            "all_four_items": false,
+            "ci_lb_gt_0": null,
+            "placebo": null,
+            "note": "отчёт в D4 (не гейт); единственный числовой порог — D5 (T-20261217-54); CI LB и placebo — только на D5"
+          }
+        },
+        "stress15": {
+          "mean": 0.302,
+          "p5": -2.959,
+          "worst": -3.962,
+          "maxdd": -11.3,
+          "cost": 0.043,
+          "trades_pm": 1.62,
+          "missed_share": 0.00018670649738610905,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "sign_preserved": true
+        },
+        "stress60": {
+          "mean": 0.311,
+          "p5": -2.477,
+          "worst": -3.802,
+          "maxdd": -12.82,
+          "cost": 0.036,
+          "trades_pm": 1.36,
+          "missed_share": 0.002075119319360863,
+          "n_test": 0,
+          "lookahead_ok": true,
+          "sign_preserved": true
+        }
+      }
+    },
+    "latency_ms": {
+      "n_slots": 32,
+      "names_per_slot": {
+        "min": 300,
+        "max": 300
+      },
+      "ms_per_slot": {
+        "mean": 0.33,
+        "p50": 0.299,
+        "p95": 0.376,
+        "p99": 0.966
+      },
+      "s_300_ok": true
+    },
+    "invariants": {
+      "n_test_in_aggregates_is_zero": true,
+      "panel_bounded_le_val_end": true,
+      "lookahead_ok_all_policy_books": true,
+      "cost_drag_le_0p30_all": true,
+      "missed_le_1pct_all": true,
+      "val_days_le_15pct": true,
+      "cache_sha_ok": true,
+      "fold0_warmup": true,
+      "delta_chosen_pre_reg": true,
+      "base_comp_matches_d3": true,
+      "bridge_d3_l2": true,
+      "bridge_d3_l3": true
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "total_vram_gb": 17.07,
+      "sm": "12.0",
+      "torch": "2.14.0+cu132",
+      "cuda": "13.2",
+      "bf16_supported": true,
+      "peak_mem_gb": 0.07,
+      "util_pct_end": 6,
+      "mem_used_mb": 1373
+    }
+  },
+  "timing_s": {
+    "load_panel_s": 1.6,
+    "base_comp_s": 12.6,
+    "folds_s": 1.2,
+    "refit_l2l3_s": 364.7,
+    "books_s": 179.5,
+    "total_s": 559.6,
+    "total_min": 9.3
+  },
+  "payload_sha256": "449e8f31d5ff37dae65ee36febf584afe38bdfb29925966b67a9136c2a245a5c"
+}

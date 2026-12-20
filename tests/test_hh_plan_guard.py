@@ -91,7 +91,11 @@ def test_plan_has_bridge_and_contribution_rule_and_cut_list() -> None:
     for gone in ("n2 per-name", "n3 cross-sectional transformer:", "n4 mixture-of-experts по режиму",
                  "b2 catboost/ridge", "n2 tcn"):
         assert gone not in waves, f"вырезанный блок остался в волнах плана: {gone}"
-    assert "≤10 GPU-ч" in text and "≤6.5 рабочих дней" in text
+    assert "≤10 GPU-ч" in text and "≤7" in text
+    # план выведен из тождества цели (§0.2): факторы nw/cost/EV/хвост и правило закрытия
+    for marker in ("nw × (ev_gross − cost)", "рабочая точка", "правило закрытия", "65–75 бп",
+                   "оборот исчерпан"):
+        assert marker in low, f"в плане нет маркера тождества цели: {marker}"
 
 
 def test_adr_accepted_after_verification_and_report_has_v_section() -> None:

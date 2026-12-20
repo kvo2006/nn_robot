@@ -8,7 +8,7 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-20, обновление-57 (**действующий план — [PLAN-20261220t «HARVESTER-1H»](research/PLAN-20261220t-hourly-harvester.md)**, [PROMPT-20261220t-short](research/PROMPT-20261220t-short.md), [ADR-0045](decisions/ADR-0045-horizon-exit-harness-judge-v2.md) (judge v2 — **принято владельцем 2026-12-20 после верификации V**), T-20261220-67…72; волны: **H0 judge v2 + тесты + канон probe + дивиденды PIT (СЕЙЧАС)** → H1 `df-h1` → H2 модели на GPU (≤12 GPU-ч) → H3 политика → H4 OOF-книга train+val → H5 freeze + один `test` (только при цели, ADR-0044); порог — T-20261217-54; ≤8 д, ≤20 GPU-ч)
+## 0. Сейчас — 2026-12-20, обновление-57 (**действующий план — [PLAN-20261220t «HARVESTER-1H»](research/PLAN-20261220t-hourly-harvester.md)**, [PROMPT-20261220t-short](research/PROMPT-20261220t-short.md), [ADR-0045](decisions/ADR-0045-horizon-exit-harness-judge-v2.md) (judge v2 — **принято владельцем 2026-12-20 после верификации V**), T-20261220-67…72; волны: **H0 judge v2 + тесты + канон probe + дивиденды PIT (СЕЙЧАС)** → H1 мост/политика (CPU) → H2 df-h1 + B1/N1 (≤4 GPU-ч) → H3 TCN условно → H4 сборка → H5 freeze + один `test` (только при цели, ADR-0044); порог — T-20261217-54; ≤6.5 д, ≤10 GPU-ч)
 
 **HH-P0 + верификация V (probe 2026-12-20, `reports/hh-p0-20261220.md`, `test` не читался):** канонический судья (trail 8 %/TP 20 %) с идеальным fwd8-оракулом — **+1.778 %
 (+1.795 % без risk-on фильтра)** в месяц (2.8–3.4 сд/мес, 40–140 тыс. drift-отказов; trail 2 %/TP 4 % —
@@ -20,7 +20,9 @@ IC 0.0858, **signed top-5 EV +37.3 ± 3.2 бп** (+21.3 ± 3.5 без дивид
 MSE-цель −11.3; long-only ≈ 0), книги val под реалистичным harness **+0.2…+4.0 %/мес** (EV +25…+59 бп,
 maxDD −9…−14 %, p5 −2…−6 %) ⇒ **сигнал есть, кандидата нет**. Требуемый EV/сделку = 3 %/(0.2×N) ⇒
 34 бп при 44 сд/мес, 21 бп при 70. Верификация V: gap-fill обязателен (первый проход +4.652 → −1.013 %/мес),
-шорт `1−x/entry`, time-exit по своим барам + потолок, PIT-ликвидность; утечек нет.
+шорт `1−x/entry`, time-exit по своим барам + потолок, PIT-ликвидность; утечек нет. **Мост (V, val):**
+комиссии 1.24–2.19 %/мес (30–40 % брутто-вклада), хвост p5/worst — главный блокер приёмки; требуемый EV
+37.5 бп net при 40 сд/мес; в плане §0.1 — таблица моста, правило вклада волн и перечень вырезанного.
 
 **Предыдущий план (закрыт 2026-12-20): [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)**,
 [PROMPT-20261219s-short](research/PROMPT-20261219s-short.md), [ADR-0042](decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md) + [ADR-0044](decisions/ADR-0044-test-only-on-goal-achieved.md), T-20261219-61…66; D0–D4 (**done**, кандидата 3 %/мес нет) → **D5 не запускался** (ADR-0044, `test` не сжигается); ≤10 д, ≤26 GPU-ч)
@@ -137,18 +139,16 @@ L2 −0.034/−19.73, L3 +0.299/−11.13 (не лучше ref +0.340/−8.34); *
    SL 2 %/ATR, TP=2×SL, gap-fill, H∈{4,8,24} свои бары + потолок, SL-first, guards по close NAV,
    PIT-ликвидность, шорт `1−x/entry`) + `tests/test_hh_judge.py` ≤12 + канон probe `reports/hh-h0-*`
    (канон==RERUN ×2, EXP-20261220-002, VER 2/2) + дивиденды PIT.
-1. **H1 (1.5 д; T-20261220-68):** датасет `df-h1` — 1m-микроструктура 300 имён (BVC/VPIN/skew/jump/Amihud/
-   VWAP-dev/аукционы), кросс-актив/режим, PIT-дивиденды; таргеты `ret_net` H{2,4,8,24}, `rank_pct`, барьеры
-   SL 2 %/TP 4 % (H 8/24), `magnitude`, `meta`; кэш f16 + манифест SHA256 + QA + no-lookahead тесты.
-2. **H2 (2.5 д, ≤12 GPU-ч; T-20261220-69):** лестница B0 rank-pct LGBM → B1 GBDT-rank → N1 MLP multitask
-   (rank + 3-класс барьера + magnitude + meta) → N2 TCN 1m/5m → N3 cross-sectional Transformer
-   (MASTER/TRA-стиль, masked-patch pretraining) → N4 MoE по режиму → E мета/калибровка/conformal;
-   decision-focused loss (soft top-k / SPO+); purged CV 8 блоков (purge 8 / embargo 24 own-bar), 5 сидов,
-   CPCV/PBO, FDR, ансамбль/stacking; оценка в judge v2 + placebo + стресс +15′/+60′.
-3. **H3 (1 д; T-20261220-70):** политика/ёмкость — per-trade геометрия, signed top-k + δ-гейт/hysteresis,
-   k=5 ≤1 кластер, вес `nav/k`, ликвидностный PIT-фильтр, 40–120 сделок/мес, cost drag ≤0.30 %/мес, latency.
-4. **H4 (1–2 д; T-20261220-71):** OOF-книга train+val + отчёт T-20261217-54 (оба судьи), placebo/FDR/годы;
-   при достижении — кандидат, иначе ≤2 итерации (все в TRIALS).
+1. **H1 (1 д, CPU; T-20261220-68) — мост, дешёвые рычаги:** факт тарифа (10 бп RT vs 14.5), сетка политики
+   на скоре B0 (дневной стоп/defensive, δ-гейт, cooldown, сайзинг, wall_cap/H/SL), атрибуция хвоста p5/worst
+   (главный блокер). База: noDiv SL 2 % cap16 (+2.73 %/мес, p5 −4.32, worst −5.00, комиссии 1.50 %/мес).
+2. **H2 (1.5 д, ≤4 GPU-ч; T-20261220-69):** `df-h1` (1m-микроструктура + кросс-актив + PIT-дивиденды) и
+   **только две модели** — B1 GBDT-rank, N1 MLP multitask (rank+барьер+magnitude+meta; soft-top-k/SPO+ как
+   абляция); purged CV 8 блоков по train+val, 5 сидов, FDR, placebo. Идея с Δ=0 снимается.
+3. **H3 (условно, ≤4 GPU-ч; T-20261220-70):** одна TCN 1m/5m — только при остатке ≥10 бп EV и недообучении;
+   Transformer/pretraining/MoE — вырезаны.
+4. **H4 (1 д; T-20261220-71):** сборка (ансамбль прошедших, мета/калибровка, политика H1), OOF-книга
+   train+val, отчёт T-20261217-54 (оба судьи), placebo/FDR; перечень снятых идей с числами.
 5. **H5 (≤1 д, ≤2 GPU-ч; T-20261220-72):** freeze + один `test` — только при достижении цели (ADR-0044).
 
 **Закрытый план — [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)** (ADR-0042; пре-рег T-20261219-61…66; D0–D4 закрыты, D5 не запускался):

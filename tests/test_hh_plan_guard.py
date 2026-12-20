@@ -80,6 +80,20 @@ def test_adr_prompt_trials_probe_exist_and_link() -> None:
         assert t in trials_text, f"в TRIALS нет пре-рега {t}"
 
 
+def test_plan_has_bridge_and_contribution_rule_and_cut_list() -> None:
+    text = PLAN.read_text(encoding="utf-8")
+    low = text.lower()
+    assert "мост к цели" in low, "в плане нет раздела «Мост к цели»"
+    for marker in ("комиссии", "p5", "37.5 бп", "правило вклада", "вырезано"):
+        assert marker.lower() in low, f"в плане нет маркера моста: {marker}"
+    # вырезанные блоки не должны быть «финансируемыми» ступенями (проверяем только §3 «Волны»)
+    waves = text[text.index("## 3. Волны"):text.index("## 4.")].lower()
+    for gone in ("n2 per-name", "n3 cross-sectional transformer:", "n4 mixture-of-experts по режиму",
+                 "b2 catboost/ridge", "n2 tcn"):
+        assert gone not in waves, f"вырезанный блок остался в волнах плана: {gone}"
+    assert "≤10 GPU-ч" in text and "≤6.5 рабочих дней" in text
+
+
 def test_adr_accepted_after_verification_and_report_has_v_section() -> None:
     adr_text = ADR.read_text(encoding="utf-8")
     assert "принято" in adr_text.lower(), "ADR-0045 должен фиксировать решение владельца"

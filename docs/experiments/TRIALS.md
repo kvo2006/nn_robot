@@ -3332,48 +3332,53 @@ PIT-фильтр ликвидности (медиана оборота и half-s
 VER reduced 2/2. Инварианты: n_test=0, lookahead_ok, TP≥2×SL в каждой сделке, missed ≤1 %, cost drag ≤0.30 %/мес
 (отчёт), панель ≤ VAL_END. `test` не читается.
 
-### H1 (T-20261220-68) — датасет `df-h1` (≤1.5 д; CPU/I-O; GPU ≤2 ч)
+### H1 (T-20261220-68) — мост: тариф/комиссии, хвосты, политика на существующем скоре (≤1 д; CPU; GPU 0)
 
-**Признаки (PIT, hard-cut ≤ `VAL_END` = 2025-04-23):** (a) 1m-микроструктура 300 имён: BVC signed-volume
-(Easley–López de Prado–O'Hara 2012), VPIN-прокси, realized skew/kurt (Amaya et al. 2015), jump/bipower-тест,
-Amihud (2002), VWAP-dev, range-pos, active-minute density, аукционные/пограничные эффекты (10:00, 18:00),
-time-of-day dummies; (b) кросс-актив/режим: IMOEX hourly PIT (лаги), EW-рынок, breadth/dispersion, секторные
-остатки, overnight gap, дни до экспирации, дивиденды PIT; (c) лаги 1–3 слота ключевых признаков.
-**Таргеты:** `ret_net` H∈{2,4,8,24}; `rank_pct` внутри слота; барьерные исходы (SL 2 %/TP 4 %, H 8/24;
-SL 1.5 %/TP 3 %, H 8); `magnitude` (|move| ≥ 1×ATR); `meta` (успех сетапа).
-**Выход:** immutable кэш f16 memmap + `manifest.json` (SHA256 каждого файла, git SHA, split, n_test=0) + QA
-(пропуски, выбросы, стационарность) + тесты no-lookahead + `tests/test_hh_h1.py` (≤12); EXP-20261220-003.
+**Заявленный вклад в мост (до кода):** комиссии −0.3…0.6 %/мес (тариф) + p5/worst в допуск −3 (главный
+блокер) + mean +0.5…1.5 %/мес без новой модели.
+1. **Факт тарифа:** сверить фактическую комиссию по акциям (0.05 %/сторона = 10 бп RT по STATE §5) против
+   14.5 бп RT судьи; книги считать при обоих уровнях; судья остаётся на 14.5 бп до факта.
+2. **Политика (сетка на OOF-скоре B0):** дневной стоп/defensive (close, повторный вход), δ-гейт по
+   ожидаемому EV, cooldown/гистерезис, риск-сайзинг, `wall_cap` (8/12/16/24), `H` (4/8/24), SL (1.5/2/3 %).
+   База сравнения: noDiv SL 2 % cap16 (val: +2.73 %/мес, p5 −4.32, worst −5.00, dd −9.59, 41.4 сд/мес,
+   комиссии 1.50 %/мес).
+3. **Атрибуция хвоста:** худшие месяцы / p5 — серии убытков, gap-через-стоп, defensive-блоки, кластеры имён.
+4. **Правило вклада:** вариант без Δ (CI включает 0) снимается.
+**Выход:** `reports/hh-h1-20261220.{json,md}` (канон==RERUN ×2), `tests/test_hh_h1_policy.py` (≤12),
+EXP-20261220-003, VER 2/2.
 
-### H2 (T-20261220-69) — лестница моделей на GPU + decision-focused обучение (≤2.5 д; ≤12 GPU-ч)
+### H2 (T-20261220-69) — PIT-признаки `df-h1` + две модели: GBDT-rank → MLP multitask (≤1.5 д; GPU ≤4 ч)
 
-**Ступени (один набор purged-фолдов: 8 блоков, purge 8 / embargo 24 own-bar, fold 0 warm-up; 5 сидов NN;
-bf16; early stop + калибровка только на val):** B0 rank-pct LGBM (df-d2, воспроизводит probe) → B1
-GBDT-rank (lambdarank/попарный, GPU hist, df-h1) → B2 CatBoost/ridge → N1 MLP multitask (голова ранга
-listwise CE + голова 3-класса барьера + magnitude + meta) → N2 per-name TCN по 1m/5m → N3 cross-sectional
-Transformer (имена как токены, market-state token, market-guided gating, temporal routing, masked-patch
-pretraining) → N4 mixture-of-experts по режиму → E мета-модель + изотоническая калибровка + conformal-abstention.
-**Decision-focused loss:** soft top-k (Blondel et al. 2020) / SPO+ (Elmachtoub & Grigas) на утилите «сумма
-signed net-return топ-k слота» — сравнение с rank-pct CE на одних фолдах.
-**Правило парсимонии (до прогона):** ступень принимается, если ΔEV/сделку > 0 **и** judge v2 mean не хуже
-(на тех же фолдах); **правило кандидата:** max OOF EV/сделку среди QA-прошедших; тай-брейк — judge v2 mean.
-**Оценка:** judge v2 (EV/сделку, mean/p5/worst/maxDD, trades/мес, cost drag), placebo, стресс +15′/+60′,
-latency 300 имён; CPCV/PBO для топ-конфигураций; FDR по конфигам. **Выход:** OOF-числа всех ступеней +
-`run.json` (git SHA, seed, manifest SHA, GPU/VRAM/время), `reports/hh-h2-20261220.{json,md}` (канон==RERUN ×2),
-EXP-20261220-004, VER reduced 2/2, `tests/test_hh_h2.py` (≤12).
+**Заявленный вклад в мост:** EV/сделку +10…15 бп брутто (остаток до mean) + улучшение хвоста.
+**Признаки (PIT, hard-cut ≤ `VAL_END`):** 1m-микроструктура 300 имён: BVC signed-volume (Easley–López de
+Prado–O'Hara 2012), VPIN-прокси, realized skew/kurt (Amaya et al. 2015), jump/bipower, Amihud (2002),
+VWAP-dev, range-pos, active-minute density, аукционные эффекты (10:00/18:00), time-of-day; кросс-актив:
+IMOEX hourly PIT, EW-рынок, breadth/dispersion, секторные остатки, overnight gap, дни до экспирации;
+дивиденды PIT (из H0); лаги 1–3 слота.
+**Таргеты:** `rank_pct` внутри слота по `ret_net` H∈{4,8,24}; барьерные исходы SL 2 %/TP 4 % (H 8/24);
+`magnitude` (|move| ≥ ATR); `meta`.
+**Модели (только две):** B1 GBDT-rank (lambdarank/попарный, GPU hist); N1 MLP multitask (rank listwise CE
++ 3-класс барьера + magnitude + meta); decision-focused loss (soft top-k / SPO+) — абляция той же сети.
+**Протокол:** purged walk-forward CV 8 блоков (purge 8 / embargo 24 own-bar, fold 0 warm-up) по train+val;
+5 сидов; bf16; early stop/калибровка только на val; OOF-скор → judge v2 с политикой H1; placebo, FDR.
+**Правило:** идея с Δ=0 (CI включает 0) снимается; глубокая архитектура не финансируется.
+**Выход:** `data/processed/datasets/df-h1-20261220/` (манифест SHA256, QA, no-lookahead), `reports/hh-h2-*`
+(канон==RERUN ×2), `run.json`, `tests/test_hh_h2.py` (≤12), EXP-20261220-004, VER 2/2.
 
-### H3 (T-20261220-70) — политика и ёмкость (≤1 д; GPU ≤2 ч)
+### H3 (T-20261220-70) — условная: одна последовательностная модель TCN (≤1 д; GPU ≤4 ч)
 
-Per-trade геометрия (SL=ATR×m ∈ [1.5 %,3 %], TP=2×SL, H по модели), signed top-k с δ-гейтом по
-ожидаемому EV и гистерезисом/cooldown, портфель k=5 / ≤1 кластер / вес `nav/k`, ликвидностный PIT-фильтр,
-цель по ёмкости 40–120 сделок/мес, cost drag ≤0.30 %/мес, latency 300 имён (p50 ≤10 с / p95 ≤30 с).
-**Выход:** `reports/hh-h3-20261220.{json,md}` + `tests/test_hh_h3.py` (≤12); EXP-20261220-005, VER 2/2.
+**Условие запуска:** после H1–H2 остаток до `mean ≥ 3 %/мес` ≥ 10 бп EV/сделку **и** train-OOF EV ≫ val-OOF
+EV на B1/N1 (недообучение). Тогда — одна модель: per-name причинный TCN по 1m/5m + табличная голова, второй
+ступенью. Cross-sectional Transformer / pretraining / MoE — не финансируются.
+**Выход:** `reports/hh-h3-20261220.{json,md}` (канон==RERUN ×2) либо запись «снята по условию (числа)»;
+EXP-20261220-005, VER 2/2.
 
-### H4 (T-20261220-71) — OOF-книга train+val и отчёт T-20261217-54 (≤2 д; GPU ≤2 ч)
+### H4 (T-20261220-71) — сборка кандидата: OOF-книга train+val и отчёт T-20261217-54 (≤1 д; CPU)
 
-Полная OOF-книга (walk-forward, train+val), отчёт по пунктам T-20261217-54 (report, не гейт): оба судьи
-(judge v2 + канонический `judge_rollout_hourly`), placebo, FDR, стабильность по годам, cost drag, missed,
-n_test=0. При достижении — кандидат; иначе ≤2 итерации признаков/моделей (каждая — с пре-рег и числами).
-**Выход:** `reports/hh-h4-20261220.{json,md}` + EXP-20261220-006, VER 2/2.
+Ансамбль только из прошедших правило вклада (rank-average / constrained stacking с весами OOF), мета и
+калибровка (ECE ≤ 0.05), политика H1; OOF-книга train+val под judge v2 + отчёт по каноническому судье;
+placebo, FDR, yr-stability, стресс +15′/+60′, latency 300 имён, cost drag, missed, n_test=0.
+**Выход:** `reports/hh-h4-20261220.{json,md}` + EXP-20261220-006, VER 2/2; перечень снятых идей с числами.
 
 ### H5 (T-20261220-72) — freeze + один `test` (≤1 д; GPU ≤2 ч) — ТОЛЬКО при достижении цели
 

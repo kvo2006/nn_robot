@@ -77,7 +77,7 @@ def sim(S, SD, *, sl=0.015, tp_mult=2.0, Hh=8, k=5, guards=True, warmup=warm):
                 cash += gross - fee
             else:
                 cash -= gross + fee
-            r = (x / p["entry"] - 1.0) if sd == 1 else (p["entry"] / x - 1.0)
+            r = sd * (x / p["entry"] - 1.0)
             trades.append((r, s - p["s0"], why))
             del pos[col]
         nav = cash
@@ -123,8 +123,7 @@ def sim(S, SD, *, sl=0.015, tp_mult=2.0, Hh=8, k=5, guards=True, warmup=warm):
                         cash += gross - fee
                     else:
                         cash -= gross + fee
-                    trades.append(((x / p["entry"] - 1.0) if p["sd"] == 1 else (p["entry"] / x - 1.0),
-                                   s - p["s0"], "dstop"))
+                    trades.append((p["sd"] * (x / p["entry"] - 1.0), s - p["s0"], "dstop"))
                     del pos[col]
                 eq[s] = cash
                 nav = cash

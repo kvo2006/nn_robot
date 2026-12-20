@@ -16,6 +16,7 @@ PLAN = ROOT / "docs" / "research" / "PLAN-20261220t-hourly-harvester.md"
 PROMPT = ROOT / "docs" / "research" / "PROMPT-20261220t-short.md"
 ADR = ROOT / "docs" / "decisions" / "ADR-0045-horizon-exit-harness-judge-v2.md"
 PROBE = ROOT / "reports" / "hh-p0-20261220.md"
+VERIFY_SCRIPT = ROOT / "scripts" / "diag" / "hh_p0_verify.py"
 TRIALS = ROOT / "docs" / "experiments" / "TRIALS.md"
 
 FORBIDDEN_ACTIVE_GATES = (
@@ -77,6 +78,21 @@ def test_adr_prompt_trials_probe_exist_and_link() -> None:
     for t in ("T-20261220-67", "T-20261220-68", "T-20261220-69", "T-20261220-70", "T-20261220-71",
               "T-20261220-72"):
         assert t in trials_text, f"в TRIALS нет пре-рега {t}"
+
+
+def test_adr_accepted_after_verification_and_report_has_v_section() -> None:
+    adr_text = ADR.read_text(encoding="utf-8")
+    assert "принято" in adr_text.lower(), "ADR-0045 должен фиксировать решение владельца"
+    assert "верификация 2026-12-20" in adr_text.lower()
+    for marker in ("gap-fill", "wall_cap", "exit/entry", "PIT-фильтр ликвидности"):
+        assert marker.lower() in adr_text.lower(), f"ADR-0045 не фиксирует требование {marker}"
+    probe_text = PROBE.read_text(encoding="utf-8")
+    assert "V. Верификация зонда" in probe_text
+    for marker in ("gap-fill", "+10.936", "+18.393", "−16.1", "hh_p0_verify.py"):
+        assert marker in probe_text, f"в отчёте нет маркера верификации {marker}"
+    assert VERIFY_SCRIPT.exists(), f"скрипт верификации не найден: {VERIFY_SCRIPT}"
+    trials_text = TRIALS.read_text(encoding="utf-8")
+    assert "Верификация V" in trials_text
 
 
 def test_plan_discoverable_from_state_next_readme() -> None:

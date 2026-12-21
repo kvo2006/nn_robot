@@ -1,0 +1,1094 @@
+{
+ "report": "df-b1-20261221",
+ "wave": "B2",
+ "pre_reg": "T-20261221-74",
+ "dataset": "df-b1-20261221",
+ "universe": "153u",
+ "payload_sha256": "a3df12aa3860e5fbf70c7800fe65d9c50ff4228af5393d6c05ae2efa75132432",
+ "payload_sha256_prefix": "a3df12aa3860",
+ "canon_eq_rerun": true,
+ "n_obs": 1197785,
+ "n_slots": 20087,
+ "n_names": 153,
+ "n_trading_days": 1589,
+ "n_test": 0,
+ "val_end": "2025-04-23",
+ "split": {
+  "train_days": 1351,
+  "train_max_day": "2024-06-03",
+  "val_days": 238,
+  "val_min_day": "2024-06-04",
+  "val_max_day": "2025-04-23",
+  "train_rows": 926752,
+  "val_rows": 271033,
+  "val_day_share": 0.14978,
+  "val_row_share": 0.22628
+ },
+ "tensors": [
+  {
+   "file": "hourly_seq.raw",
+   "shape": [
+    1197785,
+    32,
+    62
+   ],
+   "dtype": "float16",
+   "n_nan": 223087356,
+   "sha256": "389ac660ed4a4026f23995c046055d8aa6b6eb45aac79f9a516915b8c1abbb45"
+  },
+  {
+   "file": "subhour_5m.raw",
+   "shape": [
+    1197785,
+    36,
+    8
+   ],
+   "dtype": "float32",
+   "n_nan": 39738120,
+   "sha256": "a956e316fd2294e9ff05d1f38f12be78c494fbf2d2b33ff76fa802514425f88b"
+  },
+  {
+   "file": "subhour_15m.raw",
+   "shape": [
+    1197785,
+    12,
+    8
+   ],
+   "dtype": "float32",
+   "n_nan": 10254264,
+   "sha256": "6f59d74398e6232adfa9fe5cb002be4e5109df6c13441229b1d0e879c3491e15"
+  },
+  {
+   "file": "subhour_auc.raw",
+   "shape": [
+    1197785,
+    4
+   ],
+   "dtype": "float32",
+   "n_nan": 1858006,
+   "sha256": "73b09c9a1bc259fa6baa66ff5d6f900a0e8f43f361c97ee0d8990a7994f68ca8"
+  },
+  {
+   "file": "cross_section.raw",
+   "shape": [
+    1197785,
+    31
+   ],
+   "dtype": "float32",
+   "n_nan": 31058,
+   "sha256": "1404bcafaee34071c6ca842af1a4c59556957c82e5f80a16ccb5b91b78294d6f"
+  },
+  {
+   "file": "targets.raw",
+   "shape": [
+    1197785,
+    23
+   ],
+   "dtype": "float32",
+   "n_nan": 53820,
+   "sha256": "c2a5fd53c810c9b28610890ae74b1f578ed5f4d8fc9a91f664bec68f4f200885"
+  }
+ ],
+ "liquid": {
+  "n_liquid": 110,
+  "n_names": 153,
+  "cov_names": 1.0,
+  "rows_on_liquid": 0.876165
+ },
+ "qa": {
+  "seq_strict_prior": {
+   "pass": true,
+   "n_checked": 2000,
+   "n_bad": 0,
+   "n_rows": 1197785,
+   "seq_len": 32
+  },
+  "disjoint_shift_ic": {
+   "ret_net_h16": {
+    "ret_1h": {
+     "horizon": 16,
+     "n_slots": 1999,
+     "mean_abs_ic_aligned": 0.13639,
+     "mean_abs_ic_disjoint": 0.13099
+    },
+    "rv_1m": {
+     "horizon": 16,
+     "n_slots": 1999,
+     "mean_abs_ic_aligned": 0.16675,
+     "mean_abs_ic_disjoint": 0.15597
+    }
+   },
+   "ret_net_h24": {
+    "ret_1h": {
+     "horizon": 24,
+     "n_slots": 1997,
+     "mean_abs_ic_aligned": 0.13645,
+     "mean_abs_ic_disjoint": 0.13128
+    },
+    "rv_1m": {
+     "horizon": 24,
+     "n_slots": 1997,
+     "mean_abs_ic_aligned": 0.1693,
+     "mean_abs_ic_disjoint": 0.15938
+    }
+   },
+   "absret_h24": {
+    "ret_1h": {
+     "horizon": 24,
+     "n_slots": 1997,
+     "mean_abs_ic_aligned": 0.13273,
+     "mean_abs_ic_disjoint": 0.12942
+    },
+    "rv_1m": {
+     "horizon": 24,
+     "n_slots": 1997,
+     "mean_abs_ic_aligned": 0.26041,
+     "mean_abs_ic_disjoint": 0.24391
+    }
+   }
+  },
+  "parity_dfh1": {
+   "ret_net_h24": true,
+   "rank_pct_h24": true,
+   "barrier_SL2_TP4_H24": true
+  },
+  "n_test": 0
+ },
+ "invariants": {
+  "hard_cut_le_val_end": true,
+  "n_test_eq_zero": true,
+  "split_only_train_val": true,
+  "val_days_le_15pct": true,
+  "seq_strict_prior_ok": true,
+  "liquid_coverage_names_ge99pct": true,
+  "rows_on_liquid_names": true,
+  "canon_eq_rerun": true,
+  "parity_dfh1": true,
+  "dfb1_index_eq_dfh1": true
+ },
+ "timing_s": {
+  "seq": 14.3,
+  "cross": 9.2,
+  "targets": 25.9,
+  "subhour": 94.8,
+  "index": 0.0,
+  "manifest": 17.0,
+  "total": 161.2
+ },
+ "git_sha": "c3220d1",
+ "e9_u247_falsified": {
+  "n_days_min": 1000,
+  "n_selected": 205,
+  "skipped": {
+   "ARSA": "ValueError: ARSA: too few hourly bars (338) after QA",
+   "ASSB": "ValueError: ASSB: too few hourly bars (227) after QA",
+   "BISVP": "ValueError: BISVP: too few hourly bars (157) after QA",
+   "CHGZ": "ValueError: CHGZ: too few hourly bars (357) after QA",
+   "CHKZ": "ValueError: CHKZ: too few hourly bars (80) after QA",
+   "DIOD": "ValueError: DIOD: too few hourly bars (491) after QA",
+   "DZRD": "ValueError: DZRD: too few hourly bars (92) after QA",
+   "DZRDP": "ValueError: DZRDP: too few hourly bars (123) after QA",
+   "GAZA": "ValueError: GAZA: too few hourly bars (140) after QA",
+   "GAZAP": "ValueError: GAZAP: too few hourly bars (46) after QA",
+   "GEMA": "ValueError: GEMA: too few hourly bars (369) after QA",
+   "HIMCP": "ValueError: HIMCP: too few hourly bars (264) after QA",
+   "IGST": "ValueError: IGST: too few hourly bars (257) after QA",
+   "IGSTP": "ValueError: IGSTP: too few hourly bars (221) after QA",
+   "JNOS": "ValueError: JNOS: too few hourly bars (40) after QA",
+   "JNOSP": "ValueError: JNOSP: too few hourly bars (48) after QA",
+   "KAZTP": "ValueError: KAZTP: too few hourly bars (280) after QA",
+   "KBSB": "ValueError: KBSB: too few hourly bars (150) after QA",
+   "KCHE": "ValueError: KCHE: too few hourly bars (155) after QA",
+   "KCHEP": "ValueError: KCHEP: too few hourly bars (47) after QA",
+   "KMEZ": "ValueError: KMEZ: too few hourly bars (298) after QA",
+   "KOGK": "ValueError: KOGK: too few hourly bars (9) after QA",
+   "KRKN": "ValueError: KRKN: too few hourly bars (8) after QA",
+   "KRKNP": "ValueError: KRKNP: too few hourly bars (462) after QA",
+   "KRKOP": "ValueError: KRKOP: too few hourly bars (223) after QA",
+   "KROTP": "ValueError: KROTP: too few hourly bars (171) after QA",
+   "KRSB": "ValueError: KRSB: too few hourly bars (140) after QA",
+   "KRSBP": "ValueError: KRSBP: too few hourly bars (58) after QA",
+   "LPSB": "ValueError: LPSB: too few hourly bars (206) after QA",
+   "LVHK": "ValueError: LVHK: too few hourly bars (443) after QA",
+   "MAGE": "ValueError: MAGE: too few hourly bars (220) after QA",
+   "MAGEP": "ValueError: MAGEP: too few hourly bars (110) after QA",
+   "MFGS": "ValueError: MFGS: too few hourly bars (43) after QA",
+   "MFGSP": "ValueError: MFGSP: too few hourly bars (251) after QA",
+   "MGTS": "ValueError: MGTS: too few hourly bars (68) after QA",
+   "MISB": "ValueError: MISB: too few hourly bars (101) after QA",
+   "MISBP": "ValueError: MISBP: too few hourly bars (140) after QA",
+   "MRKK": "ValueError: MRKK: too few hourly bars (429) after QA",
+   "MRSB": "ValueError: MRSB: too few hourly bars (113) after QA",
+   "NAUK": "ValueError: NAUK: too few hourly bars (248) after QA",
+   "NFAZ": "ValueError: NFAZ: too few hourly bars (259) after QA",
+   "NKSH": "ValueError: NKSH: too few hourly bars (209) after QA",
+   "NNSB": "ValueError: NNSB: too few hourly bars (84) after QA",
+   "NNSBP": "ValueError: NNSBP: too few hourly bars (133) after QA",
+   "OMZZP": "ValueError: OMZZP: too few hourly bars (125) after QA",
+   "PAZA": "ValueError: PAZA: too few hourly bars (120) after QA",
+   "PRMB": "ValueError: PRMB: too few hourly bars (6) after QA",
+   "RDRB": "ValueError: RDRB: too few hourly bars (127) after QA",
+   "ROST": "ValueError: ROST: too few hourly bars (285) after QA",
+   "RTGZ": "ValueError: RTGZ: too few hourly bars (1) after QA",
+   "RTSB": "ValueError: RTSB: too few hourly bars (224) after QA",
+   "RTSBP": "ValueError: RTSBP: too few hourly bars (238) after QA",
+   "RUSI": "ValueError: RUSI: too few hourly bars (479) after QA",
+   "RZSB": "ValueError: RZSB: too few hourly bars (251) after QA",
+   "SAGO": "ValueError: SAGO: too few hourly bars (130) after QA",
+   "SAGOP": "ValueError: SAGOP: too few hourly bars (68) after QA",
+   "SARE": "ValueError: SARE: too few hourly bars (168) after QA",
+   "SAREP": "ValueError: SAREP: too few hourly bars (90) after QA",
+   "SLEN": "ValueError: SLEN: too few hourly bars (324) after QA",
+   "STSB": "ValueError: STSB: too few hourly bars (178) after QA",
+   "STSBP": "ValueError: STSBP: too few hourly bars (223) after QA",
+   "TASB": "ValueError: TASB: too few hourly bars (173) after QA",
+   "TASBP": "ValueError: TASBP: too few hourly bars (52) after QA",
+   "TNSE": "ValueError: TNSE: too few hourly bars (158) after QA",
+   "TORS": "ValueError: TORS: too few hourly bars (60) after QA",
+   "TORSP": "ValueError: TORSP: too few hourly bars (65) after QA",
+   "TUZA": "ValueError: TUZA: too few hourly bars (352) after QA",
+   "UKUZ": "ValueError: UKUZ: too few hourly bars (185) after QA",
+   "URKZ": "ValueError: URKZ: too few hourly bars (5) after QA",
+   "USBN": "ValueError: USBN: too few hourly bars (418) after QA",
+   "UTAR": "ValueError: UTAR: too few hourly bars (325) after QA",
+   "VGSB": "ValueError: VGSB: too few hourly bars (154) after QA",
+   "VGSBP": "ValueError: VGSBP: too few hourly bars (136) after QA",
+   "VJGZ": "ValueError: VJGZ: too few hourly bars (285) after QA",
+   "VJGZP": "ValueError: VJGZP: too few hourly bars (199) after QA",
+   "VLHZ": "ValueError: VLHZ: too few hourly bars (366) after QA",
+   "VRSBP": "ValueError: VRSBP: too few hourly bars (213) after QA",
+   "VSYD": "ValueError: VSYD: too few hourly bars (83) after QA",
+   "VSYDP": "ValueError: VSYDP: too few hourly bars (52) after QA",
+   "WTCM": "ValueError: WTCM: too few hourly bars (134) after QA",
+   "WTCMP": "ValueError: WTCMP: too few hourly bars (123) after QA",
+   "YKEN": "ValueError: YKEN: too few hourly bars (107) after QA",
+   "YKENP": "ValueError: YKENP: too few hourly bars (44) after QA",
+   "YRSB": "ValueError: YRSB: too few hourly bars (48) after QA",
+   "YRSBP": "ValueError: YRSBP: too few hourly bars (104) after QA",
+   "ZILL": "ValueError: ZILL: too few hourly bars (135) after QA",
+   "ZVEZ": "ValueError: ZVEZ: too few hourly bars (221) after QA"
+  },
+  "candidates": [
+   {
+    "secid": "ABIO",
+    "n_days": 1583
+   },
+   {
+    "secid": "ABRD",
+    "n_days": 1577
+   },
+   {
+    "secid": "AFKS",
+    "n_days": 1589
+   },
+   {
+    "secid": "AFLT",
+    "n_days": 1589
+   },
+   {
+    "secid": "AKRN",
+    "n_days": 1577
+   },
+   {
+    "secid": "ALRS",
+    "n_days": 1589
+   },
+   {
+    "secid": "AMEZ",
+    "n_days": 1547
+   },
+   {
+    "secid": "APTK",
+    "n_days": 1577
+   },
+   {
+    "secid": "AQUA",
+    "n_days": 1578
+   },
+   {
+    "secid": "ARSA",
+    "n_days": 1544
+   },
+   {
+    "secid": "ASSB",
+    "n_days": 1576
+   },
+   {
+    "secid": "AVAN",
+    "n_days": 1521
+   },
+   {
+    "secid": "BANE",
+    "n_days": 1583
+   },
+   {
+    "secid": "BANEP",
+    "n_days": 1583
+   },
+   {
+    "secid": "BELU",
+    "n_days": 1579
+   },
+   {
+    "secid": "BISVP",
+    "n_days": 1565
+   },
+   {
+    "secid": "BLNG",
+    "n_days": 1482
+   },
+   {
+    "secid": "BRZL",
+    "n_days": 1577
+   },
+   {
+    "secid": "BSPB",
+    "n_days": 1587
+   },
+   {
+    "secid": "CBOM",
+    "n_days": 1589
+   },
+   {
+    "secid": "CHGZ",
+    "n_days": 1472
+   },
+   {
+    "secid": "CHKZ",
+    "n_days": 1544
+   },
+   {
+    "secid": "CHMF",
+    "n_days": 1589
+   },
+   {
+    "secid": "CHMK",
+    "n_days": 1577
+   },
+   {
+    "secid": "CNTL",
+    "n_days": 1576
+   },
+   {
+    "secid": "CNTLP",
+    "n_days": 1577
+   },
+   {
+    "secid": "DIOD",
+    "n_days": 1577
+   },
+   {
+    "secid": "DVEC",
+    "n_days": 1577
+   },
+   {
+    "secid": "DZRD",
+    "n_days": 1517
+   },
+   {
+    "secid": "DZRDP",
+    "n_days": 1569
+   },
+   {
+    "secid": "EELT",
+    "n_days": 1189
+   },
+   {
+    "secid": "ENPG",
+    "n_days": 1304
+   },
+   {
+    "secid": "ETLN",
+    "n_days": 1303
+   },
+   {
+    "secid": "FEES",
+    "n_days": 1575
+   },
+   {
+    "secid": "FESH",
+    "n_days": 1577
+   },
+   {
+    "secid": "FLOT",
+    "n_days": 1145
+   },
+   {
+    "secid": "GAZA",
+    "n_days": 1361
+   },
+   {
+    "secid": "GAZAP",
+    "n_days": 1357
+   },
+   {
+    "secid": "GAZP",
+    "n_days": 1589
+   },
+   {
+    "secid": "GCHE",
+    "n_days": 1577
+   },
+   {
+    "secid": "GEMA",
+    "n_days": 1428
+   },
+   {
+    "secid": "GMKN",
+    "n_days": 1585
+   },
+   {
+    "secid": "GTRK",
+    "n_days": 1498
+   },
+   {
+    "secid": "HIMCP",
+    "n_days": 1576
+   },
+   {
+    "secid": "HYDR",
+    "n_days": 1589
+   },
+   {
+    "secid": "IGST",
+    "n_days": 1565
+   },
+   {
+    "secid": "IGSTP",
+    "n_days": 1543
+   },
+   {
+    "secid": "IRAO",
+    "n_days": 1589
+   },
+   {
+    "secid": "IRKT",
+    "n_days": 1583
+   },
+   {
+    "secid": "JNOS",
+    "n_days": 1554
+   },
+   {
+    "secid": "JNOSP",
+    "n_days": 1542
+   },
+   {
+    "secid": "KAZT",
+    "n_days": 1577
+   },
+   {
+    "secid": "KAZTP",
+    "n_days": 1569
+   },
+   {
+    "secid": "KBSB",
+    "n_days": 1503
+   },
+   {
+    "secid": "KCHE",
+    "n_days": 1527
+   },
+   {
+    "secid": "KCHEP",
+    "n_days": 1369
+   },
+   {
+    "secid": "KLSB",
+    "n_days": 1577
+   },
+   {
+    "secid": "KMAZ",
+    "n_days": 1583
+   },
+   {
+    "secid": "KMEZ",
+    "n_days": 1577
+   },
+   {
+    "secid": "KOGK",
+    "n_days": 1491
+   },
+   {
+    "secid": "KRKN",
+    "n_days": 1493
+   },
+   {
+    "secid": "KRKNP",
+    "n_days": 1577
+   },
+   {
+    "secid": "KRKOP",
+    "n_days": 1571
+   },
+   {
+    "secid": "KROT",
+    "n_days": 1576
+   },
+   {
+    "secid": "KROTP",
+    "n_days": 1559
+   },
+   {
+    "secid": "KRSB",
+    "n_days": 1552
+   },
+   {
+    "secid": "KRSBP",
+    "n_days": 1535
+   },
+   {
+    "secid": "KUZB",
+    "n_days": 1577
+   },
+   {
+    "secid": "KZOS",
+    "n_days": 1577
+   },
+   {
+    "secid": "KZOSP",
+    "n_days": 1576
+   },
+   {
+    "secid": "LIFE",
+    "n_days": 1352
+   },
+   {
+    "secid": "LKOH",
+    "n_days": 1589
+   },
+   {
+    "secid": "LPSB",
+    "n_days": 1190
+   },
+   {
+    "secid": "LSNG",
+    "n_days": 1535
+   },
+   {
+    "secid": "LSNGP",
+    "n_days": 1535
+   },
+   {
+    "secid": "LSRG",
+    "n_days": 1579
+   },
+   {
+    "secid": "LVHK",
+    "n_days": 1574
+   },
+   {
+    "secid": "MAGE",
+    "n_days": 1561
+   },
+   {
+    "secid": "MAGEP",
+    "n_days": 1554
+   },
+   {
+    "secid": "MAGN",
+    "n_days": 1589
+   },
+   {
+    "secid": "MDMG",
+    "n_days": 1101
+   },
+   {
+    "secid": "MFGS",
+    "n_days": 1529
+   },
+   {
+    "secid": "MFGSP",
+    "n_days": 1519
+   },
+   {
+    "secid": "MGNT",
+    "n_days": 1589
+   },
+   {
+    "secid": "MGTS",
+    "n_days": 1573
+   },
+   {
+    "secid": "MGTSP",
+    "n_days": 1577
+   },
+   {
+    "secid": "MISB",
+    "n_days": 1480
+   },
+   {
+    "secid": "MISBP",
+    "n_days": 1469
+   },
+   {
+    "secid": "MOEX",
+    "n_days": 1589
+   },
+   {
+    "secid": "MRKC",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRKK",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRKP",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRKS",
+    "n_days": 1576
+   },
+   {
+    "secid": "MRKU",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRKV",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRKY",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRKZ",
+    "n_days": 1577
+   },
+   {
+    "secid": "MRSB",
+    "n_days": 1567
+   },
+   {
+    "secid": "MSNG",
+    "n_days": 1587
+   },
+   {
+    "secid": "MSRS",
+    "n_days": 1577
+   },
+   {
+    "secid": "MSTT",
+    "n_days": 1560
+   },
+   {
+    "secid": "MTLR",
+    "n_days": 1587
+   },
+   {
+    "secid": "MTLRP",
+    "n_days": 1587
+   },
+   {
+    "secid": "MTSS",
+    "n_days": 1589
+   },
+   {
+    "secid": "MVID",
+    "n_days": 1583
+   },
+   {
+    "secid": "NAUK",
+    "n_days": 1577
+   },
+   {
+    "secid": "NFAZ",
+    "n_days": 1565
+   },
+   {
+    "secid": "NKHP",
+    "n_days": 1577
+   },
+   {
+    "secid": "NKNC",
+    "n_days": 1577
+   },
+   {
+    "secid": "NKNCP",
+    "n_days": 1577
+   },
+   {
+    "secid": "NKSH",
+    "n_days": 1572
+   },
+   {
+    "secid": "NLMK",
+    "n_days": 1589
+   },
+   {
+    "secid": "NMTP",
+    "n_days": 1583
+   },
+   {
+    "secid": "NNSB",
+    "n_days": 1553
+   },
+   {
+    "secid": "NNSBP",
+    "n_days": 1551
+   },
+   {
+    "secid": "NSVZ",
+    "n_days": 1577
+   },
+   {
+    "secid": "NVTK",
+    "n_days": 1589
+   },
+   {
+    "secid": "OGKB",
+    "n_days": 1583
+   },
+   {
+    "secid": "OKEY",
+    "n_days": 1086
+   },
+   {
+    "secid": "OMZZP",
+    "n_days": 1567
+   },
+   {
+    "secid": "OZON",
+    "n_days": 1101
+   },
+   {
+    "secid": "PAZA",
+    "n_days": 1254
+   },
+   {
+    "secid": "PHOR",
+    "n_days": 1589
+   },
+   {
+    "secid": "PIKK",
+    "n_days": 1589
+   },
+   {
+    "secid": "PLZL",
+    "n_days": 1586
+   },
+   {
+    "secid": "PMSB",
+    "n_days": 1577
+   },
+   {
+    "secid": "PMSBP",
+    "n_days": 1577
+   },
+   {
+    "secid": "PRMB",
+    "n_days": 1363
+   },
+   {
+    "secid": "RASP",
+    "n_days": 1583
+   },
+   {
+    "secid": "RBCM",
+    "n_days": 1482
+   },
+   {
+    "secid": "RDRB",
+    "n_days": 1334
+   },
+   {
+    "secid": "RGSS",
+    "n_days": 1577
+   },
+   {
+    "secid": "RKKE",
+    "n_days": 1576
+   },
+   {
+    "secid": "RNFT",
+    "n_days": 1583
+   },
+   {
+    "secid": "ROLO",
+    "n_days": 1570
+   },
+   {
+    "secid": "ROSN",
+    "n_days": 1589
+   },
+   {
+    "secid": "ROST",
+    "n_days": 1570
+   },
+   {
+    "secid": "RTGZ",
+    "n_days": 1389
+   },
+   {
+    "secid": "RTKM",
+    "n_days": 1589
+   },
+   {
+    "secid": "RTKMP",
+    "n_days": 1583
+   },
+   {
+    "secid": "RTSB",
+    "n_days": 1501
+   },
+   {
+    "secid": "RTSBP",
+    "n_days": 1484
+   },
+   {
+    "secid": "RUAL",
+    "n_days": 1585
+   },
+   {
+    "secid": "RUSI",
+    "n_days": 1525
+   },
+   {
+    "secid": "RZSB",
+    "n_days": 1522
+   },
+   {
+    "secid": "SAGO",
+    "n_days": 1518
+   },
+   {
+    "secid": "SAGOP",
+    "n_days": 1498
+   },
+   {
+    "secid": "SARE",
+    "n_days": 1554
+   },
+   {
+    "secid": "SAREP",
+    "n_days": 1550
+   },
+   {
+    "secid": "SBER",
+    "n_days": 1589
+   },
+   {
+    "secid": "SBERP",
+    "n_days": 1589
+   },
+   {
+    "secid": "SELG",
+    "n_days": 1587
+   },
+   {
+    "secid": "SFIN",
+    "n_days": 1583
+   },
+   {
+    "secid": "SGZH",
+    "n_days": 1005
+   },
+   {
+    "secid": "SIBN",
+    "n_days": 1583
+   },
+   {
+    "secid": "SLEN",
+    "n_days": 1576
+   },
+   {
+    "secid": "SMLT",
+    "n_days": 1129
+   },
+   {
+    "secid": "SNGS",
+    "n_days": 1589
+   },
+   {
+    "secid": "SNGSP",
+    "n_days": 1589
+   },
+   {
+    "secid": "STSB",
+    "n_days": 1577
+   },
+   {
+    "secid": "STSBP",
+    "n_days": 1577
+   },
+   {
+    "secid": "SVAV",
+    "n_days": 1583
+   },
+   {
+    "secid": "T",
+    "n_days": 1360
+   },
+   {
+    "secid": "TASB",
+    "n_days": 1533
+   },
+   {
+    "secid": "TASBP",
+    "n_days": 1533
+   },
+   {
+    "secid": "TATN",
+    "n_days": 1589
+   },
+   {
+    "secid": "TATNP",
+    "n_days": 1589
+   },
+   {
+    "secid": "TGKA",
+    "n_days": 1583
+   },
+   {
+    "secid": "TGKB",
+    "n_days": 1577
+   },
+   {
+    "secid": "TGKBP",
+    "n_days": 1572
+   },
+   {
+    "secid": "TGKN",
+    "n_days": 1558
+   },
+   {
+    "secid": "TNSE",
+    "n_days": 1542
+   },
+   {
+    "secid": "TORS",
+    "n_days": 1450
+   },
+   {
+    "secid": "TORSP",
+    "n_days": 1531
+   },
+   {
+    "secid": "TRMK",
+    "n_days": 1583
+   },
+   {
+    "secid": "TRNFP",
+    "n_days": 1585
+   },
+   {
+    "secid": "TTLK",
+    "n_days": 1577
+   },
+   {
+    "secid": "TUZA",
+    "n_days": 1534
+   },
+   {
+    "secid": "UKUZ",
+    "n_days": 1570
+   },
+   {
+    "secid": "UNAC",
+    "n_days": 1579
+   },
+   {
+    "secid": "UNKL",
+    "n_days": 1562
+   },
+   {
+    "secid": "UPRO",
+    "n_days": 1587
+   },
+   {
+    "secid": "URKZ",
+    "n_days": 1509
+   },
+   {
+    "secid": "USBN",
+    "n_days": 1577
+   },
+   {
+    "secid": "UTAR",
+    "n_days": 1577
+   },
+   {
+    "secid": "VGSB",
+    "n_days": 1532
+   },
+   {
+    "secid": "VGSBP",
+    "n_days": 1555
+   },
+   {
+    "secid": "VJGZ",
+    "n_days": 1547
+   },
+   {
+    "secid": "VJGZP",
+    "n_days": 1544
+   },
+   {
+    "secid": "VLHZ",
+    "n_days": 1577
+   },
+   {
+    "secid": "VRSB",
+    "n_days": 1536
+   },
+   {
+    "secid": "VRSBP",
+    "n_days": 1506
+   },
+   {
+    "secid": "VSMO",
+    "n_days": 1577
+   },
+   {
+    "secid": "VSYD",
+    "n_days": 1531
+   },
+   {
+    "secid": "VSYDP",
+    "n_days": 1494
+   },
+   {
+    "secid": "VTBR",
+    "n_days": 1585
+   },
+   {
+    "secid": "WTCM",
+    "n_days": 1576
+   },
+   {
+    "secid": "WTCMP",
+    "n_days": 1527
+   },
+   {
+    "secid": "YAKG",
+    "n_days": 1567
+   },
+   {
+    "secid": "YKEN",
+    "n_days": 1564
+   },
+   {
+    "secid": "YKENP",
+    "n_days": 1556
+   },
+   {
+    "secid": "YRSB",
+    "n_days": 1397
+   },
+   {
+    "secid": "YRSBP",
+    "n_days": 1466
+   },
+   {
+    "secid": "ZILL",
+    "n_days": 1565
+   },
+   {
+    "secid": "ZVEZ",
+    "n_days": 1575
+   }
+  ]
+ }
+}

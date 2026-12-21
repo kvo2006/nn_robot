@@ -169,7 +169,120 @@ def test_impute_median_protocol_and_zscore(idx):
         assert abs(float(np.nanmean(Xz[tr, j]))) < 0.5, (j, float(np.nanmean(Xz[tr, j])))
 
 
-def test_window_causality_and_no_cross_name(idx):
+def test_fold_stats_zscore_robust_to_inf(idx):
+    """H2 df-h1 regression: genuine ±inf feature artifacts must not poison z-scores.
+
+    ``np.nanmean`` of a column holding both +inf and -inf yields NaN
+    (inf + (-inf)); the resulting ``stats['mean']`` was previously used raw in
+    ``impute(standardize=True)`` => `(X - NaN) / std` made the whole column
+    NaN => all-NaN NN OOF (0 finite rows, H2 df-h1 N1/softTopK smoke FAIL).
+    Stats are now computed on the median-imputed matrix, so {median, mean, std}
+    are finite and the z-scored output is finite, with inf cells mapped to the
+    column median.
+
+    Note (wave-closing audit): the ``±inf`` cells that originally triggered
+    this fix were an *artifact of the loader dtype bug* (df-h1 float32 bytes
+    read as float16 → values ≥ 65504 → ±inf), NOT feature engineering.  The
+    root fix is ``load_cache`` honoring ``files.features.raw.dtype``
+    (``test_load_cache_uses_manifest_dtype``); this z-score robustness fix is
+    retained as defensive hardening for genuinely non-finite inputs and must
+    keep its byte-behaviour for finite columns (no-op).
+    """
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(len(idx), 4)).astype(np.float64)
+    n = len(idx)
+    # column 0: mix of +inf and -inf (mean would be NaN under raw nanmean)
+    X[:n // 2, 0] = np.inf
+    X[n // 2:, 0] = -np.inf
+    # column 1: sparse inf among NaN + finite values
+    X[:n // 8, 1] = np.inf
+    X[n // 8:n // 4, 1] = np.nan
+    # column 2: all-NaN everywhere (median -> 0, mean -> 0, std -> 1)
+    X[:, 2] = np.nan
+    tr_mask = idx["split"].astype(str).to_numpy() == "train"
+    if not tr_mask.any():
+        tr_mask = np.ones(n, bool)
+    stats = cvm.fold_stats(X, tr_mask)
+    assert np.isfinite(stats["median"]).all()
+    assert np.isfinite(stats["mean"]).all(), (stats["mean"],)
+    assert np.isfinite(stats["std"]).all()
+    Xz = cvm.impute(X, stats, standardize=True)
+    assert np.isfinite(Xz).all()
+    # every non-finite cell (inf/NaN) maps to the z-scored column median:
+    # (median - mean) / std (not the raw median — impute standardizes after)
+    for j in range(X.shape[1]):
+        imputed = ~np.isfinite(X[:, j])
+        if imputed.any():
+            z_med = (stats["median"][j] - stats["mean"][j]) / stats["std"][j]
+            assert np.allclose(Xz[imputed, j], z_med), (j,)
+    # finite z-scored values stay finite and bounded (mean/exact 0 not
+    # guaranteed: z-score stats come from the *imputed* matrix, which differs
+    # from the finite-only rows by the replaced inf/NaN cells)
+    for j in range(X.shape[1]):
+        fin = np.isfinite(X[:, j])
+        if fin.sum():
+            assert np.isfinite(Xz[fin, j]).all()
+            assert abs(float(np.nanmean(Xz[fin, j]))) < 1.0, (j,)
+
+
+def test_load_cache_uses_manifest_dtype(tmp_path):
+    """H2 wave-closing regression: loader dtype приходит из манифеста.
+
+    df-h1 `features.raw` — float32 (df-d2 — float16). Старый `load_cache`
+    читал `features.raw` твёрдо как float16 => float32-байты читались как
+    float16-пары (~74 % ячеек повреждены: cell[0,0] 63.7584 vs 0.00014) и все
+    модели H2 (B1/N1/softTopK) обучались на мусоре. Тест строит два
+    синтетических кэша (float16 и float32) и требует, чтобы dtype/значения
+    читались по манифесту, а не по legacy-умолчанию.
+    """
+    import json
+
+    n, f, t = 16, 5, 3
+    rng = np.random.default_rng(7)
+    X32 = rng.normal(size=(n, f)).astype(np.float32)
+    X32[0, 0] = np.float32(63.7584)
+    Y = rng.normal(size=(n, t)).astype(np.float32)
+    idx = _synthetic_index(n_days=40).head(n).reset_index(drop=True)
+    for tag, X, fdtype in (("f16", X32.astype(np.float16), "float16"),
+                           ("f32", X32, "float32")):
+        dd = tmp_path / tag
+        dd.mkdir()
+        np.asarray(X, dtype=fdtype).tofile(dd / "features.raw")
+        Y.tofile(dd / "targets.raw")
+        idx.to_parquet(dd / "index.parquet", index=False)
+        (dd / "feature_names.json").write_text(
+            json.dumps([f"f{i}" for i in range(f)]), encoding="utf-8")
+        (dd / "target_names.json").write_text(
+            json.dumps([f"t{i}" for i in range(t)]), encoding="utf-8")
+        (dd / "manifest.json").write_text(json.dumps({
+            "N_obs": n,
+            "files": {"features.raw": {"dtype": fdtype},
+                      "targets.raw": {"dtype": "float32"}},
+        }), encoding="utf-8")
+        got = cvm.load_cache(str(dd))
+        L = np.asarray(got["features"])
+        assert L.dtype == np.dtype(fdtype), (tag, L.dtype)
+        # cell [0,0] = истинное значение (f32 — точно; f16 — с допуском)
+        if fdtype == "float32":
+            assert L[0, 0] == np.float32(63.7584)
+        assert np.allclose(np.asarray(L[0], dtype=np.float32),
+                           np.asarray(X[0], dtype=np.float32), atol=1e-3)
+    # legacy-манифест без files -> fallback float16 (df-d2 поведение неизменно)
+    dd = tmp_path / "legacy"
+    dd.mkdir()
+    X32.astype(np.float16).tofile(dd / "features.raw")
+    Y.tofile(dd / "targets.raw")
+    idx.to_parquet(dd / "index.parquet", index=False)
+    (dd / "feature_names.json").write_text(
+        json.dumps([f"f{i}" for i in range(f)]), encoding="utf-8")
+    (dd / "target_names.json").write_text(
+        json.dumps([f"t{i}" for i in range(t)]), encoding="utf-8")
+    (dd / "manifest.json").write_text(json.dumps({"N_obs": n}), encoding="utf-8")
+    got = cvm.load_cache(str(dd))
+    assert np.asarray(got["features"]).dtype == np.float16
+
+
+
     WI = cvm.window_indices(idx, 24)
     pos = cvm.own_positions(idx)
     name = idx["name_col"].to_numpy()

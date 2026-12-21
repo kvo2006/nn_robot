@@ -47,11 +47,17 @@ WARMUP_EVAL_DAYS = 0       # (judge-side warm-up is separate; CV has no warm-up)
 def load_cache(cache_dir) -> dict:
     """Load the immutable D2 cache as (memmaps + index + names + manifest).
 
-    Returns a dict with ``index`` (DataFrame), ``features`` (float16 memmap
-    N×F), ``targets`` (float32 memmap N×T), ``feature_names``/``target_names``
+    Returns a dict with ``index`` (DataFrame), ``features`` (memmap N×F),
+    ``targets`` (float32 memmap N×T), ``feature_names``/``target_names``
     (lists) and ``manifest`` (dict).  The coordinates / shapes are validated
     against the manifest; the per-file sha256 are *not* re-hashed here (the
     canon runner did that in D2; cheap spot-check helpers live in tests).
+    The feature dtype comes from the *manifest* (``files.features.raw.dtype``):
+    df-d2 = float16 (legacy), df-h1 = float32 (intentional).  Hardcoding
+    float16 misread the df-h1 float32 bytes as float16 pairs (~74 % corrupted
+    cells → B1/N1/softTopK trained on garbage in the first H2 run; regression
+    ``test_load_cache_uses_manifest_dtype``).  Legacy manifests without the
+    field fall back to float16 (features) / float32 (targets).
     """
     from pathlib import Path
 
@@ -64,9 +70,9 @@ def load_cache(cache_dir) -> dict:
     if n_rows != len(index):
         raise AssertionError(
             f"cache N_obs {n_rows} != index rows {len(index)}")
-    features = np.memmap(d / "features.raw", dtype=np.float16, mode="r",
+    features = np.memmap(d / "features.raw", dtype=feature_dtype(man), mode="r",
                          shape=(n_rows, len(fn)))
-    targets = np.memmap(d / "targets.raw", dtype=np.float32, mode="r",
+    targets = np.memmap(d / "targets.raw", dtype=target_dtype(man), mode="r",
                         shape=(n_rows, len(tn)))
     if not {"secid", "day", "hour", "slot_row", "name_col", "split"} <= set(index.columns):
         raise AssertionError("index.parquet missing canonical columns")
@@ -78,6 +84,27 @@ def load_cache(cache_dir) -> dict:
         "target_names": list(tn),
         "manifest": man,
     }
+
+
+def feature_dtype(man: dict) -> np.dtype:
+    """Features dtype из манифеста (files.features.raw.dtype); fallback = f16.
+
+    df-d2 = float16 (legacy D2 canon), df-h1 = float32 (intentional; loader
+    твёрдо float16 мисквалифицировал df-h1 — H2-регрессия, см. load_cache).
+    """
+    return _manifest_file_dtype(man, "features.raw", "float16")
+
+
+def target_dtype(man: dict) -> np.dtype:
+    """Targets dtype из манифеста (files.targets.raw.dtype); fallback = f32."""
+    return _manifest_file_dtype(man, "targets.raw", "float32")
+
+
+def _manifest_file_dtype(man: dict, fname: str, default: str) -> np.dtype:
+    dtype_s = man.get("files", {}).get(fname, {}).get("dtype")
+    if dtype_s:
+        return np.dtype(str(dtype_s))
+    return np.dtype(default)
 
 
 def json_load(path):
@@ -240,8 +267,12 @@ def fold_stats(features, train_mask: np.ndarray) -> dict:
     if not np.isfinite(median).all():
         # all-NaN column (fully missing feature in fold-train) -> 0.0
         median = np.where(np.isfinite(median), median, 0.0)
-    mean = np.nanmean(X, axis=0)
-    std = np.nanstd(X, axis=0)
+    # z-score stats are computed on the *imputed* matrix (non-finite -> column
+    # median) so that ±inf feature artifacts never leak into `mean`/`std`
+    # (e.g. inf + (-inf) -> NaN mean => NaN z-scores, H2 df-h1 regression).
+    Xi = np.where(np.isfinite(X), X, median)
+    mean = np.nanmean(Xi, axis=0)
+    std = np.nanstd(Xi, axis=0)
     std = np.where(np.isfinite(std) & (std >= 1e-9), std, 1.0)
     return {"median": median, "mean": mean, "std": std}
 

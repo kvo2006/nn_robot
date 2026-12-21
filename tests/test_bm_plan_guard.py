@@ -110,7 +110,7 @@ def test_adr_prompt_trials_probe_exist_and_link() -> None:
     assert PROBE_P2_MD.exists() and PROBE_P2_JSON.exists(), "отчёт/данные BM-P2 не найдены"
     assert PROBE_P2_SCRIPT.exists(), "скрипт BM-P2 не найден"
     p2 = PROBE_P2_MD.read_text(encoding="utf-8")
-    for marker in ("1.08", "1.48", "1.17", "3.68", "57.6", "-16.2", "bm_p2_audit_20261221.py"):
+    for marker in ("1.08", "1.48", "1.17", "3.68", "60.5", "-19.1", "bm_p2_audit_20261221.py"):
         assert marker in p2, f"в отчёте BM-P2 нет маркера {marker}"
     trials = TRIALS.read_text(encoding="utf-8")
     for t in ("T-20261221-73", "T-20261221-74", "T-20261221-75", "T-20261221-76",

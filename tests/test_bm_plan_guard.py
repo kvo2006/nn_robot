@@ -36,9 +36,9 @@ FORBIDDEN_ACTIVE_GATES = (
 def test_plan_declares_waves_and_single_threshold() -> None:
     assert PLAN.exists(), f"план не найден: {PLAN}"
     text = PLAN.read_text(encoding="utf-8")
-    for marker in ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "T-20261217-54", "ADR-0047",
+    for marker in ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "T-20261217-54", "ADR-0047",
                    "ADR-0048", "ADR-0045", "ADR-0042", "ADR-0044", "PLAN-20261220t",
-                   "жёсткий месячный пол", "judge v3"):
+                   "жёсткий месячный пол", "judge v3", "очередь рычагов", "GPU-волны", "M0", "M4"):
         assert marker in text, f"в плане нет маркера {marker}"
     assert "единственный числовой порог" in text.lower()
     assert "gpu" in text.lower()
@@ -107,7 +107,7 @@ def test_adr_prompt_trials_probe_exist_and_link() -> None:
     trials = TRIALS.read_text(encoding="utf-8")
     for t in ("T-20261221-73", "T-20261221-74", "T-20261221-75", "T-20261221-76",
               "T-20261221-77", "T-20261221-78", "T-20261221-79", "T-20261221-80",
-              "AMEND-1"):
+              "T-20261221-81", "AMEND-1", "AMEND-2"):
         assert t in trials, f"в TRIALS нет пре-рега/поправки {t}"
 
 

@@ -16,9 +16,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "research" / "PLAN-20261221u-bigmove-1h.md"
 PROMPT = ROOT / "docs" / "research" / "PROMPT-20261221u-short.md"
 ADR = ROOT / "docs" / "decisions" / "ADR-0047-bigmove-geometry-sequence-ensemble.md"
+ADR_FLOOR = ROOT / "docs" / "decisions" / "ADR-0048-hard-monthly-floor.md"
 PROBE_MD = ROOT / "reports" / "bm-p0-20261221.md"
 PROBE_JSON = ROOT / "reports" / "bm-p0-20261221.json"
 PROBE_SCRIPT = ROOT / "scripts" / "diag" / "bm_p0_probe_20261221.py"
+PROBE_P1_MD = ROOT / "reports" / "bm-p1-20261221.md"
+PROBE_P1_JSON = ROOT / "reports" / "bm-p1-20261221.json"
+PROBE_P1_SCRIPT = ROOT / "scripts" / "diag" / "bm_p1_verify_20261221.py"
 TRIALS = ROOT / "docs" / "experiments" / "TRIALS.md"
 
 FORBIDDEN_ACTIVE_GATES = (
@@ -32,8 +36,9 @@ FORBIDDEN_ACTIVE_GATES = (
 def test_plan_declares_waves_and_single_threshold() -> None:
     assert PLAN.exists(), f"план не найден: {PLAN}"
     text = PLAN.read_text(encoding="utf-8")
-    for marker in ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "T-20261217-54", "ADR-0047",
-                   "ADR-0045", "ADR-0042", "ADR-0044", "PLAN-20261220t"):
+    for marker in ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "T-20261217-54", "ADR-0047",
+                   "ADR-0048", "ADR-0045", "ADR-0042", "ADR-0044", "PLAN-20261220t",
+                   "жёсткий месячный пол", "judge v3"):
         assert marker in text, f"в плане нет маркера {marker}"
     assert "единственный числовой порог" in text.lower()
     assert "gpu" in text.lower()
@@ -90,10 +95,20 @@ def test_adr_prompt_trials_probe_exist_and_link() -> None:
     for marker in ("41.4", "17.4", "178.4", "nw_free", "0.1281",
                    "bm_p0_probe_20261221.py"):
         assert marker in probe, f"в отчёте зонда нет маркера {marker}"
+    assert ADR_FLOOR.exists(), f"ADR-0048 не найден: {ADR_FLOOR}"
+    floor = ADR_FLOOR.read_text(encoding="utf-8")
+    assert "T-20261217-54" in floor and "принято" in floor.lower()
+    assert "PLAN-20261221u-bigmove-1h.md" in floor
+    assert PROBE_P1_MD.exists() and PROBE_P1_JSON.exists(), "отчёт/данные BM-P1 не найдены"
+    assert PROBE_P1_SCRIPT.exists(), "скрипт BM-P1 не найден"
+    p1 = PROBE_P1_MD.read_text(encoding="utf-8")
+    for marker in ("29.0", "0.981", "2.01", "-2.5", "0.0005", "bm_p1_verify_20261221.py"):
+        assert marker in p1, f"в отчёте BM-P1 нет маркера {marker}"
     trials = TRIALS.read_text(encoding="utf-8")
     for t in ("T-20261221-73", "T-20261221-74", "T-20261221-75", "T-20261221-76",
-              "T-20261221-77", "T-20261221-78", "T-20261221-79"):
-        assert t in trials, f"в TRIALS нет пре-рега {t}"
+              "T-20261221-77", "T-20261221-78", "T-20261221-79", "T-20261221-80",
+              "AMEND-1"):
+        assert t in trials, f"в TRIALS нет пре-рега/поправки {t}"
 
 
 def test_plan_discoverable_from_state_next_readme() -> None:

@@ -21,7 +21,8 @@ $files = @(
     'tests\test_docs_budget.py',
     'tests\test_plan_feasibility.py',
     'tests\test_hh_plan_guard.py',
-    'tests\test_hg_goal3_final.py'
+    'tests\test_hg_goal3_final.py',
+    'tests\test_hh_judge.py'
 )
 Push-Location $root
 try {

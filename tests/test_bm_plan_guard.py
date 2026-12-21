@@ -23,6 +23,9 @@ PROBE_SCRIPT = ROOT / "scripts" / "diag" / "bm_p0_probe_20261221.py"
 PROBE_P1_MD = ROOT / "reports" / "bm-p1-20261221.md"
 PROBE_P1_JSON = ROOT / "reports" / "bm-p1-20261221.json"
 PROBE_P1_SCRIPT = ROOT / "scripts" / "diag" / "bm_p1_verify_20261221.py"
+PROBE_P2_MD = ROOT / "reports" / "bm-p2-20261221.md"
+PROBE_P2_JSON = ROOT / "reports" / "bm-p2-20261221.json"
+PROBE_P2_SCRIPT = ROOT / "scripts" / "diag" / "bm_p2_audit_20261221.py"
 TRIALS = ROOT / "docs" / "experiments" / "TRIALS.md"
 
 FORBIDDEN_ACTIVE_GATES = (
@@ -104,10 +107,15 @@ def test_adr_prompt_trials_probe_exist_and_link() -> None:
     p1 = PROBE_P1_MD.read_text(encoding="utf-8")
     for marker in ("29.0", "0.981", "2.01", "-2.5", "0.0005", "bm_p1_verify_20261221.py"):
         assert marker in p1, f"в отчёте BM-P1 нет маркера {marker}"
+    assert PROBE_P2_MD.exists() and PROBE_P2_JSON.exists(), "отчёт/данные BM-P2 не найдены"
+    assert PROBE_P2_SCRIPT.exists(), "скрипт BM-P2 не найден"
+    p2 = PROBE_P2_MD.read_text(encoding="utf-8")
+    for marker in ("1.08", "1.48", "1.17", "3.68", "57.6", "-16.2", "bm_p2_audit_20261221.py"):
+        assert marker in p2, f"в отчёте BM-P2 нет маркера {marker}"
     trials = TRIALS.read_text(encoding="utf-8")
     for t in ("T-20261221-73", "T-20261221-74", "T-20261221-75", "T-20261221-76",
               "T-20261221-77", "T-20261221-78", "T-20261221-79", "T-20261221-80",
-              "T-20261221-81", "AMEND-1", "AMEND-2"):
+              "T-20261221-81", "AMEND-1", "AMEND-2", "AMEND-3"):
         assert t in trials, f"в TRIALS нет пре-рега/поправки {t}"
 
 

@@ -7,6 +7,27 @@
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
+## Действующий план (2026-12-21 →): [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)
+
+- **Промпт:** [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md) · **решение:**
+  [ADR-0047](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md) (геометрия «даём прибыли расти»
+  H24/c48/SL2/TP4 + объект «крупное движение» + ансамбль sequence-моделей — **предложено**) ·
+  **пре-рег:** T-20261221-73…79 ([TRIALS](experiments/TRIALS.md)) · **основание:**
+  [reports/bm-p0-20261221](reports/bm-p0-20261221.md) (payload `0b767360…`, канон==RERUN ×2; `test` не читался).
+- **Почему:** BM-P0 показал (1) геометрия TP=2×SL режет хвост: тот же OOF-скор n1 даёт EVg 17.4 → **41.4 бп**
+  на H24/c48/SL2/TP4 (mean +0.28 → +1.65 %/мес, maxDD −19.7 → −17.8, положителен во все 7 лет); (2) edge
+  живёт в крупных движениях: EV при |move| ≥ 4 % = 116 бп против 11 бп при < 4 %; (3) магнитуда предсказуема
+  (Spearman(rv_1m,|ret_h8|) +0.355), направление — нет. Нужно EVg 63.6 бп при `nw_free` 6.11 (или 50 при 8) ⇒
+  остаток ≈ +22 бп (×1.5 к n1); мост `R_мес ≈ nw_free × (EV_gross − 14.5 бп)/100`, `nw_free = (сделок/мес)/5`.
+- **Волны:** B0 (CPU) канон BM-P0 + `tests/test_bm_probe.py` + nested-выбор геометрии (train-OOF → val) +
+  placebo n ≥ 100 → B1 (CPU/I-O) `df-b1` (последовательности 32×62, 5m/15m из 1m-лейка, кросс-секция,
+  таргеты под геометрию) → B2 (GPU ≤6 ч) M1 кросс-секционный Transformer (MASTER-стиль) → B3 (GPU ≤6 ч)
+  M2 multi-resolution 1m-энкодер + M3 GBDT-bigmove → B4 (GPU ≤4 ч) decision-focused EV-loss, CVaR,
+  event-взвешивание, MoE-гейт → B5 (CPU) ансамбль + политика + OOF-книга + отчёт T-20261217-54 → B6 freeze +
+  один `test` (только при цели). Git: commit + push `wip/lp-net` + tag `bm-B<k>-done` после каждой волны.
+- **Бюджет:** ≤9 рабочих дней, ≤24 GPU-ч. **Следующее действие:** B0 (канонизировать зонд, затем nested-выбор
+  геометрии и placebo n ≥ 100).
+
 ## Закрытый план (2026-12-20…21): [PLAN-20261220t «HARVESTER-1H»](research/PLAN-20261220t-hourly-harvester.md)
 
 - **Промпт:** [PROMPT-20261220t-short](research/PROMPT-20261220t-short.md) · **решение:** [ADR-0045](decisions/ADR-0045-horizon-exit-harness-judge-v2.md) (judge v2 / horizon-exit — **принято владельцем 2026-12-20 после верификации V**) · **пре-рег:** T-20261220-67…72 ([TRIALS](experiments/TRIALS.md)) · **основание:** [reports/hh-p0-20261220](reports/hh-p0-20261220.md) (раздел V — верификация).

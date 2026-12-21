@@ -2939,6 +2939,88 @@ empty 46.3 %); **any_scenario_pass = False, FDR 0/4, sparse IC mean None (0 сл
 пространстве; средний IC — только диагностика. Без RNG (кроме seeded synthetic D1/D2), канон == RERUN (payload
 sha256 без `generated_utc`/`timing_s`).
 
+## PLAN-20261221u «BIGMOVE-1H» — пре-рег T-20261221-73…79 (зафиксировано ДО кода волн, 2026-12-21)
+
+Основание: зонд BM-P0 (`reports/bm-p0-20261221.md`, канон payload `0b767360b5be5789…`, канон==RERUN ×2,
+`test` не читался, n_test=0). Решение: ADR-0047 (предложено). План: `docs/research/PLAN-20261221u-bigmove-1h.md`.
+Мост: `R_мес ≈ nw_free × (EV_gross − 14.5 бп)/100`, `nw_free = (сделок/мес)/5`; единственный числовой
+порог — T-20261217-54 (не меняется). Инварианты: сплит train ≤2023-09-12 / val ≤2025-04-23 (VAL_END) /
+test ≥2025-04-24 (test не читать до B6, ADR-0044); PIT; 14.5 бп RT; k ≤ 5; `TP ≥ 2×SL`; SL-first; gap-fill;
+вход T+7′; live запрещена; `data/raw/forward` не использовать. Правило вклада: идея с Δ≈0 (CI включает 0)
+снимается. Nested: выбор геометрии/порога/весов — на train-OOF, подтверждение на val.
+
+### B0 (T-20261221-73) — канон BM-P0 + `nw_free` + nested-выбор геометрии (≤0.5 д; CPU; GPU 0)
+
+**Гипотеза (до кода):** (i) числа BM-P0 воспроизводимы (канон==RERUN ×2); (ii) смена геометрии
+base H8/c16/SL2/TP2 → H24/c48/SL2/TP4 даёт ΔEV_gross ≥ +15 бп на OOF при `nw_free × EV_net` ≥ 2× базы;
+(iii) выбор геометрии по train-OOF совпадает с выбором по val (устойчивость, не перебор 9 точек).
+**Метрики:** EV_gross/EV_net, se, `nw_free`, trades/мес, occ, avg_hold, mean/p5/worst/maxDD, by-year,
+precision@5 по |move| ≥ 4 %, placebo, FDR (BH) по сетке геометрий.
+**Критерии PASS:** канон payload совпал ×2; `tests/test_bm_probe.py` зелёные; placebo n ≥ 100 (для 2–3 точек);
++15 бп подтверждены на val-части при выборе по train-части; ADR-0047 — решение владельца.
+**Выход:** `reports/bm-b0-20261221.{json,md}`, `tests/test_bm_probe.py` (≤12), EXP-20261221-001, VER reduced 2/2.
+
+### B1 (T-20261221-74) — датасет `df-b1` «BIGMOVE sequences» (≤1.5 д; CPU/I-O)
+
+**Гипотеза:** история (32 hourly баров × 62 признака) + sub-hour (5m/15m из 1m-лейка, 2–3 ч) + кросс-секция
+слота дают модели информацию, отсутствующую в 62 скалярных признаках df-h1 (дефицит: precision@5 13 % против
+40 % оракула), ⇒ ожидаемый ΔEV ≥ +10 бп при обучении на B2/B3.
+**Таргеты:** `barrier_SL2_TP4_H16/H24`, `barrier_SL2_TP6_H24`, `tp_before_sl_*`, `big_2/4/6/8pct`
+(H16/H24), `absret_h16/h24`, `mfe_h24`, `mae_h24`, `rank_pct_h16/h24`, `ret_net_h16/h24`, `dir_h16/h24`,
+`trail_r_H24` (δ = 2 %).
+**Критерии PASS:** манифест SHA256 (dtype/shape/NaN-share); no-lookahead (сдвинутый таргет → шум);
+покрытие ≥ 99 % ликвидных имён; `n_test = 0`; ассерт границ сплита; hard-cut 1m-лейка ≤ VAL_END.
+**Выход:** `data/processed/datasets/df-b1-20261221/`, `reports/df-b1-20261221.{json,md}`, EXP-20261221-002, VER 2/2.
+
+### B2 (T-20261221-75) — M1: кросс-секционный Transformer «BIGMOVE» (≤2 д; GPU ≤6 ч)
+
+**Гипотеза:** M1 (per-name GRU/TCN L=32 → inter-stock attention по именам слота + market token; головы
+magnitude/barrier/direction/ev) даёт ΔEV **+10…+20 бп** к n1 H24/TP4 (41.4 → 51–61 бп) на purged OOF.
+**Протокол:** purged walk-forward CV 8 блоков (purge 8 / embargo 24 own-bar, fold 0 warm-up); 5 сидов; bf16;
+фикс. эпохи (без early stop по eval); калибровка/порог — только на val-фолде.
+**Метрики:** judge v2 на выбранной точке (B0) + базовая H8/c16/SL2/TP2 рядом; EV_gross, se, `nw_free`,
+trades/мес, mean/p5/worst/maxDD, by-year, precision@5; ablation без inter-stock attention; placebo ≥ 20 перм.
+**Критерии PASS:** ΔEV к n1 H24/TP4 > 0 с CI; `nw_free × EV_net` ≥ 2.0 %/мес; by-year ≥ 5/7 лет > 0;
+`n_test = 0`; канон==RERUN ×2; GPU-лог (VRAM/время) в `run.json`.
+**Выход:** `src/nn_robot/models/bm_m1_crossformer.py`, `scripts/diag/bm_b2_m1_20261221.py`,
+`reports/bm-b2-20261221.{json,md}`, `tests/test_bm_m1.py` (≤12), EXP-20261221-003, VER 2/2.
+
+### B3 (T-20261221-76) — M2: multi-resolution 1m-энкодер + M3: GBDT-bigmove (≤1.5 д; GPU ≤6 ч)
+
+**Гипотеза:** M2 (три ветви: 1m→5m/15m, hourly 32, static/market; fusion) добавляет ΔEV +0…+15 бп и
+диверсифицирует ансамбль (другая модальность); M3 (GBDT на `big_4pct`/`barrier_H24`) — контроль: NN-ветка
+финансируется только если её EV ≥ M3 + 5 бп.
+**Критерии PASS:** ΔEV M2 vs M1 с CI (иначе идея снимается); M1 ≥ M3 + 5 бп; ablation sub-hour ветви.
+**Выход:** `src/nn_robot/models/bm_m2_multires.py`, `bm_m3_gbdt.py`, `reports/bm-b3-20261221.{json,md}`,
+EXP-20261221-004, VER 2/2.
+
+### B4 (T-20261221-77) — обучение: decision-focused EV-loss, event-взвешивание, CVaR, MoE-гейт (≤1.5 д; GPU ≤4 ч)
+
+**Гипотеза:** (I3) decision-focused loss на книгу (soft top-k веса со стороной sign, `−(Σwᵢrᵢ − 14.5 бп·Σ|wᵢ|)`
++ λ·CVaR₀.₀₅ месячных R) даёт ΔEV +5…+15 бп к rank-CE на тех же фолдах и улучшает p5/worst;
+(I11) event-взвешивание `1+α|ret_H24|/σ` (α ∈ {0,1,3}) — ΔEV; (I6) MoE по rv/dispersion — ΔEV;
+(I10) pretraining masked-patch — только если train-OOF EV ≥ 1.5× val-OOF EV.
+**Критерии PASS:** каждый вариант — ΔEV с CI (CI включает 0 → снимается и называется в отчёте);
+SPO+/diff-top-k — абляция той же сети; λ/α выбираются на train-фолде.
+**Выход:** `reports/bm-b4-20261221.{json,md}`, EXP-20261221-005, VER 2/2.
+
+### B5 (T-20261221-78) — ансамбль + политика + OOF-книга (≤1.5 д; CPU)
+
+**Гипотеза:** ансамбль M1+M2+M3 (constrained stacking по OOF EV + diversity penalty; согласие горизонтов ≥ 2)
++ политика (δ-гейт по ожидаемому EV, cooldown, ≤1 на кластер, conformal-абстенция, сайзинг по магнитуде)
+закрывает хвост `p5 ≥ −3 ∧ worst ≥ −3 ∧ maxDD ≥ −10` при `nw_free × EV_net ≥ 3 %/мес`.
+**Метрики:** OOF-книга train+val на выбранной точке + базовая рядом; placebo n ≥ 100; FDR (BH) по
+конфигурациям; PBO/CPCV; by-year; стресс +15′/+60′; latency 300 имён (p50 ≤ 10 с); cost drag ≤ 0.30 %/мес;
+missed ≤ 1 %; `n_test = 0`. Опции (trailing judge v3; 15m-сетка) — только при Δ > 0 / Δ ≥ +15 бп.
+**Выход:** `reports/bm-b5-20261221.{json,md}`, EXP-20261221-006, VER 2/2.
+
+### B6 (T-20261221-79) — freeze + один `test` (≤0.5 д; GPU ≤2 ч) — ТОЛЬКО при достижении цели
+
+**Критерий запуска:** OOF закрывает T-20261217-54 (mean ≥ 3.0 %/мес ∧ p5 ≥ −3 ∧ worst ≥ −3 ∧ maxDD ≥ −10 ∧
+CI LB > 0 ∧ placebo) — ADR-0044. Fit train+val (85 %), model card `MDL-…`, манифесты, SHA256, один прогон
+`test` (≥ 2025-04-24) на выбранной геометрии + базовой. PASS → freeze/deploy (G7/G8); FAIL → test сожжён.
+**Выход:** `reports/bm-b6-20261221.{json,md}`, EXP-20261221-007, VER 2/2, model card.
+
 **Входы (read-only, не пересобираются):** `.tmp/probe_hourly40.parquet`; `.tmp/hg_hourly_entry_40.parquet`
 (ADR-0040 входы); дневные панели/сигналы `hg_portfolio_metrics.build_daily_panels` (comp, allow_both);
 `data/raw/imoex/RUN-20261208-imoex-full/imoex_daily.parquet` (рыночный компонент);

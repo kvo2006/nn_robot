@@ -8,46 +8,10 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-21, обновление-61 (**[PLAN-20261220t «HARVESTER-1H»](research/PLAN-20261220t-hourly-harvester.md)**; **H0–H1 закрыты (остаток ≈ 0)**; **H2 ПЕРЕПРОГОН ЗАКРЫТ на корректных признаках (первый прогон АННУЛИРОВАН — loader dtype bug, ADR-0046): цель EV ≥65–75 бп НЕ достигнута, кандидата нет, НО остаток ≠ 0 (b1/n1 EVg +16/+17 бп, placebo p 0.09, FDR 2/3) → баг маскировал реальный малый edge; H3 — решение владельца (остаток ≥10 бп формально набран, но значимость пограничная)**; `test` не сжигается (ADR-0044), T-20261217-54 единственный порог; [PROMPT-20261220t-short](research/PROMPT-20261220t-short.md), [ADR-0045](decisions/ADR-0045-horizon-exit-harness-judge-v2.md) + [ADR-0046](decisions/ADR-0046-loader-dtype-from-manifest.md), T-20261220-67…72; ≤7 д, ≤10 GPU-ч)
+## 0. Сейчас — 2026-12-21, обновление-62 (**[PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)** — действующий: ловля крупных часовых движений ансамблем sequence-моделей (кросс-секционный Transformer + multi-resolution 1m-энкодер + GBDT-контроль), decision-focused EV-loss + CVaR, геометрия «даём прибыли расти» H24/c48/SL2/TP4. Основание — зонд [reports/bm-p0-20261221.md](../reports/bm-p0-20261221.md) (payload `0b767360…`, канон==RERUN ×2, `test` не читался): **n1 H24/TP4 EVg 41.4 бп, mean +1.65 %/мес, maxDD −17.8, положителен во все 7 лет** (база n1 17.4 / +0.28; оракул 178.4 на H8/TP2 и 315.6 на H24/TP4); нужно EVg **63.6 бп** при `nw_free` 6.11 ⇒ остаток ≈ +22 бп (×1.5 к n1); мост `R_мес ≈ nw_free × (EV_gross − 14.5 бп)/100`, `nw_free = (сделок/мес)/5` (старый `Σw/мес` врёт при компаундировании). Волны **B0** (канон + nested-выбор геометрии, CPU) → **B1** (`df-b1`: последовательности 32×62 + 5m/15m + кросс-секция) → **B2** (M1 кросс-секционный Transformer) → **B3** (M2 1m-энкодер + M3 GBDT) → **B4** (обучение: EV-loss, CVaR, event-веса, MoE) → **B5** (ансамбль + политика + OOF-книга) → **B6** (freeze + один `test`); [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md), [ADR-0047](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md) (предложено), T-20261221-73…79; ≤9 д, ≤24 GPU-ч; T-20261217-54 — единственный числовой порог)
 
-**H0 ЗАКРЫТ (T-20261220-67, VER-20261220-002 PASS 2/2 + арбитраж 2/2; канон `40d99288…` == RERUN ×2):** judge v2
-(ADR-0045): signed k≤5, SL 2 %, TP=2×SL всегда, gap-fill, time-exit H8 own-bar + wall_cap 16, вход T+7′,
-7.25 бп/сторона, guards по close NAV, PIT-liq train ≥3 млн ₽ (110/153), warmup 60 дн, шорт `1−x/entry`;
-`tests/test_hh_judge.py` 12/12. **Мост == таблица V (oracle 10.936/18.393/11.766/18.628, random −1.779,
-S_all 2.774/3.999, S_nodiv 1.607/2.730/0.818). Рабочая точка: mean +2.730 %/мес, p5 −4.32, worst −5.00,
-maxDD −9.59, EV 58.5 бп, 414 сд, nw 10.332, cost drag 1.198 %/мес (pre-policy).** Аудит n_test=0. Вериф.:
-A1 FAIL ×2 (микромеханики, ядро ок), A2 PASS, 2 арбитра PASS. Чувствительность ±20 бп → H1. Дивиденды PIT —
-«исключить» (`PIT_DIVIDENDS_STATUS.md`; H2). Детали — journal/2026-12-20, VER-20261220-002.
+**Закрытый план — [PLAN-20261220t «HARVESTER-1H»](research/PLAN-20261220t-hourly-harvester.md)** (H0–H2 закрыты 2026-12-21; детали — [архив §0](archive/STATE-history-2026-12.md), journal/2026-12-21): judge v2 (ADR-0045), честный OOF-остаток b1/n1 EVg 16.1/17.4 бп (placebo p 0.091, FDR 2/3), первый прогон H2 аннулирован (loader dtype bug, ADR-0046); `test` не сжигался (ADR-0044); [PROMPT-20261220t-short](research/PROMPT-20261220t-short.md), [ADR-0046](decisions/ADR-0046-loader-dtype-from-manifest.md).
 
-**H1 ЗАКРЫТ (2026-12-21, VER-20261220-003; канон `e63f234d…` == RERUN ×2; детали — journal/archive):**
-OOF B0 (rank-pct LGBM 34 фичи df-d2 без div, purged CV 8 блоков по train+val, 1 117 419 строк) → **остаток ≈ 0:
-РТ H8/c16/SL2 mean −0.868 %/мес, EVg 3.6 ± 5.29 бп, net14 −10.9, nw 5.61, n 2807, maxDD −59.63,
-p5 −6.03, worst −11.76, cost drag 1.138 %/мес**. val-оценка H0 (58.5/10.33/+2.73) — оптимизм (val-окно OOF
-32.3 ± 16.5, nw 8.19); гео-макс SL2.5 (+0.875); политика Δ≈0 (guards нужны, cooldown снят, tail → H3);
-тариф — арифметика.
-
-**H2 ПЕРЕПРОГОН ЗАКРЫТ 2026-12-21 (первый прогон АННУЛИРОВАН — loader dtype bug, ADR-0046, VER-20261220-004 A2 FAIL:**
-`load_cache` читал `features.raw` df-h1 (float32) жёстко float16 → ~74 % ячеек мусор; «±inf 577» — артефакт мисрида;
-прежние EV −0.8/−2.4/−6.9, placebo 0.91/0.27/0.27 НЕвалидны. **Фикс:** dtype из манифеста + регрессия). Корректная
-линия df-h1 + B1/N1/softTopK (purged CV 8, bf16), канон `reports/hh-h2-20261220.*` payload `bd704693…`,
-S `6ecae8ad…`/`4e0cf7ec…`/`52a49c11…` (канон==RERUN ×2 — A1):
-**EVg b1 16.1±5.13 / n1 17.4±4.55 / softTopK 2.2±8.34 бп; mean 0.141/0.28/−0.609 %/мес; nw 7.43/11.96/3.91;
-p5 −5.47/−5.54/−5.98; worst −9.77/−10.45/−9.68; maxDD −39.14/−19.68/−49.79; placebo p 0.0909/0.0909/0.9091;
-FDR (α=0.2) rejected 2; cost drag 1.222/1.474/0.721 %/мес.** Цель H2 (EV_gross ≥ 65–75 бп) **НЕ достигнута ⇒
-кандидата 3 %/мес нет** (мост `nw×EV_net ≥ 3 %/мес` не закрыт: n1 nwxev14 0.347 при cost 1.474). **НО остаток ≠ 0**
-— баг dtype маскировал реальный малый edge (b1/n1 gross-EV>0, CI>0, placebo p=0.0909 = 1/11 минимум, FDR 2/3).
-**H3 (TCN): формально остаток ≥10 бп набран (16/17 бп), НО значимость пограничная (p 0.09, FDR α=0.2) → решение
-владельца; рекомендация — placebo n перм ≥ 100.** `test` не читался (n_test=0). Детали — journal/2026-12-21,
-EXP-20261220-004, VER-20261220-004.
-
-**HH-P0 + верификация V (probe 2026-12-20, `reports/hh-p0-20261220.md`, `test` не читался):** канон. судья
-(trail 8 %/TP 20 %) с идеальным fwd8-оракулом — **+1.778 %/мес** ⇒ штатная геометрия ниже цели. Реалистичный
-harness (SL x, TP=2×SL, gap-fill, выход по своим барам ИЛИ потолку, PIT-ликвидность, guards, signed): оракул
-**+10.94 (SL 1.5) / +18.39 (SL 2) / +11.77 (risk-on) %/мес**; random −1.78 %. База LGBM rank-pct (37 фич df-d2,
-train→val 2024-06-04…2025-04-23): IC 0.0858, **signed top-5 EV +37.3 ± 3.2 бп**, книги val +0.2…+4.0 %/мес ⇒
-**сигнал есть, кандидата нет**. Требуемый EV: **34 бп при 44 сд/мес, 21 бп при 70**. Верификация V:
-gap-fill обязателен, шорт `1−x/entry`, time-exit по своим барам + потолок, PIT-ликвидность; утечек нет.
-**Тождество:** `R_мес ≈ nw×(EV_gross−cost)`; цель EV ≥65–75 бп + хвост; волны: H1 nw/cost, H2 EV, H3 хвост (§0.2).
 
 **Предыдущий план (закрыт 2026-12-20): [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)**,
 [PROMPT-20261219s-short](research/PROMPT-20261219s-short.md), [ADR-0042](decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md) + [ADR-0044](decisions/ADR-0044-test-only-on-goal-achieved.md), T-20261219-61…66; D0–D4 (**done**, кандидата 3 %/мес нет) → **D5 не запускался** (ADR-0044, `test` не сжигается); ≤10 д, ≤26 GPU-ч)

@@ -3622,6 +3622,17 @@ nw_free, mean/p5/worst/maxDD/σ, by-year, precision@5; аблации блоко
 **Выход:** `src/nn_robot/models/bm_m0_baseline.py`, `reports/bm-b3-*.{json,md}`, `tests/test_bm_m0.py` (≤12),
 EXP-20261221-004, VER reduced 2/2.
 
+- ⚡ ИТОГ B3: **ЗАКРЫТ 2026-12-22** (commit `53126cf` + тег `bm-B3-done`; канон `0912f9cae5b125a0…` == RERUN ×2,
+  same_S m0a/m0b true, OOF 1 117 419; n_test=0, max_day=VAL_END 2025-04-23; VER-20261221-004 PASS 2/2 — A1 9/9
+  (стёр билдер-модель и прогнал канон ×2 сам, EV/Δ совпали в точности) + A2 9/9 (кавеаты не-материальные);
+  тесты 12/12, гейт 303; GPU ~53 мин ≤ 1 ч). **Волна FAIL по критерию (ΔEV < +5 бп к n1):** M0b MLP-4heads
+  якорь H24/TP4 EVg **25.0** (**Δ −16.4, CI [−45.2,+12.4]**), M0a GBDT-bigmove **4.7** (**Δ −36.7,
+  CI [−67.6,−5.8]**); ни одна геометрия не даёт Δ≥+5 ∧ CI∌0 ⇒ вариант E2 «df-b1 даёт Δ дешёвыми моделями»
+  **снимается с числами**. **Абляции M0a H24/TP4 (реюз канон-S, без перефита):** full **4.7** → no_seq
+  **−6.0** (ядро — sequence), no_subhour **0.3**, no_cross **8.0** (cross — минимальный/отрицательный вклад) ⇒
+  рычаг — в архитектуре, не в признаках. EXP-20261221-004. `u247`/E9 НЕ мерился (опровергнут в B2). →
+  **Следующая волна — B4 (M1+M4, GPU ≤6 ч, T-20261221-75, ΔEV к M0 ≥ +3 бп с CI).**
+
 ## AMEND-3 (2026-12-21, ДО исполнения волн) — аудит BM-P2: исправлена арифметика хвоста и таблица требуемого EV (ревизия 4)
 
 **Причина:** аудит собственных выводов (`scripts/diag/bm_p2_audit_20261221.py` → `reports/bm-p2-20261221.md`,
@@ -3640,3 +3651,27 @@ n1 H8/TP2 42.8 (−25.4), n1 H16/TP2 49.7 (−22.9), n1 H24/TP2 56.9 (−26.9), 
 в hourly-панели 153 имени, из них 67 с ≥1000 валидных часов).
 **Не изменилось:** цель, T-20261217-54, сплит, состав волн B0–B8, очередь рычагов E/N/T, минимум
 «обучены ≥ 3 семейства». Основание для таблиц §0.3–§0.4 плана — `reports/bm-p2-20261221.md`.
+
+### B4 (T-20261221-75) — M1: кросс-секционный Transformer + M4: лёгкий GRU-энкодер (≤2 д; GPU ≤6 ч) — ОТКРЫТ (2026-12-22; после B3-а)
+
+**Гипотеза (до кода, план §B4):** (E4/E5) M1 (per-name temporal GRU/TCN L=32, d=96 → inter-stock
+self-attention по именам слота ≤110 токенов + market token; attention по 5m-ветке; головы
+magnitude/barrier/direction/ev) извлекает cross-slot/sequence-взаимодействие, недоступное M0/GBDT ⇒ ΔEV
+к M0 ≥ +3 бп с CI. **M4** (GRU d=64 по 32 барам + конкатенация с кросс-секционными рангами, те же головы,
+без inter-stock attention) — заведомо дешёвая страховка (≈ ×5–10 меньше вычислений), ablation без
+inter-stock по построению. Основание B3: ядро edge — sequence-блок (ablate no_seq −6.0), кросс-секция в
+M0 слаба ⇒ рычаг в архитектуре.
+**Базис для Δ:** лучшая строка M0 — **M0b H24/TP4 EVg 25.0** (M0a 4.7). Если ни M1, ни M4 не бьют M0 на
++3 бп с CI — архитектуры снимаются с числами, работают M0/GBDT, следующая волна — B5 (M2/M5).
+**Протокол:** purged walk-forward CV 8 блоков (purge 8 / embargo 24 own-bar, fold 0 warm-up); 5 сидов;
+bf16; фиксированные эпохи (без early stop по eval); калибровка/порог — на val-фолде; `tp_mult`/пороги —
+на внутренних фолдах.
+**Метрики:** judge v3 (`floor=None` ≡ v2) + judge v2 + базовая H8/c16/SL2/TP2; EV_gross, se, `nw_free`,
+mean/p5/worst/maxDD/σ, by-year, precision@5; ablation без inter-stock attention (≈M4 по построению);
+placebo ≥ 20 перм; `n_test = 0` (hard-cut ≤ VAL_END); канон == RERUN ×2 (payload == SHA sorted report
+JSON минус generated_utc/elapsed_s); GPU-лог (VRAM/время) в run.json (git SHA, seed, manifest
+`a3df12aa…`).
+**Критерии PASS:** M1/M4 обучены на GPU, GPU ≤6 ч; **ΔEV к M0 (M0b H24/TP4 = 25.0) ≥ +3 бп с CI** (CI
+включает 0 → вариант снимается и называется в отчёте); `n_test = 0`; канон==RERUN ×2.
+**Выход:** `src/nn_robot/models/bm_m1_crossformer.py`, `bm_m4_gru.py`, `reports/bm-b4-*.{json,md}`,
+`tests/test_bm_m1.py` (≤12, быстрые, CPU, в быстром гейте), EXP-20261221-005, VER reduced 2/2.

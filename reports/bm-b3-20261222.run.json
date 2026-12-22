@@ -1,0 +1,63 @@
+{
+ "cfg": {
+  "ablate": false,
+  "device": "gpu",
+  "m0a_est": 200,
+  "m0b_epochs": 8,
+  "m0b_seeds": [
+   7,
+   11,
+   15,
+   19,
+   23
+  ],
+  "smoke": false
+ },
+ "dataset": "data/processed/datasets/df-b1-20261221",
+ "env": {
+  "cuda": "13.2",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.14.0+cu132",
+  "vram_gb": 15.9,
+  "xgb": "3.4.1"
+ },
+ "fit_secs": {
+  "m0a": 275.31708908081055,
+  "m0b": 422.0492844581604
+ },
+ "generated_utc": "2026-12-22T16:14:40Z",
+ "git_sha": "728e558ea2157efc8dc8e3fa1457642d5645081a",
+ "gpu": {
+  "max_mem_gb": 0.12,
+  "mlp_fit_s": 422.04927372932434,
+  "xgb_fit_s": 275.3170714378357
+ },
+ "manifest_payload_sha16": "a3df12aa3860",
+ "payload_sha256": "0912f9cae5b125a0405e11f0334cafdba4c98c102480ef86a5c4f2d23c2f49ff",
+ "repro": ".\\scripts\\run.ps1 scripts/diag/bm_b3_20261222.py",
+ "seeds": {
+  "m0a": 0,
+  "m0b": [
+   7,
+   11,
+   15,
+   19,
+   23
+  ]
+ },
+ "task": "T-20261221-81",
+ "tensor_sha16": {
+  "cross_section.raw": "1404bcafaee34071",
+  "cross_section_names.json": "69b5a335654c4c59",
+  "history_feature_names.json": "45ab42a25887927f",
+  "hourly_seq.raw": "389ac660ed4a4026",
+  "index.parquet": "ede53c8b7bcbf10c",
+  "subhour_15m.raw": "6f59d74398e6232a",
+  "subhour_5m.raw": "a956e316fd2294e9",
+  "subhour_auc.raw": "73b09c9a1bc259fa",
+  "target_names.json": "5937312715229a0a",
+  "targets.raw": "c2a5fd53c810c9b2"
+ },
+ "wave": "B3"
+}

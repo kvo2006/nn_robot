@@ -1,0 +1,134 @@
+{
+ "ablation_only": false,
+ "cfg": {
+  "ablate": false,
+  "device": "gpu",
+  "model_cfg": {
+   "m1": {
+    "batch": 4096,
+    "epochs": 6,
+    "lr": 0.001,
+    "seeds": [
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "variant": "m1",
+    "wd": 1e-05
+   },
+   "m1_no_cross": {
+    "batch": 4096,
+    "epochs": 6,
+    "lr": 0.001,
+    "seeds": [
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "variant": "m1_no_cross",
+    "wd": 1e-05
+   },
+   "m1_no_interstock": {
+    "batch": 4096,
+    "epochs": 6,
+    "lr": 0.001,
+    "seeds": [
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "variant": "m1_no_interstock",
+    "wd": 1e-05
+   },
+   "m1_no_subhour": {
+    "batch": 4096,
+    "epochs": 6,
+    "lr": 0.001,
+    "seeds": [
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "variant": "m1_no_subhour",
+    "wd": 1e-05
+   },
+   "m4": {
+    "batch": 8192,
+    "epochs": 8,
+    "lr": 0.001,
+    "seeds": [
+     7,
+     11,
+     15,
+     19,
+     23
+    ],
+    "variant": "m4",
+    "wd": 1e-05
+   }
+  },
+  "placebo_n": 40,
+  "smoke": false
+ },
+ "dataset": "data/processed/datasets/df-b1-20261221",
+ "env": {
+  "cuda": "13.2",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.14.0+cu132",
+  "vram_gb": 15.9
+ },
+ "fit_secs": {
+  "m1": 2698.300397634506,
+  "m4": 1641.6384055614471
+ },
+ "generated_utc": "2026-12-23T07:12:53Z",
+ "git_sha": "845df42f2b82b0826cc3c316ea067de07080176f",
+ "gpu": {
+  "m1_fit_s": 2698.300397634506,
+  "m4_fit_s": 1641.6384055614471,
+  "max_mem_gb": 1.38
+ },
+ "manifest_payload_sha16": "a3df12aa3860",
+ "payload_sha256": "0b72a2e6f91e1d542333bb0d0a4eee51fd331beda758ab211c1dd6a3f7444f10",
+ "repro": ".\\scripts\\run.ps1 scripts/diag/bm_b4_20261222.py",
+ "seeds": {
+  "m1": [
+   7,
+   11,
+   15,
+   19,
+   23
+  ],
+  "m4": [
+   7,
+   11,
+   15,
+   19,
+   23
+  ]
+ },
+ "task": "T-20261221-75",
+ "tensor_sha16": {
+  "cross_section.raw": "1404bcafaee34071",
+  "cross_section_names.json": "69b5a335654c4c59",
+  "history_feature_names.json": "45ab42a25887927f",
+  "hourly_seq.raw": "389ac660ed4a4026",
+  "index.parquet": "ede53c8b7bcbf10c",
+  "subhour_15m.raw": "6f59d74398e6232a",
+  "subhour_5m.raw": "a956e316fd2294e9",
+  "subhour_auc.raw": "73b09c9a1bc259fa",
+  "target_names.json": "5937312715229a0a",
+  "targets.raw": "c2a5fd53c810c9b2"
+ },
+ "used_canon_S": false,
+ "wave": "B4"
+}

@@ -3675,3 +3675,37 @@ JSON минус generated_utc/elapsed_s); GPU-лог (VRAM/время) в run.js
 включает 0 → вариант снимается и называется в отчёте); `n_test = 0`; канон==RERUN ×2.
 **Выход:** `src/nn_robot/models/bm_m1_crossformer.py`, `bm_m4_gru.py`, `reports/bm-b4-*.{json,md}`,
 `tests/test_bm_m1.py` (≤12, быстрые, CPU, в быстром гейте), EXP-20261221-005, VER reduced 2/2.
+
+- ⚡ ИТОГ B4: **ЗАКРЫТ 2026-12-23** (commit `0e6166c` + тег `bm-B4-done`; канон `0b72a2e6f91e1d54…` == RERUN ×2
+  (payload_match, same_S {m1:true,m4:true}, 4512/4547 s) + A1-воспроизведение ×3 с нуля; VER-20261221-005
+  PASS 2/2 — A1 10/10 (стёр билдер-состояние, 3 канон-прогона from-scratch, payload и все числа пересчитаны
+  независимо) + A2 9/9; EXP-20261221-005; тесты 12/12, гейт 315; GPU train ~3.1 ч + VER ~5.5 ч ≤ 6 ч, VRAM
+  1.38 ГБ; n_test=0, max_day=VAL_END 2025-04-23). **Волна FAIL по критерию (ΔEV к M0b H24/TP4 25.0 ≥ +3 бп с CI
+  не достигнут):** M1 EVg **18.4** (se 13.66, Δ −6.6, CI [−41.8,+28.6], nw 3.64, mean +0.131,
+  p5/worst/maxDD −7.41/−13.19/−35.78), M4 EVg **−24.3** (se 11.99, Δ −49.3, CI [−82.1,−16.5], nw 3.49,
+  mean −1.371) — M4 строгая анти-альфа; placebo m1 **0.0732** / m4 **0.0244** (n=40). **Абляции M1** (anchor
+  H24/TP4, full 18.4, реюз канон-S): no_subhour **−1.5** (Δ −19.9 — субчасовая ветка = основной сигнал),
+  no_interstock **10.9** (Δ −7.5 — меж-имённое внимание даёт вклад), no_cross **16.4** (Δ −2.0 — кросс-фичи
+  мин.). ⇒ гипотеза «M1/M4 дают Δ модальностью/вниманием» **снимается с числами**, рабочие — M0/GBDT;
+  очередь §0.5 → **B5 (M2 1m + M6 условно, T-20261221-76)**. `test` не читался.
+
+### B5 (T-20261221-76) — M2: multi-resolution 1m-энкодер + M6: длинный lookback (условно) (≤1.5 д; GPU ≤6 ч) — ОТКРЫТ (2026-12-23; после B4)
+
+**Гипотеза (до кода, план §B5):** (E6) 1m-модальность содержит микроструктурное движение, недоступное hourly
+(M0/M1/M4) ⇒ ΔEV **+0…+15 бп** (для ансамбля — другое распределение остатков). Основание B4: абляция M1 —
+субчасовая ветка = основной сигнал (no_subhour: 18.4 → −1.5) ⇒ 1m-разрешение — прямой кандидат.
+**M2:** три ветви (1m→5m/15m за 2–3 ч окно, hourly-32, static/market) → fusion-MLP/GRU; те же головы
+(magnitude/barrier/direction/ev).
+**M6 (условно, только при признаке недообучения):** TCN/GRU по 64–128 часовым барам; включается если
+`train-OOF EV ≥ 1.5× val-OOF EV`.
+**Базис для Δ:** рабочая база M0 (M0b H24/TP4 EVg 25.0) и лучшие строки M1/M4/M0; критерий — ΔEV к M0
+**≥ +3 бп с CI** (CI включает 0 → вариант снимается и называется в отчёте).
+**Протокол:** purged WFCV 8 блоков (purge 8 / embargo 24 own-bar, fold 0 warm-up); 5 сидов; bf16; фикс. эпохи
+(без early stop по eval); калибровка/порог — на val-фолде; `tp_mult`/пороги — на внутренних фолдах.
+**Метрики:** judge v3 (`floor=None`) + judge v2 + базовая H8/c16/SL2/TP2; EV_gross (cost 14.5 бп RT), se,
+`nw_free`, mean/p5/worst/maxDD/σ, by-year, precision@5, EVnet10; placebo ≥ 20 перм (permute OOF → same books,
+no refit); `n_test = 0` (hard-cut ≤ VAL_END 2025-04-23); канон == RERUN ×2 (payload == SHA sorted report JSON
+минус generated_utc/elapsed_s/fit_secs/gpu; same_S byte-идентичен); run.json (git SHA, seed, manifest
+`a3df12aa…`, GPU/VRAM/fit_secs).
+**Выход:** `src/nn_robot/models/bm_m2_multires.py`, `bm_m6_long.py` (если условно), `reports/bm-b5-*.{json,md}`,
+`tests/test_bm_m2.py` (≤12, быстрые, CPU, в быстром гейте), EXP-20261221-006, VER reduced 2/2.

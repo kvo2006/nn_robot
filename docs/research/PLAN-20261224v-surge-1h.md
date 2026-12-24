@@ -1,7 +1,7 @@
-# PLAN-20261224v «SURGE-1H», ревизия 5 — проходная точка: IC ≥ 0.135 + ATR-стопы + k=20 (vol-targeting — опция)
+# PLAN-20261224v «SURGE-1H», ревизия 6 — инвариант TP ≥ 2×SL: рабочая ветка `TP_i = 4·SL_i`; проходная точка IC ≥ 0.135 + ATR `4sl` + k=20
 
-- **Статус:** **предложен 2026-12-24, ревизия 5** (после R1→R2→R3→R3b; ревизии 1–4 уточнены числами —
-  §0.1, §0.3). Ветка `wip/lp-net`.
+- **Статус:** **предложен 2026-12-24, ревизия 6** (после R1→R2→R3→R3b→**R4**; ревизии 1–5 уточнены числами —
+  §0.1, §0.1b, §0.3). Ветка `wip/lp-net`.
 - **Основание (числа):** [reports/surge-r1-recheck-20261224](../../reports/surge-r1-recheck-20261224.md)
   (`fde205c8…`), [reports/surge-r2-v4-books-20261224](../../reports/surge-r2-v4-books-20261224.md),
   [reports/surge-r3-vt-20261224](../../reports/surge-r3-vt-20261224.md) (исправлен Σrisk-гейт, ATR-книги,
@@ -22,9 +22,26 @@
 | rev.1: событийный лонг \|ret1h\|≥4 % + σ-стопы | +217…+430 бп в train, 2024 −36, 2025 −2 (val) | снято (R1) |
 | rev.1: 15m-сетка = рычаг nw | `nw_free = (слоты/мес)/hold_slots × occ` — инвариант | снято (R1) |
 | rev.1: час-гейт = бесплатные бп | allow main 10–17: mean 1.26 (хуже 1.645); h10–14: 2.146 | только nested (R1) |
-| rev.2/rev.3: «ATR-стопы в книге не дают Δ» | это был **баг Σrisk-гейта** (сравнение с 5 % вместо 5 % NAV); после исправления parity v4 ≡ v2 точный (2200/41.4/1.645/−4.77/−7.80/−17.78) и ATR-стопы (TP 8 %) дают **+0.68 пп mean** при k=8 (1.645 → 2.321), p5 −3.11, worst −4.18, maxDD −11.38 | **принято** (ADR-0049) |
+| rev.2/rev.3: «ATR-стопы в книге не дают Δ» | это был **баг Σrisk-гейта** (сравнение с 5 % вместо 5 % NAV); после исправления parity v4 ≡ v2 точный (2200/41.4/1.645/−4.77/−7.80/−17.78); ATR-стопы при TP 8 % дают +0.68 пп mean (k=8: 1.645→2.321) — **но эта ветка нарушала TP≥2·SL (см. ниже)** | уточнено (R3→R4) |
 | rev.3: «полный гейт требует IC ≈ 0.35» | верно **без** vol-targeting; с vt проходная точка — IC 0.098 (k=20) / 0.135 (k=8) | **уточнено** (R3) |
 | пол −2.5 % как лечение хвоста | k=8: worst −6.49 → −6.70; k=20 −3.69 → −5.19 | не лечит (R2) |
+| rev.4/rev.5: `8pct` (TP 8 %, ATR-стопы) как рабочая геометрия | **811 из 3447 сделок с `SL_i > 4 %` (max 22.7 %) ⇒ `TP < 2·SL`** (нарушение AGENTS §8). После инфорса (`SL_i=min(SL_i,TP_i/2)`): n1 k=8 mean **1.997**, p5 −3.98, worst **−5.10**, maxDD −18.24; IC 0.135 k=20 mean 4.131, worst **−4.23** ⇒ FAIL | **ветка `8pct` отозвана (R4)**; рабочая — `4sl` (§0.1b) |
+
+### 0.1b R4 — валидная геометрия и числа после инфорса `TP ≥ 2×SL` (`reports/surge-r4-invariant-fix-20261224.md`)
+
+- **Рабочая ветка `TP_i = 4·SL_i` (`tp_rule='4sl'`) — инвариант `TP ≥ 2·SL` по построению:**
+  - n1 k=8 (контроль): mean **1.685**, p5 −3.88, worst −6.22, maxDD −16.78, EV 43.2 (база fixed: 1.645/−7.80/−17.78).
+  - **проходная точка IC 0.135, k=20, ATR `4sl`, `k_sl=2`: mean 4.399, p5 −0.02, worst −0.53, maxDD −7.34 → PASS**;
+    `k_sl ∈ {1.5, 2, 3}` — 3/3 PASS (worst −0.53…−2.85, maxDD −7.34…−8.17). IC 0.117 — вне прохода
+    (`4sl` worst −3.59…−5.23).
+  - `SL_i` до ~22 % при k=20: `w=5 %` ⇒ `f_i = w·SL_i ≤ 1.14 %` ≤ 1.5 % ✓; **при k=8 нужен
+    `w_i = min(nav/k, 1.5 %/SL_i)`** (иначе f_i до ~2.8 %). `Σrisk ≤ 5 %·nav` — гейт; пол f_i 0.10 % (k=20).
+  - TP при широких SL недостижим (до ~90 %) ⇒ выход по H24/SL; формально «SL по рынку + TP» и `TP ≥ 2·SL`
+    соблюдены. `8pct` — только контрольная строка (с капом SL ≤ 4 %).
+- **Развилка риск-семантики (решение владельца; рекомендация — `4sl`):** A кап SL при TP 8 % — FAIL по worst;
+  B `TP=4·SL` — PASS; C фикс. TP 8 % + вес `w_i=min(nav/k, 1.5 %/SL_i)` — не измерено. ADR-0052.
+- **Ворота не изменились:** T-20261217-54; G-A precision@5 ≥ 0.42; G-B `a_big ≥ 0.60`; **G-C: EV ≥ 75 бп при
+  k=20 + ATR `4sl`** (эквивалент IC 0.135). AMEND-1 в TRIALS (T-20261224-82…87): ожидания R3 отозваны.
 
 ### 0.2 Опорные числа (judge v2 frozen, OOF-скор n1, 20 087 слотов × 153 имени)
 
@@ -32,8 +49,8 @@
 **IC 0.0599**. Оракул `rank_pct_h8`: k=5 — worst −3.35/maxDD −11.85 (гейт невыполним); k=8 — worst +1.83/
 maxDD −6.21; k=20 — worst +4.77/maxDD −3.16.
 
-**Проходные точки (judge v4: ATR `SL_i=max(2 %,2·ATR20_i)`, TP 8 %, Σrisk NAV-относительный, vol-targeting
-`w ∝ √(v_med/v_t)` clip 0.4–1, гарды judge v2, `w = nav/k`):**
+**Проходные точки (`8pct`-геометрия — ОТОЗВАНА R4, нарушение TP≥2·SL; валидные числа §0.1b;
+оставлено как история фронтира):**
 
 | IC (смесь n1+оракул) | k | vt | EVg бп | mean | σ | p5 | worst | maxDD | PASS |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|:--:|
@@ -52,6 +69,9 @@ worst −6.49/maxDD −8.77). Vol-targeting снимает именно хвос
 трогая mean.
 
 ### 0.3 Контрольные прогоны R3b (уточнение проходной точки)
+
+> **Внимание (R4):** все PASS-строки этой таблицы получены на `8pct` (TP 8 % при ATR-стопах) и
+> **отозваны** — нарушение `TP ≥ 2×SL`. Валидные числа и проходная точка — §0.1b (`TP_i=4·SL_i`).
 
 Контроли к таблице §0.2 (judge v4, k=20, ATR `k_sl=2, TP 8 %`; `test` не читался):
 
@@ -107,7 +127,7 @@ lo=0.5; anti-vt хвост рушит; постоянный масштаб 0.6 �
 
 | # | волна | что делает | число-опора | критерий |
 |---|---|---|---|---|
-| P0 | **judge v4 + канон** (CPU ≤1 д) | `surge_judge_v4.py`: механика judge v2 + per-trade `SL_i/TP_i` + Σrisk (NAV-относительный) + `w_scale` (vt); parity fixed ≡ v2; канон R1/R2/R3; nested-выбор параметров vt (окно/клип/степень) на train-фолдах | ATR-книга k=8: mean 2.321; IC 0.135 k=20 ATR PASS | parity True; канон совпал; vt nested (опция); тесты; EXP, VER 2/2 |
+| P0 | **judge v4 + канон** (CPU ≤1 д) | `surge_judge_v4.py`: механика judge v2 + per-trade `SL_i=max(2 %,k_sl·ATR20_i)`, **`TP_i=4·SL_i`** (рабочая; `enforce_tp2sl` страховка + тест «нет TP<2·SL»), вес `w_i=min(nav/k,1.5 %/SL_i)`, Σrisk `Σf_i ≤5 %·nav`, `w_scale` vt; parity fixed ≡ v2; канон R1/R2/R3/R4; nested `k_sl`/vt | n1 k=8 `4sl`: mean 1.685; IC 0.135 k=20 `4sl`: 4.399/−0.53/−7.34 PASS | parity True; канон совпал; инвариант-тест; vt nested; EXP, VER 2/2 |
 | P1 | **признаки 1m + кросс-актив** (CPU/I-O ≤2 д) | 1m: OFI/tick-rule, VPIN, realized skew/kurt (5/15/60м), jump-статистика, POC/value area, аукционный дисбаланс; кросс-актив: индекс/фьючерсы/сектор, lead-lag, спред; календарь PIT; абляция rank-IC по группам | 62 признака: потолок 0.060–0.067 | ΔIC ≥ +0.01/группа; суммарно IC ≥ 0.135 |
 | P2 | **модели v3** (GPU ≤6 ч) | GBDT L2-rank (tuned) + MLP + constrained-стек; ≤300 признаков; purged WFCV 8; 5 сидов; контроли n1 и rank-CE; аблации P1 | IC 0.117 → 3.97; 0.135 → 4.69 (k=20, ATR) | **G1: IC ≥ 0.117; цель IC ≥ 0.135** (парный CI ∌0 к n1) |
 | P3 | **последовательности/кросс-секция** (GPU ≤4 ч) | xLSTM и Mamba 120×8 + cross-sectional attention (MASTER/HIST); абляция «120→агрегаты» | G2: IC ≥ 0.135 (устойчивый проход) | **G2: IC ≥ 0.135** |
@@ -120,8 +140,9 @@ lo=0.5; anti-vt хвост рушит; постоянный масштаб 0.6 �
   p5 ≥ −3.0 ∧ worst ≥ −3.0 ∧ maxDD ≥ −10 ∧ CI LB > 0 ∧ placebo`, cost drag ≤ 0.30 %/мес, missed ≤ 1 %,
   n ≥ 100, ECE ≤ 0.05 (на test).
 - **Инварианты:** сплит train ≤2023-09-12 / val ≤ **2025-04-23 (VAL_END)** / test ≥ **2025-04-24**; `test`
-  не читать до P5; PIT; 14.5 бп RT (строка 10 бп RT); ≤1 на кластер; `f_i = w·SL_i ∈ [0.25 %, 1.5 %]`
-  (при k=20 — пол 0.10 % по ADR-0050); `Σrisk ≤ 5 %` NAV; gross ≤ 100 %; `TP ≥ 2×SL_i`; SL-first; gap-fill;
+  не читать до P5; PIT; 14.5 бп RT (строка 10 бп RT); ≤1 на кластер; **`TP_i = 4·SL_i` (`TP ≥ 2×SL_i` по
+  построению; тест «нет сделки с TP < 2·SL»)**; вес **`w_i = min(nav/k, 1.5 %/SL_i)`**, `f_i = w_i·SL_i ∈
+  [0.10 %, 1.5 %]` (пол 0.10 % при k=20, ADR-0050); `Σrisk ≤ 5 %·nav`; gross ≤ 100 %; SL-first; gap-fill;
   вход ≥ T+7 мин; дневной стоп 2 %/3 %; чекпоинт −3 % → defensive; пустой портфель штатен; живая торговля
   запрещена; judge v2/v3 read-only; субагентов ≤ 2 одновременно.
 - **Метрики:** rank-IC per-slot (выбор модели), EV_gross/net бп, `nw_free`, mean/p5/worst/maxDD/σ, cost drag,
@@ -242,12 +263,14 @@ k ∈ {8, 20}, гардами; OOF-книги (n1-контроль, ATR, ATR+vt,
 - [ADR-0049](../decisions/ADR-0049-surge-event-trigger-scaled-barriers.md) ·
   [ADR-0050](../decisions/ADR-0050-portfolio-capacity-k8.md) ·
   [ADR-0051](../decisions/ADR-0051-voltarget-weight-scaling.md) ·
+  [ADR-0052](../decisions/ADR-0052-sh-sl-geometry-semantics-tp-4sl.md) ·
   [ADR-0048](../decisions/ADR-0048-hard-monthly-floor.md) ·
   [ADR-0047](../decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md) ·
   [ADR-0045](../decisions/ADR-0045-horizon-exit-harness-judge-v2.md) ·
   [ADR-0042](../decisions/ADR-0042-data-first-gpu-nn-ban-derived-gates.md) ·
   [ADR-0044](../decisions/ADR-0044-test-only-on-goal-achieved.md)
-- [reports/surge-r3-vt-20261224](../../reports/surge-r3-vt-20261224.md) ·
+- [reports/surge-r4-invariant-fix-20261224](../../reports/surge-r4-invariant-fix-20261224.md) ·
+  [reports/surge-r3-vt-20261224](../../reports/surge-r3-vt-20261224.md) ·
   [reports/surge-r2-v4-books-20261224](../../reports/surge-r2-v4-books-20261224.md) ·
   [reports/surge-r1-recheck-20261224](../../reports/surge-r1-recheck-20261224.md) ·
   [reports/surge-p0-20261224](../../reports/surge-p0-20261224.md) ·

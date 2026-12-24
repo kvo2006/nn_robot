@@ -19,12 +19,15 @@ test НЕ читать до P5; judge v2/v3 read-only; data/raw/forward не и�
 ЧТО ДОКАЗАНО (R1→R3b; не переоткрывать):
 - База n1: IC 0.0599, EVg 41.4, nw 6.11, mean 1.645, σ 5.353, p5 −4.77, worst −7.80, maxDD −17.78.
 - Оракул rank_pct_h8: k=5 worst −3.35/maxDD −11.85 (гейт невыполним) → k=8 worst +1.83/maxDD −6.21.
-- ATR-стопы (SL_i=max(2 %,k_sl·ATR20_i), TP 8 %) В КНИГЕ: k=8 mean 1.645→2.321, p5 −3.11, worst −4.18,
-  maxDD −11.38; parity fixed ≡ judge v2 точный; Σrisk-гейт NAV-относительный: Σf_i ≤ 5 %·nav.
-- Проходная точка: k=20 + ATR + IC 0.135 → mean 4.692, p5 0.00, worst −1.77, maxDD −6.70 (5/6 параметров
-  k_sl×TP; train 3.65 / val 7.70; 7/7 лет > 0). IC 0.117 — 1/6 (borderline).
-- Vol-targeting (w ∝ √(v_med/v_t), clip 0.4–1) — ОПЦИЯ: при 0.135 не нужен; при 0.098 хрупок; anti-vt
-  рушит хвост; const 0.6 ≠ vt.
+- ATR-стопы В КНИГЕ (после инфорса TP≥2·SL, R4): рабочая ветка `TP_i=4·SL_i`; проходная точка IC 0.135,
+  k=20: mean 4.399, p5 −0.02, worst −0.53, maxDD −7.34 (PASS, k_sl 1.5/2/3 — 3/3); n1 k=8 `4sl`: mean 1.685.
+  `8pct` (TP 8 % при широких ATR-SL: 811/3447 сделок SL>4 %, max 22.7 %) — ОТОЗВАНА: с капом SL=min(SL,TP/2)
+  n1 k=8 mean 1.997/worst −5.10/maxDD −18.24, IC 0.135 k=20 mean 4.131/worst −4.23 FAIL.
+  parity fixed ≡ judge v2 точный; Σrisk-гейт NAV-относительный: Σf_i ≤ 5 %·nav; вес w_i=min(nav/k,1.5 %/SL_i).
+- Проходная точка §0.1b: IC ≥ 0.135 при k=20 + ATR `4sl` (IC 0.117 — вне прохода).
+- Vol-targeting (w ∝ √(v_med/v_t), clip 0.4–1) — ОПЦИЯ (хрупок; при 0.135 не нужен).
+- Инвариант (AGENTS §8): `TP_i ≥ 2×SL_i` на КАЖДУЮ сделку (тест), вес `w_i=min(nav/k,1.5 %/SL_i)`,
+  `Σrisk ≤ 5 %·nav`, пол f_i 0.10 % при k=20; ADR-0052 (решение владельца по риск-семантике).
 - Структурный зонд: magnitude-гейт rv≥0.8 даёт precision@5 0.405 (= оракул 0.402); n1 sign-accuracy на
   крупных движениях внутри гейта 0.541 train / 0.554 val (sign-IC на гейте 0.092/0.067).
 - Снято: событийный лонг, 15m-сетка, k<5, k>5 на n1, hour-гейт main, пол −2.5 % как лечение хвоста,

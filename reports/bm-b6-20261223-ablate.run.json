@@ -1,0 +1,46 @@
+{
+ "cfg": {
+  "arms": true,
+  "core": false,
+  "device": "gpu",
+  "epochs": 8,
+  "smoke": false
+ },
+ "dataset": "data/processed/datasets/df-b1-20261221",
+ "env": {
+  "cuda": "13.2",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.14.0+cu132",
+  "vram_gb": 15.9
+ },
+ "fit_secs": {
+  "ev_cvar": 511.8,
+  "ev_event1": 481.8,
+  "ev_event3": 483.0,
+  "ev_moe": 661.0
+ },
+ "generated_utc": "2026-12-24T06:41:18Z",
+ "git_sha": "5adf42eb2c60346848a81c99fb7acfa1f3e2b7c4",
+ "gpu": {
+  "arm_fit_s": 2137.655216217041,
+  "core_fit_s": 0.0,
+  "ctrl_fit_s": 0.0,
+  "max_mem_gb": 0.18
+ },
+ "manifest_payload_sha16": "a3df12aa3860",
+ "mode": "arms",
+ "payload_sha256": "fbbd1d97b785dd6e23086af8ea2e39bf42a1337020d8b111f13bfffc314a44b6",
+ "repro": ".\\scripts\\run.ps1 scripts/diag/bm_b6_20261223.py --arms",
+ "seeds": {
+  "b6": [
+   7,
+   11,
+   15,
+   19,
+   23
+  ]
+ },
+ "task": "T-20261221-77",
+ "wave": "B6"
+}

@@ -1,6 +1,6 @@
-# Короткий промпт для модели (SURGE-1H, ревизия 4; PLAN-20261224v, 2026-12-24)
+# Короткий промпт для модели (SURGE-1H, ревизия 5; PLAN-20261224v, 2026-12-24)
 
-План: `docs/research/PLAN-20261224v-surge-1h.md` (ревизия 4). Числа-основание:
+План: `docs/research/PLAN-20261224v-surge-1h.md` (ревизия 5). Числа-основание:
 `reports/surge-r1-recheck-20261224.md` (`fde205c8…`), `reports/surge-r2-v4-books-20261224.md`,
 `reports/surge-r3-vt-20261224.md` (исправлен Σrisk-гейт, ATR-книги, vol-targeting, проходные точки).
 Решения (предложены): ADR-0049 (ATR-стопы `SL=max(2 %,k_sl·ATR20_i)`, TP 8 %), ADR-0050 (k=8/20; пол f_i
@@ -11,7 +11,7 @@
 
 ```text
 Ты — исполнитель nn_robot (ветка wip/lp-net). Прочитай docs/STATE.md, затем действуй по
-docs/research/PLAN-20261224v-surge-1h.md (рев.4). Прими ADR-0049 (judge v4: ATR-стопы), ADR-0050 (k=8/20),
+docs/research/PLAN-20261224v-surge-1h.md (рев.5). Прими ADR-0049 (judge v4: ATR-стопы), ADR-0050 (k=8/20),
 ADR-0051 (vol-targeting). Цель 3.0 %/мес; единственный порог — T-20261217-54: mean ≥ 3.0 %/мес ∧ p5 ≥ −3.0
 ∧ worst ≥ −3.0 ∧ maxDD ≥ −10 ∧ CI LB>0 ∧ placebo. Сплит train ≤2023-09-12 / val ≤2025-04-23 (VAL_END) /
 test ≥2025-04-24; test НЕ читать до P5; judge v2/v3 read-only; data/raw/forward не использовать; живая
@@ -22,22 +22,23 @@ test ≥2025-04-24; test НЕ читать до P5; judge v2/v3 read-only; data/
 - Оракул rank_pct_h8: k=5 worst −3.35/maxDD −11.85 (гейт невыполним) → k=8 worst +1.83/maxDD −6.21.
 - ATR-стопы (SL_i=max(2 %,2·ATR20_i), TP 8 %) В КНИГЕ: k=8 mean 1.645→2.321, p5 −4.77→−3.11,
   worst −7.80→−4.18, maxDD −17.78→−11.38 (parity fixed ≡ judge v2 точный; Σrisk-гейт NAV-относительный!).
-- Vol-targeting s_t=clip(sqrt(v_med/v_t),0.4,1) закрывает хвост: IC 0.098 k=20 → mean 3.037, p5 −0.49,
-  worst −2.13, maxDD −5.54 (PASS); IC 0.135 k=20 → 4.578/−1.84/−4.31; IC 0.135 k=8 → 5.604/−2.59/−7.94.
-  Без vt те же точки по хвосту не проходят.
+- Vol-targeting s_t=clip(sqrt(v_med/v_t),0.4,1): ОПЦИЯ (R3b). ATR + k=20 при IC 0.135 проходит БЕЗ vt:
+  mean 4.692, p5 0.00, worst −1.77, maxDD −6.70; 5/6 параметров (k_sl 2/3 × TP 8 %/4·SL); train 3.65 /
+  val 7.70; все 7 лет > 0 (1.38…6.48 %/мес). IC 0.117 — 1/6 (borderline); IC 0.098 — только с vt на одном
+  наборе (хрупко: W20/W120/lin/lo.5 — fail); anti-vt хвост рушит; const 0.6 ≠ vt.
 - Снято: событийный лонг (2024 −36), 15m-сетка (nw_free инвариант), k<5 (кэш), k>5 на n1, hour-гейт main,
   пол −2.5 % как лечение хвоста, risk-off по market-vol.
-⇒ Требуемый IC: ≥0.10 (G1, k=20) → ≥0.135 (G2, k=20 или k=8) против текущего 0.060 (×1.65–2.25).
+⇒ Требуемый IC: ≥0.135 (G2, устойчиво) против текущего 0.060 (×2.25); 0.117 — пограничный (1/6 параметров). Основной проход: ATR-стопы + k=20, IC 0.135 → mean 4.69, p5 0.00, worst −1.77, maxDD −6.70 (5/6 параметров; train 3.65 / val 7.70; 7/7 лет > 0). Vol-targeting — ОПЦИЯ (хрупок).
 
 ВОЛНЫ: P0 (CPU ≤1 д) `src/nn_robot/signal/surge_judge_v4.py` — механика judge v2 без изменений + per-trade
 SL_i/TP_i + Σrisk `Σf_i ≤ 5 %·nav` + `w_scale` (vt); parity fixed ≡ v2 бит-в-бит; канон R1/R2/R3; nested-выбор
 vt (окно 20/60/120, γ 0.5/1.0, клип 0.25/0.4/0.5, порог q50/q75/q90) на train-фолдах; tests/test_surge_judge.py
 → P1 (CPU/I-O ≤2 д) `df-c1`: 62 канона + 1m-микроструктура (OFI/tick-rule, VPIN, realized skew/kurt 5/15/60м,
 jump, POC/value area, аукционный дисбаланс) + кросс-актив (индекс/фьючерсы/сектор, lead-lag) + календарь PIT;
-абляции ΔIC по группам (purged WFCV 8, парный bootstrap); цель IC ≥ 0.10 → P2 (GPU ≤6 ч)
+абляции ΔIC по группам (purged WFCV 8, парный bootstrap); цель IC ≥ 0.135 → P2 (GPU ≤6 ч)
 `src/nn_robot/models/surge_model.py`: GBDT L2-rank (tuned, early stop на внутренних фолдах) + MLP + constrained-
 стек (только при PBO<0.5); ≤300 признаков; 5 сидов; детерминизм (CUBLAS_WORKSPACE_CONFIG=:4096:8,
-use_deterministic_algorithms(True), fp32) или same-day paired control; контроли n1 и rank-CE; **G1: IC ≥ 0.10**
+use_deterministic_algorithms(True), fp32) или same-day paired control; контроли n1 и rank-CE; **G1: IC ≥ 0.117; проход G2: IC ≥ 0.135**
 (парный CI ∌0 к n1) → P3 (GPU ≤4 ч) `surge_seq.py`: xLSTM и Mamba 120×8 + cross-sectional attention
 (MASTER/HIST-стиль), абляция «120→агрегаты»; **G2: IC ≥ 0.135** → P4 (CPU ≤1 д) `surge_policy.py`: сборка книги
 (ATR k_sl/TP nested, vt nested, k=8/20, гарды, hour-маска/порог nested, пол), OOF-книга train+val + отчёт

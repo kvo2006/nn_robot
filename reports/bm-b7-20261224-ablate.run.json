@@ -1,0 +1,24 @@
+{
+ "control_S_sha16": "7f0b6d03c4f48070",
+ "dataset": "data/processed/datasets/df-b1-20261221",
+ "env": {
+  "cores": "12",
+  "device": "cpu",
+  "machine": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.7",
+  "wave": "B7-CPU"
+ },
+ "generated_utc": "2026-12-24T11:57:25Z",
+ "git_sha": "b211d558f1ee1b7d17fd4bbd8a94eae9adb578c7",
+ "manifest_payload_sha16": "a3df12aa3860",
+ "mode": "ablate",
+ "payload_sha256": "2281080f2176f30d8e2478fac22c5921cc867e63f5727691d76d50e1571299de",
+ "repro": ".\\scripts\\run.ps1 scripts/diag/bm_b7_20261224.py --ablate",
+ "seeds": {
+  "m0a": 0,
+  "placebo": 20261224
+ },
+ "task": "T-20261221-78",
+ "wave": "B7"
+}

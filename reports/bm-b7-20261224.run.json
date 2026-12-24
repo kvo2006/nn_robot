@@ -1,0 +1,46 @@
+{
+ "cfg": {
+  "ablate": false,
+  "device": "cpu",
+  "smoke": false
+ },
+ "control_S_sha16": "7f0b6d03c4f48070",
+ "dataset": "data/processed/datasets/df-b1-20261221",
+ "env": {
+  "cores": "12",
+  "device": "cpu",
+  "machine": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.7",
+  "wave": "B7-CPU"
+ },
+ "fit_secs": {
+  "control": 0.0,
+  "m0a": 0.0
+ },
+ "generated_utc": "2026-12-24T12:35:53Z",
+ "git_sha": "b211d558f1ee1b7d17fd4bbd8a94eae9adb578c7",
+ "index_sha16": "ede53c8b7bcbf10c",
+ "manifest_payload_sha16": "a3df12aa3860",
+ "mode": "canon",
+ "payload_sha256": "70de7438875de8c6cfe34fda6abe0f7f5bb5a6f7ed7465ee87dfe7d91389bf60",
+ "repro": ".\\scripts\\run.ps1 scripts/diag/bm_b7_20261224.py",
+ "seeds": {
+  "m0a": 0,
+  "placebo": 20261224
+ },
+ "task": "T-20261221-78",
+ "tensor_sha16": {
+  "cross_section.raw": "1404bcafaee34071",
+  "cross_section_names.json": "69b5a335654c4c59",
+  "history_feature_names.json": "45ab42a25887927f",
+  "hourly_seq.raw": "389ac660ed4a4026",
+  "index.parquet": "ede53c8b7bcbf10c",
+  "subhour_15m.raw": "6f59d74398e6232a",
+  "subhour_5m.raw": "a956e316fd2294e9",
+  "subhour_auc.raw": "73b09c9a1bc259fa",
+  "target_names.json": "5937312715229a0a",
+  "targets.raw": "c2a5fd53c810c9b2"
+ },
+ "wave": "B7"
+}

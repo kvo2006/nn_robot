@@ -3818,3 +3818,25 @@ EXP-20261221-007, VER reduced 2/2.
   pytest **2369 passed / 1 skipped / exit 0**. `test` не читался (n_test=0, ADR-0044). Причина расхождения
   RERUN#2 устранена честно: `m6_probe` был условен от `reuse` и входит в payload → детерминирован на каждом
   non-smoke прогоне (фикс корректности, числа не менялись). Открытый пункт — дрейф → STATE §2 хвосты харденинга.
+
+- **Волна B7 (2026-12-24, тег `bm-B7-done`; EXP-20261221-008, VER-20261221-008 PASS 2/2 — A1 5/5 + A2 6/6,
+  слепая пара в пайплайне builder'а; оркестратор пересчитал Δ/CI/placebo/PBO/CPCV из JSON — совпало; два
+  non-material кавеата: подпись `val_day_share` 0.226 строк vs 14.98 % дней — не утечка, пометка в EXP).**
+  T-20261221-78 AMEND-1 (ансамбль выживших M0a+M0b + политика + хвост T4–T7/риск-сайзинг + OOF-книга по
+  T-20261217-54). Канон `70de7438875de8c6…` == RERUN ×2 (same_S {m0a,m0b,ens} true, payload_match); n_test=0,
+  max_day=VAL_END; CPU-only ~0.9 ч, GPU 0 ч; manifest `a3df12aa…`. **Компоненты:** M0b — реюз same-day контроля
+  B6 (`7f0b6d03…`, byte, base 7.8±10.45); M0a — GBDT refit CPU same-day; pearson(M0a,M0b)=0.4704. **FAIL по
+  критерию (Δ к same-day base ≥ +3 бп с CI∌0; CI∋0 или < base → снято):** ансамбль ens EVg 15.1, Δ+7.3,
+  CI [−23.9,+38.5] ∋0, **PBO(CSCV)=1.0** → не взят; политика dg_q0.50 −9.2 / dg_q0.33 −3.7 / cool_24 +0.1 /
+  cluster +7.4 (CI [−16.4,+31.2] ∋0) / size_mag +0.9 / T4 +1.5 / T5_2stage −14.8 / T6 +7.2 / T7 −3.6 — все
+  CI∋0 или <0; **хвост-цель 0/3** (лучший cluster: p5 −3.97, worst −5.33, maxDD −18.83); пол-свип 0/3.
+  **OOF-книга (final=cluster): EVg 15.2±6.22, mean +0.048 %/мес, nw_free 7.02, cost drag 1.021 %/мес >0.30,
+  missed 38 (1.5 %>1%), need_evg 57.2 бп — candidate=false** (T-20261217-54 не закрыт). Placebo n=100: m0b
+  0.2178 / cluster 0.0099 (FDR BH 1/2); CPCV 4/7 (0.571, несогласован); PBO 1.0; стресс 15.2→+15′ 2.9→+60′
+  −4.8; latency (M0a, 300 имён) p50 0.64 мс; by-year все >0 малы (2.7–36.6 бп). **Вердикт: ансамбль/политика/
+  хвост сняты числами, рабочий — M0b rank-CE / M0-GBDT; B8 (freeze+test) НЕ запускается (ADR-0044, кандидата
+  нет); очередь §0.5 плана ИСЧЕРПАНА числами** — вне очереди T8 forward (ADR-0022) и E6/M6 (новый тензор
+  64–128 hourly + ADR) ⇒ следующий шаг — решение владельца. Гейт **351** (12 новых `test_bm_b7.py`,
+  `test_fast.ps1`); полный pytest exit 0; `test` не читался (n_test=0). Commit `71b825f` + тег `bm-B7-done` +
+  push `wip/lp-net`; доки закрытия — STATE update-73, TRIALS B7 ИТОГ, NEXT B7-итог, journal 2026-12-24,
+  архив `STATE-history` (B7-close).

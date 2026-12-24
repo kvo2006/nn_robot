@@ -30,6 +30,13 @@ test ≥2025-04-24; test НЕ читать до P5; judge v2/v3 read-only; data/
   пол −2.5 % как лечение хвоста, risk-off по market-vol.
 ⇒ Требуемый IC: ≥0.135 (G2, устойчиво) против текущего 0.060 (×2.25); 0.117 — пограничный (1/6 параметров). Основной проход: ATR-стопы + k=20, IC 0.135 → mean 4.69, p5 0.00, worst −1.77, maxDD −6.70 (5/6 параметров; train 3.65 / val 7.70; 7/7 лет > 0). Vol-targeting — ОПЦИЯ (хрупок).
 
+СТРУКТУРА (docs/architecture/surge-model-structure.md; обязательна для P2–P3): каскад M1 магнитуда/гейт
+(rv-гейт уже precision@5 0.405 = оракул 0.402) → M2 sign-классификатор ТОЛЬКО на гейте (6 экспертов
+сессия×вол-бакет; GBDT + MLP + xLSTM/Mamba 120×8 + cross-sectional attention; вес по |r|; цель — знак
+барьерного исхода под геометрией judge v4) → M3 EV-голова (изотоника, топ-k). Узкое место — точность знака
+`a_big` на крупных движениях: n1 0.541 train / 0.554 val; цель ≥ 0.60 (→ EV ~75 бп). Ворота: G-A precision@5
+≥ 0.42; G-B a_big ≥ 0.60 (train и val ≥ 0.58); G-C EV ≥ 75 бп при k=20 + ATR.
+
 ВОЛНЫ: P0 (CPU ≤1 д) `src/nn_robot/signal/surge_judge_v4.py` — механика judge v2 без изменений + per-trade
 SL_i/TP_i + Σrisk `Σf_i ≤ 5 %·nav` + `w_scale` (vt); parity fixed ≡ v2 бит-в-бит; канон R1/R2/R3; nested-выбор
 vt (окно 20/60/120, γ 0.5/1.0, клип 0.25/0.4/0.5, порог q50/q75/q90) на train-фолдах; tests/test_surge_judge.py

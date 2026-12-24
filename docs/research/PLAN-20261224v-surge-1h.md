@@ -141,6 +141,13 @@ lo=0.5; anti-vt хвост рушит; постоянный масштаб 0.6 �
 
 ## 3. Детали волн
 
+**Структура модели (обязательна для P2–P3):** [docs/architecture/surge-model-structure.md](../architecture/surge-model-structure.md) —
+каскад **M1** (магнитуда/гейт; rv-гейт уже даёт precision@5 **0.405** против оракула 0.402) → **M2** (классификатор
+**знака, обученный только на гейте**: 6 экспертов сессия×вол-бакет, GBDT + MLP + xLSTM/Mamba 120×8 +
+cross-sectional attention, вес по |r|) → **M3** (EV-голова, изотоника, топ-k). Узкое место — точность знака на
+крупных движениях: n1 **0.541 train / 0.554 val**; цель **`a_big ≥ 0.60`** (→ EV ~75 бп, проходная точка
+IC 0.135). Ворота: **G-A** precision@5 ≥ 0.42; **G-B** `a_big ≥ 0.60` (train и val ≥ 0.58); **G-C** EV ≥ 75 бп.
+
 **P0 (CPU ≤1 д; T-20261224-82).** `src/nn_robot/signal/surge_judge_v4.py`: механика judge v2 (кэш `cash < w`,
 гарды day_stop 2 %/day_cash 3 %/checkpoint −3 %, warmup 60, PIT-liq ≥ 3 млн ₽/ч, вход T+7′, SL-first,
 gap-fill, own-bar time-exit, wall_cap = 2H) + per-trade `SL_i = max(sl_floor, k_sl·ATR20_i)`,

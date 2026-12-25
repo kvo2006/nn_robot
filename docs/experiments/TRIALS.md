@@ -4037,3 +4037,62 @@ payload `c9d657d1…`; VER-пара: A1d REPRODUCED byte-идентично (fea
   `src/nn_robot/data/surge_c1_features.py`, `scripts/diag/surge_p1_20261225.py`,
   `reports/surge-p1-20261225-real{,-rerun}.{json,md}`, `reports/surge-p1-ablation-20261225.md`.
 
+## AMEND-4 (2026-12-25, ДО кода P2) — T-20261224-84: точный протокол моделей v3 (метод исполнителя, план §0.1c п.2)
+
+**Объект: модели v3 на рабочем наборе 70 фич (base 62 + cal 8; micro/cross ИСКЛЮЧЕНЫ по ADR-0053).**
+Данные — **df-c1-20261225** (immutable, read-only, hard-cut ≤ VAL_END 2025-04-23, n_test=0, манифест SHA256,
+group.json — единый источник истины; `test` не читается). Метрика/IC/парный bootstrap/reports — канон P0/P1
+(λ=0.10, orc=rank_pct_h8, ret24=ret_net_h24, min_names=20, purged WFCV 8 purge/embargo 8/24, fold 0 warm-up,
+relabel split→train, B=1000 seed 20261225). Харнесс — **`scripts/diag/surge_p2_20261225.py`**, импортирующий
+общие helper'ы из `surge_p1_20261225` (load_dataset/rank_ic/blend/fold_ics/paired_bootstrap/_payload/write_reports),
+с харденингом D1–D3 (ADR-0053 п.5): fail-fast на колонку без группы (D1), fail-fast при расхождении RERUN /
+exit≠0 (D2), unit-тесты compare_runs/_payload/невырожденный bootstrap (D3). **P1-файлы не меняются** (канон frozen).
+
+**Модели v3 (`src/nn_robot/models/surge_model.py`):**
+1. **tuned GBDT L2-rank** (`fit_predict_tuned_gbdt`): XGB-CUDA `rank:pairwise` (tree_method=hist; тот же движок,
+   что P1), early-stop на внутренней валидации; **гиперпараметры (max_depth, lr, min_child_weight) и стек-веса
+   выбираются ОДИН раз детерминированным вложенным протоколом на train-части внешнего fold 1** (внутренние
+   purged-срезы по T: 80/20 + purge/embargo; отбор по внутреннему rank-IC), затем замороженные — на все внешние
+   фолды и все 5 сидов (seed 0..4, OOF = mean). Без RNG-скачков; детерминизм XGB-CUDA проверен в P1.
+2. **MLP rank** (`fit_predict_mlp_rank`): детерминированный torch-ранкер (CUBLAS `:4096:8` +
+   `use_deterministic_algorithms(True)` + fp32), pairwise-CE по слоту, slot-aligned батчи, фикс. эпохи (OOF
+   честный, без раннего стопа по внешнему eval); **вложенный выбор эпох/lr/dropout** — на том же вложенном срезе
+   fold 1 (ширина слота ранга), 5 сидов (аналог SEEDS_N1) → OOF mean; impute fold-train median + **z-score
+   (standardize=True)** — NN-путь (GBDT — standardize=False, документировано в run.json).
+3. **constrained-стек** (`fit_stack_simplex`): выпуклая комбинация **T-корректированных** OOF-скор-матриц
+   компонент {GBDT, MLP} с ограничением симплекса `w ≥ 0, Σw = 1` (проективный градиент/`ensemble_v4`
+   `fit_simplex_weights`-подход; loss — MSE z-стека vs z(y_rank) на вложенном срезе fold 1 по финитным ячейкам
+   обеих компонент УСРЕДНЁННЫХ по 5 сидам); веса заморожены и применяются к внешним OOF fold'ов 2..7 → честный
+   OOF стека (веса NEVER касаются внешнего eval). Компоненты и стек — на 70 фичах. `S_stack` — первичный скор
+   волны (вход P4).
+4. **Контроль rank-CE (M0b):** `bm_m0_baseline.fit_predict_m0b` на 70 фичах, те же фолды/5 сидов → S → IC
+   (только отчёт; в стек НЕ входит). **Контроль n1:** frozen `.tmp/hh_h2_n1_S_oof.npy` (IC 0.1353 @λ=0.10).
+
+**Конфиги волны (IC по `rank_ic(z(S)+0.10·z(orc), ret24)`):**
+| конфиг | фичи | модель | роль |
+|---|---|---|---|
+| `gbdt70` | 70 (62+8) | tuned GBDT, 5 сидов | компонента стека + отчёт |
+| `mlp70` | 70 | MLP, 5 сидов, standardize=True | компонента стека + отчёт |
+| **`stack70`** | 70 | constrained-стек {GBDT,MLP} | **primary — ворота** |
+| `gbdt62` | 62 | tuned GBDT, 5 сидов | абляция cal-признаков внутри v3 |
+| `m0b70` | 70 | rank-CE M0b, 5 сидов | контроль (не в стек) |
+| `n1` | — | frozen H2-n1 | контроль reference (IC 0.1353) |
+
+**Ворота (primary = `stack70`):**
+- **G1 (контроль волны):** IC(stack70) ≥ **0.117** (база пре-рег: P1 base-рефит 0.1134; 0.117 — минимальный
+  «живой» threshold плана). Провал G1 → фиксация числа, P3 исполняется безусловно (план §0.1c п.3).
+- **G2 (цель candidate):** IC(stack70) ≥ **0.135** И **парный bootstrap vs n1: CI(stack70−n1) ∌ 0 с ΔIC > 0**
+  (fold-IC стека против fold-IC n1; B=1000 seed 20261225). n1 = 0.1353 ⇒ G2 требует строгого улучшения над
+  существующим reference (не «просто дойти до 0.135», а ≥ n1 с CI∌0). G2 PASS → кандидат → P4 (книга
+  T-20261217-54), затем freeze/P5 (`test`).
+- Отчётные ΔIC (не ворота): stack70 − gbdt62 (вклад cal+стек), stack70 − gbdt70 / − mlp70 (вклад стека),
+  m0b70 − n1 (контрольный бенчмарк).
+
+**SLA:** GPU ≤ 6 ч (CPU только короткие I/O/тесты), 2 ядра-no scaling; run.json (git SHA, seeds, manifest SHA,
+GPU/VRAM/device/fit_time); детерминизм = канон==RERUN ×2 (payload byte-equal; S-матрицы до tolerance 1e-3 на
+GPU); λ→IC канона P0 5/5; тесты `tests/test_surge_model.py` + `tests/test_surge_p2.py` (суммарно ≤ 12 новых,
+в т.ч. D3-тесты compare_runs/_payload/невырожденный bootstrap); синтетический smoke (README=false) — как P1.
+Выход: `reports/surge-p2-20261225-real{,-rerun}.{json,md,payload.json,S.npz}`, `reports/surge-p2-20261225-ablation.md`
+(если нужен), EXP-20261225-002, VER reduced 2/2, тег `sg-P2-done`. Ambiguities — решает исполнитель и
+записывает в journal/EXP (план §0.1c п.6); инварианты (TP≥2·SL, split, test, PIT, n_test=0) не нарушаются.
+

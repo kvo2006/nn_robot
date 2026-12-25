@@ -106,7 +106,13 @@ immutable 153u — 1 197 785 час. баров / 20 087 слотов / 1589 д�
 
 ## 3. Следующие шаги
 
-**Текущий план — [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md) (рев. 4; B0–B7 закрыты
+**SURGE-1H — [PLAN-20261224v](research/PLAN-20261224v-surge-1h.md) рев.7 (2026-12-25, decision-complete):**
+действующий план; ADR-0049/0050/0051/0052 приняты; рабочая геометрия `TP_i=4·SL_i` (ветка `8pct` отозвана R4:
+811/3447 сделок SL>4 %); k=20; проходная точка IC 0.135 → mean 4.399 / p5 −0.02 / worst −0.53 / maxDD −7.34;
+структура [surge-model-structure.md](architecture/surge-model-structure.md) (G-A precision@5 ≥ 0.42, G-B
+`a_big ≥ 0.60`, G-C EV ≥ 75 бп); Вопросы владельцу не требуются; `test` не читался.
+
+**Предыдущий план — [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md) (рев. 4; B0–B7 закрыты
 2026-12-21…24, теги `bm-B0-done`…`bm-B7-done`):** план исчерпан числами — B8 (freeze + один `test`) НЕ
 запускается без целевого кандидата (ADR-0044), `test` не читался; **дальнейшее — решение владельца
 (journal/2026-12-24):** (1) **T8** — фон forward-микроструктуры ADR-0022 (сбор `data/raw/forward` ≥60 торг. дней —

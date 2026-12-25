@@ -3990,3 +3990,50 @@ fast gate 363 passed. Ссылки: [`reports/surge-d0-20261225.md`](../reports/
 `reports/surge-d0-20261225-a1-verdict.md` (A1 REPRODUCED), [EXP-20261224-002](EXP-20261224-002.md),
 ADR-0049/0050/0051/0052.
 
+## AMEND-3 (2026-12-25, ДО кода P1) — T-20261224-83: точный протокол абляций df-c1 (метод исполнителя, план §0.1c п.2)
+
+**df-c1 = immutable, 62 канона df-h1 + новые группы (hard-cut ≤ VAL_END 2025-04-23, n_test=0, манифест SHA256, `tests/test_surge_data.py` ≤12, канон==RERUN ×2).** Новые колонки распределяются по трём группам с детерминированным маппингом **`group.json`** (колонка → группа), который абляционный харнесс читает из артефакта (единый источник истины):
+
+- **G1 `micro` (1m-микроструктура, new):** trailing-окно реализованных моментов из 1m-дерева **5/15/60 мин** (`rv_*`, `rskew_*`, `rkurt_*`), jump по MAD (`jump_mad_n`), OFI/BVC-поток `ofi_bvc_5/60` (rolling Σ signed vol), `vpin_vbuckets` (Easley, фикс. объёмные корзины), профиль объёма предыдущего торг. дня (`poc_prev`, `vah_prev`, `val_prev`, `va_share_prev`), знаковый аукционный дисбаланс `auc_imb_open/close`, `act_zero_frac`.
+- **G2 `cross` (кросс-актив, new):** front-фьючерсы FORTS (BR/MX/Si — выбор исполнителя, документируется) дневные PIT `fx_daily_ret*`, `fx_daily_vol_z*`; секторная EW доходность/вол/спред по `SECTOR_GROUP` (`sector_ret_1h`, `sector_ret_z`, `sector_spread_z`); lead-lag: `ew_mkt_ret_l1/l2`, `sector_ret_l1`, `breadth_l1`.
+- **G3 `cal` (календарь PIT, new):** `exp_week_flag`, `exp_next_bucket`, `div_ex_days_ahead` (от слота до ex-даты объявленного), даты/флаги: после-праздника/укороченная сессия, конец месяца/квартала, неделя месяца.
+- Все признаки вычислимы на закрытии слота **строго по данным ≤ закрытия слота**; no-lookahead QA; финальный список колонок и их реальная принадлежность группам — в `feature_names.json` + `group.json` (канон).
+
+**Протокол ΔIC (тот же, что канон P0 — `reports/surge-d0-20261225`):**
+- Метрика IC = `rank_ic(z(S)+λ·z(orc), ret24)` по **канону P0**: per-slot ранг-процентиль (Pearson), min_names=20; `orc = rank_pct_h8`, `ret24 = ret_net_h24`, **λ = 0.10** (проходная точка IC 0.135). Одинаковый blend для base и base+g → дельта изолирует вклад признаков, абсолют сопоставим с G2.
+- Бейзлайн-модель: **GBDT L2-rank** (`hh_b1_gbdr_rank`, замороженные H2-параметры: LR=0.05, num_leaves=63, min_child_samples=200, subsample=0.8, colsample=0.8, N_ESTIMATORS=400, N_GRADES=32, seed=0); **purged WFCV 8** (`hg_d3_cv.cv_folds`, purge_own=8/embargo_own=24, fold 0 warm-up); только обучиваемые фолды; OOF-скоры → `S` (n_slots×153) через `build_oof_score_matrix`. Движок одинаков для всех конфигов (CPU если суммарно ≤2 ч, иначе GPU) — фиксируется в run.json (device + fit-time).
+- Конфиги: `base`(62), `+G1`, `+G2`, `+G3`, `full`(base+G1+G2+G3); IC по каждой.
+- **Парный bootstrap:** resample фолдов с возвратом, B=1000, seed `20261225`; ΔIC(X) = IC(base+X) − IC(base); CI 2.5–97.5 %. **PASS группы: ΔIC ≥ +0.01 и CI ∌ 0.** Группа ΔIC < +0.01 — отбрасывается из full.
+- **Гейт G2 (цель волны):** `full` blended IC ≥ 0.135. Не прошло — честный FAIL с числом IC и кандидатом следующего шага (канон 62 → P2 параллельно P1-2: options IV / forward-фон ADR-0022).
+- Выход: `data/processed/datasets/df-c1-20261225/` (манифест+group.json), `reports/surge-p1-*` (канон==RERUN ×2 + ΔIC-таблица + bootstrap-CI), EXP-20261225-001, VER reduced 2/2.
+- Детали (точные окна 5/15/60, MAD-множитель, корзины VPIN, POC-бакеты, контракты фьючерсов) — решение исполнителя, фиксируется в EXP с числом-опорой; не меняют протокол ΔIC.
+
+## P1 (T-20261224-83) — итог (2026-12-25, волна ЗАКРЫТА честным FAIL: G2 full IC 0.1130 < 0.135)
+
+**Датасет df-c1 принят** (`data/processed/datasets/df-c1-20261225/`, gitignored; features f32 [1 197 785 × 103];
+base 62 / micro 20 / cross 13 / cal 8; hard-cut ≤ VAL_END 2025-04-23; n_test=0; val 0.1498; canon==RERUN ×2
+payload `c9d657d1…`; VER-пара: A1d REPRODUCED byte-идентично (features `ec390902…`), A2d PASS 13/13;
+`tests/test_surge_data.py` 13 passed; CPU ~27 мин, GPU 0).
+
+**Абляционный канон (GPU XGB-CUDA, purged WFCV 8, blend λ=0.10, парный bootstrap B=1000 seed 20261225),
+канон==RERUN ×2 побайтово (payload `7ec3b882…`), λ→IC канона P0 5/5 (0.0983/0.1171/0.1353/0.1707/0.204):**
+
+| конфиг | колонок | IC | ΔIC [CI 2.5–97.5 %] | вердикт |
+|---|---:|---:|---|---|
+| base | 62 | **0.1134** | — | base |
+| +micro | 82 | 0.1039 | **−0.0088** [−0.0196, −0.0023] | **DROP** |
+| +cross | 75 | 0.1060 | **−0.0077** [−0.0118, −0.0032] | **DROP** |
+| +cal | 70 | 0.1247 | **+0.0115** [0.0067, 0.0166] | **PASS** |
+| full | 103 | **0.1130** | +0.0006 [−0.0055, 0.0087] | full |
+
+- **Вердикт группы (AMEND-3):** selected = [base, +cal]; discarded = [+micro, +cross]. **Гейт G2:
+  full 0.1130 < 0.135 → FAIL** (честно). Атрибуция: свежий рефит base 0.1134 vs frozen H2-n1 0.1353
+  (Δ −0.0219, честный OOF) — A1/A2 подтвердили.
+- **VER reduced 2/2 оба артефакта:** A1 REPRODUCED (max|Δ|=0.0000, слепо, `VER-20261225-001-P1-dfc1`),
+  A2 PASS 9/9 (без блокеров; D1–D3 — харденинг в бюджет P2). **EXP-20261225-001**, ADR-0053
+  (P2 на наборе base+cal=70). `tests/test_surge_p1.py` 12 passed, `test_surge_data.py` 13 passed.
+- **Следующая волна — P2 (T-20261224-84):** модели v3 (tuned GBDT + MLP + constrained-стек, WFCV 8, 5 сидов)
+  на **70 фичах** (62+8); цели G1 IC ≥ 0.117 / G2 IC ≥ 0.135. Файлы: `scripts/diag/surge_dfc1_20261225.py`,
+  `src/nn_robot/data/surge_c1_features.py`, `scripts/diag/surge_p1_20261225.py`,
+  `reports/surge-p1-20261225-real{,-rerun}.{json,md}`, `reports/surge-p1-ablation-20261225.md`.
+

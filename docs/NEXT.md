@@ -23,9 +23,11 @@
   train ≤ 2023-09-12 / val ≤ VAL_END 2025-04-23 / test ≥ 2025-04-24; **`test` не читать до P5** (n_test=0);
   GPU ≤ 12 ч всего, GPU-волны P2/P3 безусловны; вопросы владельцу запрещены (§0.1c п.7).
 - **Волны:** **P0 ✅ ЗАКРЫТА 2026-12-25** (judge v4 + канон + vt nested; канон==RERUN ×2 + A1 ×2;
-  VER 2/2; теги `sg-P0-done`) → **P1 — СЛЕДУЮЩАЯ** (df-c1, CPU/I-O ≤2 д) → P2 (модели v3, GPU ≤6 ч;
-  G1: IC ≥ 0.117, цель IC ≥ 0.135) → P3 (seq/cross-section xLSTM/Mamba, GPU ≤4 ч; **G2: IC ≥ 0.135**) →
-  P4 (сборка книги + отчёт T-20261217-54, CPU ≤1 д) → P5 (freeze + один `test`, ADR-0044).
+  VER 2/2; теги `sg-P0-done`) → **P1 ✅ ЗАКРЫТА 2026-12-25** (df-c1 103 фичи + абляции ΔIC; FAIL G2
+  full 0.113 < 0.135; удержан набор base+cal=70; тег `sg-P1-done`) → **P2 — СЛЕДУЮЩАЯ** (модели v3,
+  GPU ≤6 ч; G1: IC ≥ 0.117, цель IC ≥ 0.135) → P3 (seq/cross-section xLSTM/Mamba, GPU ≤4 ч;
+  **G2: IC ≥ 0.135**) → P4 (сборка книги + отчёт T-20261217-54, CPU ≤1 д) → P5 (freeze + один `test`,
+  ADR-0044).
 - **Бюджет:** ≤12 рабочих дней, ≤12 GPU-ч; ветка `wip/lp-net`; после каждой волны commit+push + тег
   `sg-P<k>-done`.
 
@@ -48,14 +50,34 @@
   IC 0.135 k=20 `4sl` k_sl=2 — PASS (mean 3.635, p5 −0.17, worst −3.00, maxDD −8.95)**, k_sl=3 PASS,
   k_sl=1.5 FAIL (worst −4.59); IC 0.117 — вне прохода; nested vt — **vt_option_rejected**
   (val: atr+vt 2.242 vs atr-only 3.503).
-- **Следующая волна — P1 (T-20261224-83, CPU/I-O ≤2 д): датасет `df-c1`.** 62 канона df-h1 не дают
-  проходной IC (n1 0.060 ≪ потолок 0.060–0.067) ⇒ **P1**: `df-c1` (immutable, hard-cut ≤ VAL_END,
-  n_test=0, манифест SHA256): **1m-блок** (tick-rule/OFI signed volume, VPIN, realized skew/kurt 5/15/60 м,
-  jump-статистика, POC/value area, аукционный дисбаланс open/close) + **кросс-актив** (индекс/фьючерсы/
-  сектор: доходность/вол/спред, lead-lag) + **календарь PIT** (экспирации/див-окно/праздники).
-  QA: PIT, hard-cut ≤ VAL_END, n_test=0, manifest SHA256. Критерии PASS: абляции групп (purged WFCV 8,
-  парный bootstrap) — группа с ΔIC < +0.01 **отбрасывается**; суммарно **IC ≥ 0.135**. Ворота G2 (P3) —
-  IC ≥ 0.135. Выход: `df-c1`, тесты `tests/test_surge_data.py`, EXP, VER 2/2.
+- **P1 (T-20261224-83) ЗАКРЫТА (FAIL, EXP-20261225-001):** см. блок «**P1 — итог**» ниже (df-c1 103 фичи —
+  base 62 + micro 20 + cross 13 + cal 8; абляции ΔIC: G2 full 0.1130 < 0.135 → FAIL; удержан base+cal = 70;
+  ADR-0053). Выход: `df-c1`, `tests/test_surge_data.py`, `tests/test_surge_p1.py`, EXP, VER 2/2.
+
+## P1 — итог (2026-12-25; EXP-20261225-001, VER-20261225-001 2/2; тег `sg-P1-done`)
+
+- **Датасет `df-c1-20261225`** (gitignored; VER-пара: A1d REPRODUCED, A2d PASS 13/13): features f32
+  [1 197 785 × 103], базис — 62 канона df-h1 (байт-парити) + **G1 micro 20** (1m: RV/skew/kurt 5/15/60,
+  jump-MAD, OFI/BVC, VPIN, POC/VA пред. дня, аукц. дисбаланс, нулевые минуты) + **G2 cross 13** (front-
+  фьючерсы FORTS shift-1 EU/AF/SV, секторные EW по SECTOR_GROUP, lead-lag рынка) + **G3 cal 8** (экспирации,
+  див-окно, праздники/короткие сессии, eom/eoq); hard-cut ≤ VAL_END 2025-04-23, n_test=0, val 0.1498;
+  canon==RERUN ×2 payload `c9d657d1…`; сборка CPU ~27 мин. Билдер `scripts/diag/surge_dfc1_20261225.py`,
+  `src/nn_robot/data/surge_c1_features.py`; `tests/test_surge_data.py` **13 passed**.
+- **Абляции ΔIC** (GPU XGB-CUDA, purged WFCV 8, blend λ=0.10, парный bootstrap B=1000 seed 20261225):
+  base **0.1134** · +micro **−0.0088** [−0.0196,−0.0023] DROP · +cross **−0.0077** [−0.0118,−0.0032] DROP ·
+  +cal **+0.0115** [0.0067,0.0166] **PASS** · full **0.1130**. **Гейт G2: full 0.1130 < 0.135 → FAIL**
+  (честный). selected = [base, +cal]; discarded = [+micro, +cross]. Канон==RERUN ×2 (payload `7ec3b882…`
+  байтово, max|ΔIC|=0.0000); λ→IC канона P0 сверена 5/5. Атрибуция: свежий рефит base 0.1134 vs frozen
+  H2-n1 0.1353 (Δ −0.0219, честный OOF).
+- **VER reduced 2/2 (оба артефакта, слепо):** A1 REPRODUCED (max|Δ|=0.0000), A2 PASS 9/9 (без блокеров;
+  D1–D3 — харденинг в бюджет P2). `tests/test_surge_p1.py` **12 passed**; канон-раннер
+  `scripts/diag/surge_p1_20261225.py`; отчёты `reports/surge-p1-20261225-real{,-rerun}.{json,md}`
+  (payload `7ec3b882…`), `reports/surge-p1-ablation-20261225.md`.
+- **Итог:** информационный блокер (ADR-0042) подтверждён и для микро-структуры/кросс-актива (CI∌0
+  отрицательные — значимо, не «нет сигнала», а «вредят в этой посадке»); календарь PIT — единственный
+  плюс (+0.0115), но недостаточен. **Следующая волна — P2 (T-20261224-84): модели v3 на наборе
+  base+cal = 70**; цели G1 IC ≥ 0.117 / G2 IC ≥ 0.135; при G1-провале — план §P3 / forward-фон T8 (ADR-0022) /
+  options IV.
 
 ## Закрытый план (2026-12-21…24): [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)
 

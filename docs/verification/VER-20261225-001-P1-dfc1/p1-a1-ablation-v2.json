@@ -1,0 +1,206 @@
+{
+  "agent": "P1-A1 independent reproduction (v2 canonical)",
+  "contract_sha_ok": true,
+  "canon_control": {
+    "0.05": 0.0983,
+    "0.075": 0.1171,
+    "0.1": 0.1353,
+    "0.15": 0.1707,
+    "0.2": 0.204
+  },
+  "canon_status": {
+    "0.05": "PASS",
+    "0.075": "PASS",
+    "0.1": "PASS",
+    "0.15": "PASS",
+    "0.2": "PASS"
+  },
+  "configs": {
+    "base": {
+      "n_cols": 62,
+      "ic": 0.1134
+    },
+    "+micro": {
+      "n_cols": 82,
+      "ic": 0.1039
+    },
+    "+cross": {
+      "n_cols": 75,
+      "ic": 0.106
+    },
+    "+cal": {
+      "n_cols": 70,
+      "ic": 0.1247
+    },
+    "full": {
+      "n_cols": 103,
+      "ic": 0.113
+    }
+  },
+  "bootstrap": {
+    "+micro": {
+      "delta_ic": -0.0088,
+      "ci_lo": -0.0196,
+      "ci_hi": -0.0023,
+      "ci_excludes_0": true,
+      "prop_pos": 0.0,
+      "n_folds_used": 7,
+      "verdict": "DROP"
+    },
+    "+cross": {
+      "delta_ic": -0.0077,
+      "ci_lo": -0.0118,
+      "ci_hi": -0.0032,
+      "ci_excludes_0": true,
+      "prop_pos": 0.0,
+      "n_folds_used": 7,
+      "verdict": "DROP"
+    },
+    "+cal": {
+      "delta_ic": 0.0115,
+      "ci_lo": 0.0067,
+      "ci_hi": 0.0166,
+      "ci_excludes_0": true,
+      "prop_pos": 1.0,
+      "n_folds_used": 7,
+      "verdict": "PASS"
+    },
+    "full": {
+      "delta_ic": 0.0006,
+      "ci_lo": -0.0055,
+      "ci_hi": 0.0087,
+      "ci_excludes_0": false,
+      "prop_pos": 0.502,
+      "n_folds_used": 7,
+      "verdict": "DROP"
+    }
+  },
+  "selected_from_groups": [
+    "+cal"
+  ],
+  "gate_g2": {
+    "threshold": 0.135,
+    "full_ic": 0.113,
+    "pass": false
+  },
+  "fold_good_slots": {
+    "1": 1835,
+    "2": 2706,
+    "3": 2911,
+    "4": 2137,
+    "5": 2761,
+    "6": 2744,
+    "7": 2866
+  },
+  "step6": {
+    "ic_fresh_base_fullcoverage": 0.1134,
+    "ic_frozen_n1_fullcoverage": 0.1353,
+    "diff_fresh_minus_frozen": -0.0219
+  },
+  "engine": "xgboost",
+  "device": "gpu",
+  "elapsed_s": 257.6,
+  "reference_comparison": {
+    "source": "reports/surge-p1-20261225-real.md / -ablation-.md (post-hoc)",
+    "ic": {
+      "base": {
+        "mine": 0.1134,
+        "ref": 0.1134,
+        "absdiff": 0.0
+      },
+      "+micro": {
+        "mine": 0.1039,
+        "ref": 0.1039,
+        "absdiff": 0.0
+      },
+      "+cross": {
+        "mine": 0.106,
+        "ref": 0.106,
+        "absdiff": 0.0
+      },
+      "+cal": {
+        "mine": 0.1247,
+        "ref": 0.1247,
+        "absdiff": 0.0
+      },
+      "full": {
+        "mine": 0.113,
+        "ref": 0.113,
+        "absdiff": 0.0
+      }
+    },
+    "delta": {
+      "+micro": {
+        "mine": -0.0088,
+        "ref": -0.0088,
+        "absdiff": 0.0
+      },
+      "+cross": {
+        "mine": -0.0077,
+        "ref": -0.0077,
+        "absdiff": 0.0
+      },
+      "+cal": {
+        "mine": 0.0115,
+        "ref": 0.0115,
+        "absdiff": 0.0
+      },
+      "full": {
+        "mine": 0.0006,
+        "ref": 0.0006,
+        "absdiff": 0.0
+      }
+    },
+    "ci": {
+      "+micro": {
+        "mine": [
+          -0.0196,
+          -0.0023
+        ],
+        "ref": [
+          -0.0196,
+          -0.0023
+        ],
+        "max_bound_diff": 0.0
+      },
+      "+cross": {
+        "mine": [
+          -0.0118,
+          -0.0032
+        ],
+        "ref": [
+          -0.0118,
+          -0.0032
+        ],
+        "max_bound_diff": 0.0
+      },
+      "+cal": {
+        "mine": [
+          0.0067,
+          0.0166
+        ],
+        "ref": [
+          0.0067,
+          0.0166
+        ],
+        "max_bound_diff": 0.0
+      },
+      "full": {
+        "mine": [
+          -0.0055,
+          0.0087
+        ],
+        "ref": [
+          -0.0055,
+          0.0087
+        ],
+        "max_bound_diff": 0.0
+      }
+    },
+    "max_abs_diff": {
+      "ic": 0.0,
+      "delta": 0.0,
+      "ci_bound": 0.0
+    }
+  }
+}

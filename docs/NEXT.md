@@ -24,10 +24,10 @@
   GPU ≤ 12 ч всего, GPU-волны P2/P3 безусловны; вопросы владельцу запрещены (§0.1c п.7).
 - **Волны:** **P0 ✅ ЗАКРЫТА 2026-12-25** (judge v4 + канон + vt nested; канон==RERUN ×2 + A1 ×2;
   VER 2/2; теги `sg-P0-done`) → **P1 ✅ ЗАКРЫТА 2026-12-25** (df-c1 103 фичи + абляции ΔIC; FAIL G2
-  full 0.113 < 0.135; удержан набор base+cal=70; тег `sg-P1-done`) → **P2 — СЛЕДУЮЩАЯ** (модели v3,
-  GPU ≤6 ч; G1: IC ≥ 0.117, цель IC ≥ 0.135) → P3 (seq/cross-section xLSTM/Mamba, GPU ≤4 ч;
-  **G2: IC ≥ 0.135**) → P4 (сборка книги + отчёт T-20261217-54, CPU ≤1 д) → P5 (freeze + один `test`,
-  ADR-0044).
+  full 0.113 < 0.135; удержан набор base+cal=70; тег `sg-P1-done`) → **P2 ✅ ЗАКРЫТА 2026-12-25** (модели v3
+  на 70: stack70 primary 0.1347 — G1 PASS / G2 FAIL, эквивалентен n1; тег `sg-P2-done`) →
+  **P3 — СЛЕДУЮЩАЯ** (seq/cross-section xLSTM/Mamba, GPU ≤4 ч; **G2: IC ≥ 0.135, 5/6 параметров, все 7 лет
+  > 0**) → P4 (сборка книги + отчёт T-20261217-54, CPU ≤1 д) → P5 (freeze + один `test`, ADR-0044).
 - **Бюджет:** ≤12 рабочих дней, ≤12 GPU-ч; ветка `wip/lp-net`; после каждой волны commit+push + тег
   `sg-P<k>-done`.
 
@@ -78,6 +78,26 @@
   плюс (+0.0115), но недостаточен. **Следующая волна — P2 (T-20261224-84): модели v3 на наборе
   base+cal = 70**; цели G1 IC ≥ 0.117 / G2 IC ≥ 0.135; при G1-провале — план §P3 / forward-фон T8 (ADR-0022) /
   options IV.
+
+## P2 — итог (2026-12-25; EXP-20261225-002, VER-20261225-002 2/2; тег `sg-P2-done`)
+
+- **Прогон:** канон `surge-p2-20261225-real-a` == RERUN `-real-b` ×2, payload `e2b45f37…` **байт-идентичен**
+  (SHA256 payload и S.npz a/b совпали; max|ΔIC|=0.0000; λ→IC канона P0 5/5); GPU RTX 5060 Ti, fit ~627 с/прогон.
+- **Числа (df-c1, 70 фич = base 62 + cal 8):** **stack70 (primary) 0.1347** · gbdt70 0.1368 (post-hoc, НЕ ворота) ·
+  mlp70 0.1147 · gbdt62 0.1240 · m0b70 (контроль) 0.2331 · n1 (frozen) 0.1354. ΔIC: vs gbdt62 +0.0102
+  [−0.0004,+0.0216]; vs gbdt70 −0.0023; vs mlp70 +0.0200 [+0.0127,+0.0268]; m0b70−n1 +0.0833 [+0.0518,+0.111].
+- **Ворота:** G1 **PASS** (0.1347 ≥ 0.117); **G2 FAIL** (0.1347 < 0.135 и vs n1 ΔIC −0.0008, CI
+  [−0.0129,+0.0122] ∋0, prop_pos 0.436) — статистически эквивалентен n1.
+- **Вложенный отбор (fold 1, train-часть):** hp_gbdt {md 6, lr 0.03, mcw 200, n_est 200} (inner 0.0810);
+  hp_mlp {4эп, lr 3e-4, d 0.0} (inner 0.0183); **w=[0.531, 0.469]**; inner 80/20 (159/40 дн), purge/embargo 8/24.
+- **VER reduced 2/2 (слепо):** A1 REPRODUCED (max|Δ|=0.0000; GPU-перезапуск nested байт-в-байт; PIT: 0
+  финитных fold-1 в стеке), A2 PASS (чек-лист 1–8; 17 тестов 17 passed). Файлы: `scripts/diag/surge_p2_20261225.py`,
+  `src/nn_robot/models/surge_model.py`, `tests/test_surge_model.py` (8) + `tests/test_surge_p2.py` (9);
+  отчёты `reports/surge-p2-20261225-real-{a,b}.{json,md,payload.json,run.json}`.
+- **Итог:** ни один pre-registered primary не достиг G2; стек гасит сильную компоненту (gbdt70 0.1368 — post-hoc,
+  выбор запрещён, PBO). **Следующая волна — P3 (T-20261224-85) безусловно: xLSTM/Mamba 120×8 + cross-sectional
+  attention**, GPU ≤4 ч; цель **G2: IC ≥ 0.135 устойчиво (5/6 параметров, все 7 лет > 0)**; при G1-провале —
+  план §P3 / forward-фон T8 (ADR-0022) / options IV. `test` не читался (n_test=0, frozen до P5, ADR-0044).
 
 ## Закрытый план (2026-12-21…24): [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)
 

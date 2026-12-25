@@ -1814,3 +1814,20 @@ immutable 153u — 1 197 785 час. баров / 20 087 слотов / 1589 д�
 
 
 > **update-72 → update-73 (2026-12-24):** B7 ЗАКРЫТА (FAIL: ансамбль M0a+M0b/policy/хвост сняты числами; канон `70de7438875de8c6…` == RERUN ×2; VER-20261221-008 PASS 2/2; candidate=false); B8 (freeze+test) НЕ запускается (ADR-0044); очередь §0.5 плана исчерпана числами (остались T8-фон forward ADR-0022 — следующий цикл; E6/M6 — новый тензор 64–128 hourly + ADR). Детали — STATE §0 update-73, journal/2026-12-24, TRIALS B7 ИТОГ, NEXT, EXP/VER-20261221-008.
+
+
+> **update-73 → update-75 (2026-12-25):** SURGE-1H (PLAN-20261224v рев.7, decision-complete; ADR-0049…0053).
+> P0 ✓ ЗАКРЫТА: судья v4 surge_judge_v4.py (канон surge-d0-20261225 == RERUN ×2, payload \ 0cc04fa…\,
+> VER 2/2, EXP-20261224-002, тег \sg-P0-done\); геометрия \SL_i=max(2 %, k_sl·ATR20_i)\, \TP_i=4·SL_i\,
+> w_i=min(nav/k, 1.5 %/SL_i), пол 0.10 %, Σrisk ≤5 %·NAV; проходная IC 0.135 k=20 → n=9863 EVg 77.1 /
+> mean 3.635 / p5 −0.17 / worst −3.00 / maxDD −8.95 (PASS); k_sl=2 3.635 / k_sl=3 3.246 (PASS) / k_sl=1.5 FAIL;
+> IC 0.117 вне прохода; 8pct-ветка revoke (только контроль S≤4); канон-P0 = замер (AMEND-2 §0.1c п.1).
+> P1 ✓ ЗАКРЫТА — честный FAIL (T-20261224-83 + AMEND-3): df-c1 \df-c1-20261225\ gitignored (62 канона df-h1 +
+> micro 20 + cross 13 + cal 8 = f32 [1 197 785 × 103], hard-cut ≤ VAL_END, n_test=0); абляции GPU XGB-CUDA
+> purged WFCV 8, blend λ=0.10, парный bootstrap B=1000: base 0.1134 · +micro −0.0088 DROP · +cross −0.0077 DROP ·
+> +cal +0.0115 PASS · **full 0.1130 < 0.135 → G2 FAIL**; selected=[base,+cal]=70; канон==RERUN ×2 payload
+> \7ec3b882…\; атрибуция base-рефит 0.1134 vs frozen n1 0.1353; VER 2/2 оба артефакта (A1 REPRODUCED / A2 PASS
+> 9/9; D1–D3 харденинг P2); EXP-20261225-001, ADR-0053; тег \sg-P1-done\. Следующая волна — P2 (T-20261224-84:
+> модели v3 tuned GBDT + MLP + constrained-стек на 70 фичах, G1 ≥0.117 / G2 ≥0.135 ∧ CI∌0 vs n1). См. EXP-20261224-002,
+> EXP-20261225-001, VER-20261224-00x, journal/2026-12-25.
+

@@ -7,7 +7,57 @@
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
-## Действующий план (2026-12-21 →): [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)
+
+## Действующий план (2026-12-24 →): [PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) — ревизия 7 (decision-complete)
+
+- **Промпт:** [PROMPT-20261224v-short](research/PROMPT-20261224v-short.md) · **решения (все приняты):**
+  [ADR-0049](decisions/ADR-0049-surge-event-trigger-scaled-barriers.md) (ATR-стопы, ред.3) ·
+  [ADR-0050](decisions/ADR-0050-portfolio-capacity-k8.md) (k=20, пол f_i 0.10 %) ·
+  [ADR-0051](decisions/ADR-0051-voltarget-weight-scaling.md) (vt — OFF-by-default) ·
+  [ADR-0052](decisions/ADR-0052-sh-sl-geometry-semantics-tp-4sl.md) (рабочая `TP_i=4·SL_i`; `8pct` отозвана) ·
+  **структура:** [surge-model-structure.md](architecture/surge-model-structure.md) (G-A precision@5 ≥ 0.42,
+  G-B `a_big ≥ 0.60`, G-C EV ≥ 75 бп) · **пре-рег:** T-20261224-82…87 + AMEND-1/2
+  ([TRIALS](experiments/TRIALS.md))
+- **Почему (ADR-0042):** объект поиска сменён — крупные часовые движения акций MOEX TQBR; книга judge v4 на
+  топ-k по `|скор − μ_слота|`, k ∈ {8, 20}. Единственный числовой порог — T-20261217-54; сплит
+  train ≤ 2023-09-12 / val ≤ VAL_END 2025-04-23 / test ≥ 2025-04-24; **`test` не читать до P5** (n_test=0);
+  GPU ≤ 12 ч всего, GPU-волны P2/P3 безусловны; вопросы владельцу запрещены (§0.1c п.7).
+- **Волны:** **P0 ✅ ЗАКРЫТА 2026-12-25** (judge v4 + канон + vt nested; канон==RERUN ×2 + A1 ×2;
+  VER 2/2; теги `sg-P0-done`) → **P1 — СЛЕДУЮЩАЯ** (df-c1, CPU/I-O ≤2 д) → P2 (модели v3, GPU ≤6 ч;
+  G1: IC ≥ 0.117, цель IC ≥ 0.135) → P3 (seq/cross-section xLSTM/Mamba, GPU ≤4 ч; **G2: IC ≥ 0.135**) →
+  P4 (сборка книги + отчёт T-20261217-54, CPU ≤1 д) → P5 (freeze + один `test`, ADR-0044).
+- **Бюджет:** ≤12 рабочих дней, ≤12 GPU-ч; ветка `wip/lp-net`; после каждой волны commit+push + тег
+  `sg-P<k>-done`.
+
+## P0 — итог (2026-12-25; EXP-20261224-002, VER reduced 2/2; канон==RERUN ×2; теги `sg-P0-done`)
+
+- **Судья v4** (`src/nn_robot/signal/surge_judge_v4.py`): механика judge v2 + per-trade
+  `SL_i = max(2 %, k_sl·ATR20_i)`, рабочая **`TP_i = 4·SL_i`** (инвариант TP ≥ 2·SL по построению),
+  вес `w_i = min(nav/k, 1.5 %/SL_i)`, пол `f_i ≥ 0.10 %·nav` (RISK_F_FLOOR 0.001), Σrisk ≤ 5 %·nav
+  (NAV-относительный), vt — опция. **Parity** v4(atr=None) ≡ v2 бит-в-бит: n 2200, EVg 41.4, mean 1.645,
+  p5 −4.77, worst −7.80, maxDD −17.78. Канон-скрипт `scripts/diag/surge_d0_20261224.py`,
+  `tests/test_surge_judge.py` 12/12, fast gate **363**.
+- **AMEND-2 (фактический канон вместо пре-рег):** пре-рег-числа измерены инструментом R4 с **мёртвыми
+  кап+пол** ⇒ замер P0 на мандатных кап+пол зафиксирован как канон (план §0.1c п.1). Изоляция E
+  (кап+пол OFF) == пре-рег **точно** ⇒ механика точна, расхождения — только ограничения ADR-0050/0052,
+  НЕ баг. Канон: `reports/surge-d0-20261225.{md,json}`, payload `00cc04fa…` == RERUN ×2 (a/b) == A1 ×2
+  (a1r1/a1r2), SHA256 payload-файлов `F8D92FC6…` (побайтово). A1 REPRODUCED (сверка A–F, 0 расхождений),
+  A2 PASS 13/13.
+- **Числа канона (кап+пол ON):** parity PASS; n1 k=5/k=8 `4sl` — 1776/3208 (канон); контроль `8pct`+кап
+  k=8 == пре-рег (PASS сверки); IC 0.135 k=20 `8pct`+кап — FAIL (worst −4.23); **проходная точка
+  IC 0.135 k=20 `4sl` k_sl=2 — PASS (mean 3.635, p5 −0.17, worst −3.00, maxDD −8.95)**, k_sl=3 PASS,
+  k_sl=1.5 FAIL (worst −4.59); IC 0.117 — вне прохода; nested vt — **vt_option_rejected**
+  (val: atr+vt 2.242 vs atr-only 3.503).
+- **Следующая волна — P1 (T-20261224-83, CPU/I-O ≤2 д): датасет `df-c1`.** 62 канона df-h1 не дают
+  проходной IC (n1 0.060 ≪ потолок 0.060–0.067) ⇒ **P1**: `df-c1` (immutable, hard-cut ≤ VAL_END,
+  n_test=0, манифест SHA256): **1m-блок** (tick-rule/OFI signed volume, VPIN, realized skew/kurt 5/15/60 м,
+  jump-статистика, POC/value area, аукционный дисбаланс open/close) + **кросс-актив** (индекс/фьючерсы/
+  сектор: доходность/вол/спред, lead-lag) + **календарь PIT** (экспирации/див-окно/праздники).
+  QA: PIT, hard-cut ≤ VAL_END, n_test=0, manifest SHA256. Критерии PASS: абляции групп (purged WFCV 8,
+  парный bootstrap) — группа с ΔIC < +0.01 **отбрасывается**; суммарно **IC ≥ 0.135**. Ворота G2 (P3) —
+  IC ≥ 0.135. Выход: `df-c1`, тесты `tests/test_surge_data.py`, EXP, VER 2/2.
+
+## Закрытый план (2026-12-21…24): [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)
 
 - **Промпт:** [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md) · **решение:**
   [ADR-0047](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md) (геометрия «даём прибыли расти»

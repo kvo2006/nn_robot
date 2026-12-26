@@ -1,0 +1,671 @@
+{
+  "amend": "AMEND-5",
+  "canon_table": null,
+  "channels": [
+    "ret_1h",
+    "rv_1m",
+    "vol_z",
+    "vwap_dev",
+    "range_pos",
+    "ret_overnight",
+    "amihud",
+    "ew_mkt_ret_1h"
+  ],
+  "dataset": "df-c1-synth-p3",
+  "deltas": {
+    "seq_vs_agg": {
+      "bootstrap": {
+        "ci_hi": 0.0038,
+        "ci_lo": -0.0884,
+        "delta_ic": -0.0412,
+        "n_folds_used": 6,
+        "prop_pos": 0.048
+      },
+      "folds": "2..7",
+      "pair": "seq - agg"
+    },
+    "xlstm_vs_mamba": {
+      "bootstrap": {
+        "ci_hi": 0.0016,
+        "ci_lo": -0.0355,
+        "delta_ic": -0.0176,
+        "n_folds_used": 6,
+        "prop_pos": 0.044
+      },
+      "folds": "2..7",
+      "pair": "xlstm - mamba"
+    }
+  },
+  "fold_ics": {
+    "agg": {
+      "2": 0.1105,
+      "3": 0.1429,
+      "4": 0.1497,
+      "5": 0.2341,
+      "6": 0.2636,
+      "7": 0.2168
+    },
+    "mamba": {
+      "2": 0.1412,
+      "3": 0.132,
+      "4": 0.17,
+      "5": 0.1981,
+      "6": 0.1603,
+      "7": 0.1747
+    },
+    "n1": {
+      "2": 0.0909,
+      "3": 0.1286,
+      "4": 0.092,
+      "5": 0.101,
+      "6": 0.0948,
+      "7": 0.1019
+    },
+    "seq": {
+      "2": 0.1634,
+      "3": 0.1341,
+      "4": 0.1455,
+      "5": 0.1569,
+      "6": 0.137,
+      "7": 0.1336
+    },
+    "xlstm": {
+      "2": 0.1634,
+      "3": 0.1341,
+      "4": 0.1455,
+      "5": 0.1569,
+      "6": 0.137,
+      "7": 0.1336
+    }
+  },
+  "gates": {
+    "seq_vs_n1": {
+      "ci_hi": 0.0583,
+      "ci_lo": 0.0258,
+      "delta_ic": 0.0436,
+      "n_folds_used": 6,
+      "prop_pos": 1.0
+    },
+    "verdict": {
+      "ci_excludes_zero": true,
+      "ci_hi": 0.0583,
+      "ci_lo": 0.0258,
+      "delta_ic": 0.0436,
+      "g1": true,
+      "g1_threshold": 0.117,
+      "g2": true,
+      "g2_ic_ok": true,
+      "g2_threshold": 0.135
+    }
+  },
+  "ic_table": {
+    "agg": {
+      "ic": 0.1863,
+      "ic_full": 0.1713,
+      "n_finite_S": 28224,
+      "verdict": "component"
+    },
+    "mamba": {
+      "ic": 0.1627,
+      "ic_full": 0.1457,
+      "n_finite_S": 28224,
+      "verdict": "component"
+    },
+    "n1": {
+      "ic": 0.1015,
+      "ic_full": 0.1003,
+      "n_finite_S": 28224,
+      "verdict": "reference"
+    },
+    "seq": {
+      "ic": 0.1451,
+      "ic_full": 0.1314,
+      "n_finite_S": 28224,
+      "verdict": "PASS"
+    },
+    "xlstm": {
+      "ic": 0.1451,
+      "ic_full": 0.1314,
+      "n_finite_S": 28224,
+      "verdict": "component"
+    }
+  },
+  "input_sha": {
+    "feature_names.json": "0521a55316840afa8ce93a0914498dadb4e67cb125afe402e9a09bbeab7585f7",
+    "features.raw": "ecf22ffdb18d575e24b8221be7dd26c3770667126897d78105e9ab605640223d",
+    "index.parquet": "4e8ef40f4830587e44cb9c22465929a4ca8f8dcb49583ef43263628dc8b78c45",
+    "target_names.json": "c2ec420ca37dcfa7b4d1aef23f7e7f55016d288ff843fbfca7029fce3c33efd6",
+    "targets.raw": "62895f78e6579f16faf3277138c6a226fe8329dbc5eaf60412bc03804a3f70c4"
+  },
+  "manifest_payload_sha256": null,
+  "models": {
+    "agg": {
+      "1": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "2": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "3": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "4": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "5": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "6": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "7": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-agg",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      }
+    },
+    "mamba": {
+      "1": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "2": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "3": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "4": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "5": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "6": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "7": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      }
+    },
+    "xlstm": {
+      "1": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "2": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "3": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "4": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "5": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "6": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      },
+      "7": {
+        "meta": {
+          "device": "cpu",
+          "engine": "stub-seq",
+          "hp": {
+            "reg": 10.0
+          },
+          "stub": true
+        },
+        "n_eval": 4032
+      }
+    }
+  },
+  "models_api": "stub",
+  "nested": {
+    "hp_mamba": {
+      "reg": 10.0
+    },
+    "hp_winner": {
+      "reg": 10.0
+    },
+    "hp_xlstm": {
+      "reg": 10.0
+    },
+    "inner": {
+      "boundary_day": 37,
+      "coverage": "train-часть внешнего fold 1 (строго до его границы)",
+      "embargo_own": 24,
+      "n_days_tr": 37,
+      "n_days_val": 9,
+      "n_tr": 3360,
+      "n_val": 288,
+      "purge_own": 8,
+      "seed": 20261225,
+      "tr_frac": 0.8
+    },
+    "inner_ic_mamba": 0.011304,
+    "inner_ic_xlstm": 0.011304,
+    "n_fold1_train": 4416,
+    "nested_fold1_tr_pos": 3360,
+    "nested_fold1_val_pos": 288,
+    "rep_mamba": {
+      "best_ic": 0.011304,
+      "device": "cpu",
+      "engine": "stub",
+      "method": "stub-ridge-last-ic",
+      "n_candidates": 3,
+      "name": "mamba",
+      "scores": [
+        {
+          "hp": {
+            "reg": 1.0
+          },
+          "ic": 0.01058
+        },
+        {
+          "hp": {
+            "reg": 10.0
+          },
+          "ic": 0.011304
+        },
+        {
+          "hp": {
+            "reg": 0.1
+          },
+          "ic": 0.01058
+        }
+      ],
+      "seed": 20262225,
+      "stub": true
+    },
+    "rep_xlstm": {
+      "best_ic": 0.011304,
+      "device": "cpu",
+      "engine": "stub",
+      "method": "stub-ridge-last-ic",
+      "n_candidates": 3,
+      "name": "xlstm",
+      "scores": [
+        {
+          "hp": {
+            "reg": 1.0
+          },
+          "ic": 0.01058
+        },
+        {
+          "hp": {
+            "reg": 10.0
+          },
+          "ic": 0.011304
+        },
+        {
+          "hp": {
+            "reg": 0.1
+          },
+          "ic": 0.01058
+        }
+      ],
+      "seed": 20261225,
+      "stub": true
+    },
+    "winner": "xlstm"
+  },
+  "params": {
+    "C_seq": 8,
+    "L_seq": 120,
+    "agg_hp": {
+      "dropout": 0.0,
+      "lr": 0.0003,
+      "n_epochs": 4
+    },
+    "bootstrap_B": 1000,
+    "bootstrap_seed": 20261225,
+    "device": "cpu",
+    "embargo_own": 24,
+    "g1_gate": 0.117,
+    "g2_gate": 0.135,
+    "lambda": 0.1,
+    "min_fold": 2,
+    "min_names": 20,
+    "min_year_slots": 20,
+    "n_folds": 8,
+    "orc": "rank_pct_h8",
+    "purge_own": 8,
+    "ret24": "ret_net_h24",
+    "robust_n": 6,
+    "robust_pass_n": 5,
+    "seq_channels": [
+      "ret_1h",
+      "rv_1m",
+      "vol_z",
+      "vwap_dev",
+      "range_pos",
+      "ret_overnight",
+      "amihud",
+      "ew_mkt_ret_1h"
+    ],
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "plan": "PLAN-20261224v",
+  "ready": false,
+  "robustness": {
+    "by_year": {
+      "all_present_positive": false,
+      "not_covered": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "pass": false,
+      "per_year": {
+        "2019": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2020": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2021": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2022": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2023": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2024": {
+          "ic": 0.0011,
+          "n_slots": 932
+        },
+        "2025": {
+          "ic": -0.0172,
+          "n_slots": 76
+        }
+      },
+      "present_years": [
+        2024,
+        2025
+      ],
+      "sparse_years": []
+    },
+    "grid": {
+      "n_pass": 0,
+      "pass_n": 5,
+      "rob_g2_pass": false,
+      "rows": [
+        {
+          "config": "base",
+          "ic": 0.0982,
+          "pass": false
+        },
+        {
+          "config": "seed_1",
+          "ic": 0.0982,
+          "pass": false
+        },
+        {
+          "config": "seed_2",
+          "ic": 0.0982,
+          "pass": false
+        },
+        {
+          "config": "seed_3",
+          "ic": 0.0982,
+          "pass": false
+        },
+        {
+          "config": "epochs_up",
+          "ic": 0.0982,
+          "pass": false
+        },
+        {
+          "config": "lr_mult",
+          "ic": 0.0982,
+          "pass": false
+        }
+      ],
+      "threshold": 0.135,
+      "total": 6
+    }
+  },
+  "run": {
+    "dataset": "df-c1-synth-p3",
+    "device": "cpu",
+    "git_sha": "10b307302295087181c0158637f8d1e81e8e243b",
+    "models_api": "stub",
+    "n1_reference": "synthetic",
+    "nested": {
+      "coverage": "train-часть внешнего fold 1; winner по inner IC",
+      "embargo_own": 24,
+      "fold_coverage": "2..7",
+      "purge_own": 8,
+      "seed": 20261225,
+      "tr_frac": 0.8
+    },
+    "ready": false,
+    "seeds": {
+      "bootstrap": 20261225,
+      "mlp": [
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      "nested": 20261225
+    },
+    "synthetic": true,
+    "trial": "T-20261224-85",
+    "wave": "P3"
+  },
+  "seq_info": {
+    "C": 8,
+    "L": 120,
+    "builder": "SequenceBuilder (per-fold, векторный gather чанками)",
+    "bytes_per_row": 3840,
+    "cache_dir": null,
+    "channels": [
+      "ret_1h",
+      "rv_1m",
+      "vol_z",
+      "vwap_dev",
+      "range_pos",
+      "ret_overnight",
+      "amihud",
+      "ew_mkt_ret_1h"
+    ],
+    "check_per_name_peaks": "per-fold подматрицы; пик ~ размер фолда",
+    "full_gb": 0.13,
+    "n_total_rows": 36864,
+    "note": "контекст — бары строго раньше текущего (своё имя, day/hour); eval-фолд может использовать более ранние бары того же фолда (каузально, AMEND-5)"
+  },
+  "trial": "T-20261224-85",
+  "wave": "P3",
+  "winner": "xlstm"
+}

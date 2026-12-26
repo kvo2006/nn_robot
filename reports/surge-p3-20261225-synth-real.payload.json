@@ -1,0 +1,1544 @@
+{
+  "amend": "AMEND-5",
+  "canon_table": null,
+  "channels": [
+    "ret_1h",
+    "rv_1m",
+    "vol_z",
+    "vwap_dev",
+    "range_pos",
+    "ret_overnight",
+    "amihud",
+    "ew_mkt_ret_1h"
+  ],
+  "dataset": "df-c1-synth-p3",
+  "deltas": {
+    "seq_vs_agg": {
+      "bootstrap": {
+        "ci_hi": 0.0274,
+        "ci_lo": -0.008,
+        "delta_ic": 0.0085,
+        "n_folds_used": 6,
+        "prop_pos": 0.818
+      },
+      "folds": "2..7",
+      "pair": "seq - agg"
+    },
+    "xlstm_vs_mamba": {
+      "bootstrap": {
+        "ci_hi": -0.0227,
+        "ci_lo": -0.0595,
+        "delta_ic": -0.0393,
+        "n_folds_used": 6,
+        "prop_pos": 0.0
+      },
+      "folds": "2..7",
+      "pair": "xlstm - mamba"
+    }
+  },
+  "fold_ics": {
+    "agg": {
+      "2": 0.0971,
+      "3": 0.0997,
+      "4": 0.1111,
+      "5": 0.1405,
+      "6": 0.0877,
+      "7": 0.1067
+    },
+    "mamba": {
+      "2": 0.1304,
+      "3": 0.1252,
+      "4": 0.1407,
+      "5": 0.1767,
+      "6": 0.2137,
+      "7": 0.1431
+    },
+    "n1": {
+      "2": 0.0875,
+      "3": 0.1285,
+      "4": 0.0918,
+      "5": 0.1122,
+      "6": 0.0916,
+      "7": 0.0987
+    },
+    "seq": {
+      "2": 0.1192,
+      "3": 0.1056,
+      "4": 0.1116,
+      "5": 0.1218,
+      "6": 0.1351,
+      "7": 0.101
+    },
+    "xlstm": {
+      "2": 0.1192,
+      "3": 0.1056,
+      "4": 0.1116,
+      "5": 0.1218,
+      "6": 0.1351,
+      "7": 0.101
+    }
+  },
+  "gates": {
+    "seq_vs_n1": {
+      "ci_hi": 0.0307,
+      "ci_lo": -0.0033,
+      "delta_ic": 0.014,
+      "n_folds_used": 6,
+      "prop_pos": 0.936
+    },
+    "verdict": {
+      "ci_excludes_zero": false,
+      "ci_hi": 0.0307,
+      "ci_lo": -0.0033,
+      "delta_ic": 0.014,
+      "g1": false,
+      "g1_threshold": 0.117,
+      "g2": false,
+      "g2_ic_ok": false,
+      "g2_threshold": 0.135
+    }
+  },
+  "ic_table": {
+    "agg": {
+      "ic": 0.1072,
+      "ic_full": 0.1069,
+      "n_finite_S": 28224,
+      "verdict": "component"
+    },
+    "mamba": {
+      "ic": 0.155,
+      "ic_full": 0.1442,
+      "n_finite_S": 28224,
+      "verdict": "component"
+    },
+    "n1": {
+      "ic": 0.1017,
+      "ic_full": 0.1009,
+      "n_finite_S": 28224,
+      "verdict": "reference"
+    },
+    "seq": {
+      "ic": 0.1157,
+      "ic_full": 0.1102,
+      "n_finite_S": 28224,
+      "verdict": "FAIL"
+    },
+    "xlstm": {
+      "ic": 0.1157,
+      "ic_full": 0.1102,
+      "n_finite_S": 28224,
+      "verdict": "component"
+    }
+  },
+  "input_sha": {
+    "feature_names.json": "0521a55316840afa8ce93a0914498dadb4e67cb125afe402e9a09bbeab7585f7",
+    "features.raw": "ecf22ffdb18d575e24b8221be7dd26c3770667126897d78105e9ab605640223d",
+    "index.parquet": "4e8ef40f4830587e44cb9c22465929a4ca8f8dcb49583ef43263628dc8b78c45",
+    "target_names.json": "c2ec420ca37dcfa7b4d1aef23f7e7f55016d288ff843fbfca7029fce3c33efd6",
+    "targets.raw": "62895f78e6579f16faf3277138c6a226fe8329dbc5eaf60412bc03804a3f70c4"
+  },
+  "manifest_payload_sha256": null,
+  "models": {
+    "agg": {
+      "1": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 4416,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      },
+      "2": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 9024,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      },
+      "3": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 13632,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      },
+      "4": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 18240,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      },
+      "5": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 22848,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      },
+      "6": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 27456,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      },
+      "7": {
+        "meta": {
+          "device": "cuda",
+          "hp": {
+            "dropout": 0.0,
+            "lr": 0.0003,
+            "n_epochs": 4
+          },
+          "input": "aggregate-sequence (mean/std/skew, C*3)",
+          "n_hidden": 128,
+          "n_train": 32064,
+          "per_seed": [
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 7
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 11
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 15
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 19
+            },
+            {
+              "dropout": 0.0,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path aggregate)"
+        },
+        "n_eval": 4032
+      }
+    },
+    "mamba": {
+      "1": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 4416,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "2": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 9024,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "3": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 13632,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "4": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 18240,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "5": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 22848,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "6": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 27456,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "7": {
+        "meta": {
+          "L": 120,
+          "backbone": "mamba",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.001
+          },
+          "n_train": 32064,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.001,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      }
+    },
+    "xlstm": {
+      "1": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 4416,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 4416,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "2": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 9024,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 9024,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "3": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 13632,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 13632,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "4": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 18240,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 18240,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "5": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 22848,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 22848,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "6": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 27456,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 27456,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      },
+      "7": {
+        "meta": {
+          "L": 120,
+          "backbone": "xlstm",
+          "channels": 8,
+          "device": "cuda",
+          "hp": {
+            "d": 16,
+            "epochs": 4,
+            "lr": 0.0003
+          },
+          "n_train": 32064,
+          "per_seed": [
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 7
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 11
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 15
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 19
+            },
+            {
+              "d": 16,
+              "lr": 0.0003,
+              "n_epochs": 4,
+              "n_train": 32064,
+              "seed": 23
+            }
+          ],
+          "transform": "impute fold-train median + channel z (path sequence)"
+        },
+        "n_eval": 4032
+      }
+    }
+  },
+  "models_api": "surge_seq",
+  "nested": {
+    "hp_mamba": {
+      "d": 16,
+      "epochs": 4,
+      "lr": 0.001
+    },
+    "hp_winner": {
+      "d": 16,
+      "epochs": 4,
+      "lr": 0.0003
+    },
+    "hp_xlstm": {
+      "d": 16,
+      "epochs": 4,
+      "lr": 0.0003
+    },
+    "inner": {
+      "boundary_day": 37,
+      "coverage": "train-часть внешнего fold 1 (строго до его границы)",
+      "embargo_own": 24,
+      "n_days_tr": 37,
+      "n_days_val": 9,
+      "n_tr": 3360,
+      "n_val": 288,
+      "purge_own": 8,
+      "seed": 20261225,
+      "tr_frac": 0.8
+    },
+    "inner_ic_mamba": 0.0504,
+    "inner_ic_xlstm": 0.0715,
+    "n_fold1_train": 4416,
+    "nested_fold1_tr_pos": 3360,
+    "nested_fold1_val_pos": 288,
+    "rep_mamba": {
+      "best_ic": 0.0504,
+      "device": "gpu",
+      "embargo_slots": 24,
+      "grid": {
+        "d": [
+          16,
+          32
+        ],
+        "epochs": [
+          4
+        ],
+        "lr": [
+          0.0003,
+          0.001
+        ]
+      },
+      "inner_ic": {
+        "d=16|epochs=4|lr=0.0003": 0.0413,
+        "d=16|epochs=4|lr=0.001": 0.0504,
+        "d=32|epochs=4|lr=0.0003": -0.2002,
+        "d=32|epochs=4|lr=0.001": -0.1991
+      },
+      "method": "mamba",
+      "n_candidates": 4,
+      "n_folds": 1,
+      "purge_slots": 8,
+      "seed": 20261225,
+      "split": "80/20 chrono slots + purge/embargo"
+    },
+    "rep_xlstm": {
+      "best_ic": 0.0715,
+      "device": "gpu",
+      "embargo_slots": 24,
+      "grid": {
+        "d": [
+          16,
+          32
+        ],
+        "epochs": [
+          4
+        ],
+        "lr": [
+          0.0003,
+          0.001
+        ]
+      },
+      "inner_ic": {
+        "d=16|epochs=4|lr=0.0003": 0.0715,
+        "d=16|epochs=4|lr=0.001": 0.0683,
+        "d=32|epochs=4|lr=0.0003": 0.0285,
+        "d=32|epochs=4|lr=0.001": -0.0639
+      },
+      "method": "xlstm",
+      "n_candidates": 4,
+      "n_folds": 1,
+      "purge_slots": 8,
+      "seed": 20261225,
+      "split": "80/20 chrono slots + purge/embargo"
+    },
+    "winner": "xlstm"
+  },
+  "params": {
+    "C_seq": 8,
+    "L_seq": 120,
+    "agg_hp": {
+      "dropout": 0.0,
+      "lr": 0.0003,
+      "n_epochs": 4
+    },
+    "bootstrap_B": 1000,
+    "bootstrap_seed": 20261225,
+    "device": "gpu",
+    "embargo_own": 24,
+    "g1_gate": 0.117,
+    "g2_gate": 0.135,
+    "lambda": 0.1,
+    "min_fold": 2,
+    "min_names": 20,
+    "min_year_slots": 20,
+    "n_folds": 8,
+    "orc": "rank_pct_h8",
+    "purge_own": 8,
+    "ret24": "ret_net_h24",
+    "robust_folds": [
+      2
+    ],
+    "robust_n": 6,
+    "robust_pass_n": 5,
+    "seq_channels": [
+      "ret_1h",
+      "rv_1m",
+      "vol_z",
+      "vwap_dev",
+      "range_pos",
+      "ret_overnight",
+      "amihud",
+      "ew_mkt_ret_1h"
+    ],
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "plan": "PLAN-20261224v",
+  "ready": false,
+  "robustness": {
+    "by_year": {
+      "all_present_positive": false,
+      "not_covered": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "pass": false,
+      "per_year": {
+        "2019": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2020": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2021": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2022": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2023": {
+          "ic": null,
+          "n_slots": 0
+        },
+        "2024": {
+          "ic": 0.003,
+          "n_slots": 932
+        },
+        "2025": {
+          "ic": -0.0303,
+          "n_slots": 76
+        }
+      },
+      "present_years": [
+        2024,
+        2025
+      ],
+      "sparse_years": []
+    },
+    "grid": {
+      "folds_evaluated": [
+        2
+      ],
+      "n_pass": 0,
+      "pass_n": 5,
+      "rob_g2_pass": false,
+      "rows": [
+        {
+          "config": "base",
+          "ic": 0.1222,
+          "pass": false
+        },
+        {
+          "config": "seed_1",
+          "ic": 0.1269,
+          "pass": false
+        },
+        {
+          "config": "seed_2",
+          "ic": 0.1024,
+          "pass": false
+        },
+        {
+          "config": "seed_3",
+          "ic": 0.0979,
+          "pass": false
+        },
+        {
+          "config": "epochs_up",
+          "ic": 0.1168,
+          "pass": false
+        },
+        {
+          "config": "lr_mult",
+          "ic": 0.0885,
+          "pass": false
+        }
+      ],
+      "threshold": 0.135,
+      "total": 6
+    }
+  },
+  "run": {
+    "dataset": "df-c1-synth-p3",
+    "device": "gpu",
+    "git_sha": "10b307302295087181c0158637f8d1e81e8e243b",
+    "models_api": "surge_seq",
+    "n1_reference": "synthetic",
+    "nested": {
+      "coverage": "train-часть внешнего fold 1; winner по inner IC",
+      "embargo_own": 24,
+      "fold_coverage": "2..7",
+      "purge_own": 8,
+      "seed": 20261225,
+      "tr_frac": 0.8
+    },
+    "ready": false,
+    "seeds": {
+      "bootstrap": 20261225,
+      "mlp": [
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      "nested": 20261225
+    },
+    "synthetic": true,
+    "trial": "T-20261224-85",
+    "wave": "P3"
+  },
+  "seq_info": {
+    "C": 8,
+    "L": 120,
+    "builder": "SequenceBuilder (per-fold, векторный gather чанками)",
+    "bytes_per_row": 3840,
+    "cache_dir": null,
+    "channels": [
+      "ret_1h",
+      "rv_1m",
+      "vol_z",
+      "vwap_dev",
+      "range_pos",
+      "ret_overnight",
+      "amihud",
+      "ew_mkt_ret_1h"
+    ],
+    "check_per_name_peaks": "per-fold подматрицы; пик ~ размер фолда",
+    "full_gb": 0.13,
+    "n_total_rows": 36864,
+    "note": "контекст — бары строго раньше текущего (своё имя, day/hour); eval-фолд может использовать более ранние бары того же фолда (каузально, AMEND-5)"
+  },
+  "trial": "T-20261224-85",
+  "wave": "P3",
+  "winner": "xlstm"
+}

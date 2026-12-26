@@ -8,13 +8,15 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-25, обновление-76 (**[PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) рев.7, decision-complete** — рабочий план; ADR-0049/0050/0051/0052/0053 приняты; решений владельца не требуется; `test` не читался).
+## 0. Сейчас — 2026-12-26, обновление-77 (**[PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) рев.7; P0–P3 закрыты (P3 FAIL); ADR-0049/0050/0051/0052/0053 приняты; решений владельца не требуется; `test` не читался).
 
 **P0 ✓ ЗАКРЫТА 2026-12-25** (T-20261224-82…87 + AMEND-1/2; судья v4 `surge_judge_v4.py`, `test_surge_judge.py` 12; канон `surge-d0-20261225` == RERUN ×2 payload `00cc04fa…`; VER reduced 2/2 (A1 REPRODUCED / A2 PASS 13/13); EXP-20261224-002; тег `sg-P0-done`; n_test=0, max_day=VAL_END; df-h1 62 фичи): `SL_i=max(2 %, k_sl·ATR20_i)`, **`TP_i=4·SL_i`** (8pct отозвана R4 — только контроль с капом SL≤4 %), вес-кап `w_i=min(nav/k, 1.5 %/SL_i)`, пол f_i 0.10 % (k=20), Σrisk ≤5 %·NAV, вход кап→cash→пол→Σrisk; **parity v4≡v2 бит-в-бит** 2200/41.4/1.645/−4.77/−7.80/−17.78. **Канон-P0 = замер** (AMEND-2; изоляция E кап+пол OFF ≡ пре-рег точно): проходная **IC 0.135 k=20 4sl k_sl=2 → n=9863 EVg 77.1 / mean 3.635 / p5 −0.17 / worst −3.00 / maxDD −8.95 (PASS)**, k_sl=3 3.246 (PASS), k_sl=1.5 FAIL; IC 0.117 — вне прохода; 8pct контроль FAIL; nested vt → **vt_option_rejected**. Порог T-20261217-54 — единственный числовой. (Детали — [архив](archive/STATE-history-2026-12.md), EXP-20261224-002, journal.)
 
 **P1 ✓ ЗАКРЫТА 2026-12-25 — честный FAIL** (T-20261224-83 + AMEND-3; df-c1 `df-c1-20261225` gitignored = 62 канона df-h1 + **micro 20** + **cross 13** + **cal 8** = f32 [1 197 785 × 103], hard-cut ≤ VAL_END, n_test=0, val 0.1498, payload `c9d657d1…`; абляции **GPU XGB-CUDA** purged WFCV 8, blend λ=0.10, парный bootstrap B=1000: base **0.1134** · +micro **−0.0088** DROP · +cross **−0.0077** DROP · +cal **+0.0115** PASS · **full 0.1130 < 0.135 → G2 FAIL**; selected=[base,+cal]=**70**; канон==RERUN ×2 `7ec3b882…`; λ→IC канона P0 5/5; атрибуция base-рефит 0.1134 vs frozen n1 0.1353; VER 2/2 оба артефакта (A1 REPRODUCED / A2 PASS 9/9; D1–D3 харденинг P2); EXP-20261225-001, ADR-0053; тег `sg-P1-done`; n_test=0). **Блокер (ADR-0042): микро/cross дают значимо отрицательный ΔIC; календарь PIT — единственный плюс.**
 
 **P2 ✓ ЗАКРЫТА 2026-12-25 — честный FAIL** (T-20261224-84 + AMEND-4; модели v3: tuned GBDT L2-rank + MLP rank + constrained simplex-стек, `surge_model.py`, канон-раннер `surge_p2_20261225.py`; df-c1, **70 фич base+cal**, purged WFCV 8, 5 сидов, вложенный отбор hp+вес на train-части fold 1; канон == RERUN ×2 payload `e2b45f37…` **байт-идентичен** (S.npz a/b SHA равны; λ→IC P0 5/5; GPU RTX 5060 Ti, fit ~627 с/прогон): **stack70 (primary) 0.1347 · gbdt70 0.1368 (post-hoc, НЕ ворота) · mlp70 0.1147 · gbdt62 0.1240 · m0b70 (контроль) 0.2331 · n1 (frozen) 0.1354**; G1 **PASS** (≥0.117) · **G2 FAIL** (0.1347<0.135 и vs n1 ΔIC −0.0008, CI [−0.0129,+0.0122] ∋0 — эквивалентен n1); nested fold 1: hp_gbdt {md 6, lr 0.03, mcw 200, n_est 200} (inner 0.0810), hp_mlp {4эп, lr 3e-4, d 0.0} (inner 0.0183), **w=[0.531, 0.469]**; VER reduced 2/2 — A1 REPRODUCED / A2 PASS; EXP-20261225-002; TRIALS AMEND-4/ИТОГ; тег `sg-P2-done`; n_test=0; детали-ΔIC — journal). **Итог: tuned GBDT на 70 даёт 0.1368 (post-hoc ≥ порога), но primary constrained-стек 0.1347 < гейт и эквивалентен n1 — ни один pre-registered primary не достиг G2; стек гасит сильную компоненту. Следующая волна — P3** (T-20261224-85, xLSTM/Mamba, GPU ≤4 ч, безусловна): цель **G2: IC ≥ 0.135 устойчиво (5/6 параметров, все 7 лет > 0)**; при G1-провале — §P3 / T8 forward (ADR-0022) / options IV.
+
+**P3 ✓ ЗАКРЫТА 2026-12-26 — честный FAIL** (T-20261224-85 + AMEND-5/6 (+п.5 фикс финитности); sequence xLSTM/Mamba 120×8 + cross-attn + агрегаты, `surge_seq.py`+`surge_p3_20261225.py`, df-c1 8 base-каналов, purged WFCV 8, nested fold 1, OOF 2..7, robustness fold 2; канон==RERUN ×2 payload `de3f8cd1…`, λ→IC P0 5/5, VER reduced 2/2 (A1/A2 PASS), EXP-20261225-003, `sg-P3-done`; winner mamba {d32,lr1e-3}, fit xl 7767/mb 5861/agg 141 с; по бюджету GPU ~8.2 ч — зафикс. отклонение): blend `z(S)+0.1·z(orc)` **seq 0.5158 / xl 0.1756 / agg 0.2483 / n1 0.1354**, но **raw rank IC ≈ 0** (mb −0.0000 / xl +0.0046 / agg +0.0373 / **n1 +0.0599**) — модели **сколлапсировали в per-slot уровень** (внутрислотовой std p50 0.0066); **«0.5158» = артефакт blend-метрики** (IC(rank_pct_h8 vs ret_net_h24)=0.5189 через `0.1·z(orc)` при level-collapse); **by_year raw 2023 −0.0246 / 2025 −0.0021 < 0 → G2 FAIL** (пре-рег AMEND-5); gap `gate_verdict` не включает by_year (зафикс.); GPU-ULP-недетерминизм S (S до tolerance 1e-3, ≠ byte) — хвост харденинга. Итог: последовательности/кросс-секция **edge не извлекли** ⇒ следующее — P4 / T8 forward ADR-0022 / options IV (§P3).
 
 **Закрытый план — [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md) (рев. 4; B0–B7 закрыты 2026-12-21…24, теги `bm-B0-done`…`bm-B7-done`; детали — §3 и архив):** очередь E/N/T исчерпана числами — все FAIL; якорь n1 H24/TP4 EVg 41.4 (mean +1.65 %/мес, p5 −4.77, worst −7.80), оракул 178.4/315.6; пол T1–T3 убит, хвост-цель 0/3, ансамбль/политика сняты (B7: канон `70de7438…`, OOF EVg 15.2, candidate=false); рабочие — M0b rank-CE / M0-GBDT; **B8 (freeze+test) НЕ запускается (ADR-0044)**; вне очереди — T8 forward-фон (ADR-0022) и E6/M6 (новый тензор hourly L=64–128 + ADR). [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md), [ADR-0047](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md), [ADR-0048](decisions/ADR-0048-hard-monthly-floor.md).
 
@@ -114,38 +116,25 @@ immutable 153u — 1 197 785 час. баров / 20 087 слотов / 1589 д�
 
 ## 3. Следующие шаги
 
-**SURGE-1H — [PLAN-20261224v](research/PLAN-20261224v-surge-1h.md) рев.7 (2026-12-25, decision-complete):**
-действующий план; **P0 ✓ ЗАКРЫТА** (судья v4, `sg-P0-done`, EXP-20261224-002, VER 2/2, канон==RERUN ×2
-`00cc04fa…`; геометрия `SL_i=max(2 %, k_sl·ATR20_i)`, `TP_i=4·SL_i`; проходная IC 0.135 k=20 k_sl=2
-mean 3.635 / p5 −0.17 / worst −3.00 / maxDD −8.95 (PASS); числа §0, ADR-0049…0052) · **P1 ✓ ЗАКРЫТА — FAIL**
-(df-c1 103 фичи, hard-cut, n_test=0; абляции: base 0.1134, +micro/−cross DROP, +cal +0.0115 PASS,
-**full 0.1130 < 0.135 → G2 FAIL**, selected base+cal=70; канон==RERUN ×2 `7ec3b882…`; VER 2/2; ADR-0053;
-`sg-P1-done`) · **P2 ✓ ЗАКРЫТА — FAIL по G2** (модели v3 на 70: tuned GBDT + MLP + constrained-стек;
-**stack70 primary 0.1347 < 0.135 и vs n1 ΔIC −0.0008, CI [−0.0129,+0.0122] ∋0** — эквивалентен n1; компонента
-gbdt70 0.1368 — post-hoc, НЕ ворота; канон==RERUN ×2 `e2b45f37…` байт-идентичен; λ→IC P0 5/5; VER 2/2
-(A1 REPRODUCED / A2 PASS); EXP-20261225-002; `sg-P2-done`). **Следующая волна — P3** (T-20261224-85: **xLSTM/Mamba
-120×8 + cross-sectional attention**, GPU ≤4 ч, безусловна; абляция «120 → агрегаты»; цель **G2: IC ≥ 0.135
-устойчиво (5/6 параметров, все 7 лет > 0)**; при G1-провале — §P3 / T8 forward ADR-0022 / options IV).
-Вопросы владельцу не требуются; `test` не читался.
+**SURGE-1H — [PLAN-20261224v](research/PLAN-20261224v-surge-1h.md) рев.7 (decision-complete):** действующий план;
+числа волн — §0. P0 ✓ PASS (`sg-P0-done`) · P1 ✗ FAIL · P2 ✗ FAIL по G2 (`sg-P1/2-done`, EXP-20261225-001/002).
+**2026-12-26 P3 закрыта честным FAIL** (подробно §0; `sg-P3-done`, EXP-20261225-003): sequence-модели
+**сколлапсировались в per-slot уровень** (raw rank IC ≈ 0, все слабее n1; «IC mamba 0.5158» — артефакт
+blend-метрики `0.1·z(orc)`), **G2 FAIL по by_year 2023/2025 < 0**; канон==RERUN ×2 `de3f8cd1…`, λ→IC P0 5/5,
+VER reduced 2/2 PASS. **Следующее — решение исполнителя (план §0.1c п.6/7, без вопросов владельцу):** сборка
+книги P4 на модели без edge — пост-hoc, не выполняется; **P4 фиксирует FAIL** с числом требуемого IC и переход
+в очередь следующего цикла: **E6/M6** (df-b2 hourly-sequence L=64–128 + ADR) · **T8 forward-фон** (ADR-0022,
+≥60 торг. дн) · **options IV**. `test` не читался (n_test=0, ADR-0044).
 
-**Предыдущий план — [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md) (рев. 4; B0–B7 закрыты
-2026-12-21…24, теги `bm-B0-done`…`bm-B7-done`):** план исчерпан числами — B8 (freeze + один `test`) НЕ
-запускается без целевого кандидата (ADR-0044), `test` не читался; **дальнейшее — решение владельца
-(journal/2026-12-24):** (1) **T8** — фон forward-микроструктуры ADR-0022 (сбор `data/raw/forward` ≥60 торг. дней —
-единственный не дозакачиваемый источник), (2) **E6/M6** — новый data-артефакт `df-b2` с hourly-sequence L=64–128
-+ ADR, (3) новая форма объекта поиска (ADR-0042/ADR-0024 — остановки нет).
-
-**Закрытый план — [PLAN-20261220t «HARVESTER-1H»](research/PLAN-20261220t-hourly-harvester.md) (ЗАКРЫТ 2026-12-21)** (числа §0, детали — архив §0, journal/2026-12-21): judge v2 (ADR-0045), остаток b1/n1 EVg 16.1/17.4 бп (placebo p 0.091, FDR 2/3), прогон H2 аннулирован (loader dtype bug, ADR-0046); без кандидата `test` не сжигается (ADR-0044).
-
-**Закрытый план — [PLAN-20261219s «DATA-FIRST → GPU-NN»](research/PLAN-20261219s-data-first-gpu-nn.md)** (ADR-0042; D0–D4 закрыты 2026-12-19→20 — детали §0/журнал/EXP-20261219-*, D5 не запускался): D0 диагностика (IC≠top-k EV), D1 6 гипотез (FDR 0/6), D2 immutable df-d2 (37 PIT-фич), D3 лестница L1–L5 на GPU → лучшая **L3 +0.340/−8.34**, D4 cost-aware политика L2+L3 → **T-20261217-54 не проходит ни одна книга (≈1/10 цели)**, кандидата 3 %/мес НЕТ; D5 (freeze+test) не запускался (ADR-0044, владелец 2026-12-20); тег `hg-goal3-final`, commit `7bfbeba`; ≤10 д, ≤26 GPU-ч.
-
-**Закрыто (история):** GOAL-3 рев. 2 — H0 PASS, H1 FAIL, G0 PASS, G1 FAIL (OOF IC ≤ +0.0114), G2 FAIL, G4 → D10
-(`reports/hg-goal3-final-20261218.{json,md}`: лучший OOF IC +0.0114, лучшая книга +0.859/−8.64 — артефакт МС, база
-comp +0.074/−16.17, анкор +0.584/−6.36; `test` не читался); EVENT-FOUNDRY закрыт (E3 weak, max SK 0.0738; X5 закрыт
-в G2). Параметры ADR-0038 §8 + ADR-0039/0040 — в силе.
-
-Закрытые пункты прошлых циклов («10 действий», §5а «lift-1.6», §8 PLAN-20261205, PLAN-20261207 goal-path) —
-[архив](archive/STATE-history-2026-12.md); дневник — [journal/](journal/).
+**Предыдущие планы (закрыты; детали — §0/архив/journal):** [BIGMOVE-1H](research/PLAN-20261221u-bigmove-1h.md)
+(B0–B7 FAIL, B8 не запускается; [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md),
+[ADR-0047](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md),
+[ADR-0048](decisions/ADR-0048-hard-monthly-floor.md)) ·
+[HARVESTER-1H](research/PLAN-20261220t-hourly-harvester.md) (ADR-0045/0046; judge v2, остаток b1/n1 16.1/17.4 бп) ·
+[DATA-FIRST](research/PLAN-20261219s-data-first-gpu-nn.md) (D0–D4 все FAIL, ADR-0042/0044) ·
+GOAL-3 рев.2 / EVENT-FOUNDRY (закрыты; лучший OOF IC +0.0114, книга +0.859/−8.64,
+отчёт `reports/hg-goal3-final-20261218.{json,md}`) · прошлые циклы — [архив](archive/STATE-history-2026-12.md).
+Параметры ADR-0038 §8 + ADR-0039/0040 — в силе; дневник — [journal/](journal/).
 
 ## 4. Принятые решения (индекс ADR)
 

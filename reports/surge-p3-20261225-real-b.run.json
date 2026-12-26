@@ -1,0 +1,50 @@
+{
+  "run_id": "surge-p3-20261225-real-b",
+  "wave": "P3",
+  "trial": "T-20261224-85",
+  "dataset": "df-c1-20261225",
+  "ready": true,
+  "synthetic": false,
+  "device": "gpu",
+  "models_api": "surge_seq",
+  "n1_reference": "frozen-h2",
+  "seeds": {
+    "nested": 20261225,
+    "mlp": [
+      7,
+      11,
+      15,
+      19,
+      23
+    ],
+    "bootstrap": 20261225
+  },
+  "git_sha": "10b307302295087181c0158637f8d1e81e8e243b",
+  "nested": {
+    "seed": 20261225,
+    "tr_frac": 0.8,
+    "purge_own": 8,
+    "embargo_own": 24,
+    "coverage": "train-часть внешнего fold 1; winner по inner IC",
+    "fold_coverage": "2..7"
+  },
+  "fit_time_s": {
+    "xlstm": 6629.6,
+    "mamba": 4803.3,
+    "agg": 125.2
+  },
+  "gpu": {
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "total_mem_gb": 15.9,
+    "vram_used_mb": 15891,
+    "util_pct": 1
+  },
+  "manifest_sha": {
+    "features.raw": "ec390902ddffb5b0632f8f20367dc80befcb5f8bdd3b7684566697d43c3e23ae",
+    "targets.raw": "e3d5f00aa2bb17cbbddd2665d319635a5f2b0f63b6ae40398550982d49641eb1",
+    "index.parquet": "ede53c8b7bcbf10cef055e172ba9f4dc34c4f555bc31e68219525a7987923d8f",
+    "feature_names.json": "5881e50a008078b8f996753a6f80d36e750b0d3f2817964f0b029a2890a2023b",
+    "target_names.json": "c259208ba7b5e102607c7939b384bafe756c864d4479c548970db4b506c724b0",
+    "group.json": "087c5a6295ac7f65f4c79543623f840890d814e2ee1f82451def610293f8a167"
+  }
+}

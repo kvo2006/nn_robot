@@ -26,8 +26,11 @@
   VER 2/2; теги `sg-P0-done`) → **P1 ✅ ЗАКРЫТА 2026-12-25** (df-c1 103 фичи + абляции ΔIC; FAIL G2
   full 0.113 < 0.135; удержан набор base+cal=70; тег `sg-P1-done`) → **P2 ✅ ЗАКРЫТА 2026-12-25** (модели v3
   на 70: stack70 primary 0.1347 — G1 PASS / G2 FAIL, эквивалентен n1; тег `sg-P2-done`) →
-  **P3 — СЛЕДУЮЩАЯ** (seq/cross-section xLSTM/Mamba, GPU ≤4 ч; **G2: IC ≥ 0.135, 5/6 параметров, все 7 лет
-  > 0**) → P4 (сборка книги + отчёт T-20261217-54, CPU ≤1 д) → P5 (freeze + один `test`, ADR-0044).
+  **P3 ✅ ЗАКРЫТА 2026-12-26 — честный FAIL** (seq xLSTM/Mamba; raw IC ≈ 0, G2 fail по by_year;
+  канон==RERUN ×2 `de3f8cd1…`; VER 2/2; тег `sg-P3-done`) → **P4 — СЛЕДУЮЩАЯ (FAIL-запись + переход в
+  очередь)** — сборка книги бессмысленна без edge ⇒ P4 фиксирует FAIL и следующая очередь: **E6/M6** (df-b2
+  hourly-seq L=64–128 + ADR) · **T8 forward-фон** (ADR-0022) · **options IV** → P5 (freeze + один `test`,
+  ADR-0044; только при PASS по T-20261217-54).
 - **Бюджет:** ≤12 рабочих дней, ≤12 GPU-ч; ветка `wip/lp-net`; после каждой волны commit+push + тег
   `sg-P<k>-done`.
 
@@ -98,6 +101,33 @@
   выбор запрещён, PBO). **Следующая волна — P3 (T-20261224-85) безусловно: xLSTM/Mamba 120×8 + cross-sectional
   attention**, GPU ≤4 ч; цель **G2: IC ≥ 0.135 устойчиво (5/6 параметров, все 7 лет > 0)**; при G1-провале —
   план §P3 / forward-фон T8 (ADR-0022) / options IV. `test` не читался (n_test=0, frozen до P5, ADR-0044).
+
+## P3 — итог (2026-12-26; EXP-20261225-003, VER-20261225-003 reduced 2/2 PASS; тег `sg-P3-done`)
+
+- **Прогон:** канон `surge-p3-20261225-real-a` == RERUN `-real-b` ×2, payload `de3f8cd1…` байт-идентичен (payload-файлы
+  SHA `627134d9`); S-матрицы agg/n1 **byte-equal**, sequence-модели — до GPU-допуска `S_TOL=1e-3` (max|ΔS| xl 1.5e-08 /
+  mb 2.9e-06), ic_diffs все **0.0**; λ→IC канона P0 5/5. GPU RTX 5060 Ti, fit xl 7767 / mb 5861 / agg 141 с;
+  суммарно ~8.2 GPU-ч vs ≤4 — отклонение зафиксировано пре-регом (AMEND-6).
+- **Модель:** sequence xLSTM/Mamba 120×8 + cross-sectional attention + агрегаты (`src/nn_robot/models/surge_seq.py`,
+  канон-раннер `scripts/diag/surge_p3_20261225.py`), df-c1 8 base-каналов, purged WFCV 8, вложенный отбор fold 1
+  (**winner = mamba {d32, lr 1e-3, epochs 4}, inner best_ic 0.0275** vs xlstm 0.0102), OOF 2..7, robustness fold 2.
+- **Числа (blend `z(S)+0.1·z(orc)`, метрика канона P0, фолды ≥2):** seq/mamba **0.5158** · xlstm 0.1756 ·
+  agg 0.2483 · n1 0.1354. **НО raw rank IC (без blend): mamba −0.0000 / xlstm +0.0046 / agg +0.0373 / n1 +0.0599** —
+  все sequence-модели слабее n1 ⇒ edge не извлечён. **Диагноз:** «0.5158» = **артефакт blend-метрики** —
+  level-collapse S (внутрислотовой std p50 0.0066) ⇒ ранг blend = ранг `orc` (= RANK_TARGET);
+  IC(rank_pct_h8, ret24)=0.5189 (подробно — EXP §3a).
+- **Ворота:** G1 численно PASS (0.5158 ≥ 0.117) но артефакт; **G2 FAIL по полному пре-регу AMEND-5**: by_year raw
+  2023 **−0.0246** / 2025 **−0.0021** < 0 (2019 not_covered структурно). `gates.verdict.g2=true` — **gap харнесса**
+  (gate_verdict не включает by_year/robustness) — зафиксирован, учтён.
+- **VER reduced 2/2 (слепо):** A1 REPRODUCED (Δ=0.0 все blend-IC / fold_ics / by_year / D2 / canon_table 5/5;
+  n_test=0 подтверждён), A2 PASS (чек-лист 1–7: PIT/no-lookahead, вложенный отбор, фикс финитности AMEND-6 п.5,
+  D2 по допуску; находки: (а) gate_verdict/by_year gap, (б) «byte-equal» vs GPU-допуск, (в) косметика
+  «forward-Euler»→ZOH — исправлена). Тесты: 24 (12+12), fast gate **363**, полный pytest **2459 passed / 1 skip**.
+- **Итог:** sequence-кодировщики сколлапсировались в per-slot уровень и **не извлекли кросс-секционного edge** —
+  пре-рег гипотеза P3 отклонена (**честный FAIL**). Сборка книги P4 на модели без навыка — пост-hoc, не выполняется
+  (план §0.1c п.6/7 — решение исполнителя): **P4 фиксирует FAIL** с числом требуемого IC и переход в очередь
+  следующего цикла — **E6/M6** (df-b2 hourly-seq L=64–128 + ADR) · **T8 forward-фон** (ADR-0022, ≥60 торг. дн) ·
+  **options IV**. `test` не читался (n_test=0, frozen до P5, ADR-0044).
 
 ## Закрытый план (2026-12-21…24): [PLAN-20261221u «BIGMOVE-1H»](research/PLAN-20261221u-bigmove-1h.md)
 

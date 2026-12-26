@@ -1,6 +1,6 @@
 # probe-plan-policy-20261226 — политика книги judge v5 (сайзинг + месячный пол)
 
-- payload_sha256: `d8c615b85dac3e74c266840a0b7e70287bb286faea55f9eb61f6ada7b6308262` · elapsed_s: 35.4 · n_test_read: 0
+- payload_sha256: `b84c4df80dd0a60a8193dfd9c3a222746fb6940a5b9a1a79a2d8070ca352b257` · elapsed_s: 34.9 · n_test_read: 0
 
 - parity v5(None,None) == v4: **True** {'n': 3115, 'evg_bp': 64.4, 'mean': 2.376, 'p5': -3.69, 'worst': -4.19, 'dd': -11.21}
 

@@ -8,21 +8,21 @@
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
 
-> **Предложен новый план (2026-12-26, ревизия 3 — цель достигается политикой книги):**
+> **Действующий план (2026-12-26, ревизия 3 — цель достигается политикой книги):**
 > [PLAN-20261226w «SURGE-2 / TANDEM-5»](research/PLAN-20261226w-surge2-tandem.md) ·
 > [PROMPT-20261226w-short](research/PROMPT-20261226w-short.md) ·
 > [ADR-0054](decisions/ADR-0054-decision-metric-raw-ic-and-barrier-labels.md) (ред. 2) ·
-> [ADR-0055](decisions/ADR-0055-judge-v5-conviction-sizing-monthly-floor.md) (**предложено**: `judge v5`).
-> **Измерено:** `judge v4` (равные веса `nav/k`) не использует градиент уверенности — профиль EV по рангу пика
-> +171.9/+105.0/+71.1/+56.1/+47.7/+34.7/+31.4/+14.0 бп. `judge v5` = v4 + сайзинг `dec^j` + месячный пол;
-> parity `v5(None,None)≡v4` бит-в-бит. На существующей модели gbdt70 (k=5, `h≥11 & vol≤q90`, dec=0.65, пол −2 %):
-> **3.364 / −2.20 / −2.66 / −7.07 = PASS** T-20261217-54 с запасом (train +3.75/−2.66; val +2.44/−0.90).
+> [ADR-0055](decisions/ADR-0055-judge-v5-conviction-sizing-monthly-floor.md) (`judge v5`).
+> **R0 ✅ ЗАКРЫТА 2026-12-26 — G0 PASS** (T-20261226-95; `sg2-R0-done`; EXP-20261226-001; VER 2/2): `judge_hh_v5`
+> в `src/nn_robot/signal/surge_judge_v5.py`; parity `v5(None,None)≡v4` бит-в-бит (n=3115 EVg 64.4
+> 2.376/−3.69/−4.19/−11.21); канон == RERUN ×2 payload `b84c4df8…` (детерминированный; `elapsed_s` исключён из
+> хэша — числа бит-в-бит с `d8c615b8…`); PASS-точка k=5 `h≥11 & vol≤q90` dec=0.65 пол −2 % → **3.364 / −2.20 /
+> −2.66 / −7.07 (n=2240) = PASS** T-20261217-54; fast gate 379, полный pytest 2478 passed; `test` не читался.
+> **Следующий шаг — R1** (T-20261226-96): вложенный отбор политики по train-фолдам (CPU).
 > Снято числами: равновесный ансамбль, k=3/4/6, tp 2sl, H=8/12, long/short-only, trailing, vt, прямой знак
-> на гейте (0.558 = доля большинства), цель в R-единицах (best_iter=3). Основание:
-> `reports/probe-plan-policy-20261226.md` (payload `d8c615b8…`), `probe-plan-judge-20261226` (`7e98fcb5…`).
-> Волны R0–R4; следующий шаг — R0 (`judge v5` + parity + канон).
+> на гейте (0.558 = доля большинства), цель в R-единицах (best_iter=3).
 
-## Действующий план (2026-12-24 →): [PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) — ревизия 7 (decision-complete)
+## Предыдущий план (закрыт 2026-12-26): [PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) — ревизия 7 (decision-complete; P0–P3 все закрыты, P3 FAIL)
 
 - **Промпт:** [PROMPT-20261224v-short](research/PROMPT-20261224v-short.md) · **решения (все приняты):**
   [ADR-0049](decisions/ADR-0049-surge-event-trigger-scaled-barriers.md) (ATR-стопы, ред.3) ·

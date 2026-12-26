@@ -33,7 +33,8 @@ $files = @(
     'tests\test_bm_m2.py',
     'tests\test_bm_b6.py',
     'tests\test_bm_b7.py',
-    'tests\test_surge_judge.py'
+    'tests\test_surge_judge.py',
+    'tests\test_surge_judge_v5.py'
 )
 Push-Location $root
 try {

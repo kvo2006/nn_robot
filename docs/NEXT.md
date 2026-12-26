@@ -8,6 +8,14 @@
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
 
+> **Предложен новый план (2026-12-26):** [PLAN-20261226w «SURGE-2 / TANDEM»](research/PLAN-20261226w-surge2-tandem.md) ·
+> [PROMPT-20261226w-short](research/PROMPT-20261226w-short.md) ·
+> [ADR-0054](decisions/ADR-0054-decision-metric-raw-ic-and-barrier-labels.md) (**предложено**). Метрика решения —
+> `EV@20` (проход ≡ 47.9 бп; n1 13.2 / gbdt70 20.9); выбор — сырой `IC_raw` (цель 0.135 против 0.0717); blend-IC
+> `z(S)+λ·z(orc)` вырожден (n1 сам 0.1353 ≥ 0.135); таргет — барьерный исход геометрии judge v4 (22.7–27.5 %
+> endpoint-победителей = SL-first); листверинг по слоту + CSNorm + kNN-аналог + специалисты. Основание —
+> `reports/probe-plan-20261226.md` (payload `64250279…`). Продолжение SURGE-1H (P4 FAIL-запись) — по этому плану.
+
 ## Действующий план (2026-12-24 →): [PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) — ревизия 7 (decision-complete)
 
 - **Промпт:** [PROMPT-20261224v-short](research/PROMPT-20261224v-short.md) · **решения (все приняты):**

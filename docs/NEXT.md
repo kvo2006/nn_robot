@@ -8,13 +8,18 @@
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
 
-> **Предложен новый план (2026-12-26):** [PLAN-20261226w «SURGE-2 / TANDEM»](research/PLAN-20261226w-surge2-tandem.md) ·
+> **Предложен новый план (2026-12-26, ревизия 2 — перепроверено книгой judge v4):**
+> [PLAN-20261226w «SURGE-2 / TANDEM»](research/PLAN-20261226w-surge2-tandem.md) ·
 > [PROMPT-20261226w-short](research/PROMPT-20261226w-short.md) ·
-> [ADR-0054](decisions/ADR-0054-decision-metric-raw-ic-and-barrier-labels.md) (**предложено**). Метрика решения —
-> `EV@20` (проход ≡ 47.9 бп; n1 13.2 / gbdt70 20.9); выбор — сырой `IC_raw` (цель 0.135 против 0.0717); blend-IC
-> `z(S)+λ·z(orc)` вырожден (n1 сам 0.1353 ≥ 0.135); таргет — барьерный исход геометрии judge v4 (22.7–27.5 %
-> endpoint-победителей = SL-first); листверинг по слоту + CSNorm + kNN-аналог + специалисты. Основание —
-> `reports/probe-plan-20261226.md` (payload `64250279…`). Продолжение SURGE-1H (P4 FAIL-запись) — по этому плану.
+> [ADR-0054](decisions/ADR-0054-decision-metric-raw-ic-and-barrier-labels.md) (**предложено, ред. 2**).
+> Ворота = **книга judge v4** (4sl, k_sl=2; ~1 с/прогон), экран `D@8`, `IC_raw` — диагностика; **blend-IC и
+> прокси-EV@20 запрещены как ворота** (n1 сам 0.1353 ≥ 0.135; прокси дважды вычитал 14.5 бп и инвертировал ранг
+> n1/gbdt70). Якоря книги (k=5/8/20): n1 1.806/1.196/1.204; gbdt70 **2.952**/2.376/1.062 (D@8 61.7);
+> `mix0.1` (IC 0.1353) 2.764/3.156/**3.635 PASS**; проходной регион с масками: `mix0.1` k=8 `both`
+> 3.050/−0.82/−1.88/−5.07 PASS. Маски: `h≥11` (k=8 mean 2.376→3.152), `vol≤q90` по train (k=5 maxDD −15.33→−9.57).
+> Связывающее условие — `worst ≥ −3` (требует σ ≤ 3.3; у gbdt70 σ 4.89). Основание:
+> `reports/probe-plan-judge-20261226.md` (payload `7e98fcb5…`), `reports/probe-plan-20261226.md` (`26e71d9f…`).
+> Продолжение SURGE-1H (P4 FAIL-запись) — по этому плану.
 
 ## Действующий план (2026-12-24 →): [PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) — ревизия 7 (decision-complete)
 

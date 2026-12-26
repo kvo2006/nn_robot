@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DS = ROOT / "data/processed/datasets/df-c1-20261225"
 P2_S = ROOT / "reports/surge-p2-20261225-real-b.S.npz"
 MIN_NAMES = 20
-COST = 0.00145
+COST = 0.0  # ret_net_h24 УЖЕ net 14.5 бп: повторный вычет убран (рев.2); D@k — ЭКРАН, не ворота
 
 
 def xrank(M: np.ndarray) -> np.ndarray:
@@ -54,7 +54,7 @@ def zs(M: np.ndarray) -> np.ndarray:
 
 
 def evk(S, Y24, slot_year, k=20, year=None):
-    """EV@k-прокси судьи v4 (signed): top-k по |s−mean|, знак = знак(s−mean), net COST."""
+    """ЭКРАН D@k (не ворота): средний signed ret_net_h24 выбранных top-k по |s−mean|; знак=знак(s−mean)."""
     mu = np.nanmean(S, axis=1, keepdims=True)
     dev = np.abs(S - mu)
     out = []
@@ -142,8 +142,8 @@ def main(argv=None) -> int:
         ev8, _ = evk(S[k], Y24, sy, 8)
         rows[k] = {"ic_raw_h8": round(ric(S[k], Y8), 4),
                    "ic_raw_h24": round(ric(S[k], Y24), 4),
-                   "ev20_net_bp": round(ev20 * 1e4, 1), "ev8_net_bp": round(ev8 * 1e4, 1),
-                   "n_slots_ev20": n20}
+                   "dsel20_bp": round(ev20 * 1e4, 1), "dsel8_bp": round(ev8 * 1e4, 1),
+                   "n_slots_dsel20": n20}
     R["ic_and_ev"] = rows
     print("ic_and_ev:", json.dumps(rows, ensure_ascii=False))
     lad = []
@@ -151,14 +151,14 @@ def main(argv=None) -> int:
         Mx = zs(S["n1"]) + lam * zs(ORC)
         ev20, _ = evk(Mx, Y24, sy, 20)
         lad.append({"lambda": lam, "ic_raw_h24": round(ric(Mx, Y24), 4),
-                    "ev20_net_bp": round(ev20 * 1e4, 1)})
+                    "dsel20_bp": round(ev20 * 1e4, 1)})
     R["oracle_ladder"] = lad
     print("ladder:", json.dumps(lad, ensure_ascii=False))
     years = [int(y) for y in sorted(set(sy.tolist())) if y > 0]
     by = {}
     for k in ("n1", "gbdt70", "stack70", "m0b70", "rv_1m", "mix0.1", "orc"):
         by[k] = {str(y): round(evk(S[k], Y24, sy, 20, year=y)[0] * 1e4, 1) for y in years}
-    R["by_year_ev20_net_bp"] = by
+    R["by_year_dsel20_bp"] = by
     print("by_year:", json.dumps(by, ensure_ascii=False))
     byic = {}
     for k in ("n1", "gbdt70", "stack70", "rv_1m", "mix0.1"):
@@ -274,7 +274,7 @@ def main(argv=None) -> int:
     lines = ["# probe-plan-20261226 — числовые основания PLAN-20261226w", "",
              f"- payload_sha256: `{payload}`", f"- elapsed_s: {R['elapsed_s']}", ""]
     for sec in ("dataset", "target_ret_net_h24", "cross_section", "ic_and_ev", "oracle_ladder",
-                "by_year_ev20_net_bp", "by_year_ic_h24", "feature_ic", "gate_stats",
+                "by_year_dsel20_bp", "by_year_ic_h24", "feature_ic", "gate_stats",
                 "sign_acc_single", "sign_acc_ols", "barrier_alignment"):
         lines += [f"## {sec}", "", "```json",
                   json.dumps(R[sec], indent=1, ensure_ascii=False), "```", ""]

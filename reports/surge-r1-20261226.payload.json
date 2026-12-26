@@ -1,0 +1,252 @@
+{
+  "by_year": {
+    "2019": {
+      "ev_bp": 82.0,
+      "mean": 2.089,
+      "n_trades": 83
+    },
+    "2020": {
+      "ev_bp": 92.7,
+      "mean": 6.261,
+      "n_trades": 296
+    },
+    "2021": {
+      "ev_bp": 131.1,
+      "mean": 4.096,
+      "n_trades": 299
+    },
+    "2022": {
+      "ev_bp": 117.1,
+      "mean": 1.866,
+      "n_trades": 230
+    },
+    "2023": {
+      "ev_bp": 76.2,
+      "mean": 2.36,
+      "n_trades": 472
+    },
+    "2024": {
+      "ev_bp": 136.2,
+      "mean": 2.359,
+      "n_trades": 358
+    },
+    "2025": {
+      "ev_bp": 83.5,
+      "mean": 0.434,
+      "n_trades": 70
+    }
+  },
+  "by_year_5of7": true,
+  "dataset": "df-h1-20261220",
+  "expected": {
+    "by_year": 5,
+    "oof": {
+      "dd": -9.0,
+      "mean": 3.1,
+      "p5": -2.7,
+      "worst": -2.8
+    },
+    "val_mean": 2.8
+  },
+  "fold_spread": {
+    "n": 4,
+    "stable": false,
+    "unique_configs": [
+      "k5/none/dec0.55/floor-0.025/ksl1.5",
+      "k5/none/dec0.55/floor-0.025/ksl3.0",
+      "k5/h11/dec0.55/floor-0.02/ksl2.0",
+      "k5/h11/dec0.65/floor-0.02/ksl2.0"
+    ]
+  },
+  "g1": {
+    "byyear_ok": true,
+    "oof_ok": false,
+    "pass": false,
+    "val_ok": true
+  },
+  "generated_by": "scripts/diag/surge_r1_20261226.py",
+  "grid_spec": {
+    "dec": [
+      null,
+      0.55,
+      0.65,
+      0.7
+    ],
+    "floor": [
+      null,
+      -0.02,
+      -0.025
+    ],
+    "k": [
+      5,
+      8,
+      20
+    ],
+    "k_sl": [
+      1.5,
+      2.0,
+      3.0
+    ],
+    "mask": [
+      "none",
+      "h11",
+      "both90"
+    ],
+    "n": 324
+  },
+  "n_positive_years": 7,
+  "n_test_read": 0,
+  "oof": {
+    "dd": -12.69,
+    "mean": 4.139,
+    "method": "per_fold_pool",
+    "months": 49,
+    "p5": -2.78,
+    "selected_config": {
+      "dec": 0.55,
+      "floor": -0.025,
+      "k": 5,
+      "k_sl": 3.0,
+      "mask": "none"
+    },
+    "worst": -3.22
+  },
+  "parity_control": {
+    "dd": -11.21,
+    "evg_bp": 64.4,
+    "mean": 2.376,
+    "n": 3115,
+    "ok": true,
+    "p5": -3.69,
+    "worst": -4.19
+  },
+  "pass_2025": true,
+  "payload_sha256": "0495be466b814fb6f98e423bfcd69f79e43e2bb7facd75b9983fefecb3f6fe0b",
+  "per_fold_selection": [
+    {
+      "fold": 1,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.55,
+        "floor": -0.025,
+        "k": 5,
+        "k_sl": 1.5,
+        "mask": "none"
+      },
+      "train_dd": 0.0,
+      "train_mean": 0.0,
+      "train_months": 52,
+      "train_worst": 0.0
+    },
+    {
+      "fold": 2,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.55,
+        "floor": -0.025,
+        "k": 5,
+        "k_sl": 3.0,
+        "mask": "none"
+      },
+      "train_dd": -4.54,
+      "train_mean": 0.672,
+      "train_months": 52,
+      "train_worst": -0.8
+    },
+    {
+      "fold": 3,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.55,
+        "floor": -0.025,
+        "k": 5,
+        "k_sl": 3.0,
+        "mask": "none"
+      },
+      "train_dd": -7.58,
+      "train_mean": 1.549,
+      "train_months": 52,
+      "train_worst": -2.66
+    },
+    {
+      "fold": 4,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.55,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      "train_dd": -8.64,
+      "train_mean": 2.191,
+      "train_months": 52,
+      "train_worst": -2.56
+    },
+    {
+      "fold": 5,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.55,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      "train_dd": -8.64,
+      "train_mean": 3.031,
+      "train_months": 52,
+      "train_worst": -2.56
+    },
+    {
+      "fold": 6,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.65,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      "train_dd": -8.39,
+      "train_mean": 3.47,
+      "train_months": 52,
+      "train_worst": -2.7
+    },
+    {
+      "fold": 7,
+      "fold_fail": false,
+      "selected": {
+        "dec": 0.65,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      "train_dd": -8.39,
+      "train_mean": 3.747,
+      "train_months": 52,
+      "train_worst": -2.7
+    }
+  ],
+  "trivial": {
+    "n_names": 153,
+    "n_slots": 20087,
+    "n_test_in_aggregates": 0,
+    "n_train_days": 1167,
+    "train_end": "2023-09-12",
+    "vol_q90_train": 0.00535
+  },
+  "val": {
+    "dd": -9.15,
+    "mean": 4.819,
+    "months": 19,
+    "worst": -3.02
+  },
+  "val_end": "2025-04-23",
+  "wfcv": {
+    "embargo": 24,
+    "n_folds": 8,
+    "purge": 8
+  }
+}

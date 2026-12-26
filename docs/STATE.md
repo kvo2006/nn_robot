@@ -8,7 +8,7 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-26, обновление-78 (**[PLAN-20261226w «SURGE-2/TANDEM-5»](research/PLAN-20261226w-surge2-tandem.md) рев.3: R0 ✓ G0 PASS → следующая R1; ADR-0054 ред.2/0055 приняты; `test` не читался; SURGE-1H P0–P3 закрыты — §3/архив).
+## 0. Сейчас — 2026-12-26, обновление-79 (**[PLAN-20261226w «SURGE-2/TANDEM-5»](research/PLAN-20261226w-surge2-tandem.md) рев.3: R0 ✓ G0 PASS, R1 ✗ G1 FAIL → R2; ADR-0054 ред.2/0055 приняты; `test` не читался; SURGE-1H закрыты — §3/архив).
 
 **P0 ✓ ЗАКРЫТА 2026-12-25** (T-20261224-82…87 + AMEND-1/2; судья v4 `surge_judge_v4.py`, `test_surge_judge.py` 12; канон `surge-d0-20261225` == RERUN ×2 payload `00cc04fa…`; VER reduced 2/2 (A1 REPRODUCED / A2 PASS 13/13); EXP-20261224-002; тег `sg-P0-done`; n_test=0, max_day=VAL_END; df-h1 62 фичи): `SL_i=max(2 %, k_sl·ATR20_i)`, **`TP_i=4·SL_i`** (8pct отозвана R4 — только контроль с капом SL≤4 %), вес-кап `w_i=min(nav/k, 1.5 %/SL_i)`, пол f_i 0.10 % (k=20), Σrisk ≤5 %·NAV, вход кап→cash→пол→Σrisk; **parity v4≡v2 бит-в-бит** 2200/41.4/1.645/−4.77/−7.80/−17.78. **Канон-P0 = замер** (AMEND-2; изоляция E кап+пол OFF ≡ пре-рег точно): проходная **IC 0.135 k=20 4sl k_sl=2 → n=9863 EVg 77.1 / mean 3.635 / p5 −0.17 / worst −3.00 / maxDD −8.95 (PASS)**, k_sl=3 3.246 (PASS), k_sl=1.5 FAIL; IC 0.117 — вне прохода; 8pct контроль FAIL; nested vt → **vt_option_rejected**. Порог T-20261217-54 — единственный числовой. (Детали — [архив](archive/STATE-history-2026-12.md), EXP-20261224-002, journal.)
 
@@ -117,23 +117,26 @@ immutable 153u — 1 197 785 час. баров / 20 087 слотов / 1589 д�
 ## 3. Следующие шаги
 
 **SURGE-2/TANDEM-5 — [PLAN-20261226w](research/PLAN-20261226w-surge2-tandem.md) рев.3 (действующий; ADR-0054 ред.2,
-ADR-0055 — judge v5):** цель 3 %/мес достигается политикой книги **judge v5** (конвикшн-сайзинг `w=nav·W_RANK(dec)`
+ADR-0055 — judge v5):** цель — политика книги **judge v5** (конвикшн-сайзинг `w=nav·W_RANK(dec)`
 + жёсткий месячный пол; frozen v4 не тронут). **R0 ✓ ЗАКРЫТА 2026-12-26 — G0 PASS** (T-20261226-95, `sg2-R0-done`,
-EXP-20261226-001, VER 2/2): `judge_hh_v5` в `src/nn_robot/signal/surge_judge_v5.py` (дефолты OFF), parity
-v5(None,None)≡v4 **бит-в-бит** (n=3115 EVg 64.4 mean 2.376/−3.69/−4.19/−11.21), канон==RERUN ×2 **payload
-`b84c4df8…`** (детерминизм: `elapsed_s` исключён из хэша; числа бит-в-бит с `d8c615b8…`), PASS-точка k=5 both90
-dec=0.65 пол −2 % → **mean 3.364 / p5 −2.20 / worst −2.66 / dd −7.07 (n=2240) = PASS T-20261217-54**; fast gate 379,
-полный pytest 2478 passed; n_test=0 (ADR-0044). **Следующее — R1** (T-20261226-96): вложенный отбор политики по
-train-фолдам (CPU).
+EXP-20261226-001, VER 2/2): `judge_hh_v5` в `src/nn_robot/signal/surge_judge_v5.py` (дефолты OFF); parity
+v5(None,None)≡v4 **бит-в-бит** (n=3115 EVg 64.4 2.376/−3.69/−4.19/−11.21); канон==RERUN ×2 **`b84c4df8…`**
+(детермин.); PASS-точка k=5 both90 dec=0.65 пол −2 % → **3.364 / −2.20 / −2.66 / −7.07
+(n=2240) = PASS**; fast 379, pytest 2478; n_test=0 (ADR-0044).
+**R1 ✗ ЗАКРЫТА 2026-12-26 — G1 честный FAIL** (T-20261226-96, `sg2-R1-done`, EXP-20261226-002, VER 2/2): вложенный
+отбор по train-фолдам (8 purged WFCV 8/24, сетка 324, канон==RERUN ×2 **`0495be46…`**, parity ok):
+**выбор нестабилен** (4 конфига 2-2-2-1, f1 вырожден — gbdt70 без покрытия до 2019-10-18), OOF (pool)
+**4.139 / −2.78 / −3.22 / −12.69 → p5/worst/dd < ворот**, val-mean 4.819 ✓, by-year 7/7 ✓ (2025 0.434) → **FAIL**;
+BELU-сплит ~1:6.5 (08.2024) контаминирует val-хвост.
+**Следующее — R2** (T-20261226-97): CI LB>0 (B=1000), placebo ≥100 p≤0.05, FDR q≤0.10, PBO/CPCV ≤0.2,
+missed ≤1 %, cost drag ≤0.30 %/мес (CPU ≤0.5 д).
 
-**SURGE-1H (пред. план, закрыт 2026-12-26, P3 FAIL; детали — §0/архив/journal):** P0 ✓ PASS · P1/P2 ✗ G2 ·
-P3 ✗ G2 (sequence сколлапсировались, «IC mamba 0.5158» — артефакт blend-метрики; канон `de3f8cd1…`); очередь след.
-цикла — E6/M6 · T8 forward-фон (ADR-0022) · options IV.
+**SURGE-1H (пред. план, закрыт 2026-12-26, P3 FAIL; детали — §0/архив/journal):** P0 ✓ · P1/P2 ✗ G2 ·
+P3 ✗ G2 (sequence сколлапсировались, «IC 0.5158» — артефакт blend; канон `de3f8cd1…`); очередь —
+E6/M6 · T8 forward-фон (ADR-0022) · options IV.
 
 **Предыдущие планы (закрыты; детали — §0/архив/journal):** [BIGMOVE-1H](research/PLAN-20261221u-bigmove-1h.md)
-(B0–B7 FAIL, B8 не запускается; [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md),
-[ADR-0047](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md),
-[ADR-0048](decisions/ADR-0048-hard-monthly-floor.md)) ·
+(B0–B7 FAIL, B8 не запускается; [PROMPT-20261221u-short](research/PROMPT-20261221u-short.md), ADR-0047/0048) ·
 [HARVESTER-1H](research/PLAN-20261220t-hourly-harvester.md) (ADR-0045/0046; judge v2, остаток b1/n1 16.1/17.4 бп) ·
 [DATA-FIRST](research/PLAN-20261219s-data-first-gpu-nn.md) (D0–D4 все FAIL, ADR-0042/0044) ·
 GOAL-3 рев.2 / EVENT-FOUNDRY (закрыты; лучший OOF IC +0.0114, книга +0.859/−8.64,

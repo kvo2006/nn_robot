@@ -1,0 +1,517 @@
+{
+  "generated_by": "scripts/diag/surge_r3a_20261227.py",
+  "dataset": "df-h1-20261220",
+  "trial": "T-20261226-100",
+  "amend": "AMEND R3a-1 (2026-12-27, red-team reports/r3a-pre-redteam-20261227.md)",
+  "n_test_read": 0,
+  "val_end": "2025-04-23",
+  "config": {
+    "models": [
+      "logit",
+      "gbdt"
+    ],
+    "q": [
+      0.85,
+      0.88,
+      0.9,
+      0.92
+    ],
+    "k": [
+      3,
+      4,
+      5
+    ],
+    "dec": [
+      0.55,
+      0.65
+    ],
+    "floor": [
+      "None",
+      "-0.02"
+    ],
+    "n_grid": 96,
+    "pbo_grid_n": 64,
+    "pbo_grid_order": "(1) 48 x floor=-0.02 (model->q->k->dec); (2) 16 x floor=None, dec=0.65, k in {3,4} (model->q->k)",
+    "features": [
+      "conv",
+      "sd_g",
+      "v",
+      "n_names",
+      "hour",
+      "mk",
+      "h11",
+      "hour_int",
+      "since_open",
+      "session_id",
+      "breadth_net",
+      "breadth_top",
+      "p90_p10",
+      "skew_s",
+      "mk_ma3",
+      "mk_ma12",
+      "mk_z",
+      "v_z"
+    ],
+    "n_features": 18,
+    "feature_count_note": "TRIALS R3a заявляет «ровно 20» слот-фич, но перечисляет 18 имён (7 базовых + 11 расширенных); реализованы РОВНО перечисленные 18 (изобретать признаки запрещено; PLAN §15 допускает «до <= 20»).",
+    "k_sl": 2.0,
+    "geometry": "TP=4SL, SL=max(2%, k_sl*ATR20)",
+    "seed": 20261227
+  },
+  "grid": [
+    "logit/q0.85/k3/dec0.55/floorNone",
+    "logit/q0.85/k3/dec0.55/floor-0.02",
+    "logit/q0.85/k3/dec0.65/floorNone",
+    "logit/q0.85/k3/dec0.65/floor-0.02",
+    "logit/q0.85/k4/dec0.55/floorNone",
+    "logit/q0.85/k4/dec0.55/floor-0.02",
+    "logit/q0.85/k4/dec0.65/floorNone",
+    "logit/q0.85/k4/dec0.65/floor-0.02",
+    "logit/q0.85/k5/dec0.55/floorNone",
+    "logit/q0.85/k5/dec0.55/floor-0.02",
+    "logit/q0.85/k5/dec0.65/floorNone",
+    "logit/q0.85/k5/dec0.65/floor-0.02",
+    "logit/q0.88/k3/dec0.55/floorNone",
+    "logit/q0.88/k3/dec0.55/floor-0.02",
+    "logit/q0.88/k3/dec0.65/floorNone",
+    "logit/q0.88/k3/dec0.65/floor-0.02",
+    "logit/q0.88/k4/dec0.55/floorNone",
+    "logit/q0.88/k4/dec0.55/floor-0.02",
+    "logit/q0.88/k4/dec0.65/floorNone",
+    "logit/q0.88/k4/dec0.65/floor-0.02",
+    "logit/q0.88/k5/dec0.55/floorNone",
+    "logit/q0.88/k5/dec0.55/floor-0.02",
+    "logit/q0.88/k5/dec0.65/floorNone",
+    "logit/q0.88/k5/dec0.65/floor-0.02",
+    "logit/q0.9/k3/dec0.55/floorNone",
+    "logit/q0.9/k3/dec0.55/floor-0.02",
+    "logit/q0.9/k3/dec0.65/floorNone",
+    "logit/q0.9/k3/dec0.65/floor-0.02",
+    "logit/q0.9/k4/dec0.55/floorNone",
+    "logit/q0.9/k4/dec0.55/floor-0.02",
+    "logit/q0.9/k4/dec0.65/floorNone",
+    "logit/q0.9/k4/dec0.65/floor-0.02",
+    "logit/q0.9/k5/dec0.55/floorNone",
+    "logit/q0.9/k5/dec0.55/floor-0.02",
+    "logit/q0.9/k5/dec0.65/floorNone",
+    "logit/q0.9/k5/dec0.65/floor-0.02",
+    "logit/q0.92/k3/dec0.55/floorNone",
+    "logit/q0.92/k3/dec0.55/floor-0.02",
+    "logit/q0.92/k3/dec0.65/floorNone",
+    "logit/q0.92/k3/dec0.65/floor-0.02",
+    "logit/q0.92/k4/dec0.55/floorNone",
+    "logit/q0.92/k4/dec0.55/floor-0.02",
+    "logit/q0.92/k4/dec0.65/floorNone",
+    "logit/q0.92/k4/dec0.65/floor-0.02",
+    "logit/q0.92/k5/dec0.55/floorNone",
+    "logit/q0.92/k5/dec0.55/floor-0.02",
+    "logit/q0.92/k5/dec0.65/floorNone",
+    "logit/q0.92/k5/dec0.65/floor-0.02",
+    "gbdt/q0.85/k3/dec0.55/floorNone",
+    "gbdt/q0.85/k3/dec0.55/floor-0.02",
+    "gbdt/q0.85/k3/dec0.65/floorNone",
+    "gbdt/q0.85/k3/dec0.65/floor-0.02",
+    "gbdt/q0.85/k4/dec0.55/floorNone",
+    "gbdt/q0.85/k4/dec0.55/floor-0.02",
+    "gbdt/q0.85/k4/dec0.65/floorNone",
+    "gbdt/q0.85/k4/dec0.65/floor-0.02",
+    "gbdt/q0.85/k5/dec0.55/floorNone",
+    "gbdt/q0.85/k5/dec0.55/floor-0.02",
+    "gbdt/q0.85/k5/dec0.65/floorNone",
+    "gbdt/q0.85/k5/dec0.65/floor-0.02",
+    "gbdt/q0.88/k3/dec0.55/floorNone",
+    "gbdt/q0.88/k3/dec0.55/floor-0.02",
+    "gbdt/q0.88/k3/dec0.65/floorNone",
+    "gbdt/q0.88/k3/dec0.65/floor-0.02",
+    "gbdt/q0.88/k4/dec0.55/floorNone",
+    "gbdt/q0.88/k4/dec0.55/floor-0.02",
+    "gbdt/q0.88/k4/dec0.65/floorNone",
+    "gbdt/q0.88/k4/dec0.65/floor-0.02",
+    "gbdt/q0.88/k5/dec0.55/floorNone",
+    "gbdt/q0.88/k5/dec0.55/floor-0.02",
+    "gbdt/q0.88/k5/dec0.65/floorNone",
+    "gbdt/q0.88/k5/dec0.65/floor-0.02",
+    "gbdt/q0.9/k3/dec0.55/floorNone",
+    "gbdt/q0.9/k3/dec0.55/floor-0.02",
+    "gbdt/q0.9/k3/dec0.65/floorNone",
+    "gbdt/q0.9/k3/dec0.65/floor-0.02",
+    "gbdt/q0.9/k4/dec0.55/floorNone",
+    "gbdt/q0.9/k4/dec0.55/floor-0.02",
+    "gbdt/q0.9/k4/dec0.65/floorNone",
+    "gbdt/q0.9/k4/dec0.65/floor-0.02",
+    "gbdt/q0.9/k5/dec0.55/floorNone",
+    "gbdt/q0.9/k5/dec0.55/floor-0.02",
+    "gbdt/q0.9/k5/dec0.65/floorNone",
+    "gbdt/q0.9/k5/dec0.65/floor-0.02",
+    "gbdt/q0.92/k3/dec0.55/floorNone",
+    "gbdt/q0.92/k3/dec0.55/floor-0.02",
+    "gbdt/q0.92/k3/dec0.65/floorNone",
+    "gbdt/q0.92/k3/dec0.65/floor-0.02",
+    "gbdt/q0.92/k4/dec0.55/floorNone",
+    "gbdt/q0.92/k4/dec0.55/floor-0.02",
+    "gbdt/q0.92/k4/dec0.65/floorNone",
+    "gbdt/q0.92/k4/dec0.65/floor-0.02",
+    "gbdt/q0.92/k5/dec0.55/floorNone",
+    "gbdt/q0.92/k5/dec0.55/floor-0.02",
+    "gbdt/q0.92/k5/dec0.65/floorNone",
+    "gbdt/q0.92/k5/dec0.65/floor-0.02"
+  ],
+  "fold_split": {
+    "fit_frac": 0.6,
+    "fit_frac_note": "train-часть фолда: первые ~60 % дней = fit, последние ~40 % = select (хронологический сплит)"
+  },
+  "usable_folds": [
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "excluded_folds": [
+    1,
+    2
+  ],
+  "coverage_note": "ДАННЫЕ: замороженный скор-фикс gbdt70 (и все ключи reports/surge-p2-20261225-real-b.S.npz) не имеет покрытия до слота 1815 (2019-10-18; 1959 полностью пустых слот-строк из 20087). Следствие: M2-таргет ev1 вычислим только с 2019-10-18; фолды 1–2 (fit-окно целиком до покрытия) структурно не обучаемы для отбора — как fold 0 (warm-up) исключены из пула и ворот. Пул = usable фолды (для df-h1-20261220 это 3..7). Пре-рег полагал пул=7 фолдов — документированное отклонение данных, не протокола.",
+  "trivial": {
+    "n_slots": 20087,
+    "n_names": 153,
+    "vol_q90_train": 0.00535,
+    "n_test_in_aggregates": 0,
+    "first_val_day": "2023-09-13"
+  },
+  "wfcv": {
+    "n_folds": 8,
+    "purge": 8,
+    "embargo": 24
+  },
+  "selection_rule": {
+    "max_mean": true,
+    "worst_ge": -2.5,
+    "cost_le": 0.27,
+    "fold_fail_fallback": "max-mean из доступных",
+    "tiebreak": "fixed grid order (idx)"
+  },
+  "model_determinism": {
+    "logit": true,
+    "gbdt": true
+  },
+  "model": {
+    "xgb_ok": true,
+    "notes": "xgb hist, n_jobs=1",
+    "logit": "GD L2 lam=1.0 iters=600 lr=0.2",
+    "gbdt": "XGB hist <=200 lr=0.05 md=4 mcw=100 seed n_jobs=1"
+  },
+  "per_fold_selection": [
+    {
+      "fold": 3,
+      "selected": {
+        "model": "gbdt",
+        "q": 0.85,
+        "k": 5,
+        "dec": 0.55,
+        "floor": null
+      },
+      "cfg": "gbdt/q0.85/k5/dec0.55/floorNone",
+      "select_mean": 7.336,
+      "select_worst": -2.17,
+      "select_cost": 0.9743530833329452,
+      "fold_fail": true
+    },
+    {
+      "fold": 4,
+      "selected": {
+        "model": "logit",
+        "q": 0.9,
+        "k": 5,
+        "dec": 0.55,
+        "floor": null
+      },
+      "cfg": "logit/q0.9/k5/dec0.55/floorNone",
+      "select_mean": 8.095,
+      "select_worst": -3.03,
+      "select_cost": 0.9782302535398275,
+      "fold_fail": true
+    },
+    {
+      "fold": 5,
+      "selected": {
+        "model": "logit",
+        "q": 0.88,
+        "k": 5,
+        "dec": 0.55,
+        "floor": -0.02
+      },
+      "cfg": "logit/q0.88/k5/dec0.55/floor-0.02",
+      "select_mean": 9.429,
+      "select_worst": -2.02,
+      "select_cost": 0.952532049010874,
+      "fold_fail": true
+    },
+    {
+      "fold": 6,
+      "selected": {
+        "model": "logit",
+        "q": 0.88,
+        "k": 5,
+        "dec": 0.65,
+        "floor": -0.02
+      },
+      "cfg": "logit/q0.88/k5/dec0.65/floor-0.02",
+      "select_mean": 7.351,
+      "select_worst": -2.18,
+      "select_cost": 0.7977233611709872,
+      "fold_fail": true
+    },
+    {
+      "fold": 7,
+      "selected": {
+        "model": "gbdt",
+        "q": 0.92,
+        "k": 5,
+        "dec": 0.55,
+        "floor": null
+      },
+      "cfg": "gbdt/q0.92/k5/dec0.55/floorNone",
+      "select_mean": 7.283,
+      "select_worst": -0.85,
+      "select_cost": 0.4622265967374469,
+      "fold_fail": true
+    }
+  ],
+  "fold_spread": {
+    "unique_configs": [
+      "logit/q0.88/k5/dec0.55/floor-0.02",
+      "logit/q0.88/k5/dec0.65/floor-0.02",
+      "logit/q0.9/k5/dec0.55/floorNone",
+      "gbdt/q0.85/k5/dec0.55/floorNone",
+      "gbdt/q0.92/k5/dec0.55/floorNone"
+    ],
+    "n": 5,
+    "stable": false
+  },
+  "modal": {
+    "model": "logit",
+    "q": 0.88,
+    "k": 5,
+    "dec": 0.55,
+    "floor": null
+  },
+  "nested_surface": {
+    "n_configs": 96,
+    "n_folds": 5,
+    "note": "S[c,f] = select-окно mean (используется в PBO)"
+  },
+  "oof_pool": {
+    "mean": 5.326,
+    "p5": -3.15,
+    "worst": -5.15,
+    "dd": -7.76,
+    "months": 35,
+    "n": 645,
+    "cost": 0.615,
+    "cost_base": "100*sum costs_f/sum(avg_eq_f*months_f) — pool"
+  },
+  "gates": {
+    "mean_ge_3": true,
+    "p5_ge_-3": false,
+    "worst_ge_-2.5": false,
+    "maxdd_ge_-10": true,
+    "cost_le_0.27": false,
+    "n_ge_100": true,
+    "ci_lb_gt_0": true
+  },
+  "book_pool_pass": false,
+  "ci": {
+    "lb": 2.841,
+    "mean": 5.326,
+    "months": 35,
+    "B": 2000,
+    "seed": 20261227,
+    "ub95": 7.992
+  },
+  "ci_ok": true,
+  "placebo": {
+    "n_total": 100,
+    "n_used": 100,
+    "p_value": 0.01,
+    "mean_fact": 5.326,
+    "mean_max_placebo": 5.383,
+    "n_above": 1,
+    "p_le_005": true,
+    "seed": 20261227,
+    "folds_per_perm": 5,
+    "note": "per-fold eval-книга с пермутированным allow (объём тот же)"
+  },
+  "placebo_ok": true,
+  "fdr": {
+    "axis": "(model,q) — 8 уникальных; ось политики (k,dec,floor) — PBO",
+    "n_values": 8,
+    "stat_real_evg_bp": [
+      434.6,
+      481.9,
+      523.0,
+      558.1,
+      439.1,
+      491.4,
+      533.1,
+      572.7
+    ],
+    "p_values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "significant": 8,
+    "significant_mq": [
+      "logit/q0.85",
+      "logit/q0.88",
+      "logit/q0.9",
+      "logit/q0.92",
+      "gbdt/q0.85",
+      "gbdt/q0.88",
+      "gbdt/q0.9",
+      "gbdt/q0.92"
+    ],
+    "q_bh_min": 0.0,
+    "pass_le_010": true,
+    "null": {
+      "shared_perms": 100,
+      "seed": 20261227
+    },
+    "stat": "screen EVg (mean ev1 in allow; только диагностика/нуль)"
+  },
+  "fdr_ok": true,
+  "pbo": {
+    "pbo": 0.1,
+    "cp_cv": 0.0949,
+    "n_splits": 10,
+    "n_configs": 64,
+    "rule": "max select-mean s.t. worst>=-2.5 and cost<=0.27 (real)",
+    "tiebreak": "fixed enumeration order; IS=3 folds (C(T,3))",
+    "n_folds": 5
+  },
+  "pbo_ok": true,
+  "deployment": {
+    "in_sample_note": "deployment refit на всем train — IN-SAMPLE для M2 (не ворота; by-year — гейт)",
+    "modal": {
+      "model": "logit",
+      "q": 0.88,
+      "k": 5,
+      "dec": 0.55,
+      "floor": null
+    },
+    "thr_deploy": 0.788294,
+    "mean": 3.31,
+    "p5": -1.06,
+    "worst": -1.48,
+    "dd": -4.47,
+    "n": 1445,
+    "evg_bp": 122.5,
+    "cost_judge_avg_eq": 0.319,
+    "cost_pooled_to_start_nav": 1.54,
+    "months": 72,
+    "by_year": {
+      "2019": {
+        "mean": 0.856,
+        "ev_bp": 132.6,
+        "n_trades": 19
+      },
+      "2020": {
+        "mean": 5.149,
+        "ev_bp": 141.2,
+        "n_trades": 131
+      },
+      "2021": {
+        "mean": 6.488,
+        "ev_bp": 165.5,
+        "n_trades": 237
+      },
+      "2022": {
+        "mean": 2.636,
+        "ev_bp": 161.8,
+        "n_trades": 157
+      },
+      "2023": {
+        "mean": 2.954,
+        "ev_bp": 165.0,
+        "n_trades": 321
+      },
+      "2024": {
+        "mean": 1.797,
+        "ev_bp": 71.2,
+        "n_trades": 470
+      },
+      "2025": {
+        "mean": 0.796,
+        "ev_bp": 45.3,
+        "n_trades": 110
+      }
+    },
+    "n_positive_years": 7,
+    "by_year_5of7": true,
+    "pass_2025": true,
+    "val_segment": {
+      "mean": 1.825,
+      "worst": -1.48,
+      "dd": -3.51,
+      "months": 19
+    }
+  },
+  "parity_control": {
+    "ok": true,
+    "n": 3115,
+    "evg_bp": 64.4,
+    "mean": 2.376,
+    "p5": -3.69,
+    "worst": -4.19,
+    "dd": -11.21
+  },
+  "timing": {
+    "nested_selection_s": 61.1,
+    "oof_books_s": 0.8,
+    "stat_layer_s": 49.3,
+    "deployment_s": 0.7
+  },
+  "g": {
+    "book_pool_gates": {
+      "mean_ge_3": true,
+      "p5_ge_-3": false,
+      "worst_ge_-2.5": false,
+      "maxdd_ge_-10": true,
+      "cost_le_0.27": false,
+      "n_ge_100": true,
+      "ci_lb_gt_0": true
+    },
+    "book_pool_pass": false,
+    "placebo_le_005": true,
+    "fdr_q_le_010": true,
+    "pbo_le_02": true,
+    "by_year_5of7_deployment": true,
+    "pass": false
+  },
+  "expected": {
+    "mean_ge": 3.0,
+    "p5_ge": -3.0,
+    "worst_ge": -2.5,
+    "maxdd_ge": -10.0,
+    "cost_le": 0.27,
+    "n_ge": 100,
+    "ci_lb_gt_0": true,
+    "placebo_p_le": 0.05,
+    "fdr_q_le": 0.1,
+    "pbo_le": 0.2,
+    "by_year_5of7": 5
+  },
+  "deviations": [
+    "TRIALS R3a заявляет «ровно 20» слот-фич, но перечисляет 18 имён (7 базовых + 11 расширенных); реализованы РОВНО перечисленные 18 (изобретать признаки запрещено; PLAN §15 допускает «до <= 20»).",
+    "ДАННЫЕ: замороженный скор-фикс gbdt70 (и все ключи reports/surge-p2-20261225-real-b.S.npz) не имеет покрытия до слота 1815 (2019-10-18; 1959 полностью пустых слот-строк из 20087). Следствие: M2-таргет ev1 вычислим только с 2019-10-18; фолды 1–2 (fit-окно целиком до покрытия) структурно не обучаемы для отбора — как fold 0 (warm-up) исключены из пула и ворот. Пул = usable фолды (для df-h1-20261220 это 3..7). Пре-рег полагал пул=7 фолдов — документированное отклонение данных, не протокола."
+  ],
+  "generated_utc": "2026-12-27T11:38:38.886901+00:00",
+  "elapsed_s": 134.2,
+  "payload_sha256": "52248ba818fa228f7506864572aa5fbc8f672f3efebb66b5d57e8e7fb2038dbe"
+}

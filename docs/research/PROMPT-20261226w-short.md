@@ -204,6 +204,26 @@ DoubleAdapt 2306.09862; RAVEN 2606.24062; аугментация 2010.15111 / 26
 Ворота те же: dEVg >= +25 бп CI ∌ 0 ИЛИ dD@8 >= +10 % CI ∌ 0; отрицательный результат — числом, не «тупик».
 ```
 
+## Ревизия 10 (2026-12-27): микро-лестница — много простых шагов (ADR-0062, план §20)
+
+```text
+§19 — карта; РАБОЧАЯ ОЧЕРЕДЬ = §20, 18 микро-шагов. Один шаг = один вопрос + один артефакт + прокси-гейт.
+ДАННЫЕ (CPU-минуты, PIT, hard-cut <= VAL_END): D1 покрытие 1m (118 имён) -> D2 1m-тензор [slot,118,60,4] f16
+  (ret,|ret|,vol-z,imb) -> D3 residual-vol-метка h4/h8/h24 (r-сектор-рынок)/sigma -> rank-Gauss -> D4 веса
+  уникальности -> D5 сектор-резидуализация + календарные dummies.
+МОДЕЛИ (GPU <=4 ч каждая, один фактор за шаг): M1 метка raw-rank vs residual-rank -> M2 нормировка CSRankNorm vs
+  quantile/robust -> M3 uniqueness-веса on/off -> M4 GBDT-паритет -> M5 1m-GRU-энкодер vs 20 агрегатов -> M6 cross-
+  asset attention на readout -> M7 iTransformer-инверсия -> M8 listwise -> M9 soft-Spearman -> M10 Sharpe-fine-
+  tune -> M11 multi-task -> M12 masked-prefix pretrain -> M13 Kronos-small zero-shot (MIT, NeoQuasar/Kronos-small,
+  ctx 512) -> M14 VQ -> M15 MoE/TRA -> M16 DoubleAdapt -> M17 peer stop-grad -> M18 ансамбль (судья — книга v5).
+ГЕЙТ шага — прокси: dRankIC / dICIR / dD@8 / top-3 EV на val с CI (месячные блоки); книга — только финальный судья.
+ОТРИЦАТЕЛЬНЫЙ ОТВЕТ = число + артефакт, идём дальше.
+ПРОЦЕСС: ВОПРОСЫ ВЛАДЕЛЬЦУ ЗАПРЕЩЕНЫ. Нехватка знаний -> агент ищет (arXiv/GitHub/доки), фиксирует ссылку и
+  дату проверки в ADR/журнале, решает сам. Шаг целиком за одну сессию; коммит + число в docs/experiments/TRIALS.md.
+ФАКТЫ 2026-12-27: 1m-агрегаты (20) УЖЕ в df-c1 (P1: ΔIC −0.0088 DROP) — не хватает ПОСЛЕДОВАТЕЛЬНОСТЕЙ 1m;
+  1m-лейк data/raw/moex_iss/candles/RUN-*/<SECID>/1m.parquet (118 имён); сектор уже в df-c1.
+```
+
 ## Проверить до старта
 
 - `reports/probe-plan-decompose-20261227.md` — PASS-точка (повтор: `python scripts/diag/probe_plan_decompose_20261227.py`).

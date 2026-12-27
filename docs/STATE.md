@@ -8,7 +8,7 @@
 Правило: новое вытесняет устаревшее в архив, а не копится. Гард: `tests/test_docs_budget.py`
 (`scripts/check_docs_budget.py`).
 
-## 0. Сейчас — 2026-12-27, обновление-84 (**[PLAN-20261226w «SURGE-2/TANDEM-5»](research/PLAN-20261226w-surge2-tandem.md) рев.11: R0 ✓ G0, R1–R3b ✗ (R3a — прибор) → PASS к книге `k=3/q0.85` (ADR-0059) → R4; N-программа: §19 каталог, §21 лестница L0–L10 (ADR-0061/0063); GPU не экономить; `test` не читался).
+## 0. Сейчас — 2026-12-27, обновление-84 (**[PLAN-20261226w «SURGE-2/TANDEM-5»](research/PLAN-20261226w-surge2-tandem.md) рев.12: R0 ✓ G0, R1–R3b ✗ (R3a — прибор) → PASS к книге `k=3/q0.85` (ADR-0059) → R4; N-программа: §19 каталог, §22 подзадачи по обучаемости S0–S8 (ADR-0064); GPU не экономить; `test` не читался).
 
 **P0 ✓ ЗАКРЫТА 2026-12-25** (T-20261224-82…87 + AMEND-1/2; судья v4 `surge_judge_v4.py`, `test_surge_judge.py` 12; канон `surge-d0-20261225` == RERUN ×2 payload `00cc04fa…`; VER reduced 2/2 (A1 REPRODUCED / A2 PASS 13/13); EXP-20261224-002; тег `sg-P0-done`; n_test=0, max_day=VAL_END; df-h1 62 фичи): `SL_i=max(2 %, k_sl·ATR20_i)`, **`TP_i=4·SL_i`** (8pct отозвана R4 — контроль SL≤4 %), вес-кап `w_i=min(nav/k, 1.5 %/SL_i)`, пол f_i 0.10 % (k=20), Σrisk ≤5 %·NAV, вход кап→cash→пол→Σrisk; **parity v4≡v2 бит-в-бит** 2200/41.4/1.645/−4.77/−7.80/−17.78. **Канон-P0 = замер** (AMEND-2): проходная **IC 0.135 k=20 4sl k_sl=2 → n=9863 EVg 77.1 / mean 3.635 / p5 −0.17 / worst −3.00 / maxDD −8.95 (PASS)**, k_sl=3 3.246 (PASS), k_sl=1.5 FAIL; 8pct контроль FAIL; nested vt → **vt_option_rejected**. Порог T-20261217-54 — единственный числовой. (Детали — [архив](archive/STATE-history-2026-12.md), EXP-20261224-002, journal.)
 

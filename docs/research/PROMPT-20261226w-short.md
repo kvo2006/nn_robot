@@ -169,6 +169,41 @@ iTransformer 2310.06625; PatchTST 2211.14730; wavelet S3G 2603.24236; PRISM-VQ 2
 DoubleAdapt 2306.09862; RAVEN 2606.24062; аугментация 2010.15111 / 2602.17865 / адаптивный датафлоу 2601.10143.
 ```
 
+## Ревизия 9 (2026-12-27): N-программа на передовом уровне — данные/метки/архитектуры/обучение (ADR-0061, план §19)
+
+```text
+АУДИТ §18 против работ 2025-2026: текущая N-программа — грамотный BASELINE, не SOTA. Перестраиваем в N1-N10.
+Слой ДАННЫЕ (T-1, делается ПЕРВЫМ): часовые O/H/L/C/V + 1m-микроструктура (118 имён: RV/bipower, дисбаланс объёма,
+  интенсивность, форма бара, объёмный профиль, ликвидность; МАСКА покрытия) + кросс-актив (IMOEX, Si/RTS, USD/CNY)
+  + сектор + календарь. Всё PIT, hard-cut <= VAL_END; scaler только по train; тест «сдвиг входов +1 бар не улучшает».
+НОРМИРОВКА: per-slot rank->Gaussian (входы И цели), vol/level-scaling до ранжирования, сектор/маркет-резидуализация
+  доходностей, winsorize p1/p99, пропуски = маска+0.
+МЕТКИ: h8 (и h4/h24) = вол-нормированный ОСТАТОК (r - сектор - рынок)/rolling sigma -> rank->Gaussian.
+  НЕ ранг сырой доходности (учит бету/сектор). Барьерная (judge v4) и path (3 компоненты) — вспомогательные.
+  ВЕСА ПРИМЕРОВ: уникальность (перекрытие горизонтов) x |R| (кап x3) x 1/вола, нормировать на слот.
+МОДЕЛИ (зоопарк; каждая — фактор против N1; один сплит; вложенный отбор hp):
+  N1  T-1 + MLP-CSRankNorm — БАЗА (GPU <=4 ч)
+  N2  GBDT-паритет на T-1 (CPU <=10 мин) — контроль «данные vs сеть»
+  N3  пер-актив encoder (PatchTST/TSMixer/GRU, 60-120 баров) + CROSS-ASSET ATTENTION каждый слот
+      (iTransformer-стиль, asset embedding, market/sector токены, MASTER-гейтинг, HIST-концепты) + RevIN (GPU <=10 ч)
+  N4  ЛОССЫ-абляция на N3: pairwise -> listwise (ListNet/LambdaLoss/NDCG) -> soft-Spearman (IC-loss)
+      -> multi-task (знак/магнитуда/барьер/путь) -> Sharpe/EV fine-tune (2005.13665) (GPU <=8 ч)
+  N5  masked-patch pretrain (40 % патчей по времени/активам) на всей панели -> fine-tune (GPU <=12 ч)
+  N6  K-line foundation: zero-shot эмбеддинги Kronos (2508.02739) / KiT (2609.34507) как признаки (GPU <=6 ч)
+  N7  VQ-горлышко (PRISM-VQ 2605.13407) ИЛИ wavelet (S3G 2603.24236) (GPU <=8 ч)
+  N8  MoE-режимы (TRA 2106.12950 / RAVEN 2606.24062) + DoubleAdapt (2306.09862) (GPU <=8 ч)
+  N9  пиры/граф top-K с STOP-GRADIENT + kNN в обученном эмбеддинге (GPU <=6 ч)
+  N10 ансамбль победителей: ранк-средний по слотам, декорреляция <= 0.7; судья — книга v5
+ОБУЧЕНИЕ: purged WFCV 8 (purge=H, embargo 24), Optuna/Hyperband внутри train, AdamW+cosine+warmup, grad-clip 1.0,
+  AMP bf16, EMA/SWA, early-stop по ICIR/rank-IC (не по лоссу), dropout 0.1-0.3, слотовый mixup (Beta 0.4),
+  маскирование каналов p=0.1, jitter, window-warp, 10-20 сидов, deep ensembles, rolling refit vs расширяющееся окно.
+ОЦЕНКА: IC_raw + ICIR + RankIC@k/NDCG@k (k=3,5,8,16) + precision@k по |R|>=p90 + top-k EV + turnover + cost <=0.27
+  + by-year >=5/7 + placebo >=100 + PBO/CPCV + deflated Sharpe + HAC t-stat IC + CI месячными блоками (B=2000) + книга v5.
+АНТИ-ПАТТЕРНЫ: MLP не «флагман»; IC_raw не единственная метрика; никаких статистик по val/test; чужие числа
+  (RankIC 0.05-0.08) не обещание; GPU не экономить (ADR-0060: 40-60 ч, ориентир не потолок).
+Ворота те же: dEVg >= +25 бп CI ∌ 0 ИЛИ dD@8 >= +10 % CI ∌ 0; отрицательный результат — числом, не «тупик».
+```
+
 ## Проверить до старта
 
 - `reports/probe-plan-decompose-20261227.md` — PASS-точка (повтор: `python scripts/diag/probe_plan_decompose_20261227.py`).

@@ -1,0 +1,984 @@
+{
+  "plan": "PLAN-20261227x",
+  "step": "S0",
+  "trial": "T-20261227-103",
+  "dataset": "df-c1-20261225",
+  "generated_utc": "2026-12-27T19:57:09.018311+00:00",
+  "elapsed_s": 0.7,
+  "params": {
+    "train_end": "2023-09-12",
+    "val_end": "2025-04-23",
+    "first_val_day": "2023-09-13",
+    "n_slots": 20087,
+    "n_names": 153,
+    "seed": 20261227,
+    "rng_used": false,
+    "gbdt70_npz": "surge-p2-20261225-real-b.S.npz"
+  },
+  "audit": {
+    "n_rows": 1197785,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "n_train_pct": 77.37,
+    "n_val_pct": 22.63,
+    "train_day_max": "2024-06-03",
+    "val_day_min": "2024-06-04",
+    "n_train_days": 1351,
+    "n_val_days": 238,
+    "val_days_frac": 14.98,
+    "val_years": [
+      2024,
+      2025
+    ],
+    "n_slots_mixed_split": 0,
+    "n_test_rows_day_gt_val_end": 0
+  },
+  "B1_class_shares": {
+    "barrier_outcome_8": {
+      "classes": {
+        "sl": 0.0,
+        "tp": 1.0,
+        "timeout": 2.0
+      },
+      "overall": {
+        "shares": {
+          "sl": 0.24748,
+          "tp": 0.07405,
+          "timeout": 0.67847
+        },
+        "n": 1197105
+      },
+      "train": {
+        "shares": {
+          "sl": 0.23351,
+          "tp": 0.07246,
+          "timeout": 0.69402
+        },
+        "n": 926361
+      },
+      "val": {
+        "shares": {
+          "sl": 0.29528,
+          "tp": 0.07948,
+          "timeout": 0.62523
+        },
+        "n": 270744
+      },
+      "by_year_val": {
+        "2024": {
+          "shares": {
+            "sl": 0.30072,
+            "tp": 0.07965,
+            "timeout": 0.61963
+          },
+          "n": 164239
+        },
+        "2025": {
+          "shares": {
+            "sl": 0.2869,
+            "tp": 0.07923,
+            "timeout": 0.63388
+          },
+          "n": 106505
+        }
+      },
+      "by_year_full": {
+        "2019": {
+          "shares": {
+            "sl": 0.12093,
+            "tp": 0.03277,
+            "timeout": 0.8463
+          },
+          "n": 78945
+        },
+        "2020": {
+          "shares": {
+            "sl": 0.22978,
+            "tp": 0.06721,
+            "timeout": 0.70301
+          },
+          "n": 128471
+        },
+        "2021": {
+          "shares": {
+            "sl": 0.18063,
+            "tp": 0.04887,
+            "timeout": 0.77051
+          },
+          "n": 178231
+        },
+        "2022": {
+          "shares": {
+            "sl": 0.37605,
+            "tp": 0.11389,
+            "timeout": 0.51006
+          },
+          "n": 155270
+        },
+        "2023": {
+          "shares": {
+            "sl": 0.23987,
+            "tp": 0.08575,
+            "timeout": 0.67438
+          },
+          "n": 264060
+        },
+        "2024": {
+          "shares": {
+            "sl": 0.2546,
+            "tp": 0.06984,
+            "timeout": 0.67555
+          },
+          "n": 285623
+        },
+        "2025": {
+          "shares": {
+            "sl": 0.2869,
+            "tp": 0.07923,
+            "timeout": 0.63388
+          },
+          "n": 106505
+        }
+      },
+      "years_val": [
+        2024,
+        2025
+      ],
+      "years_full": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "barrier_outcome_24": {
+      "classes": {
+        "sl": 0.0,
+        "tp": 1.0,
+        "timeout": 2.0
+      },
+      "overall": {
+        "shares": {
+          "sl": 0.43639,
+          "tp": 0.16668,
+          "timeout": 0.39693
+        },
+        "n": 1197105
+      },
+      "train": {
+        "shares": {
+          "sl": 0.40971,
+          "tp": 0.16136,
+          "timeout": 0.42894
+        },
+        "n": 926361
+      },
+      "val": {
+        "shares": {
+          "sl": 0.52768,
+          "tp": 0.18491,
+          "timeout": 0.28742
+        },
+        "n": 270744
+      },
+      "by_year_val": {
+        "2024": {
+          "shares": {
+            "sl": 0.54102,
+            "tp": 0.18598,
+            "timeout": 0.273
+          },
+          "n": 164239
+        },
+        "2025": {
+          "shares": {
+            "sl": 0.50709,
+            "tp": 0.18326,
+            "timeout": 0.30965
+          },
+          "n": 106505
+        }
+      },
+      "by_year_full": {
+        "2019": {
+          "shares": {
+            "sl": 0.30007,
+            "tp": 0.11505,
+            "timeout": 0.58488
+          },
+          "n": 78945
+        },
+        "2020": {
+          "shares": {
+            "sl": 0.41638,
+            "tp": 0.16476,
+            "timeout": 0.41886
+          },
+          "n": 128471
+        },
+        "2021": {
+          "shares": {
+            "sl": 0.36106,
+            "tp": 0.12273,
+            "timeout": 0.51621
+          },
+          "n": 178231
+        },
+        "2022": {
+          "shares": {
+            "sl": 0.55693,
+            "tp": 0.21302,
+            "timeout": 0.23006
+          },
+          "n": 155270
+        },
+        "2023": {
+          "shares": {
+            "sl": 0.40575,
+            "tp": 0.18177,
+            "timeout": 0.41248
+          },
+          "n": 264060
+        },
+        "2024": {
+          "shares": {
+            "sl": 0.4665,
+            "tp": 0.16393,
+            "timeout": 0.36957
+          },
+          "n": 285623
+        },
+        "2025": {
+          "shares": {
+            "sl": 0.50709,
+            "tp": 0.18326,
+            "timeout": 0.30965
+          },
+          "n": 106505
+        }
+      },
+      "years_val": [
+        2024,
+        2025
+      ],
+      "years_full": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "tp_before_sl_8": {
+      "binary_only": [
+        0.0,
+        1.0
+      ],
+      "overall": {
+        "shares": {
+          "0": 0.92595,
+          "1": 0.07405
+        },
+        "n": 1197105
+      },
+      "train": {
+        "shares": {
+          "0": 0.92754,
+          "1": 0.07246
+        },
+        "n": 926361
+      },
+      "val": {
+        "shares": {
+          "0": 0.92052,
+          "1": 0.07948
+        },
+        "n": 270744
+      },
+      "by_year_val": {
+        "2024": {
+          "shares": {
+            "0": 0.92035,
+            "1": 0.07965
+          },
+          "n": 164239
+        },
+        "2025": {
+          "shares": {
+            "0": 0.92077,
+            "1": 0.07923
+          },
+          "n": 106505
+        }
+      },
+      "by_year_full": {
+        "2019": {
+          "shares": {
+            "0": 0.96723,
+            "1": 0.03277
+          },
+          "n": 78945
+        },
+        "2020": {
+          "shares": {
+            "0": 0.93279,
+            "1": 0.06721
+          },
+          "n": 128471
+        },
+        "2021": {
+          "shares": {
+            "0": 0.95113,
+            "1": 0.04887
+          },
+          "n": 178231
+        },
+        "2022": {
+          "shares": {
+            "0": 0.88611,
+            "1": 0.11389
+          },
+          "n": 155270
+        },
+        "2023": {
+          "shares": {
+            "0": 0.91425,
+            "1": 0.08575
+          },
+          "n": 264060
+        },
+        "2024": {
+          "shares": {
+            "0": 0.93016,
+            "1": 0.06984
+          },
+          "n": 285623
+        },
+        "2025": {
+          "shares": {
+            "0": 0.92077,
+            "1": 0.07923
+          },
+          "n": 106505
+        }
+      },
+      "years_val": [
+        2024,
+        2025
+      ],
+      "years_full": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "magnitude_8": {
+      "binary_only": [
+        0.0,
+        1.0
+      ],
+      "overall": {
+        "shares": {
+          "0": 0.45378,
+          "1": 0.54622
+        },
+        "n": 1195337
+      },
+      "train": {
+        "shares": {
+          "0": 0.4601,
+          "1": 0.5399
+        },
+        "n": 925608
+      },
+      "val": {
+        "shares": {
+          "0": 0.43212,
+          "1": 0.56788
+        },
+        "n": 269729
+      },
+      "by_year_val": {
+        "2024": {
+          "shares": {
+            "0": 0.41894,
+            "1": 0.58106
+          },
+          "n": 164301
+        },
+        "2025": {
+          "shares": {
+            "0": 0.45266,
+            "1": 0.54734
+          },
+          "n": 105428
+        }
+      },
+      "by_year_full": {
+        "2019": {
+          "shares": {
+            "0": 0.44173,
+            "1": 0.55827
+          },
+          "n": 78338
+        },
+        "2020": {
+          "shares": {
+            "0": 0.44911,
+            "1": 0.55089
+          },
+          "n": 128335
+        },
+        "2021": {
+          "shares": {
+            "0": 0.46305,
+            "1": 0.53695
+          },
+          "n": 178164
+        },
+        "2022": {
+          "shares": {
+            "0": 0.45373,
+            "1": 0.54627
+          },
+          "n": 155309
+        },
+        "2023": {
+          "shares": {
+            "0": 0.47715,
+            "1": 0.52285
+          },
+          "n": 264022
+        },
+        "2024": {
+          "shares": {
+            "0": 0.43227,
+            "1": 0.56773
+          },
+          "n": 285741
+        },
+        "2025": {
+          "shares": {
+            "0": 0.45266,
+            "1": 0.54734
+          },
+          "n": 105428
+        }
+      },
+      "years_val": [
+        2024,
+        2025
+      ],
+      "years_full": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "meta_8": {
+      "binary_only": [
+        0.0,
+        1.0
+      ],
+      "overall": {
+        "shares": {
+          "0": 0.92595,
+          "1": 0.07405
+        },
+        "n": 1197105
+      },
+      "train": {
+        "shares": {
+          "0": 0.92754,
+          "1": 0.07246
+        },
+        "n": 926361
+      },
+      "val": {
+        "shares": {
+          "0": 0.92052,
+          "1": 0.07948
+        },
+        "n": 270744
+      },
+      "by_year_val": {
+        "2024": {
+          "shares": {
+            "0": 0.92035,
+            "1": 0.07965
+          },
+          "n": 164239
+        },
+        "2025": {
+          "shares": {
+            "0": 0.92077,
+            "1": 0.07923
+          },
+          "n": 106505
+        }
+      },
+      "by_year_full": {
+        "2019": {
+          "shares": {
+            "0": 0.96723,
+            "1": 0.03277
+          },
+          "n": 78945
+        },
+        "2020": {
+          "shares": {
+            "0": 0.93279,
+            "1": 0.06721
+          },
+          "n": 128471
+        },
+        "2021": {
+          "shares": {
+            "0": 0.95113,
+            "1": 0.04887
+          },
+          "n": 178231
+        },
+        "2022": {
+          "shares": {
+            "0": 0.88611,
+            "1": 0.11389
+          },
+          "n": 155270
+        },
+        "2023": {
+          "shares": {
+            "0": 0.91425,
+            "1": 0.08575
+          },
+          "n": 264060
+        },
+        "2024": {
+          "shares": {
+            "0": 0.93016,
+            "1": 0.06984
+          },
+          "n": 285623
+        },
+        "2025": {
+          "shares": {
+            "0": 0.92077,
+            "1": 0.07923
+          },
+          "n": 106505
+        }
+      },
+      "years_val": [
+        2024,
+        2025
+      ],
+      "years_full": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "meta_equiv_tp_before_sl_8": {
+      "n_both_finite": 1197105,
+      "n_equal": 1197105,
+      "n_xor_nan": 0,
+      "frac_equal_both_finite": 1.0,
+      "duplicate_columns": true
+    }
+  },
+  "B2_movement": {
+    "overall": {
+      "q90_abs_r8_pct": 3.575,
+      "share_r8_ge_4pct": 0.08249,
+      "share_r24_ge_4pct": 0.20986,
+      "up_overall": 0.44515,
+      "n_r8": 1196561,
+      "n_r24": 1194113
+    },
+    "train": {
+      "q90_abs_r8_pct": 3.575,
+      "share_r8_ge_4pct": 0.08242,
+      "share_r24_ge_4pct": 0.20078,
+      "up_overall": 0.44782,
+      "n_r8": 926752,
+      "n_r24": 926729
+    },
+    "val": {
+      "q90_abs_r8_pct": 3.575,
+      "share_r8_ge_4pct": 0.08274,
+      "share_r24_ge_4pct": 0.24133,
+      "up_overall": 0.43598,
+      "n_r8": 269809,
+      "n_r24": 267384
+    },
+    "by_year_val": {
+      "2024": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.08843,
+        "share_r24_ge_4pct": 0.26387,
+        "up_overall": 0.42402,
+        "n_r8": 164365,
+        "n_r24": 164258
+      },
+      "2025": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.07387,
+        "share_r24_ge_4pct": 0.20545,
+        "up_overall": 0.45461,
+        "n_r8": 105444,
+        "n_r24": 103126
+      }
+    },
+    "by_year_full": {
+      "2019": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.03675,
+        "share_r24_ge_4pct": 0.11728,
+        "up_overall": 0.45385,
+        "n_r8": 79068,
+        "n_r24": 79068
+      },
+      "2020": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.08755,
+        "share_r24_ge_4pct": 0.20727,
+        "up_overall": 0.46129,
+        "n_r8": 128550,
+        "n_r24": 128550
+      },
+      "2021": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.05722,
+        "share_r24_ge_4pct": 0.14837,
+        "up_overall": 0.43816,
+        "n_r8": 178235,
+        "n_r24": 178235
+      },
+      "2022": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.15386,
+        "share_r24_ge_4pct": 0.33403,
+        "up_overall": 0.44542,
+        "n_r8": 155317,
+        "n_r24": 155317
+      },
+      "2023": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.08156,
+        "share_r24_ge_4pct": 0.19914,
+        "up_overall": 0.4609,
+        "n_r8": 264102,
+        "n_r24": 264102
+      },
+      "2024": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.0739,
+        "share_r24_ge_4pct": 0.21902,
+        "up_overall": 0.42166,
+        "n_r8": 285845,
+        "n_r24": 285715
+      },
+      "2025": {
+        "q90_abs_r8_pct": 3.575,
+        "share_r8_ge_4pct": 0.07387,
+        "share_r24_ge_4pct": 0.20545,
+        "up_overall": 0.45461,
+        "n_r8": 105444,
+        "n_r24": 103126
+      }
+    },
+    "years_val": [
+      2024,
+      2025
+    ],
+    "years_full": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "S7_canon_abs_r8_ge_global_q90": {
+      "q90_pct": 3.575,
+      "frac_above(canon)": 0.1,
+      "n": 119657,
+      "up_share": 0.4923,
+      "down_share": 0.5077,
+      "definition": "|ret_net_h8| ≥ глобальная 90-я перцентиль по всем конечным строкам ≤ VAL_END (10 % строк); как в scratch s0_base_rates (S7 pre-reg 0.492, n=119657)"
+    },
+    "S7_info_per_slot_rank_top10": {
+      "n": 119457,
+      "up_share": 0.5288,
+      "definition": "top ⌈0.1·n_slot⌉ по |r8| внутри каждого слота (ранг) — ИНФО, не канон: дает другое число (~0.53), т.е. пре-рег S7 фиксирует глобальный q90-порог"
+    }
+  },
+  "B3_vol_next": {
+    "rv_1m": {
+      "n_pairs": 926609,
+      "lag1_autocorr_pooled": 0.7035,
+      "lag1_autocorr_mean_per_name": 0.5608,
+      "n_names_autocorr": 143,
+      "r2_ols_next_on_lag_pooled": 0.4949,
+      "r2_ols_mean_per_name": 0.3231,
+      "n_names_ols": 143,
+      "rv_mean_train": 11.273648
+    },
+    "rv_15": {
+      "n_pairs": 923935,
+      "lag1_autocorr_pooled": 0.5418,
+      "lag1_autocorr_mean_per_name": 0.3747,
+      "n_names_autocorr": 143,
+      "r2_ols_next_on_lag_pooled": 0.2935,
+      "r2_ols_mean_per_name": 0.1503,
+      "n_names_ols": 143,
+      "rv_mean_train": 0.000981
+    },
+    "rv_60": {
+      "n_pairs": 926609,
+      "lag1_autocorr_pooled": 0.7035,
+      "lag1_autocorr_mean_per_name": 0.5608,
+      "n_names_autocorr": 143,
+      "r2_ols_next_on_lag_pooled": 0.4949,
+      "r2_ols_mean_per_name": 0.3231,
+      "n_names_ols": 143,
+      "rv_mean_train": 0.001127
+    },
+    "proxy_abs_ret_net_h1": {
+      "mean": 0.00559,
+      "q90": 0.0118,
+      "n": 926752
+    }
+  },
+  "B4_in_play_oracle": {
+    "q90_pct": 3.575,
+    "label_share": 0.1,
+    "n_finite": 1196561,
+    "precision_at_3": {
+      "overall": 0.6988,
+      "n_slots": 20079,
+      "train": 0.6791,
+      "n_train_slots": 16627,
+      "val": 0.7936,
+      "n_val_slots": 3452
+    },
+    "precision_at_5": {
+      "overall": 0.5947,
+      "n_slots": 20079,
+      "train": 0.5734,
+      "n_train_slots": 16627,
+      "val": 0.6972,
+      "n_val_slots": 3452
+    },
+    "adr58_context": {
+      "0.405": "precision@5 классификатора P(|r24| ≥ 4 %) на h24 (база 8.15 %), ≈ оракул 0.402 — ИНЫЕ определения (h24/≥4 %, а не h8/q90). Здесь — оракул по |r8| ≥ q90 = 3.58 %, база 0.10"
+    }
+  },
+  "B5_baselines_random": {
+    "macro_auc_random": 0.5,
+    "barrier_outcome_8": {
+      "majority_class": "timeout",
+      "majority_rate": 0.6785,
+      "rates": {
+        "sl": 0.2475,
+        "tp": 0.074,
+        "timeout": 0.6785
+      }
+    },
+    "tp_before_sl_8": {
+      "base_rate_1": 0.074,
+      "majority_class": 0,
+      "majority_rate": 0.926
+    },
+    "magnitude_8": {
+      "share_1": 0.5462,
+      "majority_class": 1,
+      "majority_rate": 0.5462
+    }
+  },
+  "B7_label_availability": {
+    "source_dtype": "float32",
+    "n_rows": 1197785,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "day_min": "2019-01-03",
+    "day_max": "2025-04-23",
+    "all_rows_le_VAL_END": true,
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "targets": {
+      "ret_net_h1": {
+        "nan_frac": 0.000128,
+        "n_finite": 1197632
+      },
+      "ret_net_h4": {
+        "nan_frac": 0.000511,
+        "n_finite": 1197173
+      },
+      "ret_net_h8": {
+        "nan_frac": 0.001022,
+        "n_finite": 1196561
+      },
+      "ret_net_h24": {
+        "nan_frac": 0.003066,
+        "n_finite": 1194113
+      },
+      "rank_pct_h4": {
+        "nan_frac": 0.000511,
+        "n_finite": 1197173
+      },
+      "rank_pct_h8": {
+        "nan_frac": 0.001022,
+        "n_finite": 1196561
+      },
+      "rank_pct_h24": {
+        "nan_frac": 0.003066,
+        "n_finite": 1194113
+      },
+      "barrier_outcome_8": {
+        "nan_frac": 0.000568,
+        "n_finite": 1197105
+      },
+      "barrier_outcome_24": {
+        "nan_frac": 0.000568,
+        "n_finite": 1197105
+      },
+      "tp_before_sl_8": {
+        "nan_frac": 0.000568,
+        "n_finite": 1197105
+      },
+      "magnitude_8": {
+        "nan_frac": 0.002044,
+        "n_finite": 1195337
+      },
+      "meta_8": {
+        "nan_frac": 0.000568,
+        "n_finite": 1197105
+      }
+    },
+    "built_labels_S1_S2_S5_S7_S8": [
+      {
+        "step": "S1",
+        "label": "вола next (rv next)",
+        "source": "rv_1m / rv_15 / rv_60 (df-c1 features.raw) + next-бары панели (лаг-1 по имени, PIT)"
+      },
+      {
+        "step": "S2",
+        "label": "«в игре» P(|r8| ≥ q90)",
+        "source": "target ret_net_h8 (df-c1); q90 = train-квантиль |r8|"
+      },
+      {
+        "step": "S5",
+        "label": "meta «сделка по скору прибыльна после издержек»",
+        "source": "target ret_net_h8/h24 (df-c1, net после COST_BP_RT) + скор gbdt70"
+      },
+      {
+        "step": "S7",
+        "label": "знак ret_net_h8 при top-10 % |r8|",
+        "source": "target ret_net_h8 (df-c1), знак и модуль"
+      },
+      {
+        "step": "S8",
+        "label": "путь (trend return / signed area / QV)",
+        "source": "только из существующих таргетов df-c1 (endpoint ret_net_h8/h1); нового сбора данных нет"
+      }
+    ]
+  },
+  "PB_plan_bars_S1_S8": [
+    {
+      "step": "S1",
+      "label": "вола next (rv next; билд)",
+      "metric": "R² / RankIC",
+      "bar": "R² ≥ 0.25 и RankIC ≥ 0.50",
+      "note": "вола кластеризуется; GBDT — базовый уровень"
+    },
+    {
+      "step": "S2",
+      "label": "«в игре» |ret_net_h8| ≥ q90(3.58 %)",
+      "metric": "precision@5",
+      "bar": "≥ 0.25 (≥2.5× базы 0.10)",
+      "note": "пред. замер 0.405 ≈ оракул (h24, иные определения)"
+    },
+    {
+      "step": "S5",
+      "label": "meta (билд: «сделка прибыльна после издержек»; гейт по скору)",
+      "metric": "AUC и EV фильтра",
+      "bar": "AUC ≥ 0.55 и EV > 0",
+      "note": "`meta_8`≡`tp_before_sl_8` — своей метки в df-c1 нет"
+    },
+    {
+      "step": "S3",
+      "label": "barrier_outcome_8",
+      "metric": "macro-AUC",
+      "bar": "≥ 0.58",
+      "note": "мажор 0.679; классы 0.248/0.074/0.679"
+    },
+    {
+      "step": "S4",
+      "label": "tp_before_sl_8",
+      "metric": "AUC",
+      "bar": "≥ 0.58",
+      "note": "база 0.074"
+    },
+    {
+      "step": "S7",
+      "label": "знак при top-10 % |r8| (билд)",
+      "metric": "accuracy",
+      "bar": "≥ 0.53",
+      "note": "большинство 0.492"
+    },
+    {
+      "step": "S6",
+      "label": "magnitude_8 (бинарная)",
+      "metric": "AUC",
+      "bar": "≥ 0.55",
+      "note": "доля 1 = 0.546"
+    },
+    {
+      "step": "S8",
+      "label": "путь (билд: trend return / signed area / QV)",
+      "metric": "RankIC",
+      "bar": "≥ 0.15",
+      "note": "метки нет — билд из ret_net_h8-пути (в df-c1 только endpoint)"
+    }
+  ],
+  "B6_reference_ev_gbdt70": {
+    "train_q85": 0.01748,
+    "filter_q85_train": {
+      "ev24_pct": 0.4865,
+      "n": 127513
+    },
+    "filter_q85_val": {
+      "ev24_pct": 0.0578,
+      "n": 35743
+    },
+    "filter_q85_overall": {
+      "ev24_pct": 0.3926,
+      "n": 163256
+    },
+    "filter_score_gt0_overall": {
+      "ev24_pct": 0.1849,
+      "n": 467247
+    },
+    "note": "справочно (reference), НЕ ворота; ret_net_h24 — уже net (COST_BP_RT)"
+  },
+  "payload_sha256": "6c01de9222c5916f4bceca71370e48ece375ceb5f97e272e0dee8f3cda52636a"
+}

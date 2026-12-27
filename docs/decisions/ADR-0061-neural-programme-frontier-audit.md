@@ -22,7 +22,7 @@
    резидуализация; маски пропусков; scaler только по train.
 3. **Метки:** multi-horizon (h4/h8/h24) ранговые; **barrier** (геометрия judge v4); **path** (3 компоненты);
    **веса уникальности** (перекрытие горизонтов) и по |R|.
-4. **Модели (зоопарк):** B0 GBDT (есть), B1 MLP-CSRankNorm, **T1** пер-актив encoder (PatchTST/TSMixer/GRU) +
+4. **Модели (каталог кандидатов):** B0 GBDT (есть), B1 MLP-CSRankNorm, **T1** пер-актив encoder (PatchTST/TSMixer/GRU) +
    cross-asset attention (MASTER/iTransformer/HIST, asset embedding, market token), **T2** masked-patch pretrain
    на панели, **T3** Kronos/KiT-признаки (готовая foundation-модель, zero-shot embeddings), **T4** VQ/wavelet,
    **T5** MoE/TRA + DoubleAdapt, **T6** peer-graph/retrieval (kNN в обученном эмбеддинге).

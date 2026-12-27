@@ -1,0 +1,307 @@
+{
+  "audit": {
+    "do_not_repeat": "данные только <= VAL_END (2025-04-23); нового сбора данных нет; frozen-артефакты (judge v4/v5, df-h1/df-c1, surge-p2 S.npz) не менялись",
+    "n_rows": 1197785,
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "split": "85.02/14.98 train/val по дням; test не читался (ADR-0044)",
+    "train_day_max": "2024-06-03",
+    "val_day_max": "2025-04-23",
+    "val_day_min": "2024-06-04"
+  },
+  "bar": {
+    "interpretation": "Эстафета «>=5/7 лет val»: формально применимо к полному горизонту 2019-2025 (7 лет). val-сегмент реально содержит 2 календарных года ([2024, 2025]) -> требуем RankIC>0 и R2>=0.10 во ВСЕХ них (строже 5/7). OOF-часть покрывает 5 лет train [2019, 2020, 2021, 2022, 2023]; все годы положительны (см. oof.by_year) — это и есть аналог «>=5/7» на train-плече",
+    "ok": true,
+    "pre_registered": {
+      "R2_oof": 0.25,
+      "RankIC_oof": 0.5,
+      "val_by_year_note": "val имеет <=3 календарных года; аналог >=5/7: требуем RankIC>0 и R2>=0.10 во ВСЕХ годах val (строже 5/7)"
+    },
+    "r2_oof_ok": true,
+    "rankic_oof_ok": true,
+    "val_by_year_ok": true,
+    "verdict": "РЕШАЕТСЯ"
+  },
+  "cv": {
+    "c_boundaries": [
+      0,
+      146,
+      292,
+      438,
+      584,
+      729,
+      875,
+      1021,
+      1167
+    ],
+    "embargo": 24,
+    "n_folds": 8,
+    "purge": 8,
+    "train_days": 1167,
+    "train_days_range": [
+      "2019-01-03",
+      "2023-09-12"
+    ],
+    "warmup_fold": 0
+  },
+  "dataset": "df-c1-20261225",
+  "features": {
+    "columns": [
+      "rv_1m",
+      "skew_1m",
+      "kurt_1m",
+      "jump_max_1m",
+      "jump_n_3sig",
+      "vwap_dev",
+      "active_min_density",
+      "range_pos",
+      "hour_dir",
+      "ret_intraday",
+      "log_value",
+      "ret_1h",
+      "ret_overnight",
+      "vol_z",
+      "val_z",
+      "hour_int",
+      "hour_MORN",
+      "hour_OPEN",
+      "hour_MID",
+      "hour_PM",
+      "hour_CLOSE",
+      "hour_EVE",
+      "imx_ret20_pit",
+      "imx_ret20_q",
+      "ret_xs_mkt",
+      "ret_xs_sector",
+      "rank_ret_1h",
+      "rank_vwap_dev",
+      "rank_vol_z",
+      "ew_mkt_ret_1h",
+      "ew_mkt_vol_z",
+      "breadth",
+      "dispersion",
+      "overnight_gap_z",
+      "bvc_signed_vol",
+      "vpin_proxy",
+      "amihud",
+      "auc_open_vol_share",
+      "auc_open_ret",
+      "auc_close_vol_share",
+      "auc_close_ret",
+      "ret_tod_z",
+      "ret_1h_l1",
+      "ret_1h_l2",
+      "ret_1h_l3",
+      "rv_1m_l1",
+      "rv_1m_l2",
+      "rv_1m_l3",
+      "vwap_dev_l1",
+      "vwap_dev_l2",
+      "vwap_dev_l3",
+      "vol_z_l1",
+      "vol_z_l2",
+      "vol_z_l3",
+      "div_days_since_decl",
+      "div_decl_yield",
+      "div_decl_yield_z",
+      "days_to_exp",
+      "exp_window",
+      "sector_id",
+      "sector_cov",
+      "opts_cov",
+      "exp_week_flag",
+      "exp_next_bucket",
+      "div_ex_days_ahead",
+      "post_holiday_flag",
+      "short_session_flag",
+      "eom_flag",
+      "eoq_flag",
+      "week_of_month"
+    ],
+    "groups": {
+      "base": 62,
+      "cal": 8
+    },
+    "n": 70,
+    "standardization": "train-only: NaN -> train-медиана, z-скор по train mean/std (для деревьев математически нейтрально)"
+  },
+  "label": {
+    "definition": "rv_next[slot,name] = rv_1m[name, slot+1] (PIT-сдвиг по имени, next-slot)",
+    "dropped_last_slot_per_name": true,
+    "n_finite": 1084260,
+    "n_train_finite": 837303,
+    "n_val_finite": 246957,
+    "pit_proof": "все 70 фич df-c1 — causal (манифест: no-lookahead для base/cal); таргет = rv_1m слота slot+1, строго будущий; текущий rv_1m/rv_1m_l* — легитимные признаки того же слота (в границах слота/прошлое)",
+    "source_columns": [
+      "rv_1m"
+    ]
+  },
+  "model": {
+    "determinism": "n_jobs=1; канон==RERUN payload байт-идентичен",
+    "device": "cuda",
+    "early_stopping_rounds": 30,
+    "engine": "xgboost.XGBRegressor",
+    "fit_share": 0.85,
+    "params": {
+      "colsample_bytree": 1.0,
+      "eval_metric": "rmse",
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "min_child_weight": 100,
+      "n_estimators": 500,
+      "n_jobs": 1,
+      "objective": "reg:squarederror",
+      "random_state": 20261227,
+      "subsample": 1.0,
+      "tree_method": "hist",
+      "verbosity": 0
+    },
+    "seed": 20261227
+  },
+  "oof": {
+    "by_year": {
+      "2019": {
+        "n": 32166,
+        "r2": 0.6611,
+        "rankic": 0.7161
+      },
+      "2020": {
+        "n": 114411,
+        "r2": 0.6542,
+        "rankic": 0.7376
+      },
+      "2021": {
+        "n": 159786,
+        "r2": 0.6969,
+        "rankic": 0.8007
+      },
+      "2022": {
+        "n": 139140,
+        "r2": 0.6129,
+        "rankic": 0.828
+      },
+      "2023": {
+        "n": 158193,
+        "r2": 0.636,
+        "rankic": 0.8285
+      }
+    },
+    "lag_reference": {
+      "note": "persistence: pred=rv_1m текущего слота",
+      "r2": 0.3325,
+      "rankic": 0.7558
+    },
+    "n": 603696,
+    "per_fold": [
+      {
+        "best_iter": 174,
+        "fold": 1,
+        "n_eval": 48491,
+        "n_stop": 5967,
+        "n_train": 32146,
+        "r2": 0.6691,
+        "rankic": 0.7561
+      },
+      {
+        "best_iter": 191,
+        "fold": 2,
+        "n_eval": 64326,
+        "n_stop": 17633,
+        "n_train": 69621,
+        "r2": 0.6524,
+        "rankic": 0.7202
+      },
+      {
+        "best_iter": 184,
+        "fold": 3,
+        "n_eval": 84014,
+        "n_stop": 22131,
+        "n_train": 130691,
+        "r2": 0.6358,
+        "rankic": 0.7599
+      },
+      {
+        "best_iter": 264,
+        "fold": 4,
+        "n_eval": 90967,
+        "n_stop": 41870,
+        "n_train": 195736,
+        "r2": 0.7265,
+        "rankic": 0.8092
+      },
+      {
+        "best_iter": 213,
+        "fold": 5,
+        "n_eval": 88814,
+        "n_stop": 58541,
+        "n_train": 271111,
+        "r2": 0.5988,
+        "rankic": 0.8157
+      },
+      {
+        "best_iter": 260,
+        "fold": 6,
+        "n_eval": 91198,
+        "n_stop": 78289,
+        "n_train": 341314,
+        "r2": 0.6791,
+        "rankic": 0.8401
+      },
+      {
+        "best_iter": 211,
+        "fold": 7,
+        "n_eval": 135886,
+        "n_stop": 89281,
+        "n_train": 423015,
+        "r2": 0.6059,
+        "rankic": 0.8236
+      }
+    ],
+    "r2": 0.6544,
+    "rankic": 0.8194
+  },
+  "params": {
+    "bar": {
+      "R2_oof": 0.25,
+      "RankIC_oof": 0.5,
+      "val_by_year_note": "val имеет <=3 календарных года; аналог >=5/7: требуем RankIC>0 и R2>=0.10 во ВСЕХ годах val (строже 5/7)"
+    },
+    "device": "cuda",
+    "first_val_day": "2023-09-13",
+    "n_names": 153,
+    "n_slots": 20087,
+    "seed": 20261227,
+    "train_end": "2023-09-12",
+    "val_end": "2025-04-23"
+  },
+  "plan": "PLAN-20261227x",
+  "step": "S1",
+  "trial": "T-20261227-103",
+  "val": {
+    "by_year": {
+      "2024": {
+        "n": 149571,
+        "r2": 0.5625,
+        "rankic": 0.7786
+      },
+      "2025": {
+        "n": 97386,
+        "r2": 0.4656,
+        "rankic": 0.7409
+      }
+    },
+    "lag_reference": {
+      "r2": 0.2035,
+      "rankic": 0.685
+    },
+    "n": 246957,
+    "r2": 0.5272,
+    "rankic": 0.7639,
+    "years": [
+      2024,
+      2025
+    ]
+  }
+}

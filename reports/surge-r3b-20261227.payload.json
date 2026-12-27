@@ -1,0 +1,595 @@
+{
+  "adopted": [],
+  "amend": "AMEND R3b-1 (2026-12-27, ДО кода, red-team reports/r3b-pre-redteam-20261227.md)",
+  "base": {
+    "anchor_note": "A-B1: базис = fold-OOF-пул R3a verbatim (per-fold f*); EVg_pool = sum r_bp / n_pool; deployment — справочно",
+    "deployment_ref": {
+      "dd": -4.47,
+      "evg_bp": 122.5,
+      "mean": 3.31,
+      "modal": {
+        "dec": 0.55,
+        "floor": null,
+        "k": 5,
+        "model": "logit",
+        "q": 0.88
+      },
+      "n": 1445,
+      "p5": -1.06,
+      "worst": -1.48
+    },
+    "evg_pool_bp": 101.96,
+    "frozen_evg_pool_bp": 129.43,
+    "frozen_n_trades_pool": 763,
+    "leg": "base",
+    "n_trades_pool": 645,
+    "per_fold_cfg": [
+      "gbdt/q0.85/k5/dec0.55/floorNone",
+      "logit/q0.9/k5/dec0.55/floorNone",
+      "logit/q0.88/k5/dec0.55/floor-0.02",
+      "logit/q0.88/k5/dec0.65/floor-0.02",
+      "gbdt/q0.92/k5/dec0.55/floorNone"
+    ],
+    "pool": {
+      "pool_cost": 0.615,
+      "pool_dd": -7.76,
+      "pool_mean": 5.326,
+      "pool_months": 35,
+      "pool_n": 645,
+      "pool_p5": -3.15,
+      "pool_worst": -5.15
+    }
+  },
+  "battery": {
+    "L1": {
+      "run": false,
+      "why": "ΔEVg < +25 or CI LB <= 0 (gate EVg FAIL)"
+    },
+    "L2": {
+      "run": false,
+      "why": "ΔEVg < +25 or CI LB <= 0 (gate EVg FAIL)"
+    }
+  },
+  "battery_not_independent_note": "Батарея считается на том же fold-OOF-пуле, что и ΔEVg — это НЕ независимое подтверждение; независимая проверка — только R4/test (ADR-0044); конфликт задокументирован (A-H2).",
+  "config": {
+    "b_delta": 2000,
+    "features": [
+      "conv",
+      "sd_g",
+      "v",
+      "n_names",
+      "hour",
+      "mk",
+      "h11",
+      "hour_int",
+      "since_open",
+      "session_id",
+      "breadth_net",
+      "breadth_top",
+      "p90_p10",
+      "skew_s",
+      "mk_ma3",
+      "mk_ma12",
+      "mk_z",
+      "v_z"
+    ],
+    "gate_delta_bp": 25.0,
+    "geometry": "TP=4SL, SL=max(2%, k_sl*ATR20)",
+    "holm_alpha": 0.05,
+    "k_nn": 200,
+    "k_sl": 2.0,
+    "l1_grid": "model x q x k x dec x floor (verbatim R3a)",
+    "l1_grid_n": 96,
+    "l2_grid": "q x k x dec x floor (model fixed=knn)",
+    "l2_grid_n": 48,
+    "modal_policy": {
+      "dec": 0.55,
+      "floor": null,
+      "k": 5,
+      "model": "logit",
+      "q": 0.88
+    },
+    "n_features": 18,
+    "pit_gap_h24": 24,
+    "seed": 20261227,
+    "wfcv": {
+      "embargo": 24,
+      "fit_frac": 0.6,
+      "n_folds": 8,
+      "purge": 8,
+      "rule": "max select-mean s.t. worst>=-2.5 and cost<=0.27"
+    }
+  },
+  "coverage_note": "ДАННЫЕ: замороженный скор-фикс gbdt70 (и все ключи reports/surge-p2-20261225-real-b.S.npz) не имеет покрытия до слота 1815 (2019-10-18; 1959 полностью пустых слот-строк из 20087). Следствие: M2-таргет ev1 вычислим только с 2019-10-18; фолды 1–2 (fit-окно целиком до покрытия) структурно не обучаемы для отбора — как fold 0 (warm-up) исключены из пула и ворот. Пул = usable фолды (для df-h1-20261220 это 3..7). Пре-рег полагал пул=7 фолдов — документированное отклонение данных, не протокола.",
+  "dataset": "df-h1-20261220",
+  "deviations": [
+    [
+      "amend",
+      "AMEND R3b-1 инкорпорирован: A-B1 base=f* per-fold OOF R3a; A-H1 оси FDR/PBO по легам; A-H2 combined-гейт + Holm(CI LB>0) по исполнившимся легам; A-M1 two-sample cluster bootstrap (блок=месяц); A-M2 select-зазор 24 ч; A-M3 frozen-политика; A-M5 se/std/разброс; A-L1 L3=NOT-RUN; A-L2 соседи=finite ev1; A-L3 knn_determinism."
+    ],
+    [
+      "holm_k",
+      "Holm применяется по ИСПОЛНИВШИМСЯ легам (L3=NOT-RUN) -> k=2; пре-рег писал «3 лега» до фиксации A-L1."
+    ],
+    [
+      "knn_njobs",
+      "sklearn.neighbors.KDTree.query — однопоточный, n_jobs не принимает; детерминизм проверяется двойным build+query (knn_determinism)."
+    ],
+    [
+      "a_m2_struct",
+      "A-M2 (24ч select-зазор для L2 kNN) на df-h1 СЛАБО активен только на границе fit/select: fold 3 (зазор fit-select 72 ч) — gap==no-gap полностью; folds 4-7 (24 ч) — меняется лишь 1-10 select-слотов (последние ч ← 24 ч фита попадают в окно); NaN в gap-EV̂ появиться не может (fit непуст); сама логика исключения соседей покрыта юнит-тестом _knn_mean_ev_gap."
+    ],
+    [
+      "battery_not_independent",
+      "Батарея считается на том же fold-OOF-пуле, что и ΔEVg — это НЕ независимое подтверждение; независимая проверка — только R4/test (ADR-0044); конфликт задокументирован."
+    ]
+  ],
+  "excluded_folds": [
+    1,
+    2
+  ],
+  "exec_verdicts": {
+    "L1": "FAIL",
+    "L2": "FAIL",
+    "L3": "NOT-RUN"
+  },
+  "fail_criterion": true,
+  "generated_by": "scripts/diag/surge_r3b_20261227.py",
+  "holm": {
+    "alpha": 0.05,
+    "event": "CI LB>0 (ΔEVg>0) — bootstrap p",
+    "k": 2,
+    "note": "Holm по ИСПОЛНИВШИМСЯ легам (L3=NOT-RUN)",
+    "order": [
+      "L1",
+      "L2"
+    ],
+    "p_adj": [
+      0.221,
+      0.246
+    ],
+    "p_delta": [
+      0.1105,
+      0.246
+    ],
+    "sig": [
+      false,
+      false
+    ]
+  },
+  "l3": {
+    "budget_cpu": "<= 5 min",
+    "leg": "L3",
+    "reason": "PIT-1m/анатомии 1m входа top-имени слота в data/processed НЕТ (df-b1-20261221 subhour_5m/15m — НЕ 1m; подставлять ЗАПРЕЩЕНО, A-L1); перенос в очередь §7-L3 (5m-тайминг входа)",
+    "status": "NOT-RUN"
+  },
+  "legs": {
+    "L1": {
+      "battery_pass": false,
+      "combined_pass": false,
+      "delta_evg": {
+        "B": 2000,
+        "block": "calendar month (two-sample cluster bootstrap)",
+        "evg_base_bp": 101.96,
+        "evg_leg_bp": 142.11,
+        "fact_delta_bp": 40.16,
+        "gate_delta_bp": 25.0,
+        "lb": -14.29,
+        "months_base": 30,
+        "months_leg": 30,
+        "n_draws": 2000,
+        "p_delta": 0.1105,
+        "pass_": false,
+        "se_delta_bp": 0.74,
+        "seed": 20261227,
+        "std_delta_bp": 33.12,
+        "ub95": 94.24
+      },
+      "delta_evg_frozen_policy": {
+        "base_evg_pool_bp": 129.43,
+        "ci_lb": -60.63,
+        "fact_delta_bp": -14.05,
+        "leg_evg_pool_bp": 115.39,
+        "note": "frozen-политика: модальный R3a q0.88/k5/dec0.55/floorNone для всех фолдов (A-M3); гейтом НЕ является"
+      },
+      "delta_evg_per_fold": {
+        "mean_delta_bp": 46.61,
+        "n_folds_evg": 5,
+        "per_fold": [
+          {
+            "base_evg_bp": 28.82,
+            "delta_bp": 22.29,
+            "fold": 3,
+            "leg_evg_bp": 51.11
+          },
+          {
+            "base_evg_bp": 124.96,
+            "delta_bp": 38.09,
+            "fold": 4,
+            "leg_evg_bp": 163.05
+          },
+          {
+            "base_evg_bp": 190.95,
+            "delta_bp": 43.95,
+            "fold": 5,
+            "leg_evg_bp": 234.9
+          },
+          {
+            "base_evg_bp": 102.52,
+            "delta_bp": 56.28,
+            "fold": 6,
+            "leg_evg_bp": 158.8
+          },
+          {
+            "base_evg_bp": 90.73,
+            "delta_bp": 72.44,
+            "fold": 7,
+            "leg_evg_bp": 163.17
+          }
+        ],
+        "se_delta_bp": 8.46,
+        "std_delta_bp": 18.92
+      },
+      "deployment_ref": {
+        "dd": -4.11,
+        "evg_bp": 153.7,
+        "mean": 3.107,
+        "modal": {
+          "dec": 0.55,
+          "floor": -0.02,
+          "k": 4,
+          "model": "logit",
+          "q": 0.92
+        },
+        "n": 895,
+        "p5": -0.44,
+        "worst": -2.19
+      },
+      "evg_pool_bp": 142.11,
+      "gate_evg": false,
+      "grid_n": 96,
+      "holm_p_adj": 0.221,
+      "holm_sig": false,
+      "leg": "L1",
+      "modal": {
+        "cfg": {
+          "dec": 0.55,
+          "floor": -0.02,
+          "k": 4,
+          "model": "logit",
+          "q": 0.92
+        },
+        "cfg_str": "logit/q0.92/k4/dec0.55/floor-0.02",
+        "unique": 5
+      },
+      "n_trades_pool": 676,
+      "per_fold_selection": [
+        {
+          "cfg": "gbdt/q0.85/k5/dec0.55/floorNone",
+          "fold": 3,
+          "fold_fail": true,
+          "select_cost": 0.9743530833329452,
+          "select_mean": 7.336,
+          "select_worst": -2.17,
+          "selected": {
+            "dec": 0.55,
+            "floor": null,
+            "idx": 56,
+            "k": 5,
+            "model": "gbdt",
+            "q": 0.85
+          }
+        },
+        {
+          "cfg": "logit/q0.92/k4/dec0.55/floor-0.02",
+          "fold": 4,
+          "fold_fail": true,
+          "select_cost": 0.786279353298596,
+          "select_mean": 7.197,
+          "select_worst": -2.07,
+          "selected": {
+            "dec": 0.55,
+            "floor": -0.02,
+            "idx": 41,
+            "k": 4,
+            "model": "logit",
+            "q": 0.92
+          }
+        },
+        {
+          "cfg": "logit/q0.92/k5/dec0.55/floorNone",
+          "fold": 5,
+          "fold_fail": true,
+          "select_cost": 1.0023321291314389,
+          "select_mean": 8.688,
+          "select_worst": -4.09,
+          "selected": {
+            "dec": 0.55,
+            "floor": null,
+            "idx": 44,
+            "k": 5,
+            "model": "logit",
+            "q": 0.92
+          }
+        },
+        {
+          "cfg": "gbdt/q0.88/k5/dec0.65/floorNone",
+          "fold": 6,
+          "fold_fail": true,
+          "select_cost": 0.6983235783078823,
+          "select_mean": 7.819,
+          "select_worst": -3.64,
+          "selected": {
+            "dec": 0.65,
+            "floor": null,
+            "idx": 70,
+            "k": 5,
+            "model": "gbdt",
+            "q": 0.88
+          }
+        },
+        {
+          "cfg": "logit/q0.92/k5/dec0.55/floor-0.02",
+          "fold": 7,
+          "fold_fail": true,
+          "select_cost": 0.48130978381238465,
+          "select_mean": 7.186,
+          "select_worst": -2.23,
+          "selected": {
+            "dec": 0.55,
+            "floor": -0.02,
+            "idx": 45,
+            "k": 5,
+            "model": "logit",
+            "q": 0.92
+          }
+        }
+      ],
+      "pool": {
+        "pool_cost": 0.667,
+        "pool_dd": -6.07,
+        "pool_mean": 7.347,
+        "pool_months": 35,
+        "pool_n": 676,
+        "pool_p5": -2.47,
+        "pool_worst": -3.54
+      },
+      "timing_s": 53.2
+    },
+    "L2": {
+      "battery_pass": false,
+      "combined_pass": false,
+      "delta_evg": {
+        "B": 2000,
+        "block": "calendar month (two-sample cluster bootstrap)",
+        "evg_base_bp": 101.96,
+        "evg_leg_bp": 121.92,
+        "fact_delta_bp": 19.96,
+        "gate_delta_bp": 25.0,
+        "lb": -29.3,
+        "months_base": 30,
+        "months_leg": 33,
+        "n_draws": 2000,
+        "p_delta": 0.246,
+        "pass_": false,
+        "se_delta_bp": 0.69,
+        "seed": 20261227,
+        "std_delta_bp": 31.05,
+        "ub95": 71.5
+      },
+      "delta_evg_frozen_policy": {
+        "base_evg_pool_bp": 129.43,
+        "ci_lb": -63.1,
+        "fact_delta_bp": -16.41,
+        "leg_evg_pool_bp": 113.03,
+        "note": "frozen-политика: модальный R3a q0.88/k5/dec0.55/floorNone для всех фолдов (A-M3); гейтом НЕ является"
+      },
+      "delta_evg_per_fold": {
+        "mean_delta_bp": 15.16,
+        "n_folds_evg": 5,
+        "per_fold": [
+          {
+            "base_evg_bp": 28.82,
+            "delta_bp": 34.8,
+            "fold": 3,
+            "leg_evg_bp": 63.62
+          },
+          {
+            "base_evg_bp": 124.96,
+            "delta_bp": 19.96,
+            "fold": 4,
+            "leg_evg_bp": 144.92
+          },
+          {
+            "base_evg_bp": 190.95,
+            "delta_bp": -9.98,
+            "fold": 5,
+            "leg_evg_bp": 180.97
+          },
+          {
+            "base_evg_bp": 102.52,
+            "delta_bp": -29.79,
+            "fold": 6,
+            "leg_evg_bp": 72.73
+          },
+          {
+            "base_evg_bp": 90.73,
+            "delta_bp": 60.82,
+            "fold": 7,
+            "leg_evg_bp": 151.55
+          }
+        ],
+        "se_delta_bp": 16.04,
+        "std_delta_bp": 35.87
+      },
+      "deployment_ref": {
+        "dd": -5.07,
+        "evg_bp": 116.9,
+        "mean": 3.42,
+        "modal": {
+          "dec": 0.55,
+          "floor": null,
+          "k": 5,
+          "model": "knn",
+          "q": 0.85
+        },
+        "n": 1642,
+        "p5": -0.97,
+        "worst": -2.17
+      },
+      "evg_pool_bp": 121.92,
+      "gate_evg": false,
+      "grid_n": 48,
+      "holm_p_adj": 0.246,
+      "holm_sig": false,
+      "leg": "L2",
+      "modal": {
+        "cfg": {
+          "dec": 0.55,
+          "floor": null,
+          "k": 5,
+          "model": "knn",
+          "q": 0.85
+        },
+        "cfg_str": "knn/q0.85/k5/dec0.55/floorNone",
+        "unique": 5
+      },
+      "n_trades_pool": 682,
+      "per_fold_selection": [
+        {
+          "cfg": "knn/q0.88/k5/dec0.55/floor-0.02",
+          "fold": 3,
+          "fold_fail": true,
+          "select_cost": 0.526609886402655,
+          "select_mean": 4.781,
+          "select_worst": -2.54,
+          "selected": {
+            "dec": 0.55,
+            "floor": -0.02,
+            "idx": 21,
+            "k": 5,
+            "model": "knn",
+            "q": 0.88
+          }
+        },
+        {
+          "cfg": "knn/q0.85/k5/dec0.55/floorNone",
+          "fold": 4,
+          "fold_fail": true,
+          "select_cost": 1.010843565343086,
+          "select_mean": 5.834,
+          "select_worst": -3.99,
+          "selected": {
+            "dec": 0.55,
+            "floor": null,
+            "idx": 8,
+            "k": 5,
+            "model": "knn",
+            "q": 0.85
+          }
+        },
+        {
+          "cfg": "knn/q0.92/k4/dec0.55/floorNone",
+          "fold": 5,
+          "fold_fail": true,
+          "select_cost": 0.7349774274125274,
+          "select_mean": 9.018,
+          "select_worst": -3.36,
+          "selected": {
+            "dec": 0.55,
+            "floor": null,
+            "idx": 40,
+            "k": 4,
+            "model": "knn",
+            "q": 0.92
+          }
+        },
+        {
+          "cfg": "knn/q0.9/k5/dec0.55/floorNone",
+          "fold": 6,
+          "fold_fail": true,
+          "select_cost": 0.6376087861094555,
+          "select_mean": 7.603,
+          "select_worst": -3.26,
+          "selected": {
+            "dec": 0.55,
+            "floor": null,
+            "idx": 32,
+            "k": 5,
+            "model": "knn",
+            "q": 0.9
+          }
+        },
+        {
+          "cfg": "knn/q0.92/k3/dec0.55/floorNone",
+          "fold": 7,
+          "fold_fail": true,
+          "select_cost": 0.4137965986565637,
+          "select_mean": 7.233,
+          "select_worst": -1.35,
+          "selected": {
+            "dec": 0.55,
+            "floor": null,
+            "idx": 36,
+            "k": 3,
+            "model": "knn",
+            "q": 0.92
+          }
+        }
+      ],
+      "pool": {
+        "pool_cost": 0.717,
+        "pool_dd": -4.49,
+        "pool_mean": 6.83,
+        "pool_months": 35,
+        "pool_n": 682,
+        "pool_p5": -1.99,
+        "pool_worst": -4.49
+      },
+      "timing_s": 49.2
+    }
+  },
+  "model_determinism": {
+    "gbdt_w": true,
+    "knn": true,
+    "knn_note": "KDTree.query однопоточный (n_jobs n/a); двойной build+query идентичен (assert)",
+    "logit_w": true
+  },
+  "n_test_read": 0,
+  "parity_control": {
+    "dd": -11.21,
+    "evg_bp": 64.4,
+    "mean": 2.376,
+    "n": 3115,
+    "ok": true,
+    "p5": -3.69,
+    "worst": -4.19
+  },
+  "payload_sha256": "e8df93331c480ffe71b46e8f4911ad36101970df9c6f22c57d588c4baf98fd1c",
+  "timing": {
+    "base_s": 23.3,
+    "battery_s": {
+      "L1": null,
+      "L2": null
+    },
+    "legs_s": {
+      "L1": 53.2,
+      "L2": 49.2
+    },
+    "total_s": 155.7
+  },
+  "trial": "T-20261226-101",
+  "trivial": {
+    "n_names": 153,
+    "n_slots": 20087,
+    "n_test_in_aggregates": 0
+  },
+  "usable_folds": [
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "val_end": "2025-04-23"
+}

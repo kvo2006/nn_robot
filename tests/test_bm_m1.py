@@ -103,6 +103,7 @@ def test_arch_shapes_and_heads():
 # --------------------------------------------------------------------------- #
 
 def test_interstock_slot_isolation():
+    torch.manual_seed(0)  # детерминизм: init без seed давал редкий флейк (2026-12-27)
     d = bm.M1_D
     inter = bm.InterStock(d, heads=4)
     inter.eval()

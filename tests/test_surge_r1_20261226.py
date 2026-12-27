@@ -41,11 +41,20 @@ _REAL_S = ROOT / "reports/surge-p2-20261225-real-b.S.npz"
 _TMP_PQ = ROOT / ".tmp/hg_hourly_300.parquet"
 _CANON_JSON = ROOT / "reports/surge-r1-20261226.json"
 
-pytestmark = pytest.mark.skipif(
-    not (_TMP_PQ.exists() and _REAL_S.exists()),
-    reason="real-data canon assets missing "
-           "(.tmp/hg_hourly_300.parquet / reports/surge-p2-20261225-real-b.S.npz)",
-)
+import os as _os  # noqa: E402
+
+pytestmark = [
+    pytest.mark.skipif(
+        not (_TMP_PQ.exists() and _REAL_S.exists()),
+        reason="real-data canon assets missing "
+               "(.tmp/hg_hourly_300.parquet / reports/surge-p2-20261225-real-b.S.npz)",
+    ),
+    pytest.mark.heavy,
+    pytest.mark.skipif(
+        _os.environ.get("NNR_HEAVY") != "1",
+        reason="heavy: полный прогон R1 (324 конфига x 7 фолдов, дважды) — только NNR_HEAVY=1",
+    ),
+]
 
 # --- канон (зафиксирован по reports/surge-r1-20261226.{json,payload.json}) ------
 CANON_PAYLOAD = "0495be466b814fb6f98e423bfcd69f79e43e2bb7facd75b9983fefecb3f6fe0b"

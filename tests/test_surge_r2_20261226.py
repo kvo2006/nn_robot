@@ -48,7 +48,10 @@ _TMP_PQ = ROOT / ".tmp/hg_hourly_300.parquet"
 _R1_JSON = ROOT / "reports/surge-r1-20261226.json"
 _CANON_JSON = ROOT / "reports/surge-r2-20261226.json"
 
-_HAS_DATA = _TMP_PQ.exists() and _REAL_S.exists() and _R1_JSON.exists()
+import os as _os  # noqa: E402
+
+_HAS_DATA = (_TMP_PQ.exists() and _REAL_S.exists() and _R1_JSON.exists()
+             and _os.environ.get("NNR_HEAVY") == "1")
 
 # --- чистые стат-функции (инварианты, без данных) -----------------------------
 

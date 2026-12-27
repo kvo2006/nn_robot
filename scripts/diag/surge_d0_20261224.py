@@ -130,7 +130,7 @@ REVOKED = {
 # данные (immutable df-h1; та же панель/энтри/скор, что в R1–R4)
 # ---------------------------------------------------------------------------
 
-def _load():
+def _load_impl():
     h = pd.read_parquet(TMP / "hg_hourly_300.parquet")
     panel = hj.build_hourly_panels(h)
     ent = pd.read_parquet(TMP / "hg_hourly_entry_300.parquet")
@@ -658,3 +658,13 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# --- кэш загрузки (5.3 с/вызов -> один раз на процесс; данные read-only) ---
+from functools import lru_cache as _lru_cache  # noqa: E402
+
+
+@_lru_cache(maxsize=1)
+def _load():
+    """Кэшированная обёртка ``_load_impl`` (последовательные вызовы из тестов)."""
+    return _load_impl()

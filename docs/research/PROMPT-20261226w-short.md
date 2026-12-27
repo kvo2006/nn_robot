@@ -129,7 +129,7 @@ model card + SHA256; ОДИН test ТОЛЬКО при прохождении (A
 ЗАПРЕТЫ без изменений; бюджет без изменений (стат-слой <=5 мин, canon==RERUN x2, heavy один раз).
 ```
 
-## Ревизия 8 (2026-12-27): нейросетевой перезапуск N1–N6 (ADR-0060, план §18)
+## Ревизия 8 (2026-12-27): нейросетевой перезапуск N1–N6 (ADR-0060, план §18) — **устарела: см. рев.9 (ADR-0061) и рев.10 (ADR-0062); числа часов — ориентир, не потолок**
 
 ```text
 Формулировка «предсказание — тупик» СНЯТА (не доказано; наши прежние NN-конфигурации были методически слабыми:
@@ -182,17 +182,17 @@ DoubleAdapt 2306.09862; RAVEN 2606.24062; аугментация 2010.15111 / 26
   НЕ ранг сырой доходности (учит бету/сектор). Барьерная (judge v4) и path (3 компоненты) — вспомогательные.
   ВЕСА ПРИМЕРОВ: уникальность (перекрытие горизонтов) x |R| (кап x3) x 1/вола, нормировать на слот.
 МОДЕЛИ (зоопарк; каждая — фактор против N1; один сплит; вложенный отбор hp):
-  N1  T-1 + MLP-CSRankNorm — БАЗА (GPU <=4 ч)
-  N2  GBDT-паритет на T-1 (CPU <=10 мин) — контроль «данные vs сеть»
+  N1  T-1 + MLP-CSRankNorm — БАЗА (GPU ~4 ч)
+  N2  GBDT-паритет на T-1 (CPU ~10 мин) — контроль «данные vs сеть»
   N3  пер-актив encoder (PatchTST/TSMixer/GRU, 60-120 баров) + CROSS-ASSET ATTENTION каждый слот
-      (iTransformer-стиль, asset embedding, market/sector токены, MASTER-гейтинг, HIST-концепты) + RevIN (GPU <=10 ч)
+      (iTransformer-стиль, asset embedding, market/sector токены, MASTER-гейтинг, HIST-концепты) + RevIN (GPU ~10 ч)
   N4  ЛОССЫ-абляция на N3: pairwise -> listwise (ListNet/LambdaLoss/NDCG) -> soft-Spearman (IC-loss)
-      -> multi-task (знак/магнитуда/барьер/путь) -> Sharpe/EV fine-tune (2005.13665) (GPU <=8 ч)
-  N5  masked-patch pretrain (40 % патчей по времени/активам) на всей панели -> fine-tune (GPU <=12 ч)
-  N6  K-line foundation: zero-shot эмбеддинги Kronos (2508.02739) / KiT (2609.34507) как признаки (GPU <=6 ч)
-  N7  VQ-горлышко (PRISM-VQ 2605.13407) ИЛИ wavelet (S3G 2603.24236) (GPU <=8 ч)
-  N8  MoE-режимы (TRA 2106.12950 / RAVEN 2606.24062) + DoubleAdapt (2306.09862) (GPU <=8 ч)
-  N9  пиры/граф top-K с STOP-GRADIENT + kNN в обученном эмбеддинге (GPU <=6 ч)
+      -> multi-task (знак/магнитуда/барьер/путь) -> Sharpe/EV fine-tune (2005.13665) (GPU ~8 ч)
+  N5  masked-patch pretrain (40 % патчей по времени/активам) на всей панели -> fine-tune (GPU ~12 ч)
+  N6  K-line foundation: zero-shot эмбеддинги Kronos (2508.02739) / KiT (2609.34507) как признаки (GPU ~6 ч)
+  N7  VQ-горлышко (PRISM-VQ 2605.13407) ИЛИ wavelet (S3G 2603.24236) (GPU ~8 ч)
+  N8  MoE-режимы (TRA 2106.12950 / RAVEN 2606.24062) + DoubleAdapt (2306.09862) (GPU ~8 ч)
+  N9  пиры/граф top-K с STOP-GRADIENT + kNN в обученном эмбеддинге (GPU ~6 ч)
   N10 ансамбль победителей: ранк-средний по слотам, декорреляция <= 0.7; судья — книга v5
 ОБУЧЕНИЕ: purged WFCV 8 (purge=H, embargo 24), Optuna/Hyperband внутри train, AdamW+cosine+warmup, grad-clip 1.0,
   AMP bf16, EMA/SWA, early-stop по ICIR/rank-IC (не по лоссу), dropout 0.1-0.3, слотовый mixup (Beta 0.4),
@@ -211,7 +211,7 @@ DoubleAdapt 2306.09862; RAVEN 2606.24062; аугментация 2010.15111 / 26
 ДАННЫЕ (CPU-минуты, PIT, hard-cut <= VAL_END): D1 покрытие 1m (118 имён) -> D2 1m-тензор [slot,118,60,4] f16
   (ret,|ret|,vol-z,imb) -> D3 residual-vol-метка h4/h8/h24 (r-сектор-рынок)/sigma -> rank-Gauss -> D4 веса
   уникальности -> D5 сектор-резидуализация + календарные dummies.
-МОДЕЛИ (GPU <=4 ч каждая, один фактор за шаг): M1 метка raw-rank vs residual-rank -> M2 нормировка CSRankNorm vs
+МОДЕЛИ (GPU ~4 ч каждая, один фактор за шаг): M1 метка raw-rank vs residual-rank -> M2 нормировка CSRankNorm vs
   quantile/robust -> M3 uniqueness-веса on/off -> M4 GBDT-паритет -> M5 1m-GRU-энкодер vs 20 агрегатов -> M6 cross-
   asset attention на readout -> M7 iTransformer-инверсия -> M8 listwise -> M9 soft-Spearman -> M10 Sharpe-fine-
   tune -> M11 multi-task -> M12 masked-prefix pretrain -> M13 Kronos-small zero-shot (MIT, NeoQuasar/Kronos-small,
@@ -220,6 +220,8 @@ DoubleAdapt 2306.09862; RAVEN 2606.24062; аугментация 2010.15111 / 26
 ОТРИЦАТЕЛЬНЫЙ ОТВЕТ = число + артефакт, идём дальше.
 ПРОЦЕСС: ВОПРОСЫ ВЛАДЕЛЬЦУ ЗАПРЕЩЕНЫ. Нехватка знаний -> агент ищет (arXiv/GitHub/доки), фиксирует ссылку и
   дату проверки в ADR/журнале, решает сам. Шаг целиком за одну сессию; коммит + число в docs/experiments/TRIALS.md.
+БЮДЖЕТЫ ~N ч — ОРИЕНТИР, НЕ ПОТОЛОК (ADR-0060): нужно больше — считаем (полные сетки/10-20 сидов/8 фолдов/абляции
+  обязательны); ЗАПРЕЩЕНО резать эпохи/сиды/сетку/фолды/абляции «чтобы уложиться».
 ФАКТЫ 2026-12-27: 1m-агрегаты (20) УЖЕ в df-c1 (P1: ΔIC −0.0088 DROP) — не хватает ПОСЛЕДОВАТЕЛЬНОСТЕЙ 1m;
   1m-лейк data/raw/moex_iss/candles/RUN-*/<SECID>/1m.parquet (118 имён); сектор уже в df-c1.
 ```

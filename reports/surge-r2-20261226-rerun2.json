@@ -1,0 +1,395 @@
+{
+  "generated_by": "scripts/diag/surge_r2_20261226.py",
+  "dataset": "df-h1-20261220",
+  "n_test_read": 0,
+  "val_end": "2025-04-23",
+  "policy_fixed": {
+    "per_fold_configs": [
+      {
+        "k": 5,
+        "dec": 0.55,
+        "floor": -0.025,
+        "mask": "none",
+        "k_sl": 1.5
+      },
+      {
+        "k": 5,
+        "dec": 0.55,
+        "floor": -0.025,
+        "mask": "none",
+        "k_sl": 3.0
+      },
+      {
+        "k": 5,
+        "dec": 0.55,
+        "floor": -0.025,
+        "mask": "none",
+        "k_sl": 3.0
+      },
+      {
+        "k": 5,
+        "dec": 0.55,
+        "floor": -0.02,
+        "mask": "h11",
+        "k_sl": 2.0
+      },
+      {
+        "k": 5,
+        "dec": 0.55,
+        "floor": -0.02,
+        "mask": "h11",
+        "k_sl": 2.0
+      },
+      {
+        "k": 5,
+        "dec": 0.65,
+        "floor": -0.02,
+        "mask": "h11",
+        "k_sl": 2.0
+      },
+      {
+        "k": 5,
+        "dec": 0.65,
+        "floor": -0.02,
+        "mask": "h11",
+        "k_sl": 2.0
+      }
+    ],
+    "modal_config": {
+      "k": 5,
+      "dec": 0.55,
+      "floor": -0.02,
+      "mask": "h11",
+      "k_sl": 2.0
+    },
+    "modal_note": "k5/h11/d0.55/f-2/k2 — «самый частый h11» (TRIALS R2); tie-break R1-скрипта даёт k5/none/d0.55/f-2.5/ks3",
+    "r1_modal_consistency": {
+      "val_mean_matches_r1": true,
+      "val_metrics": {
+        "mean_pct": 4.819,
+        "worst_pct": -3.02,
+        "maxdd_pct": -9.15,
+        "months": 19
+      },
+      "r1_val_expected": {
+        "mean_pct": 4.819,
+        "worst_pct": -3.02,
+        "dd": -9.15,
+        "months": 19
+      },
+      "by_year_matches_r1": true
+    }
+  },
+  "audit": {
+    "n_test_read": 0,
+    "configs_reselected": false,
+    "policy_fixed_from": "D:\\Projects\\nn_robot\\reports\\surge-r1-20261226.json",
+    "r1_payload": "0495be466b814fb6f98e423bfcd69f79e43e2bb7facd75b9983fefecb3f6fe0b",
+    "trivial": {
+      "n_slots": 20087,
+      "n_names": 153,
+      "vol_q90_train": 0.00535
+    }
+  },
+  "ci": {
+    "lb": 2.353,
+    "mean": 4.139,
+    "months": 49,
+    "B": 1000,
+    "seed": 20261225,
+    "ub95": 6.154
+  },
+  "ci_val_modal": {
+    "lb": 0.324,
+    "mean": 5.739,
+    "months": 19,
+    "B": 1000,
+    "seed": 20261225,
+    "ub95": 11.799
+  },
+  "placebo": {
+    "n": 128,
+    "p_value": 0.0,
+    "mean_fact": 4.139,
+    "mean_max_placebo": 0.357,
+    "mean_max_placebo_pct_of_fact": 8.6,
+    "p_le_005": true,
+    "seed": 20261225,
+    "n_above": 0
+  },
+  "fdr": {
+    "grid_spec_36": {
+      "k": [
+        5,
+        8,
+        20
+      ],
+      "dec": [
+        null,
+        0.55,
+        0.65,
+        0.7
+      ],
+      "floor": [
+        null,
+        -0.02,
+        -0.025
+      ],
+      "mask": "none",
+      "k_sl": 2.0,
+      "n": 36
+    },
+    "n_p_values": 36,
+    "p_values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "significant": 36,
+    "significant_policies": [
+      "k5/none/dec0.55/floor-0.025/ksl2.0",
+      "k5/none/dec0.55/floor-0.02/ksl2.0",
+      "k5/none/dec0.55/floorNone/ksl2.0",
+      "k5/none/dec0.65/floor-0.025/ksl2.0",
+      "k5/none/dec0.65/floor-0.02/ksl2.0",
+      "k5/none/dec0.65/floorNone/ksl2.0",
+      "k5/none/dec0.7/floor-0.025/ksl2.0",
+      "k5/none/dec0.7/floor-0.02/ksl2.0",
+      "k5/none/dec0.7/floorNone/ksl2.0",
+      "k5/none/decNone/floor-0.025/ksl2.0",
+      "k5/none/decNone/floor-0.02/ksl2.0",
+      "k5/none/decNone/floorNone/ksl2.0",
+      "k8/none/dec0.55/floor-0.025/ksl2.0",
+      "k8/none/dec0.55/floor-0.02/ksl2.0",
+      "k8/none/dec0.55/floorNone/ksl2.0",
+      "k8/none/dec0.65/floor-0.025/ksl2.0",
+      "k8/none/dec0.65/floor-0.02/ksl2.0",
+      "k8/none/dec0.65/floorNone/ksl2.0",
+      "k8/none/dec0.7/floor-0.025/ksl2.0",
+      "k8/none/dec0.7/floor-0.02/ksl2.0",
+      "k8/none/dec0.7/floorNone/ksl2.0",
+      "k8/none/decNone/floor-0.025/ksl2.0",
+      "k8/none/decNone/floor-0.02/ksl2.0",
+      "k8/none/decNone/floorNone/ksl2.0",
+      "k20/none/dec0.55/floor-0.025/ksl2.0",
+      "k20/none/dec0.55/floor-0.02/ksl2.0",
+      "k20/none/dec0.55/floorNone/ksl2.0",
+      "k20/none/dec0.65/floor-0.025/ksl2.0",
+      "k20/none/dec0.65/floor-0.02/ksl2.0",
+      "k20/none/dec0.65/floorNone/ksl2.0",
+      "k20/none/dec0.7/floor-0.025/ksl2.0",
+      "k20/none/dec0.7/floor-0.02/ksl2.0",
+      "k20/none/dec0.7/floorNone/ksl2.0",
+      "k20/none/decNone/floor-0.025/ksl2.0",
+      "k20/none/decNone/floor-0.02/ksl2.0",
+      "k20/none/decNone/floorNone/ksl2.0"
+    ],
+    "q_bh_min": 0.0,
+    "pass_le_010": true,
+    "fdr_placebo_n": 100,
+    "deviation_note": "fdr_placebo_n=100 (>= 100, гейт плана не нарушен; TRIALS упоминает 128) — задокументированное отступление по бюджеты CPU"
+  },
+  "pbo": {
+    "n_groups": 16,
+    "n_pairs": 12870,
+    "group_sizes": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "pbo": 0.2629,
+    "cp_cv": 0.0039
+  },
+  "by_year": {
+    "oof_pool": {
+      "years": {
+        "2019": {
+          "mean": -1.054,
+          "months": 5
+        },
+        "2020": {
+          "mean": 5.626,
+          "months": 12
+        },
+        "2021": {
+          "mean": 8.749,
+          "months": 12
+        },
+        "2022": {
+          "mean": 2.184,
+          "months": 12
+        },
+        "2023": {
+          "mean": 1.168,
+          "months": 8
+        },
+        "2024": {
+          "mean": null,
+          "months": 0
+        },
+        "2025": {
+          "mean": null,
+          "months": 0
+        }
+      },
+      "n_years_available": 5,
+      "n_positive": 4,
+      "pass_5of5_present": false,
+      "note": "OOF-pool покрывает только train-годы (2019..2023); 2024/2025 в OOF-pool отсутствуют — 2025 отдельной строкой по reference-модальному конфигу."
+    },
+    "reference_modal": {
+      "config": "k5/h11/dec0.55/floor-0.02/ksl2.0",
+      "years": {
+        "2019": {
+          "mean": 0.757,
+          "months": 8
+        },
+        "2020": {
+          "mean": 6.959,
+          "months": 12
+        },
+        "2021": {
+          "mean": 5.644,
+          "months": 12
+        },
+        "2022": {
+          "mean": 2.159,
+          "months": 12
+        },
+        "2023": {
+          "mean": 2.424,
+          "months": 12
+        },
+        "2024": {
+          "mean": 1.946,
+          "months": 12
+        },
+        "2025": {
+          "mean": 1.227,
+          "months": 4
+        }
+      },
+      "n_positive": 7,
+      "pass_5of7": true,
+      "pass_2025": true
+    }
+  },
+  "stress10": {
+    "mean": 6.248,
+    "p5": -2.84,
+    "worst": -5.19,
+    "dd": -7.89,
+    "months": 49,
+    "missed": 0.0002,
+    "missed_le_1pct": true,
+    "cost_drag": 0.837,
+    "cost_drag_le_0_30": false,
+    "n_trades": 1226,
+    "n_ge_100": true,
+    "cost_bp_per_side": 5.0,
+    "cost_bp_rt": 10.0
+  },
+  "segments": {
+    "train": {
+      "mean": 3.779,
+      "worst": -3.15,
+      "dd": -12.04,
+      "months": 52
+    },
+    "val": {
+      "mean": 5.739,
+      "worst": -17.56,
+      "dd": -25.43,
+      "months": 19
+    },
+    "val_mean_ge_3_ref": true
+  },
+  "baseline": {
+    "oof_pool": {
+      "mean": 4.139,
+      "p5": -2.78,
+      "worst": -3.22,
+      "dd": -12.69,
+      "months": 49
+    },
+    "r1_oof_expected": {
+      "mean": 4.139,
+      "p5": -2.78,
+      "worst": -3.22,
+      "dd": -12.69,
+      "months": 49
+    }
+  },
+  "parity_control": {
+    "ok": true,
+    "n": 3115,
+    "evg_bp": 64.4,
+    "mean": 2.376,
+    "p5": -3.69,
+    "worst": -4.19,
+    "dd": -11.21
+  },
+  "g2": {
+    "ci_ok": true,
+    "placebo_ok": true,
+    "fdr_ok": true,
+    "pbo_ok": false,
+    "pass": false
+  },
+  "expected": {
+    "g2_lb_gt_0": true,
+    "g2_placebo_n": 128,
+    "g2_placebo_p_le": 0.05,
+    "g2_fdr_q_le": 0.1,
+    "g2_pbo_le": 0.2
+  },
+  "generated_utc": "2026-12-27T08:19:24.625059+00:00",
+  "elapsed_s": 13019.5,
+  "payload_sha256": "ba023b4356ece7ffa287378cdfbe13cb28d555fbd1d10fad9115decbb30c7acd"
+}

@@ -1,0 +1,393 @@
+{
+  "audit": {
+    "configs_reselected": false,
+    "n_test_read": 0,
+    "policy_fixed_from": "D:\\Projects\\nn_robot\\reports\\surge-r1-20261226.json",
+    "r1_payload": "0495be466b814fb6f98e423bfcd69f79e43e2bb7facd75b9983fefecb3f6fe0b",
+    "trivial": {
+      "n_names": 153,
+      "n_slots": 20087,
+      "vol_q90_train": 0.00535
+    }
+  },
+  "baseline": {
+    "oof_pool": {
+      "dd": -12.69,
+      "mean": 4.139,
+      "months": 49,
+      "p5": -2.78,
+      "worst": -3.22
+    },
+    "r1_oof_expected": {
+      "dd": -12.69,
+      "mean": 4.139,
+      "months": 49,
+      "p5": -2.78,
+      "worst": -3.22
+    }
+  },
+  "by_year": {
+    "oof_pool": {
+      "n_positive": 4,
+      "n_years_available": 5,
+      "note": "OOF-pool покрывает только train-годы (2019..2023); 2024/2025 в OOF-pool отсутствуют — 2025 отдельной строкой по reference-модальному конфигу.",
+      "pass_5of5_present": false,
+      "years": {
+        "2019": {
+          "mean": -1.054,
+          "months": 5
+        },
+        "2020": {
+          "mean": 5.626,
+          "months": 12
+        },
+        "2021": {
+          "mean": 8.749,
+          "months": 12
+        },
+        "2022": {
+          "mean": 2.184,
+          "months": 12
+        },
+        "2023": {
+          "mean": 1.168,
+          "months": 8
+        },
+        "2024": {
+          "mean": null,
+          "months": 0
+        },
+        "2025": {
+          "mean": null,
+          "months": 0
+        }
+      }
+    },
+    "reference_modal": {
+      "config": "k5/h11/dec0.55/floor-0.02/ksl2.0",
+      "n_positive": 7,
+      "pass_2025": true,
+      "pass_5of7": true,
+      "years": {
+        "2019": {
+          "mean": 0.757,
+          "months": 8
+        },
+        "2020": {
+          "mean": 6.959,
+          "months": 12
+        },
+        "2021": {
+          "mean": 5.644,
+          "months": 12
+        },
+        "2022": {
+          "mean": 2.159,
+          "months": 12
+        },
+        "2023": {
+          "mean": 2.424,
+          "months": 12
+        },
+        "2024": {
+          "mean": 1.946,
+          "months": 12
+        },
+        "2025": {
+          "mean": 1.227,
+          "months": 4
+        }
+      }
+    }
+  },
+  "ci": {
+    "B": 1000,
+    "lb": 2.353,
+    "mean": 4.139,
+    "months": 49,
+    "seed": 20261225,
+    "ub95": 6.154
+  },
+  "ci_val_modal": {
+    "B": 1000,
+    "lb": 0.324,
+    "mean": 5.739,
+    "months": 19,
+    "seed": 20261225,
+    "ub95": 11.799
+  },
+  "dataset": "df-h1-20261220",
+  "expected": {
+    "g2_fdr_q_le": 0.1,
+    "g2_lb_gt_0": true,
+    "g2_pbo_le": 0.2,
+    "g2_placebo_n": 128,
+    "g2_placebo_p_le": 0.05
+  },
+  "fdr": {
+    "deviation_note": "fdr_placebo_n=100 (>= 100, гейт плана не нарушен; TRIALS упоминает 128) — задокументированное отступление по бюджеты CPU",
+    "fdr_placebo_n": 100,
+    "grid_spec_36": {
+      "dec": [
+        null,
+        0.55,
+        0.65,
+        0.7
+      ],
+      "floor": [
+        null,
+        -0.02,
+        -0.025
+      ],
+      "k": [
+        5,
+        8,
+        20
+      ],
+      "k_sl": 2.0,
+      "mask": "none",
+      "n": 36
+    },
+    "n_p_values": 36,
+    "p_values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pass_le_010": true,
+    "q_bh_min": 0.0,
+    "significant": 36,
+    "significant_policies": [
+      "k5/none/dec0.55/floor-0.025/ksl2.0",
+      "k5/none/dec0.55/floor-0.02/ksl2.0",
+      "k5/none/dec0.55/floorNone/ksl2.0",
+      "k5/none/dec0.65/floor-0.025/ksl2.0",
+      "k5/none/dec0.65/floor-0.02/ksl2.0",
+      "k5/none/dec0.65/floorNone/ksl2.0",
+      "k5/none/dec0.7/floor-0.025/ksl2.0",
+      "k5/none/dec0.7/floor-0.02/ksl2.0",
+      "k5/none/dec0.7/floorNone/ksl2.0",
+      "k5/none/decNone/floor-0.025/ksl2.0",
+      "k5/none/decNone/floor-0.02/ksl2.0",
+      "k5/none/decNone/floorNone/ksl2.0",
+      "k8/none/dec0.55/floor-0.025/ksl2.0",
+      "k8/none/dec0.55/floor-0.02/ksl2.0",
+      "k8/none/dec0.55/floorNone/ksl2.0",
+      "k8/none/dec0.65/floor-0.025/ksl2.0",
+      "k8/none/dec0.65/floor-0.02/ksl2.0",
+      "k8/none/dec0.65/floorNone/ksl2.0",
+      "k8/none/dec0.7/floor-0.025/ksl2.0",
+      "k8/none/dec0.7/floor-0.02/ksl2.0",
+      "k8/none/dec0.7/floorNone/ksl2.0",
+      "k8/none/decNone/floor-0.025/ksl2.0",
+      "k8/none/decNone/floor-0.02/ksl2.0",
+      "k8/none/decNone/floorNone/ksl2.0",
+      "k20/none/dec0.55/floor-0.025/ksl2.0",
+      "k20/none/dec0.55/floor-0.02/ksl2.0",
+      "k20/none/dec0.55/floorNone/ksl2.0",
+      "k20/none/dec0.65/floor-0.025/ksl2.0",
+      "k20/none/dec0.65/floor-0.02/ksl2.0",
+      "k20/none/dec0.65/floorNone/ksl2.0",
+      "k20/none/dec0.7/floor-0.025/ksl2.0",
+      "k20/none/dec0.7/floor-0.02/ksl2.0",
+      "k20/none/dec0.7/floorNone/ksl2.0",
+      "k20/none/decNone/floor-0.025/ksl2.0",
+      "k20/none/decNone/floor-0.02/ksl2.0",
+      "k20/none/decNone/floorNone/ksl2.0"
+    ]
+  },
+  "g2": {
+    "ci_ok": true,
+    "fdr_ok": true,
+    "pass": false,
+    "pbo_ok": false,
+    "placebo_ok": true
+  },
+  "generated_by": "scripts/diag/surge_r2_20261226.py",
+  "n_test_read": 0,
+  "parity_control": {
+    "dd": -11.21,
+    "evg_bp": 64.4,
+    "mean": 2.376,
+    "n": 3115,
+    "ok": true,
+    "p5": -3.69,
+    "worst": -4.19
+  },
+  "payload_sha256": "ba023b4356ece7ffa287378cdfbe13cb28d555fbd1d10fad9115decbb30c7acd",
+  "pbo": {
+    "cp_cv": 0.0039,
+    "group_sizes": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "n_groups": 16,
+    "n_pairs": 12870,
+    "pbo": 0.2629
+  },
+  "placebo": {
+    "mean_fact": 4.139,
+    "mean_max_placebo": 0.357,
+    "mean_max_placebo_pct_of_fact": 8.6,
+    "n": 128,
+    "n_above": 0,
+    "p_le_005": true,
+    "p_value": 0.0,
+    "seed": 20261225
+  },
+  "policy_fixed": {
+    "modal_config": {
+      "dec": 0.55,
+      "floor": -0.02,
+      "k": 5,
+      "k_sl": 2.0,
+      "mask": "h11"
+    },
+    "modal_note": "k5/h11/d0.55/f-2/k2 — «самый частый h11» (TRIALS R2); tie-break R1-скрипта даёт k5/none/d0.55/f-2.5/ks3",
+    "per_fold_configs": [
+      {
+        "dec": 0.55,
+        "floor": -0.025,
+        "k": 5,
+        "k_sl": 1.5,
+        "mask": "none"
+      },
+      {
+        "dec": 0.55,
+        "floor": -0.025,
+        "k": 5,
+        "k_sl": 3.0,
+        "mask": "none"
+      },
+      {
+        "dec": 0.55,
+        "floor": -0.025,
+        "k": 5,
+        "k_sl": 3.0,
+        "mask": "none"
+      },
+      {
+        "dec": 0.55,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      {
+        "dec": 0.55,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      {
+        "dec": 0.65,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      },
+      {
+        "dec": 0.65,
+        "floor": -0.02,
+        "k": 5,
+        "k_sl": 2.0,
+        "mask": "h11"
+      }
+    ],
+    "r1_modal_consistency": {
+      "by_year_matches_r1": true,
+      "r1_val_expected": {
+        "dd": -9.15,
+        "mean_pct": 4.819,
+        "months": 19,
+        "worst_pct": -3.02
+      },
+      "val_mean_matches_r1": true,
+      "val_metrics": {
+        "maxdd_pct": -9.15,
+        "mean_pct": 4.819,
+        "months": 19,
+        "worst_pct": -3.02
+      }
+    }
+  },
+  "segments": {
+    "train": {
+      "dd": -12.04,
+      "mean": 3.779,
+      "months": 52,
+      "worst": -3.15
+    },
+    "val": {
+      "dd": -25.43,
+      "mean": 5.739,
+      "months": 19,
+      "worst": -17.56
+    },
+    "val_mean_ge_3_ref": true
+  },
+  "stress10": {
+    "cost_bp_per_side": 5.0,
+    "cost_bp_rt": 10.0,
+    "cost_drag": 0.837,
+    "cost_drag_le_0_30": false,
+    "dd": -7.89,
+    "mean": 6.248,
+    "missed": 0.0002,
+    "missed_le_1pct": true,
+    "months": 49,
+    "n_ge_100": true,
+    "n_trades": 1226,
+    "p5": -2.84,
+    "worst": -5.19
+  },
+  "val_end": "2025-04-23"
+}

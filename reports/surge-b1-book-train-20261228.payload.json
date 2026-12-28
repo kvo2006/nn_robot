@@ -1,0 +1,180 @@
+{
+ "kind": "T-20261228-109/AMEND-T109-B1 Stage B GPU (candidate attempt on Y_book)",
+ "model": "gbdt",
+ "cfg": "+cal",
+ "n_feat": 70,
+ "n_est": 400,
+ "target": "per-slot pct-rank Y_book (judge-v5 net, delay-7, sl 2%/2ATR, tp 4sl)",
+ "mlp_hp": null,
+ "val_seg": "[2023-09-13 00:00:00, 2025-04-23 23:00:00]",
+ "n_sup": 1192844,
+ "n_slots": 20087,
+ "m_names": 153,
+ "score_finite": 1117419,
+ "score_npz": "reports\\surge-b1-book-train-20261228.S.npz",
+ "train": {
+  "elapsed_s": 47.7,
+  "folds": {
+   "1": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 1776,
+    "n_fit": 57693,
+    "n_eval": 85694
+   },
+   "2": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 3707,
+    "n_fit": 145056,
+    "n_eval": 120879
+   },
+   "3": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 6493,
+    "n_fit": 267966,
+    "n_eval": 142571
+   },
+   "4": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 9428,
+    "n_fit": 412748,
+    "n_eval": 123411
+   },
+   "5": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 11603,
+    "n_fit": 538639,
+    "n_eval": 201426
+   },
+   "6": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 14389,
+    "n_fit": 742733,
+    "n_eval": 219422
+   },
+   "7": {
+    "engine": "xgboost",
+    "device": "gpu",
+    "groups": 17156,
+    "n_fit": 965058,
+    "n_eval": 224016
+   }
+  }
+ },
+ "d_book": [
+  {
+   "model": "gbdt",
+   "k": 4,
+   "d_book_bp": 78.54,
+   "raw_top_bp": null,
+   "ci_lo": 70.1,
+   "ci_hi": 87.28,
+   "n_slots": 4639
+  },
+  {
+   "model": "gbdt",
+   "k": 5,
+   "d_book_bp": 70.48,
+   "raw_top_bp": null,
+   "ci_lo": 62.37,
+   "ci_hi": 78.18,
+   "n_slots": 4639
+  },
+  {
+   "model": "gbdt",
+   "k": 8,
+   "d_book_bp": 56.49,
+   "raw_top_bp": null,
+   "ci_lo": 49.7,
+   "ci_hi": 62.96,
+   "n_slots": 4639
+  }
+ ],
+ "kill_gate_G_B1_1": {
+  "measure": "D_book@8 val >0 and CI LB>0",
+  "passed": true,
+  "d_book_bp": 56.49,
+  "ci_lo": 49.7,
+  "n_slots": 4639
+ },
+ "battery": {
+  "payload_sha256": "d9b20ae80b7702d7d60a61e7618080cb90d6873585486fc4684a85d5482f23bc",
+  "deployment": {
+   "k": 5,
+   "q": 0.85,
+   "k_f": 5,
+   "k_mode": 5,
+   "k_f_in_45": true,
+   "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)"
+  },
+  "book": {
+   "n": 1028,
+   "ev_gross_bp": 5.3,
+   "ev_net14_bp": -9.2,
+   "se_bp": 13.5,
+   "nw_free": 2.86,
+   "trades_per_month": 14.28,
+   "mean_pct": 0.138,
+   "std_pct": 2.943,
+   "p5_pct": -2.46,
+   "worst_pct": -3.26,
+   "maxdd_pct": -21.7,
+   "cost_drag_pct": 0.301,
+   "exit_mix": {
+    "time": 482,
+    "sl": 452,
+    "dstop": 62,
+    "tp": 32
+   }
+  },
+  "segments": {
+   "train": {
+    "months": 52,
+    "mean_pct": 0.403,
+    "p5_pct": -2.3,
+    "worst_pct": -3.26,
+    "maxdd_pct": -11.78
+   },
+   "val": {
+    "months": 19,
+    "mean_pct": -0.57,
+    "p5_pct": -2.84,
+    "worst_pct": -2.89,
+    "maxdd_pct": -20.7
+   }
+  },
+  "ci_lb": -0.382,
+  "placebo_p": 0.078125,
+  "by_year": {
+   "2019": 0.0265,
+   "2020": -0.0768,
+   "2021": 0.9424,
+   "2022": 1.357,
+   "2023": -0.3214,
+   "2024": -1.2211,
+   "2025": 0.5845
+  },
+  "verdict": "МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_p5_ge_m3, gate_worst_ge_m3, gate_maxdd_ge_m10, gate_ci_lb_gt_0, gate_placebo_p_le_005, inner_worst_ge_m2p5, inner_cost_le_027, inner_val_mean_ge_3, inner_by_year_5of7, next_pbo_le_02, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27",
+  "audit": {
+   "n_test_in_aggregates": 0,
+   "n_test_days": 0,
+   "n_slots": 20087,
+   "n_names": 153,
+   "n_clusters": 7,
+   "missed_ratio": 0.0,
+   "missed_max": 0.01,
+   "n_attempts": 1039,
+   "n_missed": 0,
+   "warmup_days": 60,
+   "sl_fill": "worst"
+  }
+ },
+ "n_test_days": 0,
+ "elapsed_s": 185.6,
+ "payload_sha256": "3237ce1fd61c9c0a40069c8f73877a11ea17ac1fbd04bc0bfb4184fa0a9995e9"
+}

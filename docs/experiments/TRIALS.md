@@ -5018,5 +5018,33 @@ CI — bootstrap B=2000 по per-slot d, seed 20261228 (прецедент T-106
 - **Useful bugs found/исправлены до прогона:** (1) `_shared()` lru_cache с `_SCORE_PATH=cand4` дал оракул=кандидат-4 байт-в-байт → `_shared.cache_clear()` перед `run_experiment`; (2) первая версия `per_slot_d` итерировала ИМЕНА вместо СЛОТОВ (n_slots=153 вместо 4639) — исправлено до канона (тесты `tests/test_surge_b0_book_target_20261228.py`, 7 PASS).
 - **Следующее:** B1 GPU — обучение предиктора Y_book (XGB-GPU/NN, df-c1 70 фич frozen, purged WFCV, пре-рег AMEND до GPU) → кандидат → полная батарея канон==RERUN → A1 3×2 → test (ADR-0044).
 
+**AMEND-T109-B1 (пре-рег GPU-фазы ДО кода/прогона, 2026-12-28 вечер; фиксирует протокол B1, дисциплина T-110):**
+
+*Объект (один вопрос, продолжение B0-K4 CONTINUE_StageB):* существует ли обученный на book-осознанном целевом скор `G` (`направление=sign(G)`, `конвикшен/сайзинг=|G|`), свободный от уроков cand3/cand4, который проходит frozen-батарею (`surge_cand2_accept_20261228`, судья v5) с полным маргином → A1 3×2 → единственный `test` (ADR-0044). **test не читается нигде в B1** (панель df-c1 ≤ VAL_END 2025-04-23; повторный audit n_test_days=0 в скрипте — fail-fast).
+
+*Данные (всё frozen):* df-c1 (`data/processed/datasets/df-c1-20261225`, manifest-валидация dtype/shape ADR-0046, no-test guard) — **признаки base+cal = 70** (62 base + 8 cal; `config_indices` → `configs['+cal']`, group.json единый источник истины; колонка без группы → raise). Строки ≤ VAL_END. **Целевое на супервизию: `y_rank_b = per-slot pct-rank Y_book`** (0..1 внутри слота по финитным `Y_book` ячейкам; `Y_book` из B0: геометрия судьи v5, delay-7, sl=max(2 %,2·ATR20), tp=4·sl, H24/wall48, gap-fill SL-first, c=7.25 бп/сторона — frozen AMEND-B0). Консистентность: `Y_book[s,j]` финитен ⇔ есть delay-7 fill (вход судьи).
+
+*CV (P1/P2-метод, frozen):* `make_folds` (relabel split→train; `cv_folds(8, purge_own=8, embargo_own=24)`; fold 0 warm-up → NaN-слоты). Импьюте — fold-train median (`cvm.impute`, standardize=False для GBDT / z-score для MLP). OOF по фолдам 1..7 → `build_oof_score_matrix` → скор `G` (n_slots × m_names float64).
+
+*Модель — Primary:* `fit_predict_gbdt_rank` (engine `auto` → `best_gpu_rank_engine`; на этом хосте xgboost CUDA; `device='gpu'`, fail-fast при нет CUDA — RULES §6), **frozen B1 hp** (`hh_b1_gbdr_rank`: LR 0.05, NUM_LEAVES 63→max_depth 6, MIN_CHILD 200, SS 0.8, CS 0.8, N_ESTIMATORS 400, SEED 0 — «do not tune»). *Fallback (условный, ОДИН; только если primary убит kill-гейтом):* `fit_predict_mlp_rank` (RankMLP, SEEDS_MLP 5 сидов, hidden 128, GPU, стандартизация z-score; `surge_model`), те же фолды/целевое. **Не более 2 выстрелов (primary → fallback), порядок зафиксирован; только один проходит дальше.** Никакого подбора hp по val/OOF.
+
+*Скор кандидата:* OOF-прогноз ranker'а (подписан, ≈0-центрирован) → матрица (n_slots×m_names), save npz `G` + provenance → в батарею и в D_book.
+
+*Kill-гейт ДО батареи (G-B1.1, мера B0 `D_book@k`, seed 20261228, B=2000):* на **val**-слотах (M_BOTH ∧ row>train_end): `D_book@8 > 0` **И** `CI LB > 0` (в отчёт k∈{4,5,8}). Не прошли оба (primary и fallback) → **честный KILL_StageB**: данные+числа+GPU-часы в EXP/VER(2/2), очередь → дальние L2 ≤0.7 / L3 5m / L4 forward (нет данных — стоп) / options IV.
+
+*Батарея (frozen, если G-B1.1 PASS):* `run_experiment(score_path, n_workers, use_pool=True, placebo_n≥100)` (как B0-оракул; `_shared()` lru_cache — сбросить перед RERUN). Канон==RERUN байт-в-байт.
+
+*Приёмка кандидата (frozen T-109, НЕ меняется):* gate `mean ≥ 3.0 ∧ p5 ≥ −3.0 ∧ worst ≥ −3.0 ∧ maxDD ≥ −10 ∧ CI LB>0 ∧ placebo ≤ 0.05 ∧ n ≥ 100`; inner `worst ≥ −2.5 ∧ cost ≤ 0.27 ∧ val-mean ≥ 3.0 ∧ by-year ≥ 5/7`; NEXT `PBO ≤ 0.2 ∧ kf ∈ {4,5} ∧ FDR ≤ 0.10 ∧ month-block ≤ 0.05 ∧ cluster ✓ ∧ conc_ok ✓ ∧ stress20 ≥ 2.7 ∧ n_test=0`. **Структурный кавеат (зафиксирован в B0, гейт НЕ меняется):** даже оракул (G=Y_book) даёт val-сегмент 2.076 < 3.0 ⇒ inner `val-mean ≥ 3.0` для обученной модели почти недостижим в текущем val-режиме. Решение по пре-регу: прогоняем B1 полностью, меряем все факты (mean/worst/maxDD/cost/CI/PBO/FDR/by-year); **если кандидат не проходит любой гейт маргина — ЧЕСТНЫЙ FAIL, `test` НЕ читается (ADR-0044), Stage B закрывается числами** → очередь L2/L3/L4/IV. Без остановок (ADR-0065), без изменения порогов post-hoc.
+
+*Верификация:* обучение+скор+батарея — material ⇒ VER 2/2 (A1+A2) до/параллельно записи; полная A1 3×2 — ТОЛЬКО если кандидат прошёл все гейты. EXP-20261228-009 (B1), канон==RERUN, run.json/git SHA, GPU-часы в отчёт.
+
+*Метод записи: скрипт `scripts/diag/surge_b1_book_train_20261228.py`* (require_gpu флаг по умолчанию True; повторяет B0 build_y_book + загрузку df-c1 из P1; выход — score npz + gate-таблица + батарейный вердикт). `--out reports/surge-b1-book-train-20261228`, `--compare` — RERUN.
+
+**ИТОГ B1 (2026-12-28 вечер; канон==RERUN байт-в-байт payload `3237ce1f…` / battery `d9b20ae…`, MAX|ΔS|=0; GPU ~187 с/прогон, 7 фолдов XGB-CUDA + батарея n_workers=8; EXP-20261228-009; n_test_read=0):**
+- **Первичный выстрел (gbdt, как пре-рег) — G-B1.1 PASS:** D_book@k(val) = @4 **+78.54** (CI 70.1…87.3) · @5 **+70.48** (62.4…78.2) · @8 **+56.49** (49.7…63.0), n_slots 4639 — сильнейшая направленность из всех входов (frozen gbdt70 +42.78 / mlp70 +18.55). **Fallback (mlp) НЕ активируется** (пре-рег: только при убийстве primary на G-B1.1).
+- **Frozen-батарея (G=B1 OOF; deployment k=5/q0.85, k_f=5∈{4,5} ✓; судья v5; n=1028):** **mean +0.138 ✗** (≥3.0) · val −0.57 ✗ · worst −3.26 ✗ · maxDD −21.7 ✗ · **cost 0.301 ✗** (≤0.27) · **CI LB −0.382 ✗** · **placebo p 0.078 ✗** (≤0.05) · by_year **4/7 ✗** · exit-mix time 482/SL 452/dstop 62/**TP 32 (3.1 %)** · ev_gross +5.3 / ev_net **−9.2 бп** · **verdict: МАРГИН-ПРИЁМКА FAIL** · n_test_days=0 ✓.
+- **FAIL (честный), Stage B закрыт:** супервизия ПРЯМО на Y_book (правильное book-целевое, максимум-направленность D_book) даёт книгу ≈0.14 %/мес (~3 % оракула +4.892) ⇒ «D@8 ≠ книга» подтверждён на полной силе: узкое место — конвертация судьёй v5 топ-|G| ранга в P&L (TP=4·sl на часовом движении по-прежнему не реализуется, 3.1 %), НЕ качество предиктора. Todo — очередь дальних: **L2 ≤0.7 / L3 5m / L4 forward (нет данных — стоп) / options IV**. `test` не читался (ADR-0044).
+- **Верификация:** VER-20261228-016 (A1+A2, reduced 2/2) — см. `docs/verification/VER-20261228-016...`. RERUN-дисциплина: батарея в `--compare` кормится канон-файлом скора (иначе `score_path` внутри payload батареи путь-зависим), sha рекурсивно очищен от таймингов/путей; XGB-GPU детерминирован (max|ΔS|=0.0).
+
 
 

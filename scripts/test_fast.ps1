@@ -20,6 +20,7 @@ $files = @(
     'tests\test_metrics.py',
     'tests\test_docs_budget.py',
     'tests\test_autonomy_guard.py',
+    'tests\test_plan_next_step_guard.py',
     'tests\test_plan_feasibility.py',
     'tests\test_hh_plan_guard.py',
     'tests\test_hg_goal3_final.py',

@@ -60,4 +60,4 @@ mean 2.595 %/мес при own-cov D@8 59.8 ⇒ mlp70 (97.7) ориентиро�
 ```
 
 Артефакты: `reports/surge-frozen-direction-scan-20261228{-,-rerun}.{json,payload.json,md}`; скрипт
-`scripts/diag/surge_frozen_direction_scan_20261228.py`. Git SHA: `de80bd5` (волна T-108+T-110, tag `sg3-cand4-FAIL`).
+`scripts/diag/surge_frozen_direction_scan_20261228.py`. Git SHA: `41a204c` (волна T-108+T-110, tag `sg3-cand4-FAIL`).

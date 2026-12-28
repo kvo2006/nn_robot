@@ -8,49 +8,11 @@
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;
 > `opencode.jsonc` грузит только `STATE.md`. Гард: `tests/test_docs_budget.py`.
 
-> **Действующий план (2026-12-26, ревизия 3 — цель достигается политикой книги):**
-> [PLAN-20261226w «SURGE-2 / TANDEM-5»](research/PLAN-20261226w-surge2-tandem.md) ·
-> [PROMPT-20261226w-short](research/PROMPT-20261226w-short.md) ·
-> [ADR-0054](decisions/ADR-0054-decision-metric-raw-ic-and-barrier-labels.md) (ред. 2) ·
-> [ADR-0055](decisions/ADR-0055-judge-v5-conviction-sizing-monthly-floor.md) (`judge v5`).
-> **R0 ✅ ЗАКРЫТА 2026-12-26 — G0 PASS** (T-20261226-95; `sg2-R0-done`; EXP-20261226-001; VER 2/2): `judge_hh_v5`
-> в `src/nn_robot/signal/surge_judge_v5.py`; parity `v5(None,None)≡v4` бит-в-бит (n=3115 EVg 64.4
-> 2.376/−3.69/−4.19/−11.21); канон == RERUN ×2 payload `b84c4df8…` (детерминированный; `elapsed_s` исключён из
-> хэша — числа бит-в-бит с `d8c615b8…`); PASS-точка k=5 `h≥11 & vol≤q90` dec=0.65 пол −2 % → **3.364 / −2.20 /
-> −2.66 / −7.07 (n=2240) = PASS** T-20261217-54; fast gate 379, полный pytest 2478 passed; `test` не читался.
-> **R1 ❌ ЗАКРЫТА 2026-12-26 — G1 честный FAIL** (T-20261226-96; `sg2-R1-done`; EXP-20261226-002; VER 2/2):
-> вложенный отбор по train-фолдам (8 purged WFCV, purge 8/embargo 24, правило §0.3) → канон==RERUN ×2 payload
-> `0495be46…`; parity-контроль ok (3115/64.4/2.376/−3.69/−4.19/−11.21); выбор **нестабилен** (4 уникальных
-> конфига, 2-2-2-1; f1 вырожден — gbdt70 без покрытия до 2019-10-18); OOF (per_fold_pool) **4.139 / −2.78 / −3.22 /
-> −12.69** → p5/worst/dd < ворот; val-mean 4.819 ≥ 2.8 ✓; by-year 7/7 ✓ (2025 0.434) → **G1 fail**.
-> **R2 ❌ ЗАКРЫТА 2026-12-27 — G2 честный FAIL** (T-20261226-97; `sg2-R2-done`; EXP-20261226-003; VER 2/2):
-> стат. валидность ФИКС-политики R1; канон == RERUN1 == RERUN2 побайтово `AC28681A…`; parity ok; CI ✓ (lb 2.353),
-> placebo ✓ (p=0.0, max 0.357), FDR ✓ (36/36) — сильный сигнал; **PBO ✗ 0.2629 > 0.2** → единственный FAIL-бит G2;
-> guardrail **cost drag 0.837 %/мес ✗ > 0.30** (k=5, 22–24 сделки/мес); reference k5/h11 by_year 7/7 (2025 +1.227);
-> стресс 10 бп RT mean 6.248 (path-dependence, D2 — семантика «10 бп RT» владельцу до R4); `test` не читался.
-> **R3a ❌ ЗАКРЫТА 2026-12-27 — G-R3a честный FAIL** (T-20261226-100; `sg2-R3a-done`; EXP-20261227-001; VER 2/2;
-> план рев.6 + ADR-0058; пре-рег §R3a + AMEND R3a-1 по red-team до канона):
-> слот-тайминг-модель M2 (логит/GBDT на 18 PIT-фич к `P(ev1>0)`), вложенный отбор по фолдам 3..7
-> (fit 60%/select 40%, OOF-книга = рефит M2 на всей train-части фолда); канон == RERUN ×2 payload `52248ba8…`,
-> parity ok (3115/64.4/2.376/−3.69/−4.19/−11.21) → **fold-OOF-пул mean 5.326 ✓ / p5 −3.15 ✗ / worst −5.15 ✗ /
-> maxDD −7.76 ✓ / cost 0.615 ✗ (≤0.27) / n 645 ✓ → book_pool_pass=False**; CI LB 2.841 ✓ · placebo p=0.01 ✓
-> (ножевой) · FDR 8/8 ✓ · PBO 0.1 ✓ · by-year 7/7 ✓; все 5 фолдов fold_fail=True (cost-гейт недостижим),
-> stable=false; модальный deployment logit/q0.88/k5/dec0.55/floorNone (3.31/−1.06/−1.48/−4.47, n 1445,
-> cost(avg_eq) 0.319; val-seg mean 1.825). **Итог: тайминг M2 значимо добавляет mean, но не спасает книгу
-> (worst/cost пула вне ворот); кандидата для R4 нет (ADR-0044).**
-> **R3b ❌ ЗАКРЫТА 2026-12-27 — G-R3b честный FAIL** (T-20261226-101; `sg2-R3b-done`; EXP-20261227-002; VER 2/2;
-> пре-рег §R3b + AMEND R3b-1 по red-team до канона): fine-rank маргин, базис = fold-OOF-пул R3a verbatim
-> (пересчитан с per-trade `r` судьи; **EVg_pool 101.96 бп, n=645**): **L1 (веса `y_R`) EVg 142.11, Δ +40.16 бп,
-> CI LB −14.29, p 0.1105 (Holm 0.221) → FAIL** · **L2 (E4 kNN k=200) EVg 121.92, Δ +19.96 бп, CI LB −29.30, p 0.246
-> → FAIL** · **L3 (B2 1m) NOT-RUN** (PIT-1m в `data/processed` нет; 5m/15m не подставлялись, → §7-L3); adopted=[],
-> батарея не запускалась. **Ключ: при замороженной политике ΔEVg L1 −14.05 / L2 −16.41 бп** — положительный пуловый
-> Δ даёт **пере-выбор политики по OOF, а не модель-маргин** (fine-rank edge не извлечён; все фолды fold_fail, cost 0.27
-> недостижим). Канон==RERUN ×2 payload `e8df9333…`; parity ok; `test` не читался (n_test=0, ADR-0044).
-> **Следующий шаг — `STATE.md` §0/§3 (C0 L2-ансамбль → C1 5m-тайминг → C2 options IV → C3 forward-фон), идём без
-> остановки (ADR-0065)**; R4 не запускается (ADR-0044).
-> Снято числами: равновесный ансамбль, k=3/4/6, tp 2sl, H=8/12, long/short-only, trailing, vt, прямой знак
-> на гейте (0.558 = доля большинства), цель в R-единицах (best_iter=3). Внимание для следующих волн:
-> **BELU-сплит ~1:6.5 (08.2024) контаминирует val-хвост** (свойство frozen судьи; OOF не затронут).
+> **Состояние (2026-12-28): [PLAN-20261227x «SURGE-3»](research/PLAN-20261227x-surge3.md) — план выполнен:**
+> кандидата 3 %/мес нет ни по одному входу; очередь дальних закрыта — C0 (L2-ансамбль) FAIL · C1 (5m-тайминг) FAIL ·
+> C2 (options IV) NO-GO · C3 (forward-фон) BLOCKER (нет `data/raw/forward`); `test` не читался (n_test=0, ADR-0044);
+> SURGE-2/TANDEM-5 и предыдущие планы закрыты (детали ниже и в `docs/STATE.md` §3). Следующая работа — при появлении
+> forward-данных (ADR-0022, ≥60 торг. дней) новым планом. Актуальный указатель — `docs/STATE.md` §0/§3.
 
 ## Предыдущий план (закрыт 2026-12-26): [PLAN-20261224v «SURGE-1H»](research/PLAN-20261224v-surge-1h.md) — ревизия 7 (decision-complete; P0–P3 все закрыты, P3 FAIL)
 

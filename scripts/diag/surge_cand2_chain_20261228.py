@@ -410,6 +410,11 @@ def build_composite(p_tp, p_inplay, p_mag, sign_skel, q85_thr, day, is_train,
     cand = cov & (qgate >= 0.5) & (w_inplay >= 0.5) & np.isfinite(c_full) \
         & np.isfinite(sign_skel) & (np.abs(c_full) > 1e-15)
     G = np.full((n, m), np.nan)
+    # Пре-рег T-20261228-104: «w_inplay … иначе 0» — не-кандидаты в покрытии
+    # получают КОНЕЧНЫЙ 0 (не NaN): судья v5 требует >=10 конечных имён в слоте
+    # (MIN_NAMES_PER_SLOT=10), NaN-разрежение обнуляло книгу (n=0); нули по |G-mu|
+    # всегда ниже кандидатов (mu ~ 0), поэтому не входят в top-k при наличии кандидатов.
+    G[np.where(cov, 1, 0).astype(bool) & ~cand] = 0.0
     G[cand] = sign_skel[cand] * c_full[cand]
     return G, c_full, conviction, r_tp, r_ip, r_mg, w_inplay, w_mag
 

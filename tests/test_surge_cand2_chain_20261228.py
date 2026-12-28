@@ -88,7 +88,11 @@ def test_build_composite_pure_small():
     # conviction = (0.75, 0, 0.375); c_full = (1, 0, 0.5); w_inplay = (1,0,1)
     assert abs(G[0, 0] - 1.0) < 1e-12          # sign +1 * c=1
     assert abs(G[0, 2] - 0.5) < 1e-12          # sign +1 * c=0.5
-    assert np.isnan(G[0, 1]) and np.isnan(G[0, 3])  # w_inplay=0 / not-covered
+    # фикс-20261228: не-кандидаты в покрытии = конечный 0 (не NaN), как в пре-реге
+    # «w_inplay … иначе 0»; судья v5 требует >=10 конечных имён в слоте, NaN-спарс
+    # обнулял книгу (n=0). Вне покрытия (нет данных) — NaN.
+    assert G[0, 1] == 0.0 and np.isnan(G[0, 3])
+    assert abs(c_full[0, 0] - 1.0) < 1e-12 and abs(c_full[0, 1] - 0.0) < 1e-12
     assert np.nanmin(c_full) >= 0.0 and np.nanmax(c_full) <= 1.0
 
 

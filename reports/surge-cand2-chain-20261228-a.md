@@ -4,7 +4,7 @@
 - **Кирпичи** (re-trained, канон-детерминизм): p_tp=S4 (spw 12.8005), p_inplay=S2 (q90_train 3.543 %), p_mag=S6 spw=1.0, qv_pred=S8 (aux), rv_next=S1 (aux). Направление — из frozen gbdt70 (S7 FAIL).
 - **Покрытие**: OOF (фолды 1..7) ∪ final-val; GAP (train, day>2023-09-12) → NaN (207601 строк / 207601 ячеек).
 - **Порог**: q85 = 0.587032 (0.85-квантиль p_tp по OOF-train, PIT).
-- **git**: артефакт `surge-cand2-chain-20261228-a.S.npz`; payload 103d013b322d925d…
+- **git**: артефакт `surge-cand2-chain-20261228-a.S.npz`; payload f1c4bee5279f8423…
 - **test**: n_test=0 (ADR-0044); строкам > VAL_END = 0.
 
 ## Якоря кирпичей (пасхальные метрики ретрейна vs лестничные отчёты)
@@ -17,7 +17,7 @@
 ## Покрытие и статистика G
 - Клетки покрытия: 938041 (OOF 667297 / val 270744).
 - Слоты с >=4/>=5 имён покрытия: 15425/15425; val: 3427/3427.
-- G ненулевых ячеек: 134449, mean|G| = 0.840973, share_nonzero = 0.1433.
+- G ненулевых ячеек: 134449, mean|G| = 0.12511, share_nonzero = 0.1433.
 
 ## Cluster-превью (val top-5; НЕ гейт)
 - mean_top1_share = 0.9272, max = 1.0, p90 = 1.0, distinct_clusters mean = 1.345.

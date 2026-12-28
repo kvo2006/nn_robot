@@ -112,7 +112,7 @@
   "do_not_repeat": "test не читался (n_test=0); frozen gbdt70/judge не менялись; формула/пороги зафиксированы до прогона (ADR-0065)",
   "frozen_snapshot": "reports/surge-p2-20261225-real-b.S.npz (frozen, read-only)",
   "g_stats": {
-    "mean_abs_G": 0.840973,
+    "mean_abs_G": 0.12511,
     "n_g_nonzero": 134449,
     "share_nonzero": 0.1433
   },

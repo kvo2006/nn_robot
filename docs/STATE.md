@@ -20,6 +20,7 @@
 - **Данные:** BELU 2024-08-22 дробление не скорректировано (−84.6 % за бар, объём ×50) ⇒ шаг **G1** (аудит корпоративных действий 300 имён 2019–2026).
 - **Арифметика цели:** `mean ≈ T·(EV − 0.145 %)`; сейчас T 4.66, EV 46.3 бп → 2.35 %/мес; цель при `cost ≤ 1.0 %/мес` (guardrail 0.30 → отчётный): T 6.9 и EV 58 бп (Ω 12 %), либо EV 79 бп при T 4.66. Зонд ёмкости: k 4/6/8 и равные веса T не поднимают (EV 45.5→28.2 бп), `dec=1.0` хуже (0.80 %/мес) ⇒ эдж в топ-рангах.
 - **Прежние вердикты SURGE-1H/2/3 получены с унаследованным капом** и подлежат пере-замеру (шаг **G3**); `test` не читался (n_test=0, ADR-0044); живая торговля запрещена. Детали прежних волн — [архив §0](archive/STATE-history-2026-12.md), `journal/`.
+- **Только доступные сейчас данные (ADR-0068, указание владельца 2026-12-29):** forward-сбор (ADR-0022) отозван и из плана исключён; никаких ожиданий будущих данных и фоновых сборов «на будущее»; обучение и отбор — только на том, что лежит на диске (300 акций 1m/1h 2019–2026, 523 фьючерса 1m, дневные цены, опционы, дивиденды, IMOEX, календарь).
 
 **Закрытые волны (кратко; детали — [архив](archive/STATE-history-2026-12.md), `journal/`, EXP):** SURGE-3 (C0 ансамбль FAIL · C1 5m-тайминг FAIL · C2 IV NO-GO · C3 forward BLOCKER), SURGE-2/TANDEM-5 (R0 ✓ · R1/R2/R3a/R3b FAIL), SURGE-1H (P0 ✓ · P1/P2/P3 G2 FAIL), BIGMOVE-1H ([PLAN-20261221u-bigmove-1h.md](research/PLAN-20261221u-bigmove-1h.md) · [PROMPT-20261221u-short.md](research/PROMPT-20261221u-short.md) · [ADR-0047-bigmove-geometry-sequence-ensemble.md](decisions/ADR-0047-bigmove-geometry-sequence-ensemble.md); B0–B7 FAIL), HARVESTER-1H ([PLAN-20261220t-hourly-harvester.md](research/PLAN-20261220t-hourly-harvester.md) · [PROMPT-20261220t-short.md](research/PROMPT-20261220t-short.md) · [ADR-0045-horizon-exit-harness-judge-v2.md](decisions/ADR-0045-horizon-exit-harness-judge-v2.md); H0–H2), DATA-FIRST (D0–D4), GOAL-3 / EVENT-FOUNDRY, HOURGLASS-2/3, PLAN-20261205..20261218. Все числа этих волн — с унаследованным риск-капом (ADR-0067).
 
@@ -89,7 +90,7 @@ read-only; цель/риск/сплит 70/15/15/геометрия не мен�
   баг маскировал реальный малый edge; H3 — решение владельца.**
   **2026-12-24 — B7 (ансамбль M0a+M0b / политика / хвост T4–T7):** всё FAIL (числа §0; книга EVg 15.2±6.22,
   mean ≈ 0 %/мес при cost drag 1.02 %/мес; placebo cluster p 0.0099 без CI-робастности, PBO(CSCV)=1.0) ⇒
-  блокер подтверждён и на сборках; неразведанные — forward-фон (T8, ADR-0022) и hourly-lookback (E6/M6).
+  блокер подтверждён и на сборках; неразведанные — forward-фон (T8, ADR-0022 — **снято ADR-0068**) и hourly-lookback (E6/M6).
 - **Сайзинг/предохранители (ADR-0038 §8 + ADR-0039 + ADR-0040):** риск на позицию f_i ∈ [0.25 %, 1.5 %], сумма рисков
   ≤5 %, вал. экспозиция ≤100 % без плеча; чекпоинт −3 % → defensive (state-based release), дневной стоп 2 %, ≤5 позиций,
   ≤1 на кластер; дефолт ≤10 новых сделок/мес (n≤30 — report); жёсткие лимиты текучести сняты (экономический порог +
@@ -154,7 +155,7 @@ GOAL-3 рев.2 / EVENT-FOUNDRY (лучший OOF IC +0.0114, книга +0.859/
 - [ADR-0019](decisions/ADR-0019-liquidity-filter-nonstationarity.md) — абс. PIT-пороги A3 (50 млн ₽/500/Amihud-q75) в F3 **не применять** (нестабильность 16.97 п.п.), L-блок — ablative (**принято**).
 - [ADR-0020](decisions/ADR-0020-label-geometry-refreeze.md) — **геометрия `k_sl=1.00, k_tp=1.65, H=30`**: база 0.379, timeout 0.013, lift **1.85x**, `b_net=1.585`, `EV@0.70=+0.806R` (**принято**).
 - [ADR-0021](decisions/ADR-0021-short-side-and-cross-section.md) — **short-метки + объединённый пул + кросс-секционный ранг** (пул ×2, market-neutral) (**принято**).
-- [ADR-0022](decisions/ADR-0022-forward-microstructure-collection.md) — **forward-сбор стакана/ленты** (18:45–18:58 MSK, depth 10/20/50, retention 180 дн) — единственный не дозакачиваемый источник (**принято**).
+- [ADR-0022](decisions/ADR-0022-forward-microstructure-collection.md) — **forward-сбор стакана/ленты** (18:45–18:58 MSK, depth 10/20/50, retention 180 дн) — единственный не дозакачиваемый источник (**отозвано 2026-12-29, ADR-0068**: сбор не ведётся).
 - [ADR-0023](decisions/ADR-0023-no-wait-and-judge-cluster-fix.md) — **«no-wait»**: research НЕ гейтируется forward-данными; судья v2 исправлен (`--cluster-map`/`--cluster-calendar`, `cluster_warning`); порог/частота/риск не меняются (**принято**).
 - [ADR-0024](decisions/ADR-0024-no-idle.md) — **«no-idle»**: никогда не завершаться «только на новых данных» (FAIL); при исчерпании источника — другие данные/инструменты, W3 — фон (**принято**).
 - [ADR-0025](decisions/ADR-0025-two-tier-acceptance.md) — **two-tier**: tier-1 `EV_net ≥ +0.10R` + CI кр. 0 + DD p5 ≥ −3 % + n≥100; tier-2 без изменений (hit ≥0.70, LB ≥0.60, test ≥100); кап частоты снят для tier-1 (**принято**).
@@ -190,6 +191,8 @@ GOAL-3 рев.2 / EVENT-FOUNDRY (лучший OOF IC +0.0114, книга +0.859/
   guards по close NAV, PIT-ликвидность, шорт `1−x/entry`); T-20261217-54 не меняется; канонический судья
   не отменяется (**принято владельцем 2026-12-20 после верификации V**).
 - [ADR-0046](decisions/ADR-0046-loader-dtype-from-manifest.md) — **dtype признаков из манифеста** (`files.features.raw.dtype`; df-d2 f16, df-h1 f32); первый прогон H2 аннулирован (float32 читался как float16 → ~74 % мусор); перепрогон обязателен до выводов о H3/H4 (**принято 2026-12-21**).
+- [ADR-0067](decisions/ADR-0067-risk-cap-units-arithmetic-and-belu.md) — **единицы риск-капа судьи + арифметика цели:** `risk_cap_nav=True` (кап/пол от текущего NAV; дефолт `False` ≡ v4/v5), пере-замер (оракул 4.876→21.70 %/мес; gbdt70 1.785→2.347), BELU-дробление не скорректировано, `cost ≤ 0.30` → отчётный guardrail, приёмочный `cost ≤ 1.0 %/мес`, внутренний маргин ≤0.5× оракула (**принято 2026-12-29**).
+- [ADR-0068](decisions/ADR-0068-available-data-only-no-forward.md) — **только доступные сейчас данные:** forward-сбор (ADR-0022) отозван, никаких ожиданий будущих данных и фоновых сборов; исчерпание доступного = честный FAIL с числом (ADR-0042) (**принято 2026-12-29, указание владельца**).
 - **Решение владельца (2026-12-06, kvo2006) — scope verification research-цикла:** reduced-scope verification **2/2 (A1+A2)** для research/FAIL-артефактов до первого кандидата (W1/W2/W3 and onward; W4–W6); полная 3×2 — только при кандидате и перед merge в `main`. Вердикты W2/W3 (закрыты парой A1+A2) остаются в силе; волны 2–6 для них не добиваются (RULES §10.5 — явное решение владельца; записи: TRIALS «Решение владельца», VER-20261206-001/002, journal 2026-12-06).
 
 ## 5. Проверенные факты (среда, счёт, тарифы)

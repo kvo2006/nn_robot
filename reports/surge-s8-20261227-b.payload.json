@@ -1,0 +1,346 @@
+{
+  "audit": {
+    "do_not_repeat": "данные только <= VAL_END (2025-04-23); нового сбора данных нет; frozen-артефакты (judge v4/v5, df-h1/df-c1, surge-p2 S.npz) не менялись",
+    "n_rows": 1197785,
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "split": "85.02/14.98 train/val по дням; test не читался (ADR-0044)",
+    "train_day_max": "2024-06-03",
+    "val_day_max": "2025-04-23",
+    "val_day_min": "2024-06-04"
+  },
+  "bar": {
+    "interpretation": "Ворота: RankIC_OOF >= 0.15 (только обученная модель). Эстафета «>=5/7 лет val» формально применима к полному горизонту 2019-2025 (7 лет) — здесь OOF-часть покрывает 5 train-лет [2019, 2020, 2021, 2022, 2023] (полный train-горизонт), val содержит 2 календарных года ([2024, 2025]) -> val-устойчивость = заметка (RankIC>0 во всех годах val), НЕ ворота",
+    "ok": true,
+    "pre_registered": {
+      "RankIC_oof": 0.15,
+      "note": "план-бар: RankIC >= 0.15 (непрерывная метка пути). База RankIC ≈ 0, R² ≈ 0 (ADR-0064: путь — самая шумная подзадача); ворота — ТОЛЬКО RankIC_OOF обученной модели, без post-hoc перебора. Никаких бенчмарков-ранг-метрик: RankIC на непрерывной метке",
+      "val_by_year_note": "val содержит 2 календарных года (2024/2025, 2025 частичный) -> аналог «>=5/7 лет val» формально применим только к полному горизонту 2019-2025; здесь val-устойчивость = стабильность-заметка (НЕ ворота): RankIC>0 во всех годах val; OOF-часть покрывает 5 train-лет 2019..2023 (полный train-горизонт) — см. oof.by_year"
+    },
+    "rankic_oof_ok": true,
+    "val_by_year_ok": true,
+    "verdict": "РЕШАЕТСЯ"
+  },
+  "cv": {
+    "c_boundaries": [
+      0,
+      146,
+      292,
+      438,
+      584,
+      729,
+      875,
+      1021,
+      1167
+    ],
+    "embargo": 24,
+    "n_folds": 8,
+    "note": "build_folds импортирован из surge_s1 (verbatim r1) — ТЕ ЖЕ границы, что S1/S2/S7",
+    "purge": 8,
+    "train_days": 1167,
+    "train_days_range": [
+      "2019-01-03",
+      "2023-09-12"
+    ],
+    "warmup_fold": 0
+  },
+  "dataset": "df-c1-20261225",
+  "features": {
+    "columns": [
+      "rv_1m",
+      "skew_1m",
+      "kurt_1m",
+      "jump_max_1m",
+      "jump_n_3sig",
+      "vwap_dev",
+      "active_min_density",
+      "range_pos",
+      "hour_dir",
+      "ret_intraday",
+      "log_value",
+      "ret_1h",
+      "ret_overnight",
+      "vol_z",
+      "val_z",
+      "hour_int",
+      "hour_MORN",
+      "hour_OPEN",
+      "hour_MID",
+      "hour_PM",
+      "hour_CLOSE",
+      "hour_EVE",
+      "imx_ret20_pit",
+      "imx_ret20_q",
+      "ret_xs_mkt",
+      "ret_xs_sector",
+      "rank_ret_1h",
+      "rank_vwap_dev",
+      "rank_vol_z",
+      "ew_mkt_ret_1h",
+      "ew_mkt_vol_z",
+      "breadth",
+      "dispersion",
+      "overnight_gap_z",
+      "bvc_signed_vol",
+      "vpin_proxy",
+      "amihud",
+      "auc_open_vol_share",
+      "auc_open_ret",
+      "auc_close_vol_share",
+      "auc_close_ret",
+      "ret_tod_z",
+      "ret_1h_l1",
+      "ret_1h_l2",
+      "ret_1h_l3",
+      "rv_1m_l1",
+      "rv_1m_l2",
+      "rv_1m_l3",
+      "vwap_dev_l1",
+      "vwap_dev_l2",
+      "vwap_dev_l3",
+      "vol_z_l1",
+      "vol_z_l2",
+      "vol_z_l3",
+      "div_days_since_decl",
+      "div_decl_yield",
+      "div_decl_yield_z",
+      "days_to_exp",
+      "exp_window",
+      "sector_id",
+      "sector_cov",
+      "opts_cov",
+      "exp_week_flag",
+      "exp_next_bucket",
+      "div_ex_days_ahead",
+      "post_holiday_flag",
+      "short_session_flag",
+      "eom_flag",
+      "eoq_flag",
+      "week_of_month"
+    ],
+    "groups": {
+      "base": 62,
+      "cal": 8
+    },
+    "n": 70,
+    "standardization": "train-only: NaN -> train-медиана, z-скор по train mean/std (S1, verbatim; для деревьев математически нейтрально)"
+  },
+  "label": {
+    "built_from": "существующие вложенные кумулятивные таргеты df-c1 (нет нового сбора)",
+    "continuous": true,
+    "definition": "QV = seg_1² + seg_2² + seg_3² (квадратическая вариация пути 8ч-окна на узлах 1ч/4ч/8ч); seg_1 = ret_net_h1, seg_2 = ret_net_h4 − ret_net_h1, seg_3 = ret_net_h8 − ret_net_h4",
+    "discarded_alternatives": {
+      "SPA": "r1·1 + r4·3 + r8·4 (взвешенный инт. под кумулятивным путём, signed) — положительно-взвешенная функция эндпоинта -> территория S2/S7 (удвоение направления)",
+      "TR": "r8/нормированный-QV (signal-to-noise) — re-derives направление S7; сырой r8 — это S2/S7 по определению"
+    },
+    "economic_reading": "QV = шумность (roughness) пути в 8ч-окне при фикс. |r8|: низкая QV — гладкий перенос («держать»), высокая QV — пилообразный/откатный путь («выходить», self-stopping); непрерывный дескриптор, НЕ детерминированная функция эндпоинта r8",
+    "formula_fixed_before_run": "Формула зафиксирована ДО прогона (ADR-0065) в докстринге скрипта: QV — единственная гейтируемая метка; SPA/TR рассмотрены и ОТКЛОНЕНЫ как ворота (см. обоснование в отчёте) — никакого post-hoc переключения меток",
+    "is_binary": false,
+    "label_stats": {
+      "corr_qv_abs_r8": 0.60408,
+      "corr_sqrtqv_abs_r8": 0.88568,
+      "endpoint_up_share": 0.44515,
+      "max": 4.167253463884016,
+      "mean": 0.00112965,
+      "median": 0.00013904116166134304,
+      "n_finite": 1196561,
+      "q10": 1.6439180144058995e-05,
+      "q25": 4.530455832407049e-05,
+      "q75": 0.0004421087118570183,
+      "q90": 0.0013664742472314594,
+      "q99": 0.01644804376186797,
+      "seg_share": {
+        "seg1": 0.20985,
+        "seg2": 0.36129,
+        "seg3": 0.42885
+      },
+      "sqrt_mean": 0.018838,
+      "sqrt_median": 0.011792,
+      "std": 0.01340685
+    },
+    "pit_proof": "r1/r4/r8 — таргеты форвардного окна [slot, slot+8ч] (это и есть метка, PIT); признаки — только текущий/прошлый слот (70 фич df-c1, манифест: no-lookahead base/cal); квантилей/порогов по всему горизонту не требуется (в отличие от q90 в S7) — метка per-(slot,name) уже PIT; NaN где любая из r1/r4/r8 не конечна",
+    "source_columns": [
+      "ret_net_h1",
+      "ret_net_h4",
+      "ret_net_h8"
+    ]
+  },
+  "metric": {
+    "bar": {
+      "RankIC_oof": 0.15,
+      "note": "план-бар: RankIC >= 0.15 (непрерывная метка пути). База RankIC ≈ 0, R² ≈ 0 (ADR-0064: путь — самая шумная подзадача); ворота — ТОЛЬКО RankIC_OOF обученной модели, без post-hoc перебора. Никаких бенчмарков-ранг-метрик: RankIC на непрерывной метке",
+      "val_by_year_note": "val содержит 2 календарных года (2024/2025, 2025 частичный) -> аналог «>=5/7 лет val» формально применим только к полному горизонту 2019-2025; здесь val-устойчивость = стабильность-заметка (НЕ ворота): RankIC>0 во всех годах val; OOF-часть покрывает 5 train-лет 2019..2023 (полный train-горизонт) — см. oof.by_year"
+    },
+    "definition": "RankIC = Spearman(pred, QV) на pooled OOF (фолды 1..7); val pooled + по календарным годам; R² — вспомогательно; base R² (константа) = 0.0 (тривиальный предсказатель)"
+  },
+  "model": {
+    "determinism": "n_jobs=1; канон==RERUN payload байт-идентичен",
+    "device": "cuda",
+    "early_stopping_rounds": 30,
+    "engine": "xgboost.XGBRegressor",
+    "fit_share": 0.85,
+    "note": "rank на непрерывной метке QV; R² — вспомогательно (ожидание ≈ 0)",
+    "objective": "reg:squarederror",
+    "params": {
+      "colsample_bytree": 1.0,
+      "eval_metric": "rmse",
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "min_child_weight": 100,
+      "n_estimators": 500,
+      "n_jobs": 1,
+      "objective": "reg:squarederror",
+      "random_state": 20261227,
+      "subsample": 1.0,
+      "tree_method": "hist",
+      "verbosity": 0
+    },
+    "seed": 20261227
+  },
+  "oof": {
+    "base_r2_constant": 0.0,
+    "by_year": {
+      "2019": {
+        "n": 35445,
+        "r2": 0.0128,
+        "rankic": 0.1838
+      },
+      "2020": {
+        "n": 126450,
+        "r2": 0.0714,
+        "rankic": 0.4091
+      },
+      "2021": {
+        "n": 175611,
+        "r2": 0.1257,
+        "rankic": 0.3544
+      },
+      "2022": {
+        "n": 153836,
+        "r2": 0.1391,
+        "rankic": 0.5185
+      },
+      "2023": {
+        "n": 176153,
+        "r2": 0.0498,
+        "rankic": 0.5187
+      }
+    },
+    "n": 667495,
+    "per_fold": [
+      {
+        "best_iter": 12,
+        "fold": 1,
+        "n_eval": 53334,
+        "n_stop": 6673,
+        "n_train": 35807,
+        "r2": 0.0441,
+        "rankic": 0.2877
+      },
+      {
+        "best_iter": 13,
+        "fold": 2,
+        "n_eval": 71098,
+        "n_stop": 19335,
+        "n_train": 77205,
+        "r2": 0.0757,
+        "rankic": 0.4751
+      },
+      {
+        "best_iter": 23,
+        "fold": 3,
+        "n_eval": 92721,
+        "n_stop": 24785,
+        "n_train": 144191,
+        "r2": 0.0995,
+        "rankic": 0.3395
+      },
+      {
+        "best_iter": 24,
+        "fold": 4,
+        "n_eval": 100122,
+        "n_stop": 45936,
+        "n_train": 216636,
+        "r2": 0.1259,
+        "rankic": 0.4624
+      },
+      {
+        "best_iter": 32,
+        "fold": 5,
+        "n_eval": 97025,
+        "n_stop": 64568,
+        "n_train": 299320,
+        "r2": 0.1257,
+        "rankic": 0.5143
+      },
+      {
+        "best_iter": 25,
+        "fold": 6,
+        "n_eval": 102550,
+        "n_stop": 85555,
+        "n_train": 376631,
+        "r2": 0.1533,
+        "rankic": 0.5708
+      },
+      {
+        "best_iter": 27,
+        "fold": 7,
+        "n_eval": 150645,
+        "n_stop": 100426,
+        "n_train": 465884,
+        "r2": 0.0285,
+        "rankic": 0.5082
+      }
+    ],
+    "r2": 0.0909,
+    "rankic": 0.4095,
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ]
+  },
+  "params": {
+    "bar": {
+      "RankIC_oof": 0.15,
+      "note": "план-бар: RankIC >= 0.15 (непрерывная метка пути). База RankIC ≈ 0, R² ≈ 0 (ADR-0064: путь — самая шумная подзадача); ворота — ТОЛЬКО RankIC_OOF обученной модели, без post-hoc перебора. Никаких бенчмарков-ранг-метрик: RankIC на непрерывной метке",
+      "val_by_year_note": "val содержит 2 календарных года (2024/2025, 2025 частичный) -> аналог «>=5/7 лет val» формально применим только к полному горизонту 2019-2025; здесь val-устойчивость = стабильность-заметка (НЕ ворота): RankIC>0 во всех годах val; OOF-часть покрывает 5 train-лет 2019..2023 (полный train-горизонт) — см. oof.by_year"
+    },
+    "device": "cuda",
+    "first_val_day": "2023-09-13",
+    "n_names": 153,
+    "n_slots": 20087,
+    "seed": 20261227,
+    "train_end": "2023-09-12",
+    "val_end": "2025-04-23"
+  },
+  "plan": "PLAN-20261227x",
+  "step": "S8",
+  "trial": "T-20261227-103",
+  "val": {
+    "base_r2_constant": 0.0,
+    "by_year": {
+      "2024": {
+        "n": 164365,
+        "r2": 0.0664,
+        "rankic": 0.4424
+      },
+      "2025": {
+        "n": 105444,
+        "r2": -0.2238,
+        "rankic": 0.4402
+      }
+    },
+    "n": 269809,
+    "r2": 0.0532,
+    "rankic": 0.4419,
+    "years": [
+      2024,
+      2025
+    ]
+  }
+}

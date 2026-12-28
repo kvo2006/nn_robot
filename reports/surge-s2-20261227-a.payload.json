@@ -1,0 +1,376 @@
+{
+  "audit": {
+    "do_not_repeat": "данные только <= VAL_END (2025-04-23); нового сбора данных нет; frozen-артефакты (judge v4/v5, df-h1/df-c1, surge-p2 S.npz) не менялись",
+    "n_rows": 1197785,
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "split": "85.02/14.98 train/val по дням; test не читался (ADR-0044)",
+    "train_day_max": "2024-06-03",
+    "val_day_max": "2025-04-23",
+    "val_day_min": "2024-06-04"
+  },
+  "bar": {
+    "interpretation": "Эстафета «>=5/7 лет val»: формально применимо к полному горизонту 2019–2025 (7 лет). val-сегмент реально содержит 2 календарных года ([2024, 2025]) -> требуем precision@5 > 0.15 во ВСЕХ них (строже 5/7; база ≈ 0.10). OOF-часть покрывает 5 лет train [2019, 2020, 2021, 2022, 2023] — см. oof.by_year",
+    "ok": true,
+    "pre_registered": {
+      "precision5_oof": 0.25,
+      "val_by_year_note": "val содержит <=3 календарных года; аналог «>=5/7 лет val»: требуем precision@5 > 0.15 во ВСЕХ годах val (строже 5/7; база ≈ 0.10)",
+      "val_by_year_prec5": 0.15
+    },
+    "precision5_oof_ok": true,
+    "val_by_year_ok": true,
+    "verdict": "РЕШАЕТСЯ"
+  },
+  "cv": {
+    "c_boundaries": [
+      0,
+      146,
+      292,
+      438,
+      584,
+      729,
+      875,
+      1021,
+      1167
+    ],
+    "embargo": 24,
+    "n_folds": 8,
+    "note": "build_folds импортирован из surge_s1 (verbatim r1) — ТЕ ЖЕ границы, что S1",
+    "purge": 8,
+    "train_days": 1167,
+    "train_days_range": [
+      "2019-01-03",
+      "2023-09-12"
+    ],
+    "warmup_fold": 0
+  },
+  "dataset": "df-c1-20261225",
+  "features": {
+    "columns": [
+      "rv_1m",
+      "skew_1m",
+      "kurt_1m",
+      "jump_max_1m",
+      "jump_n_3sig",
+      "vwap_dev",
+      "active_min_density",
+      "range_pos",
+      "hour_dir",
+      "ret_intraday",
+      "log_value",
+      "ret_1h",
+      "ret_overnight",
+      "vol_z",
+      "val_z",
+      "hour_int",
+      "hour_MORN",
+      "hour_OPEN",
+      "hour_MID",
+      "hour_PM",
+      "hour_CLOSE",
+      "hour_EVE",
+      "imx_ret20_pit",
+      "imx_ret20_q",
+      "ret_xs_mkt",
+      "ret_xs_sector",
+      "rank_ret_1h",
+      "rank_vwap_dev",
+      "rank_vol_z",
+      "ew_mkt_ret_1h",
+      "ew_mkt_vol_z",
+      "breadth",
+      "dispersion",
+      "overnight_gap_z",
+      "bvc_signed_vol",
+      "vpin_proxy",
+      "amihud",
+      "auc_open_vol_share",
+      "auc_open_ret",
+      "auc_close_vol_share",
+      "auc_close_ret",
+      "ret_tod_z",
+      "ret_1h_l1",
+      "ret_1h_l2",
+      "ret_1h_l3",
+      "rv_1m_l1",
+      "rv_1m_l2",
+      "rv_1m_l3",
+      "vwap_dev_l1",
+      "vwap_dev_l2",
+      "vwap_dev_l3",
+      "vol_z_l1",
+      "vol_z_l2",
+      "vol_z_l3",
+      "div_days_since_decl",
+      "div_decl_yield",
+      "div_decl_yield_z",
+      "days_to_exp",
+      "exp_window",
+      "sector_id",
+      "sector_cov",
+      "opts_cov",
+      "exp_week_flag",
+      "exp_next_bucket",
+      "div_ex_days_ahead",
+      "post_holiday_flag",
+      "short_session_flag",
+      "eom_flag",
+      "eoq_flag",
+      "week_of_month"
+    ],
+    "groups": {
+      "base": 62,
+      "cal": 8
+    },
+    "n": 70,
+    "standardization": "train-only: NaN -> train-медиана, z-скор по train mean/std (S1, verbatim)"
+  },
+  "label": {
+    "base_rate": {
+      "overall": {
+        "n": 1196561,
+        "share": 0.10153
+      },
+      "train": {
+        "n": 926752,
+        "share": 0.1
+      },
+      "val": {
+        "n": 269809,
+        "share": 0.10677
+      }
+    },
+    "built_from": "существующий таргет df-c1 (нет нового сбора)",
+    "definition": "y[slot,name] = 1, если |ret_net_h8| >= q90_train, иначе 0; q90_train = 0.90-квантиль |ret_net_h8| по TRAIN-строкам",
+    "per_slot_filter": "в precision@5 включаются слоты с >= 5 конечными (y и pred) строками; слоты с меньшим числом кандидатов исключаются из среднего",
+    "pit_proof": "таргет ret_net_h8 — форвардный own-8h net-возврат (бары строго после слота s, hg_d2h1_features); q90_train считан только по train-строкам (квантиль без val/test, PIT); все 70 фич df-c1 — causal (манифест: no-lookahead base/cal)",
+    "q90_global_pct": 3.575,
+    "q90_train_pct": 3.543,
+    "s0_reference_global_q90_pct": 3.575,
+    "source_columns": [
+      "ret_net_h8"
+    ]
+  },
+  "metric": {
+    "bar": {
+      "precision5_oof": 0.25,
+      "val_by_year_note": "val содержит <=3 календарных года; аналог «>=5/7 лет val»: требуем precision@5 > 0.15 во ВСЕХ годах val (строже 5/7; база ≈ 0.10)",
+      "val_by_year_prec5": 0.15
+    },
+    "definition": "per-slot precision@5 = доля y=1 среди топ-5 имён по P(y=1); среднее по слотам с >= 5 кандидатами; pooled OOF и val по годам",
+    "k": 5
+  },
+  "model": {
+    "determinism": "n_jobs=1; канон==RERUN payload байт-идентичен",
+    "device": "cuda",
+    "early_stopping_rounds": 30,
+    "engine": "xgboost.XGBClassifier",
+    "fit_share": 0.85,
+    "params": {
+      "colsample_bytree": 1.0,
+      "eval_metric": "logloss",
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "min_child_weight": 100,
+      "n_estimators": 500,
+      "n_jobs": 1,
+      "objective": "binary:logistic",
+      "random_state": 20261227,
+      "subsample": 1.0,
+      "tree_method": "hist",
+      "verbosity": 0
+    },
+    "scale_pos_weight": 1.0,
+    "seed": 20261227
+  },
+  "oof": {
+    "auc": 0.843,
+    "by_year": {
+      "2019": {
+        "label_share": 0.0445,
+        "n_rows": 35445,
+        "n_slots": 930,
+        "precision_at_5": 0.2034
+      },
+      "2020": {
+        "label_share": 0.1043,
+        "n_rows": 126450,
+        "n_slots": 2876,
+        "precision_at_5": 0.3143
+      },
+      "2021": {
+        "label_share": 0.07,
+        "n_rows": 175611,
+        "n_slots": 3579,
+        "precision_at_5": 0.3093
+      },
+      "2022": {
+        "label_share": 0.1833,
+        "n_rows": 153836,
+        "n_slots": 2748,
+        "precision_at_5": 0.4263
+      },
+      "2023": {
+        "label_share": 0.0928,
+        "n_rows": 176153,
+        "n_slots": 2440,
+        "precision_at_5": 0.3434
+      }
+    },
+    "n_auc": 667495,
+    "n_rows": 667495,
+    "n_slots": 12573,
+    "oracle_by_abs_r8": {
+      "n_slots": 12573,
+      "note": "потолок: ранжирование по фактическому |r8|, та же метка q90_train",
+      "precision_at_5": 0.5861
+    },
+    "per_fold": [
+      {
+        "auc": 0.8313,
+        "best_iter": 333,
+        "fold": 1,
+        "label_share": 0.0769,
+        "n_eval": 53334,
+        "n_slots_p5": 1290,
+        "n_stop": 6673,
+        "n_train": 35807,
+        "precision_at_5": 0.2857
+      },
+      {
+        "auc": 0.8591,
+        "best_iter": 74,
+        "fold": 2,
+        "label_share": 0.1205,
+        "n_eval": 71098,
+        "n_slots_p5": 1644,
+        "n_stop": 19335,
+        "n_train": 77205,
+        "precision_at_5": 0.317
+      },
+      {
+        "auc": 0.8306,
+        "best_iter": 235,
+        "fold": 3,
+        "label_share": 0.0583,
+        "n_eval": 92721,
+        "n_slots_p5": 2020,
+        "n_stop": 24785,
+        "n_train": 144191,
+        "precision_at_5": 0.2667
+      },
+      {
+        "auc": 0.8904,
+        "best_iter": 327,
+        "fold": 4,
+        "label_share": 0.072,
+        "n_eval": 100122,
+        "n_slots_p5": 2006,
+        "n_stop": 45936,
+        "n_train": 216636,
+        "precision_at_5": 0.322
+      },
+      {
+        "auc": 0.7675,
+        "best_iter": 105,
+        "fold": 5,
+        "label_share": 0.2033,
+        "n_eval": 97025,
+        "n_slots_p5": 1758,
+        "n_stop": 64568,
+        "n_train": 299320,
+        "precision_at_5": 0.4439
+      },
+      {
+        "auc": 0.831,
+        "best_iter": 110,
+        "fold": 6,
+        "label_share": 0.1227,
+        "n_eval": 102550,
+        "n_slots_p5": 1835,
+        "n_stop": 85555,
+        "n_train": 376631,
+        "precision_at_5": 0.3778
+      },
+      {
+        "auc": 0.8283,
+        "best_iter": 101,
+        "fold": 7,
+        "label_share": 0.093,
+        "n_eval": 150645,
+        "n_slots_p5": 2020,
+        "n_stop": 100426,
+        "n_train": 465884,
+        "precision_at_5": 0.3273
+      }
+    ],
+    "precision_at_5": 0.3348,
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ]
+  },
+  "params": {
+    "bar": {
+      "precision5_oof": 0.25,
+      "val_by_year_note": "val содержит <=3 календарных года; аналог «>=5/7 лет val»: требуем precision@5 > 0.15 во ВСЕХ годах val (строже 5/7; база ≈ 0.10)",
+      "val_by_year_prec5": 0.15
+    },
+    "device": "cuda",
+    "first_val_day": "2023-09-13",
+    "metric_k": 5,
+    "n_names": 153,
+    "n_slots": 20087,
+    "seed": 20261227,
+    "train_end": "2023-09-12",
+    "val_end": "2025-04-23"
+  },
+  "plan": "PLAN-20261227x",
+  "s0_reference": {
+    "label_share_overall": 0.10153,
+    "note": "здесь воспроизведён оракул с глобальным q90 (oracle_global_q90, как в S0 0.6988/0.5947) и дан оракул с той же train-q90 меткой, что и модель (oracle_same_label)",
+    "oracle_global_q90": {
+      "n_slots": 20079,
+      "precision_at_3": 0.6988,
+      "precision_at_5": 0.5947
+    },
+    "oracle_same_label_oof": 0.5861,
+    "q90_global_pct": 3.575
+  },
+  "step": "S2",
+  "trial": "T-20261227-103",
+  "val": {
+    "auc": 0.7577,
+    "by_year": {
+      "2024": {
+        "label_share": 0.1136,
+        "n_rows": 164365,
+        "n_slots": 2096,
+        "precision_at_5": 0.37
+      },
+      "2025": {
+        "label_share": 0.0961,
+        "n_rows": 105444,
+        "n_slots": 1356,
+        "precision_at_5": 0.2785
+      }
+    },
+    "n_auc": 269809,
+    "n_rows": 269809,
+    "n_slots": 3452,
+    "oracle_by_abs_r8": {
+      "n_slots": 3452,
+      "precision_at_5": 0.7032
+    },
+    "precision_at_5": 0.3341,
+    "years": [
+      2024,
+      2025
+    ]
+  }
+}

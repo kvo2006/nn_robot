@@ -1,0 +1,415 @@
+{
+  "trial": "T-20261227-103",
+  "step": "S5",
+  "plan": "PLAN-20261227x",
+  "dataset": "df-c1-20261225",
+  "generated_utc": "2026-12-28T00:39:13.399803+00:00",
+  "elapsed_s": 49.2,
+  "params": {
+    "train_end": "2023-09-12",
+    "first_val_day": "2023-09-13",
+    "val_end": "2025-04-23",
+    "n_slots": 20087,
+    "n_names": 153,
+    "seed": 20261227,
+    "metric_k": 3,
+    "rt_cost_rel": 0.00145,
+    "cost_bp_per_side": 7.25,
+    "bar": {
+      "auc_oof": 0.55,
+      "ev_filt_oof": 0.0,
+      "ev_filt_val": 0.0,
+      "val_by_year_note": "val содержит 2 календарных года (2024, 2025); аналог «>=5/7 лет val»: требуем EV_filt>0 и AUC>0.5 в ОБОИХ годах val (строже 5/7)"
+    },
+    "device": "cuda"
+  },
+  "audit": {
+    "n_rows": 1197785,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "train_day_max": "2024-06-03",
+    "val_day_min": "2024-06-04",
+    "val_day_max": "2025-04-23",
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "split": "85.02/14.98 train/val по дням; test не читался (ADR-0044)",
+    "do_not_repeat": "данные только <= VAL_END (2025-04-23); нового сбора данных нет; frozen-артефакты (judge v4/v5, df-h1/df-c1, surge-p2 S.npz) не менялись"
+  },
+  "label": {
+    "definition": "meta[slot,name] = 1[ret_net_h24 − 0.00145 > 0] (rt_cost = 2×7.25 бп/сторона = 14.5 бп RT; relative 0.00145)",
+    "source_columns": [
+      "ret_net_h24"
+    ],
+    "built_from": "существующий таргет df-c1 (нет нового сбора)",
+    "rt_cost_rel": 0.00145,
+    "rt_cost_bp_rt": 14.5,
+    "cost_bp_per_side": 7.25,
+    "ret_net_h24_provenance": "df-h1/df-c1: ret_net_h24 = forward own-24h close-to-close − COST_BP_RT/1e4, COST_BP_RT = 14.5 бп (= 2×7.25 бп RT), hg_d2h1_features.py:194,812; manifest caveat 'targets byte-copied from df-h1'; S0 B6 note 'ret_net_h24 — уже net (COST_BP_RT)'. Следствие: пре-рег метка 1[ret_net_h24 − 0.00145 > 0] экономически = gross 24h-возврат > 29 бп. Формула пре-рега НЕ менялась (подгонки нет).",
+    "meta8_eq_tp8": {
+      "equal": true,
+      "n_finite": 1197105,
+      "n_equal": 1197105,
+      "note": "S5 использует СВОЮ построенную метку; meta_8 НЕ используется"
+    },
+    "base_rate": {
+      "overall": {
+        "share": 0.45006,
+        "n": 1194113
+      },
+      "train": {
+        "share": 0.45674,
+        "n": 926729
+      },
+      "val": {
+        "share": 0.42693,
+        "n": 267384
+      }
+    },
+    "pit_proof": "rt_cost — const (14.5 бп RT; канон судьи), порога/статистики по val/test в определении НЕТ; ret_net_h24 — форвардный own-24h net-возврат (бары строго после слота s); все 70 фич df-c1 — causal (манифест: no-lookahead base/cal); q-порогов нет"
+  },
+  "features": {
+    "n": 70,
+    "columns": [
+      "rv_1m",
+      "skew_1m",
+      "kurt_1m",
+      "jump_max_1m",
+      "jump_n_3sig",
+      "vwap_dev",
+      "active_min_density",
+      "range_pos",
+      "hour_dir",
+      "ret_intraday",
+      "log_value",
+      "ret_1h",
+      "ret_overnight",
+      "vol_z",
+      "val_z",
+      "hour_int",
+      "hour_MORN",
+      "hour_OPEN",
+      "hour_MID",
+      "hour_PM",
+      "hour_CLOSE",
+      "hour_EVE",
+      "imx_ret20_pit",
+      "imx_ret20_q",
+      "ret_xs_mkt",
+      "ret_xs_sector",
+      "rank_ret_1h",
+      "rank_vwap_dev",
+      "rank_vol_z",
+      "ew_mkt_ret_1h",
+      "ew_mkt_vol_z",
+      "breadth",
+      "dispersion",
+      "overnight_gap_z",
+      "bvc_signed_vol",
+      "vpin_proxy",
+      "amihud",
+      "auc_open_vol_share",
+      "auc_open_ret",
+      "auc_close_vol_share",
+      "auc_close_ret",
+      "ret_tod_z",
+      "ret_1h_l1",
+      "ret_1h_l2",
+      "ret_1h_l3",
+      "rv_1m_l1",
+      "rv_1m_l2",
+      "rv_1m_l3",
+      "vwap_dev_l1",
+      "vwap_dev_l2",
+      "vwap_dev_l3",
+      "vol_z_l1",
+      "vol_z_l2",
+      "vol_z_l3",
+      "div_days_since_decl",
+      "div_decl_yield",
+      "div_decl_yield_z",
+      "days_to_exp",
+      "exp_window",
+      "sector_id",
+      "sector_cov",
+      "opts_cov",
+      "exp_week_flag",
+      "exp_next_bucket",
+      "div_ex_days_ahead",
+      "post_holiday_flag",
+      "short_session_flag",
+      "eom_flag",
+      "eoq_flag",
+      "week_of_month"
+    ],
+    "groups": {
+      "base": 62,
+      "cal": 8
+    },
+    "standardization": "train-only: NaN -> train-медиана, z-скор по train mean/std (S1, verbatim)"
+  },
+  "model": {
+    "engine": "xgboost.XGBClassifier",
+    "params": {
+      "n_estimators": 500,
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "min_child_weight": 100,
+      "n_jobs": 1,
+      "tree_method": "hist",
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "random_state": 20261227,
+      "verbosity": 0,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0
+    },
+    "early_stopping_rounds": 30,
+    "fit_share": 0.85,
+    "seed": 20261227,
+    "device": "cuda",
+    "scale_pos_weight": 1.0,
+    "determinism": "n_jobs=1; канон==RERUN payload байт-идентичен"
+  },
+  "cv": {
+    "n_folds": 8,
+    "purge": 8,
+    "embargo": 24,
+    "warmup_fold": 0,
+    "train_days": 1167,
+    "c_boundaries": [
+      0,
+      146,
+      292,
+      438,
+      584,
+      729,
+      875,
+      1021,
+      1167
+    ],
+    "train_days_range": [
+      "2019-01-03",
+      "2023-09-12"
+    ],
+    "note": "build_folds импортирован из surge_s1 (verbatim r1) — ТЕ ЖЕ границы, что S1/S2"
+  },
+  "metric": {
+    "k": 3,
+    "bar": {
+      "auc_oof": 0.55,
+      "ev_filt_oof": 0.0,
+      "ev_filt_val": 0.0,
+      "val_by_year_note": "val содержит 2 календарных года (2024, 2025); аналог «>=5/7 лет val»: требуем EV_filt>0 и AUC>0.5 в ОБОИХ годах val (строже 5/7)"
+    },
+    "definition": "EV фильтра: per-slot top-3 имён по P(meta), EV сделки = ret_net_h24 − 0.00145 (relative), EV_filt = mean ×1e4 (бп) по объединению сделок; pooled OOF и val по годам; + база EV (все конечные ret_net_h24)"
+  },
+  "oof": {
+    "auc": 0.4724,
+    "n_auc": 667495,
+    "ev_filt_bp": 9.1141,
+    "n_trades": 37719,
+    "n_slots_filter": 12573,
+    "base_ev_bp": 16.5644,
+    "n_base": 667495,
+    "improvement_bp": -7.4503,
+    "by_year": {
+      "2019": {
+        "auc": 0.5284,
+        "ev_filt_bp": 71.5648,
+        "n_trades": 2790,
+        "n_slots_filter": 930,
+        "base_ev_bp": 39.5333,
+        "n_base": 35445,
+        "label_share": 0.4788,
+        "n_rows": 35445
+      },
+      "2020": {
+        "auc": 0.5073,
+        "ev_filt_bp": 35.5474,
+        "n_trades": 8628,
+        "n_slots_filter": 2876,
+        "base_ev_bp": 13.4823,
+        "n_base": 126450,
+        "label_share": 0.4745,
+        "n_rows": 126450
+      },
+      "2021": {
+        "auc": 0.5115,
+        "ev_filt_bp": 4.1688,
+        "n_trades": 10737,
+        "n_slots_filter": 3579,
+        "base_ev_bp": -6.1506,
+        "n_base": 175611,
+        "label_share": 0.4308,
+        "n_rows": 175611
+      },
+      "2022": {
+        "auc": 0.4831,
+        "ev_filt_bp": -66.226,
+        "n_trades": 8244,
+        "n_slots_filter": 2748,
+        "base_ev_bp": -53.4,
+        "n_base": 153836,
+        "label_share": 0.4356,
+        "n_rows": 153836
+      },
+      "2023": {
+        "auc": 0.491,
+        "ev_filt_bp": 46.2589,
+        "n_trades": 7320,
+        "n_slots_filter": 2440,
+        "base_ev_bp": 97.9008,
+        "n_base": 176153,
+        "label_share": 0.5284,
+        "n_rows": 176153
+      }
+    },
+    "per_fold": [
+      {
+        "fold": 1,
+        "n_train": 35807,
+        "n_stop": 6673,
+        "best_iter": 16,
+        "n_eval": 53334,
+        "label_share": 0.4622,
+        "auc": 0.5246,
+        "ev_filt_bp": 36.6867,
+        "n_trades": 3870,
+        "n_slots_filter": 1290
+      },
+      {
+        "fold": 2,
+        "n_train": 77205,
+        "n_stop": 19335,
+        "best_iter": 1,
+        "n_eval": 71098,
+        "label_share": 0.4757,
+        "auc": 0.5246,
+        "ev_filt_bp": 58.0724,
+        "n_trades": 4932,
+        "n_slots_filter": 1644
+      },
+      {
+        "fold": 3,
+        "n_train": 144191,
+        "n_stop": 24785,
+        "best_iter": 1,
+        "n_eval": 92721,
+        "label_share": 0.4627,
+        "auc": 0.4828,
+        "ev_filt_bp": 19.6188,
+        "n_trades": 6060,
+        "n_slots_filter": 2020
+      },
+      {
+        "fold": 4,
+        "n_train": 216636,
+        "n_stop": 45936,
+        "best_iter": 1,
+        "n_eval": 100122,
+        "label_share": 0.4214,
+        "auc": 0.5231,
+        "ev_filt_bp": 8.0319,
+        "n_trades": 6018,
+        "n_slots_filter": 2006
+      },
+      {
+        "fold": 5,
+        "n_train": 299320,
+        "n_stop": 64568,
+        "best_iter": 150,
+        "n_eval": 97025,
+        "label_share": 0.409,
+        "auc": 0.4849,
+        "ev_filt_bp": -80.3641,
+        "n_trades": 5274,
+        "n_slots_filter": 1758
+      },
+      {
+        "fold": 6,
+        "n_train": 376631,
+        "n_stop": 85555,
+        "best_iter": 1,
+        "n_eval": 102550,
+        "label_share": 0.4788,
+        "auc": 0.5146,
+        "ev_filt_bp": -10.9021,
+        "n_trades": 5505,
+        "n_slots_filter": 1835
+      },
+      {
+        "fold": 7,
+        "n_train": 465884,
+        "n_stop": 100426,
+        "best_iter": 1,
+        "n_eval": 150645,
+        "label_share": 0.5335,
+        "auc": 0.4841,
+        "ev_filt_bp": 38.2865,
+        "n_trades": 6060,
+        "n_slots_filter": 2020
+      }
+    ],
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "n_rows": 667495
+  },
+  "val": {
+    "auc": 0.5217,
+    "n_auc": 267384,
+    "ev_filt_bp": -30.5169,
+    "n_trades": 10308,
+    "n_slots_filter": 3436,
+    "base_ev_bp": -46.5368,
+    "n_base": 267384,
+    "improvement_bp": 16.0199,
+    "by_year": {
+      "2024": {
+        "auc": 0.5294,
+        "ev_filt_bp": -64.2061,
+        "n_trades": 6288,
+        "n_slots_filter": 2096,
+        "base_ev_bp": -65.4078,
+        "n_base": 164258,
+        "label_share": 0.4102,
+        "n_rows": 164258
+      },
+      "2025": {
+        "auc": 0.5154,
+        "ev_filt_bp": 22.1791,
+        "n_trades": 4020,
+        "n_slots_filter": 1340,
+        "base_ev_bp": -16.4794,
+        "n_base": 103126,
+        "label_share": 0.4536,
+        "n_rows": 103126
+      }
+    },
+    "years": [
+      2024,
+      2025
+    ],
+    "n_rows": 267384
+  },
+  "bar": {
+    "pre_registered": {
+      "auc_oof": 0.55,
+      "ev_filt_oof": 0.0,
+      "ev_filt_val": 0.0,
+      "val_by_year_note": "val содержит 2 календарных года (2024, 2025); аналог «>=5/7 лет val»: требуем EV_filt>0 и AUC>0.5 в ОБОИХ годах val (строже 5/7)"
+    },
+    "auc_oof_ok": false,
+    "ev_filt_oof_ok": true,
+    "ev_filt_val_ok": false,
+    "val_by_year_ok": false,
+    "ok": false,
+    "verdict": "НЕ решается",
+    "interpretation": "Планка S5 (пре-рег): AUC_OOF ≥ 0.55 ∧ EV_filt_OOF > 0.0 ∧ EV_filt_val > 0.0. val-сегмент реально содержит 2 календарных года ([2024, 2025]) -> дополнительно требуем EV_filt>0 и AUC>0.5 во ВСЕХ них (строже 5/7, 2/2). OOF-часть покрывает 5 лет train [2019, 2020, 2021, 2022, 2023] — см. oof.by_year. Экономика: EV фильтра — средний net-возврат сделки (после RT-издержек 14.5 бп) по top-3/слот выборке."
+  },
+  "payload_sha256": "950c7576fcb3c543db97b2b96a3618c089e051ed1a4391ee49b11c9ccd1d64e4"
+}

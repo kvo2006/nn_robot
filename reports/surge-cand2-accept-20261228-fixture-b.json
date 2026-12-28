@@ -1,0 +1,1861 @@
+{
+  "experiment": "surge-cand2-accept-20261228",
+  "pre_reg_ticket": "T-20261228-104",
+  "is_fixture": true,
+  "score_path": "fixture synthetic G",
+  "splits": {
+    "train_end": "2019-06-30",
+    "first_val_day": "2019-07-01",
+    "val_end": "2025-04-23",
+    "n_test_read": 0
+  },
+  "deployment": {
+    "k": 4,
+    "q": 0.85,
+    "k_f": 4,
+    "k_mode": 4,
+    "k_f_in_45": true,
+    "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)"
+  },
+  "gate_thresholds": {
+    "q0.85": 0.73908,
+    "q0.88": 0.76411,
+    "q0.90": 0.782389
+  },
+  "configs": {
+    "k3_q0.85": {
+      "k": 3,
+      "q": 0.85,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k3_q0.88": {
+      "k": 3,
+      "q": 0.88,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k3_q0.90": {
+      "k": 3,
+      "q": 0.9,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k4_q0.85": {
+      "k": 4,
+      "q": 0.85,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k4_q0.88": {
+      "k": 4,
+      "q": 0.88,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k4_q0.90": {
+      "k": 4,
+      "q": 0.9,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k5_q0.85": {
+      "k": 5,
+      "q": 0.85,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k5_q0.88": {
+      "k": 5,
+      "q": 0.88,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    },
+    "k5_q0.90": {
+      "k": 5,
+      "q": 0.9,
+      "dec": 0.65,
+      "floor": -0.02,
+      "mask": "both",
+      "k_sl": 2.0
+    }
+  },
+  "facts": {
+    "k3_q0.85": {
+      "book": {
+        "n": 60,
+        "ev_gross_bp": -14.9,
+        "ev_net14_bp": -29.4,
+        "se_bp": 27.42,
+        "nw_free": 1.82,
+        "trades_per_month": 5.45,
+        "mean_pct": -0.629,
+        "std_pct": 2.07,
+        "p5_pct": -2.45,
+        "worst_pct": -2.55,
+        "maxdd_pct": -11.44,
+        "cost_drag_pct": 0.276,
+        "exit_mix": {
+          "time": 32,
+          "sl": 20,
+          "dstop": 7,
+          "tp": 1
+        }
+      },
+      "mean_mo": -0.436752,
+      "n_trades": 60,
+      "n_missed": 0,
+      "n_attempts": 75
+    },
+    "k3_q0.88": {
+      "book": {
+        "n": 20,
+        "ev_gross_bp": 102.3,
+        "ev_net14_bp": 87.8,
+        "se_bp": 40.04,
+        "nw_free": 0.61,
+        "trades_per_month": 1.82,
+        "mean_pct": 0.477,
+        "std_pct": 0.875,
+        "p5_pct": -0.45,
+        "worst_pct": -0.55,
+        "maxdd_pct": -2.47,
+        "cost_drag_pct": 0.088,
+        "exit_mix": {
+          "time": 19,
+          "sl": 1
+        }
+      },
+      "mean_mo": 0.580038,
+      "n_trades": 20,
+      "n_missed": 0,
+      "n_attempts": 21
+    },
+    "k3_q0.90": {
+      "book": {
+        "n": 6,
+        "ev_gross_bp": 90.0,
+        "ev_net14_bp": 75.5,
+        "se_bp": 61.73,
+        "nw_free": 0.18,
+        "trades_per_month": 0.55,
+        "mean_pct": 0.157,
+        "std_pct": 0.723,
+        "p5_pct": -0.28,
+        "worst_pct": -0.55,
+        "maxdd_pct": -1.2,
+        "cost_drag_pct": 0.026,
+        "exit_mix": {
+          "time": 6
+        }
+      },
+      "mean_mo": 0.227871,
+      "n_trades": 6,
+      "n_missed": 0,
+      "n_attempts": 6
+    },
+    "k4_q0.85": {
+      "book": {
+        "n": 86,
+        "ev_gross_bp": -5.6,
+        "ev_net14_bp": -20.1,
+        "se_bp": 22.82,
+        "nw_free": 1.95,
+        "trades_per_month": 7.82,
+        "mean_pct": -0.635,
+        "std_pct": 1.952,
+        "p5_pct": -2.35,
+        "worst_pct": -2.47,
+        "maxdd_pct": -10.96,
+        "cost_drag_pct": 0.284,
+        "exit_mix": {
+          "time": 49,
+          "sl": 25,
+          "dstop": 11,
+          "tp": 1
+        }
+      },
+      "mean_mo": -0.48099,
+      "n_trades": 86,
+      "n_missed": 0,
+      "n_attempts": 97
+    },
+    "k4_q0.88": {
+      "book": {
+        "n": 28,
+        "ev_gross_bp": 46.8,
+        "ev_net14_bp": 32.3,
+        "se_bp": 41.45,
+        "nw_free": 0.64,
+        "trades_per_month": 2.55,
+        "mean_pct": 0.295,
+        "std_pct": 0.795,
+        "p5_pct": -0.69,
+        "worst_pct": -0.94,
+        "maxdd_pct": -2.19,
+        "cost_drag_pct": 0.088,
+        "exit_mix": {
+          "time": 26,
+          "sl": 2
+        }
+      },
+      "mean_mo": 0.418493,
+      "n_trades": 28,
+      "n_missed": 0,
+      "n_attempts": 29
+    },
+    "k4_q0.90": {
+      "book": {
+        "n": 8,
+        "ev_gross_bp": 107.1,
+        "ev_net14_bp": 92.6,
+        "se_bp": 60.1,
+        "nw_free": 0.18,
+        "trades_per_month": 0.73,
+        "mean_pct": 0.169,
+        "std_pct": 0.587,
+        "p5_pct": -0.04,
+        "worst_pct": -0.08,
+        "maxdd_pct": -1.02,
+        "cost_drag_pct": 0.026,
+        "exit_mix": {
+          "time": 8
+        }
+      },
+      "mean_mo": 0.193646,
+      "n_trades": 8,
+      "n_missed": 0,
+      "n_attempts": 8
+    },
+    "k5_q0.85": {
+      "book": {
+        "n": 106,
+        "ev_gross_bp": -18.6,
+        "ev_net14_bp": -33.1,
+        "se_bp": 19.3,
+        "nw_free": 1.93,
+        "trades_per_month": 9.64,
+        "mean_pct": -0.735,
+        "std_pct": 1.815,
+        "p5_pct": -2.3,
+        "worst_pct": -2.38,
+        "maxdd_pct": -11.24,
+        "cost_drag_pct": 0.284,
+        "exit_mix": {
+          "time": 58,
+          "sl": 32,
+          "dstop": 15,
+          "tp": 1
+        }
+      },
+      "mean_mo": -0.571292,
+      "n_trades": 106,
+      "n_missed": 0,
+      "n_attempts": 112
+    },
+    "k5_q0.88": {
+      "book": {
+        "n": 33,
+        "ev_gross_bp": 16.9,
+        "ev_net14_bp": 2.4,
+        "se_bp": 37.86,
+        "nw_free": 0.6,
+        "trades_per_month": 3.0,
+        "mean_pct": 0.249,
+        "std_pct": 0.682,
+        "p5_pct": -0.56,
+        "worst_pct": -0.85,
+        "maxdd_pct": -2.03,
+        "cost_drag_pct": 0.084,
+        "exit_mix": {
+          "time": 27,
+          "sl": 6
+        }
+      },
+      "mean_mo": 0.359525,
+      "n_trades": 33,
+      "n_missed": 0,
+      "n_attempts": 34
+    },
+    "k5_q0.90": {
+      "book": {
+        "n": 10,
+        "ev_gross_bp": 70.2,
+        "ev_net14_bp": 55.7,
+        "se_bp": 56.18,
+        "nw_free": 0.18,
+        "trades_per_month": 0.91,
+        "mean_pct": 0.133,
+        "std_pct": 0.505,
+        "p5_pct": -0.09,
+        "worst_pct": -0.18,
+        "maxdd_pct": -0.92,
+        "cost_drag_pct": 0.026,
+        "exit_mix": {
+          "time": 9,
+          "sl": 1
+        }
+      },
+      "mean_mo": 0.16481,
+      "n_trades": 10,
+      "n_missed": 0,
+      "n_attempts": 10
+    }
+  },
+  "screens": {
+    "d8_full_bp": 1.85,
+    "d8_full_n": 2170,
+    "d8_masked_bp": 5.51,
+    "d8_masked_n": 1667,
+    "ic_raw": -0.0016
+  },
+  "canon": {
+    "book": {
+      "n": 86,
+      "ev_gross_bp": -5.6,
+      "ev_net14_bp": -20.1,
+      "se_bp": 22.82,
+      "nw_free": 1.95,
+      "trades_per_month": 7.82,
+      "mean_pct": -0.635,
+      "std_pct": 1.952,
+      "p5_pct": -2.35,
+      "worst_pct": -2.47,
+      "maxdd_pct": -10.96,
+      "cost_drag_pct": 0.284,
+      "exit_mix": {
+        "time": 49,
+        "sl": 25,
+        "dstop": 11,
+        "tp": 1
+      }
+    },
+    "segments": {
+      "train": {
+        "months": 5,
+        "mean_pct": -0.595,
+        "p5_pct": -1.92,
+        "worst_pct": -2.19,
+        "maxdd_pct": -5.13
+      },
+      "val": {
+        "months": 6,
+        "mean_pct": -0.669,
+        "p5_pct": -2.41,
+        "worst_pct": -2.47,
+        "maxdd_pct": -7.68
+      }
+    },
+    "by_year": {
+      "2019": {
+        "mean": -0.481,
+        "months": 10
+      },
+      "2020": {
+        "mean": null,
+        "months": 0
+      },
+      "2021": {
+        "mean": null,
+        "months": 0
+      },
+      "2022": {
+        "mean": null,
+        "months": 0
+      },
+      "2023": {
+        "mean": null,
+        "months": 0
+      },
+      "2024": {
+        "mean": null,
+        "months": 0
+      },
+      "2025": {
+        "mean": null,
+        "months": 0
+      }
+    },
+    "by_year_n_positive": 0,
+    "months_lt_3pct": 0.0,
+    "ci": {
+      "lb": -1.39,
+      "mean": -0.481,
+      "months": 10,
+      "B": 2000,
+      "seed": 20261228,
+      "q": 0.05
+    },
+    "ci_lb": -1.39,
+    "n_missed": 0,
+    "n_attempts": 97
+  },
+  "placebo": {
+    "per_config": {
+      "k4_q0.85": {
+        "p_value": 1.0
+      },
+      "k4_q0.88": {
+        "p_value": 0.0
+      },
+      "k4_q0.90": {
+        "p_value": 0.0
+      },
+      "k5_q0.85": {
+        "p_value": 1.0
+      },
+      "k5_q0.88": {
+        "p_value": 0.0
+      },
+      "k5_q0.90": {
+        "p_value": 0.0
+      }
+    },
+    "p_deployment": 1.0,
+    "n_perm": 100,
+    "seed": 20261228,
+    "placebo_cfg": {
+      "k4_q0.85": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.027,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.106,
+        0.0,
+        0.0,
+        -0.043,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "k4_q0.88": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "k4_q0.90": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "k5_q0.85": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.025,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.002,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "k5_q0.88": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "k5_q0.90": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "fdr": {
+    "n_p_values": 6,
+    "p_values": {
+      "k4_q0.85": 1.0,
+      "k4_q0.88": 0.0,
+      "k4_q0.90": 0.0,
+      "k5_q0.85": 1.0,
+      "k5_q0.88": 0.0,
+      "k5_q0.90": 0.0
+    },
+    "significant": 4,
+    "q_bh_min": 0.0,
+    "significant_configs": [
+      "k4_q0.88",
+      "k4_q0.90",
+      "k5_q0.88",
+      "k5_q0.90"
+    ]
+  },
+  "pbo": {
+    "n_groups": 8,
+    "n_pairs": 70,
+    "group_sizes": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "pbo": 0.0714,
+    "cp_cv": 0.0308,
+    "rule": "max mean s.t. worst >= -2.5 (IS), fallback max-mean, tie-break cfg_pack",
+    "valid_worst": -2.5
+  },
+  "nested_k": {
+    "k_f_list": [
+      null,
+      4,
+      5,
+      4
+    ],
+    "k_mode": 4,
+    "stable_in_45": true,
+    "per_fold": [
+      {
+        "fold": 0,
+        "d0": "2019-01-03",
+        "d1": "2019-02-15",
+        "n_days": 31,
+        "per_k": {
+          "3": {
+            "mean": null,
+            "worst": null,
+            "months": 0,
+            "n": 6
+          },
+          "4": {
+            "mean": null,
+            "worst": null,
+            "months": 0,
+            "n": 8
+          },
+          "5": {
+            "mean": null,
+            "worst": null,
+            "months": 0,
+            "n": 9
+          }
+        },
+        "k_f": null,
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      },
+      {
+        "fold": 1,
+        "d0": "2019-02-18",
+        "d1": "2019-04-02",
+        "n_days": 31,
+        "per_k": {
+          "3": {
+            "mean": -0.296,
+            "worst": -0.89,
+            "months": 2,
+            "n": 6
+          },
+          "4": {
+            "mean": -0.152,
+            "worst": -0.45,
+            "months": 2,
+            "n": 8
+          },
+          "5": {
+            "mean": -0.27,
+            "worst": -0.68,
+            "months": 2,
+            "n": 9
+          }
+        },
+        "k_f": 4,
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      },
+      {
+        "fold": 2,
+        "d0": "2019-04-03",
+        "d1": "2019-05-16",
+        "n_days": 30,
+        "per_k": {
+          "3": {
+            "mean": -2.075,
+            "worst": -2.07,
+            "months": 1,
+            "n": 5
+          },
+          "4": {
+            "mean": -2.064,
+            "worst": -2.06,
+            "months": 1,
+            "n": 7
+          },
+          "5": {
+            "mean": -2.035,
+            "worst": -2.04,
+            "months": 1,
+            "n": 9
+          }
+        },
+        "k_f": 5,
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      },
+      {
+        "fold": 3,
+        "d0": "2019-05-17",
+        "d1": "2019-06-28",
+        "n_days": 30,
+        "per_k": {
+          "3": {
+            "mean": -0.339,
+            "worst": -0.34,
+            "months": 1,
+            "n": 7
+          },
+          "4": {
+            "mean": -0.035,
+            "worst": -0.03,
+            "months": 1,
+            "n": 11
+          },
+          "5": {
+            "mean": -0.109,
+            "worst": -0.11,
+            "months": 1,
+            "n": 13
+          }
+        },
+        "k_f": 4,
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      }
+    ]
+  },
+  "stress": {
+    "rt14.5": {
+      "cost_bp_per_side": 7.25,
+      "cost_bp_rt": 14.5,
+      "mean": -0.635,
+      "worst": -2.47,
+      "p5": -2.35,
+      "dd": -10.96,
+      "n": 86,
+      "cost_drag": 0.284
+    },
+    "rt20.0": {
+      "cost_bp_per_side": 10.0,
+      "cost_bp_rt": 20.0,
+      "mean": -0.717,
+      "worst": -2.56,
+      "p5": -2.41,
+      "dd": -11.49,
+      "n": 86,
+      "cost_drag": 0.391
+    },
+    "rt30.0": {
+      "cost_bp_per_side": 15.0,
+      "cost_bp_rt": 30.0,
+      "mean": -0.842,
+      "worst": -2.58,
+      "p5": -2.5,
+      "dd": -12.21,
+      "n": 86,
+      "cost_drag": 0.586
+    },
+    "rt40.0": {
+      "cost_bp_per_side": 20.0,
+      "cost_bp_rt": 40.0,
+      "mean": -0.969,
+      "worst": -2.74,
+      "p5": -2.66,
+      "dd": -12.95,
+      "n": 83,
+      "cost_drag": 0.749
+    },
+    "rt50.0": {
+      "cost_bp_per_side": 25.0,
+      "cost_bp_rt": 50.0,
+      "mean": -1.013,
+      "worst": -2.72,
+      "p5": -2.7,
+      "dd": -12.89,
+      "n": 79,
+      "cost_drag": 0.885
+    }
+  },
+  "next": {
+    "cluster": {
+      "enforced": true,
+      "n_clusters": 7
+    },
+    "concentration": {
+      "violations": [
+        {
+          "slot": 141,
+          "kind": "name",
+          "name": "LKOH",
+          "weight": 0.4263,
+          "cap": 0.2
+        },
+        {
+          "slot": 141,
+          "kind": "name",
+          "name": "MGNT",
+          "weight": 0.2771,
+          "cap": 0.2
+        },
+        {
+          "slot": 277,
+          "kind": "name",
+          "name": "RASP",
+          "weight": 0.4231,
+          "cap": 0.2
+        },
+        {
+          "slot": 277,
+          "kind": "name",
+          "name": "SIBN",
+          "weight": 0.275,
+          "cap": 0.2
+        },
+        {
+          "slot": 329,
+          "kind": "name",
+          "name": "MTLR",
+          "weight": 0.277,
+          "cap": 0.2
+        },
+        {
+          "slot": 329,
+          "kind": "name",
+          "name": "IRAO",
+          "weight": 0.4261,
+          "cap": 0.2
+        },
+        {
+          "slot": 509,
+          "kind": "name",
+          "name": "SBERP",
+          "weight": 0.4265,
+          "cap": 0.2
+        },
+        {
+          "slot": 509,
+          "kind": "name",
+          "name": "TATNP",
+          "weight": 0.2772,
+          "cap": 0.2
+        },
+        {
+          "slot": 577,
+          "kind": "name",
+          "name": "FEES",
+          "weight": 0.4266,
+          "cap": 0.2
+        },
+        {
+          "slot": 605,
+          "kind": "name",
+          "name": "FEES",
+          "weight": 0.4262,
+          "cap": 0.2
+        },
+        {
+          "slot": 605,
+          "kind": "name",
+          "name": "TATN",
+          "weight": 0.277,
+          "cap": 0.2
+        },
+        {
+          "slot": 830,
+          "kind": "name",
+          "name": "RUAL",
+          "weight": 0.4264,
+          "cap": 0.2
+        },
+        {
+          "slot": 830,
+          "kind": "name",
+          "name": "AFKS",
+          "weight": 0.2771,
+          "cap": 0.2
+        },
+        {
+          "slot": 1013,
+          "kind": "name",
+          "name": "AFLT",
+          "weight": 0.2773,
+          "cap": 0.2
+        },
+        {
+          "slot": 1013,
+          "kind": "name",
+          "name": "SBER",
+          "weight": 0.4266,
+          "cap": 0.2
+        },
+        {
+          "slot": 1082,
+          "kind": "name",
+          "name": "LKOH",
+          "weight": 0.427,
+          "cap": 0.2
+        },
+        {
+          "slot": 1147,
+          "kind": "name",
+          "name": "ALRS",
+          "weight": 0.4264,
+          "cap": 0.2
+        },
+        {
+          "slot": 1147,
+          "kind": "name",
+          "name": "GAZP",
+          "weight": 0.2771,
+          "cap": 0.2
+        },
+        {
+          "slot": 1172,
+          "kind": "name",
+          "name": "AFLT",
+          "weight": 0.4257,
+          "cap": 0.2
+        },
+        {
+          "slot": 1168,
+          "kind": "name",
+          "name": "NLMK",
+          "weight": 0.426,
+          "cap": 0.2
+        },
+        {
+          "slot": 1208,
+          "kind": "name",
+          "name": "RTKM",
+          "weight": 0.4269,
+          "cap": 0.2
+        },
+        {
+          "slot": 1208,
+          "kind": "name",
+          "name": "HYDR",
+          "weight": 0.2775,
+          "cap": 0.2
+        },
+        {
+          "slot": 1315,
+          "kind": "name",
+          "name": "SIBN",
+          "weight": 0.4264,
+          "cap": 0.2
+        },
+        {
+          "slot": 1315,
+          "kind": "name",
+          "name": "PLZL",
+          "weight": 0.2771,
+          "cap": 0.2
+        },
+        {
+          "slot": 1414,
+          "kind": "name",
+          "name": "SIBN",
+          "weight": 0.2768,
+          "cap": 0.2
+        },
+        {
+          "slot": 1414,
+          "kind": "name",
+          "name": "SBER",
+          "weight": 0.4259,
+          "cap": 0.2
+        },
+        {
+          "slot": 1514,
+          "kind": "name",
+          "name": "MTLRP",
+          "weight": 0.4256,
+          "cap": 0.2
+        },
+        {
+          "slot": 1587,
+          "kind": "name",
+          "name": "MTLR",
+          "weight": 0.4263,
+          "cap": 0.2
+        },
+        {
+          "slot": 1514,
+          "kind": "name",
+          "name": "TRNFP",
+          "weight": 0.2766,
+          "cap": 0.2
+        },
+        {
+          "slot": 1712,
+          "kind": "name",
+          "name": "MTSS",
+          "weight": 0.277,
+          "cap": 0.2
+        },
+        {
+          "slot": 1712,
+          "kind": "name",
+          "name": "TRMK",
+          "weight": 0.4262,
+          "cap": 0.2
+        },
+        {
+          "slot": 1819,
+          "kind": "name",
+          "name": "ALRS",
+          "weight": 0.2773,
+          "cap": 0.2
+        },
+        {
+          "slot": 1819,
+          "kind": "name",
+          "name": "SNGSP",
+          "weight": 0.4266,
+          "cap": 0.2
+        },
+        {
+          "slot": 1848,
+          "kind": "name",
+          "name": "UPRO",
+          "weight": 0.2774,
+          "cap": 0.2
+        },
+        {
+          "slot": 1848,
+          "kind": "name",
+          "name": "LKOH",
+          "weight": 0.4267,
+          "cap": 0.2
+        },
+        {
+          "slot": 1873,
+          "kind": "name",
+          "name": "PLZL",
+          "weight": 0.4254,
+          "cap": 0.2
+        },
+        {
+          "slot": 1873,
+          "kind": "name",
+          "name": "SBERP",
+          "weight": 0.2765,
+          "cap": 0.2
+        },
+        {
+          "slot": 2039,
+          "kind": "name",
+          "name": "AFLT",
+          "weight": 0.2773,
+          "cap": 0.2
+        },
+        {
+          "slot": 2039,
+          "kind": "name",
+          "name": "RTKM",
+          "weight": 0.4266,
+          "cap": 0.2
+        },
+        {
+          "slot": 2112,
+          "kind": "name",
+          "name": "MTLRP",
+          "weight": 0.2771,
+          "cap": 0.2
+        },
+        {
+          "slot": 2112,
+          "kind": "name",
+          "name": "PLZL",
+          "weight": 0.4263,
+          "cap": 0.2
+        },
+        {
+          "slot": 2134,
+          "kind": "name",
+          "name": "GAZP",
+          "weight": 0.4265,
+          "cap": 0.2
+        },
+        {
+          "slot": 141,
+          "kind": "sector",
+          "name": "LKOH",
+          "weight": 0.4263,
+          "cap": 0.3
+        },
+        {
+          "slot": 277,
+          "kind": "sector",
+          "name": "RASP",
+          "weight": 0.4231,
+          "cap": 0.3
+        },
+        {
+          "slot": 329,
+          "kind": "sector",
+          "name": "IRAO",
+          "weight": 0.4261,
+          "cap": 0.3
+        },
+        {
+          "slot": 509,
+          "kind": "sector",
+          "name": "SBERP",
+          "weight": 0.4265,
+          "cap": 0.3
+        },
+        {
+          "slot": 577,
+          "kind": "sector",
+          "name": "FEES",
+          "weight": 0.4266,
+          "cap": 0.3
+        },
+        {
+          "slot": 605,
+          "kind": "sector",
+          "name": "FEES",
+          "weight": 0.4262,
+          "cap": 0.3
+        },
+        {
+          "slot": 830,
+          "kind": "sector",
+          "name": "RUAL",
+          "weight": 0.4264,
+          "cap": 0.3
+        },
+        {
+          "slot": 1013,
+          "kind": "sector",
+          "name": "SBER",
+          "weight": 0.4266,
+          "cap": 0.3
+        },
+        {
+          "slot": 1082,
+          "kind": "sector",
+          "name": "LKOH",
+          "weight": 0.427,
+          "cap": 0.3
+        },
+        {
+          "slot": 1147,
+          "kind": "sector",
+          "name": "ALRS",
+          "weight": 0.4264,
+          "cap": 0.3
+        },
+        {
+          "slot": 1172,
+          "kind": "sector",
+          "name": "AFLT",
+          "weight": 0.4257,
+          "cap": 0.3
+        },
+        {
+          "slot": 1168,
+          "kind": "sector",
+          "name": "NLMK",
+          "weight": 0.426,
+          "cap": 0.3
+        },
+        {
+          "slot": 1208,
+          "kind": "sector",
+          "name": "RTKM",
+          "weight": 0.4269,
+          "cap": 0.3
+        },
+        {
+          "slot": 1315,
+          "kind": "sector",
+          "name": "SIBN",
+          "weight": 0.4264,
+          "cap": 0.3
+        },
+        {
+          "slot": 1414,
+          "kind": "sector",
+          "name": "SBER",
+          "weight": 0.4259,
+          "cap": 0.3
+        },
+        {
+          "slot": 1514,
+          "kind": "sector",
+          "name": "MTLRP",
+          "weight": 0.4256,
+          "cap": 0.3
+        },
+        {
+          "slot": 1587,
+          "kind": "sector",
+          "name": "MTLR",
+          "weight": 0.4263,
+          "cap": 0.3
+        },
+        {
+          "slot": 1712,
+          "kind": "sector",
+          "name": "TRMK",
+          "weight": 0.4262,
+          "cap": 0.3
+        },
+        {
+          "slot": 1819,
+          "kind": "sector",
+          "name": "SNGSP",
+          "weight": 0.4266,
+          "cap": 0.3
+        },
+        {
+          "slot": 1848,
+          "kind": "sector",
+          "name": "LKOH",
+          "weight": 0.4267,
+          "cap": 0.3
+        },
+        {
+          "slot": 1873,
+          "kind": "sector",
+          "name": "PLZL",
+          "weight": 0.4254,
+          "cap": 0.3
+        },
+        {
+          "slot": 2039,
+          "kind": "sector",
+          "name": "RTKM",
+          "weight": 0.4266,
+          "cap": 0.3
+        },
+        {
+          "slot": 2112,
+          "kind": "sector",
+          "name": "PLZL",
+          "weight": 0.4263,
+          "cap": 0.3
+        },
+        {
+          "slot": 2134,
+          "kind": "sector",
+          "name": "GAZP",
+          "weight": 0.4265,
+          "cap": 0.3
+        }
+      ],
+      "max_name": 0.427,
+      "max_sector": 0.427,
+      "n_scaled": 42,
+      "shortfall_sum": -0.02374181,
+      "metrics": {
+        "months": 10,
+        "mean_pct": -0.327,
+        "worst_pct": -1.62,
+        "p5_pct": -1.5,
+        "maxdd_pct": -7.03,
+        "cost_drag_pct": 0.209
+      },
+      "caps": {
+        "name_nav": 0.2,
+        "sector_nav": 0.3
+      }
+    },
+    "sl_worst": {
+      "n_sl": 25,
+      "n_adjusted": 25,
+      "shortfall_sum": 0.00684242,
+      "metrics": {
+        "months": 10,
+        "mean_pct": -0.553,
+        "worst_pct": -2.49,
+        "p5_pct": -2.41,
+        "maxdd_pct": -11.56,
+        "cost_drag_pct": 0.313,
+        "n_sl_adjusted": 25,
+        "sl_shortfall_sum": 0.00684242
+      },
+      "fill": "worst"
+    },
+    "month_block_placebo": {
+      "p_value": 0.97,
+      "n_perm": 100,
+      "mean_fact": -0.481,
+      "n_above": 97,
+      "seed": 20261228,
+      "months": 10
+    }
+  },
+  "margin": {
+    "mean": -0.635,
+    "p5": -2.41,
+    "worst": -2.49,
+    "maxdd": -11.56,
+    "cost": 0.313,
+    "n": 86,
+    "ci_lb": -1.39,
+    "ci_ub": null,
+    "ci_mean": -0.481,
+    "ci_months": 10,
+    "placebo_p": 1.0,
+    "placebo_n": 100,
+    "month_block_p": 0.97,
+    "by_year_n_pos": 0,
+    "by_year_total": 7,
+    "val_mean": -0.669,
+    "train_mean": -0.595,
+    "pbo": 0.0714,
+    "k_f_in_45": true,
+    "fdr_q": 0.0,
+    "cluster_enforced": true,
+    "conc_ok": false,
+    "stress20_mean": -0.717,
+    "stress20_n": 86,
+    "n_test": 0,
+    "n_test_days": 0
+  },
+  "margin_verdict": {
+    "checks": {
+      "gate_mean_ge_3": false,
+      "gate_p5_ge_m3": true,
+      "gate_worst_ge_m3": true,
+      "gate_maxdd_ge_m10": false,
+      "gate_ci_lb_gt_0": false,
+      "gate_placebo_p_le_005": false,
+      "gate_n_ge_100": false,
+      "inner_worst_ge_m2p5": true,
+      "inner_cost_le_027": false,
+      "inner_val_mean_ge_3": false,
+      "inner_by_year_5of7": false,
+      "next_pbo_le_02": true,
+      "next_kf_in_45": true,
+      "next_fdr_q_le_010": true,
+      "next_placebo_n_ge_100": true,
+      "next_month_block_p_le_005": false,
+      "next_cluster_1x": true,
+      "next_concentration_ok": false,
+      "next_stress20_mean_ge_27": false,
+      "next_stress20_n_ge_100": false,
+      "next_n_test_0": true
+    },
+    "gate_pass": false,
+    "inner_pass": false,
+    "next_pass": false,
+    "pass": false,
+    "failing": [
+      "gate_mean_ge_3",
+      "gate_maxdd_ge_m10",
+      "gate_ci_lb_gt_0",
+      "gate_placebo_p_le_005",
+      "gate_n_ge_100",
+      "inner_cost_le_027",
+      "inner_val_mean_ge_3",
+      "inner_by_year_5of7",
+      "next_month_block_p_le_005",
+      "next_concentration_ok",
+      "next_stress20_mean_ge_27",
+      "next_stress20_n_ge_100"
+    ]
+  },
+  "audit": {
+    "n_test_in_aggregates": 0,
+    "n_test_days": 0,
+    "n_slots": 2205,
+    "n_names": 103,
+    "n_clusters": 7,
+    "missed_ratio": 0.0,
+    "missed_max": 0.01,
+    "n_attempts": 97,
+    "n_missed": 0,
+    "warmup_days": 10,
+    "sl_fill": "worst"
+  },
+  "verdict": "FIXTURE (синтетический скор, НЕ реальная модель): МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_maxdd_ge_m10, gate_ci_lb_gt_0, gate_placebo_p_le_005, gate_n_ge_100, inner_cost_le_027, inner_val_mean_ge_3, inner_by_year_5of7, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27, next_stress20_n_ge_100",
+  "elapsed_s": 11.47,
+  "generated_utc": "2026-12-28T04:26:17.279188+00:00",
+  "payload_sha256": "521c1d3983711e9668fba961a050c09040e8ea2fe0e519504109fdf895bc6665"
+}

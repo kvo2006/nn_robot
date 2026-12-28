@@ -142,6 +142,8 @@ def judge_hh_v5(
     w_scale: np.ndarray | None = None,
     sizing_dec: float | None = None,
     floor_mtd: float | None = None,
+    risk_cap_nav: bool = False,
+    cash_break: bool = True,
 ) -> HHJudgedResult:
     """Прогнать judge v4 + conviction sizing + monthly floor по скору ``S``.
 
@@ -155,6 +157,15 @@ def judge_hh_v5(
         floor_mtd: жёсткий месячный пол — при ``mtd <= floor_mtd`` закрыть все
             позиции по close и запретить входы до конца месяца (флаг сбрасывается
             на смене месяца). ``None`` → поведение v4. Валиден ``-1 < floor < 0``.
+        risk_cap_nav: ``True`` — исправить единицы риск-капа (ADR-0067): пер-позиционный
+            кап ``w_i <= RISK_F_CAP·nav / SL_i`` и пол ``f_i >= RISK_F_FLOOR·nav``
+            считаются от **текущего** NAV (как и заявлено в ADR-0038/0052: ``f_i <= 1.5 %·nav``);
+            ``False`` — унаследованное поведение v4/v5 (константа 0.015 в единицах
+            начального капитала), бит-в-бит parity с ``judge_hh_v4`` сохраняется.
+        cash_break: ``True`` (дефолт, parity) — при ``cash < w·(1+cost)`` цикл входов
+            прерывается (``break``); ``False`` — ``continue`` (пробуем следующего
+            кандидата с меньшим рангом/весом), чтобы книга не оставалась недоинвестированной
+            из-за веса ранга 1 (ADR-0067).
 
     Returns:
         :class:`HHJudgedResult` (детерминированное). При v5-дефолтах
@@ -425,13 +436,22 @@ def judge_hh_v5(
                 sl_i = min(sl_i, tp_i / 2.0)
                 # v4: вес-кап риска — f_i = w_i·SL_i <= 1.5 %·nav (ADR-0052/0038):
                 #     w_i = min(nav/k·w_scale, RISK_F_CAP/SL_i); кэш-проверка по капнутому w.
-                w = min(w, RISK_F_CAP / sl_i)
+                # ADR-0067: risk_cap_nav=True — кап и пол считаются от ТЕКУЩЕГО nav
+                # (иначе константа 0.015 = 1.5 % начального капитала; баг единиц v4/v5).
+                cap_risk = RISK_F_CAP * nav if risk_cap_nav else RISK_F_CAP
+                w = min(w, cap_risk / sl_i)
                 f_i = w * sl_i
                 if cash < w * (1 + cost):
-                    break
+                    # ADR-0067: cash_break=False — не выходим из цикла, а пробуем
+                    # следующего кандидата (меньший ранг ⇒ меньший вес): иначе при
+                    # conviction-сайзинге книга остаётся недоинвестированной (≈50 % NAV).
+                    if cash_break:
+                        break
+                    continue
                 # v4: пол риска — f_i >= 0.10 %·nav (ADR-0050; при k=20): сделка ниже пола
                 #     не открывается (на parity/8pct-кап/k=8-дефолтах — no-op).
-                if f_i < RISK_F_FLOOR - 1e-12:
+                floor_risk = RISK_F_FLOOR * nav if risk_cap_nav else RISK_F_FLOOR
+                if f_i < floor_risk - 1e-12:
                     continue
                 # v4: Σrisk-гейт — Σ f_i <= risk_sum_cap·nav (NAV-относительный)
                 tot_f = sum(p["f"] for p in pos.values())
@@ -481,6 +501,10 @@ def judge_hh_v5(
         "sizing_dec": (None if dec_f is None else float(dec_f)),
         "floor_mtd": (None if floor_f is None else float(floor_f)),
     }
+    if risk_cap_nav:
+        params["risk_cap_nav"] = True   # ADR-0067 (ключ только при True — parity payload)
+    if not cash_break:
+        params["cash_break"] = False    # ADR-0067 (ключ только при не-дефолте — parity payload)
     return HHJudgedResult(
         metrics=metrics, eq=eq, trades=trades, trade_geo=trade_geo, pos_counts=pos_counts,
         n_attempts=n_attempts, n_missed_fill=n_missed_fill, n_entered=n_entered,

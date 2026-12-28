@@ -1,0 +1,15 @@
+{
+ "kind": "T-20261228-105 geometry/exit diagnostic (NOT candidate, NOT test)",
+ "score_npz": "reports\\surge-cand2-chain-20261228.S.npz",
+ "gate_q": 0.85,
+ "gate_thr": 0.0,
+ "n_cells": 24,
+ "verdict_A": false,
+ "max_mean": 0.218,
+ "max_val_mean": 1.5471626604785054,
+ "n_pass_geom": 0,
+ "n_positive": 7,
+ "n_val_positive": 13,
+ "elapsed_s": 18.8,
+ "payload_sha256": "e13dcf572273063229fec746b09687acfbecf91f7d9b38dee9e34ffffaaa9613"
+}

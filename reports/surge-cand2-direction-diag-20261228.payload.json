@@ -1,0 +1,12 @@
+{
+ "kind": "T-20261228-106 (AMEND-2) p_tp direction diagnostic (NOT candidate, NOT test)",
+ "score_npz": "reports\\surge-cand2-chain-20261228.S.npz",
+ "val_seg": "[2023-09-13 00:00:00, 2025-04-23 23:00:00]",
+ "mask": "coverage & M_BOTH",
+ "seed": 20261228,
+ "B_boot": 2000,
+ "measure": "de-centered D@8 (mean(top-8)-mean(all|slot)); raw=справка (бета рынка)",
+ "val_all_mean_bp": -26.65,
+ "elapsed_s": 7.5,
+ "payload_sha256": "226485b6f4e5c176bb595e8f20230f3f802a9af909984b25ebeb29b6c4925179"
+}

@@ -1,0 +1,6339 @@
+{
+  "audit": {
+    "missed_max": 0.01,
+    "missed_ratio": 0.000577,
+    "n_attempts": 1734,
+    "n_clusters": 7,
+    "n_missed": 1,
+    "n_names": 153,
+    "n_slots": 20087,
+    "n_test_days": 0,
+    "n_test_in_aggregates": 0,
+    "sl_fill": "worst",
+    "warmup_days": 60
+  },
+  "canon": {
+    "book": {
+      "cost_drag_pct": 0.647,
+      "ev_gross_bp": 45.1,
+      "ev_net14_bp": 30.6,
+      "exit_mix": {
+        "dstop": 57,
+        "sl": 542,
+        "time": 1060,
+        "tp": 57
+      },
+      "maxdd_pct": -8.27,
+      "mean_pct": 1.948,
+      "n": 1716,
+      "nw_free": 5.96,
+      "p5_pct": -2.22,
+      "se_bp": 9.1,
+      "std_pct": 3.579,
+      "trades_per_month": 23.83,
+      "worst_pct": -2.51
+    },
+    "by_year": {
+      "2019": {
+        "mean": 1.1985,
+        "months": 8
+      },
+      "2020": {
+        "mean": 2.9719,
+        "months": 12
+      },
+      "2021": {
+        "mean": 2.5226,
+        "months": 12
+      },
+      "2022": {
+        "mean": 2.1978,
+        "months": 12
+      },
+      "2023": {
+        "mean": 2.4889,
+        "months": 12
+      },
+      "2024": {
+        "mean": 1.0939,
+        "months": 12
+      },
+      "2025": {
+        "mean": -0.8009,
+        "months": 3
+      }
+    },
+    "by_year_n_positive": 6,
+    "ci": {
+      "B": 2000,
+      "lb": 1.331,
+      "mean": 2.007,
+      "months": 71,
+      "q": 0.05,
+      "seed": 20261228
+    },
+    "ci_lb": 1.331,
+    "months_lt_3pct": 0.0,
+    "n_attempts": 1734,
+    "n_missed": 1,
+    "segments": {
+      "train": {
+        "maxdd_pct": -7.38,
+        "mean_pct": 2.413,
+        "months": 52,
+        "p5_pct": -2.18,
+        "worst_pct": -2.4
+      },
+      "val": {
+        "maxdd_pct": -8.27,
+        "mean_pct": 0.894,
+        "months": 19,
+        "p5_pct": -2.21,
+        "worst_pct": -2.51
+      }
+    }
+  },
+  "configs": {
+    "k3_q0.85": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 3,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.85
+    },
+    "k3_q0.88": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 3,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.88
+    },
+    "k3_q0.90": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 3,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.9
+    },
+    "k4_q0.85": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 4,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.85
+    },
+    "k4_q0.88": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 4,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.88
+    },
+    "k4_q0.90": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 4,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.9
+    },
+    "k5_q0.85": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 5,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.85
+    },
+    "k5_q0.88": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 5,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.88
+    },
+    "k5_q0.90": {
+      "dec": 0.65,
+      "floor": -0.02,
+      "k": 5,
+      "k_sl": 2.0,
+      "mask": "both",
+      "q": 0.9
+    }
+  },
+  "deployment": {
+    "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)",
+    "k": 4,
+    "k_f": 3,
+    "k_f_in_45": false,
+    "k_mode": 3,
+    "q": 0.85
+  },
+  "experiment": "surge-cand3-gbdt70-accept-20261228",
+  "facts": {
+    "k3_q0.85": {
+      "book": {
+        "cost_drag_pct": 0.619,
+        "ev_gross_bp": 49.1,
+        "ev_net14_bp": 34.6,
+        "exit_mix": {
+          "dstop": 22,
+          "sl": 370,
+          "time": 762,
+          "tp": 45
+        },
+        "maxdd_pct": -18.91,
+        "mean_pct": 1.637,
+        "n": 1199,
+        "nw_free": 5.55,
+        "p5_pct": -2.28,
+        "se_bp": 13.78,
+        "std_pct": 4.339,
+        "trades_per_month": 16.65,
+        "worst_pct": -16.53
+      },
+      "mean_mo": 1.682323,
+      "n_attempts": 1249,
+      "n_missed": 2,
+      "n_trades": 1199
+    },
+    "k3_q0.88": {
+      "book": {
+        "cost_drag_pct": 0.571,
+        "ev_gross_bp": 41.6,
+        "ev_net14_bp": 27.1,
+        "exit_mix": {
+          "dstop": 39,
+          "sl": 289,
+          "time": 588,
+          "tp": 27
+        },
+        "maxdd_pct": -27.81,
+        "mean_pct": 1.182,
+        "n": 943,
+        "nw_free": 4.37,
+        "p5_pct": -2.55,
+        "se_bp": 15.19,
+        "std_pct": 5.179,
+        "trades_per_month": 13.1,
+        "worst_pct": -25.71
+      },
+      "mean_mo": 1.227854,
+      "n_attempts": 1007,
+      "n_missed": 2,
+      "n_trades": 943
+    },
+    "k3_q0.90": {
+      "book": {
+        "cost_drag_pct": 0.479,
+        "ev_gross_bp": 59.0,
+        "ev_net14_bp": 44.5,
+        "exit_mix": {
+          "dstop": 20,
+          "sl": 249,
+          "time": 477,
+          "tp": 19
+        },
+        "maxdd_pct": -12.81,
+        "mean_pct": 1.258,
+        "n": 765,
+        "nw_free": 3.54,
+        "p5_pct": -2.74,
+        "se_bp": 15.76,
+        "std_pct": 3.953,
+        "trades_per_month": 10.62,
+        "worst_pct": -3.0
+      },
+      "mean_mo": 1.254457,
+      "n_attempts": 817,
+      "n_missed": 1,
+      "n_trades": 765
+    },
+    "k4_q0.85": {
+      "book": {
+        "cost_drag_pct": 0.647,
+        "ev_gross_bp": 45.1,
+        "ev_net14_bp": 30.6,
+        "exit_mix": {
+          "dstop": 57,
+          "sl": 542,
+          "time": 1060,
+          "tp": 57
+        },
+        "maxdd_pct": -8.27,
+        "mean_pct": 1.948,
+        "n": 1716,
+        "nw_free": 5.96,
+        "p5_pct": -2.22,
+        "se_bp": 9.1,
+        "std_pct": 3.579,
+        "trades_per_month": 23.83,
+        "worst_pct": -2.51
+      },
+      "mean_mo": 2.006836,
+      "n_attempts": 1734,
+      "n_missed": 1,
+      "n_trades": 1716
+    },
+    "k4_q0.88": {
+      "book": {
+        "cost_drag_pct": 0.604,
+        "ev_gross_bp": 37.5,
+        "ev_net14_bp": 23.0,
+        "exit_mix": {
+          "dstop": 45,
+          "sl": 415,
+          "time": 837,
+          "tp": 31
+        },
+        "maxdd_pct": -9.65,
+        "mean_pct": 1.395,
+        "n": 1328,
+        "nw_free": 4.61,
+        "p5_pct": -2.23,
+        "se_bp": 9.49,
+        "std_pct": 3.896,
+        "trades_per_month": 18.44,
+        "worst_pct": -3.4
+      },
+      "mean_mo": 1.433737,
+      "n_attempts": 1369,
+      "n_missed": 1,
+      "n_trades": 1328
+    },
+    "k4_q0.90": {
+      "book": {
+        "cost_drag_pct": 0.513,
+        "ev_gross_bp": 32.6,
+        "ev_net14_bp": 18.1,
+        "exit_mix": {
+          "dstop": 42,
+          "sl": 368,
+          "time": 676,
+          "tp": 19
+        },
+        "maxdd_pct": -14.99,
+        "mean_pct": 1.04,
+        "n": 1105,
+        "nw_free": 3.84,
+        "p5_pct": -2.39,
+        "se_bp": 10.49,
+        "std_pct": 3.646,
+        "trades_per_month": 15.35,
+        "worst_pct": -3.15
+      },
+      "mean_mo": 1.088677,
+      "n_attempts": 1121,
+      "n_missed": 2,
+      "n_trades": 1105
+    },
+    "k5_q0.85": {
+      "book": {
+        "cost_drag_pct": 0.667,
+        "ev_gross_bp": 37.2,
+        "ev_net14_bp": 22.7,
+        "exit_mix": {
+          "dstop": 63,
+          "sl": 707,
+          "time": 1257,
+          "tp": 64
+        },
+        "maxdd_pct": -11.59,
+        "mean_pct": 1.942,
+        "n": 2091,
+        "nw_free": 5.81,
+        "p5_pct": -2.42,
+        "se_bp": 7.91,
+        "std_pct": 3.996,
+        "trades_per_month": 29.04,
+        "worst_pct": -2.8
+      },
+      "mean_mo": 1.988483,
+      "n_attempts": 2122,
+      "n_missed": 1,
+      "n_trades": 2091
+    },
+    "k5_q0.88": {
+      "book": {
+        "cost_drag_pct": 0.582,
+        "ev_gross_bp": 28.8,
+        "ev_net14_bp": 14.3,
+        "exit_mix": {
+          "dstop": 72,
+          "sl": 548,
+          "time": 987,
+          "tp": 31
+        },
+        "maxdd_pct": -11.16,
+        "mean_pct": 1.29,
+        "n": 1638,
+        "nw_free": 4.55,
+        "p5_pct": -2.44,
+        "se_bp": 8.52,
+        "std_pct": 3.456,
+        "trades_per_month": 22.75,
+        "worst_pct": -3.3
+      },
+      "mean_mo": 1.334431,
+      "n_attempts": 1671,
+      "n_missed": 1,
+      "n_trades": 1638
+    },
+    "k5_q0.90": {
+      "book": {
+        "cost_drag_pct": 0.54,
+        "ev_gross_bp": 34.1,
+        "ev_net14_bp": 19.6,
+        "exit_mix": {
+          "dstop": 47,
+          "sl": 477,
+          "time": 898,
+          "tp": 30
+        },
+        "maxdd_pct": -15.54,
+        "mean_pct": 1.113,
+        "n": 1452,
+        "nw_free": 4.03,
+        "p5_pct": -2.19,
+        "se_bp": 8.99,
+        "std_pct": 3.71,
+        "trades_per_month": 20.17,
+        "worst_pct": -3.68
+      },
+      "mean_mo": 1.158698,
+      "n_attempts": 1503,
+      "n_missed": 0,
+      "n_trades": 1452
+    }
+  },
+  "fdr": {
+    "n_p_values": 6,
+    "p_values": {
+      "k4_q0.85": 0.0,
+      "k4_q0.88": 0.0,
+      "k4_q0.90": 0.0,
+      "k5_q0.85": 0.0,
+      "k5_q0.88": 0.0,
+      "k5_q0.90": 0.0
+    },
+    "q_bh_min": 0.0,
+    "significant": 6,
+    "significant_configs": [
+      "k4_q0.85",
+      "k4_q0.88",
+      "k4_q0.90",
+      "k5_q0.85",
+      "k5_q0.88",
+      "k5_q0.90"
+    ]
+  },
+  "gate_thresholds": {
+    "q0.85": 0.030306,
+    "q0.88": 0.033491,
+    "q0.90": 0.036088
+  },
+  "is_fixture": false,
+  "margin": {
+    "by_year_n_pos": 6,
+    "by_year_total": 7,
+    "ci_lb": 1.331,
+    "ci_mean": 2.007,
+    "ci_months": 71,
+    "ci_ub": null,
+    "cluster_enforced": true,
+    "conc_ok": false,
+    "cost": 0.775,
+    "fdr_q": 0.0,
+    "k_f_in_45": false,
+    "maxdd": -13.51,
+    "mean": 1.587,
+    "month_block_p": 0.8359,
+    "n": 1716,
+    "n_test": 0,
+    "n_test_days": 0,
+    "p5": -2.82,
+    "pbo": 0.3,
+    "placebo_n": 128,
+    "placebo_p": 0.0,
+    "stress20_mean": 1.685,
+    "stress20_n": 1557,
+    "train_mean": 2.413,
+    "val_mean": 0.894,
+    "worst": -3.47
+  },
+  "margin_verdict": {
+    "checks": {
+      "gate_ci_lb_gt_0": true,
+      "gate_maxdd_ge_m10": false,
+      "gate_mean_ge_3": false,
+      "gate_n_ge_100": true,
+      "gate_p5_ge_m3": true,
+      "gate_placebo_p_le_005": true,
+      "gate_worst_ge_m3": false,
+      "inner_by_year_5of7": true,
+      "inner_cost_le_027": false,
+      "inner_val_mean_ge_3": false,
+      "inner_worst_ge_m2p5": false,
+      "next_cluster_1x": true,
+      "next_concentration_ok": false,
+      "next_fdr_q_le_010": true,
+      "next_kf_in_45": false,
+      "next_month_block_p_le_005": false,
+      "next_n_test_0": true,
+      "next_pbo_le_02": false,
+      "next_placebo_n_ge_100": true,
+      "next_stress20_mean_ge_27": false,
+      "next_stress20_n_ge_100": true
+    },
+    "failing": [
+      "gate_mean_ge_3",
+      "gate_worst_ge_m3",
+      "gate_maxdd_ge_m10",
+      "inner_worst_ge_m2p5",
+      "inner_cost_le_027",
+      "inner_val_mean_ge_3",
+      "next_pbo_le_02",
+      "next_kf_in_45",
+      "next_month_block_p_le_005",
+      "next_concentration_ok",
+      "next_stress20_mean_ge_27"
+    ],
+    "gate_pass": false,
+    "inner_pass": false,
+    "next_pass": false,
+    "pass": false
+  },
+  "nested_k": {
+    "k_f_list": [
+      4,
+      5,
+      3,
+      3
+    ],
+    "k_mode": 3,
+    "per_fold": [
+      {
+        "d0": "2019-01-03",
+        "d1": "2020-03-02",
+        "fold": 0,
+        "k_f": 4,
+        "n_days": 292,
+        "per_k": {
+          "3": {
+            "mean": 1.145,
+            "months": 10,
+            "n": 71,
+            "worst": -2.16
+          },
+          "4": {
+            "mean": 1.848,
+            "months": 10,
+            "n": 103,
+            "worst": -1.24
+          },
+          "5": {
+            "mean": 1.119,
+            "months": 10,
+            "n": 133,
+            "worst": -1.29
+          }
+        },
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      },
+      {
+        "d0": "2020-03-03",
+        "d1": "2021-04-29",
+        "fold": 1,
+        "k_f": 5,
+        "n_days": 292,
+        "per_k": {
+          "3": {
+            "mean": 2.108,
+            "months": 13,
+            "n": 160,
+            "worst": -2.47
+          },
+          "4": {
+            "mean": 2.461,
+            "months": 13,
+            "n": 239,
+            "worst": -2.28
+          },
+          "5": {
+            "mean": 2.913,
+            "months": 13,
+            "n": 344,
+            "worst": -2.36
+          }
+        },
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      },
+      {
+        "d0": "2021-04-30",
+        "d1": "2022-07-21",
+        "fold": 2,
+        "k_f": 3,
+        "n_days": 292,
+        "per_k": {
+          "3": {
+            "mean": 2.617,
+            "months": 15,
+            "n": 192,
+            "worst": -2.15
+          },
+          "4": {
+            "mean": 1.141,
+            "months": 15,
+            "n": 245,
+            "worst": -2.12
+          },
+          "5": {
+            "mean": 0.946,
+            "months": 15,
+            "n": 302,
+            "worst": -2.33
+          }
+        },
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      },
+      {
+        "d0": "2022-07-22",
+        "d1": "2023-09-12",
+        "fold": 3,
+        "k_f": 3,
+        "n_days": 291,
+        "per_k": {
+          "3": {
+            "mean": 4.933,
+            "months": 14,
+            "n": 265,
+            "worst": -2.08
+          },
+          "4": {
+            "mean": 5.341,
+            "months": 14,
+            "n": 432,
+            "worst": -2.58
+          },
+          "5": {
+            "mean": 3.279,
+            "months": 14,
+            "n": 449,
+            "worst": -2.3
+          }
+        },
+        "rule": "argmax mean s.t. worst >= -2.5 (fallback max-mean, tie-break меньше k)"
+      }
+    ],
+    "stable_in_45": false
+  },
+  "next": {
+    "cluster": {
+      "enforced": true,
+      "n_clusters": 7
+    },
+    "concentration": {
+      "caps": {
+        "name_nav": 0.2,
+        "sector_nav": 0.3
+      },
+      "max_name": 0.4313,
+      "max_sector": 0.4313,
+      "metrics": {
+        "cost_drag_pct": 0.775,
+        "maxdd_pct": -10.81,
+        "mean_pct": 1.587,
+        "months": 71,
+        "p5_pct": -2.76,
+        "worst_pct": -3.3
+      },
+      "n_scaled": 531,
+      "shortfall_sum": 0.9833373,
+      "violations": [
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 1848,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 1848,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 1876,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 1876,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 1903,
+          "weight": 0.4259
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MRKP",
+          "slot": 1903,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 1909,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 1933,
+          "weight": 0.427
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 1965,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 1965,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 1972,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 1973,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 2006,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VTBR",
+          "slot": 2006,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 2051,
+          "weight": 0.428
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 2051,
+          "weight": 0.2782
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BANEP",
+          "slot": 2062,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 2074,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 2105,
+          "weight": 0.4267
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OGKB",
+          "slot": 2123,
+          "weight": 0.2779
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 2144,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 2170,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 2179,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MVID",
+          "slot": 2152,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 2188,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 2188,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 2212,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFLT",
+          "slot": 2212,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 2236,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 2260,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 2285,
+          "weight": 0.4305
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 2281,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 2290,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 2297,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSRG",
+          "slot": 2299,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 2305,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 2314,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OGKB",
+          "slot": 2323,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 2352,
+          "weight": 0.3435
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 2338,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MSTT",
+          "slot": 2352,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 2369,
+          "weight": 0.2774
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VTBR",
+          "slot": 2369,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLRP",
+          "slot": 2405,
+          "weight": 0.2787
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 2391,
+          "weight": 0.3675
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 2405,
+          "weight": 0.4288
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLR",
+          "slot": 2431,
+          "weight": 0.3542
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSRG",
+          "slot": 2488,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 2549,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSNGP",
+          "slot": 2584,
+          "weight": 0.4265
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 2584,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 2905,
+          "weight": 0.2787
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 2968,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 2968,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 3051,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 3066,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 3075,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 3105,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "KZOS",
+          "slot": 3025,
+          "weight": 0.3677
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBERP",
+          "slot": 3105,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 3109,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 3124,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 3150,
+          "weight": 0.4266
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 3174,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 3189,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 3228,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 3237,
+          "weight": 0.4267
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 3263,
+          "weight": 0.2767
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 3252,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 3280,
+          "weight": 0.427
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLR",
+          "slot": 3285,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 3300,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 3304,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 3318,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 3352,
+          "weight": 0.2774
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLR",
+          "slot": 3348,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 3380,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 3389,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 3422,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ALRS",
+          "slot": 3463,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 3478,
+          "weight": 0.4276
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 3501,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 3501,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 3506,
+          "weight": 0.2774
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 3527,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLRP",
+          "slot": 3517,
+          "weight": 0.3873
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ENPG",
+          "slot": 3625,
+          "weight": 0.2597
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 3799,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 3821,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 3856,
+          "weight": 0.2779
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VTBR",
+          "slot": 3856,
+          "weight": 0.4276
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 3870,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OGKB",
+          "slot": 3982,
+          "weight": 0.2795
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATNP",
+          "slot": 3982,
+          "weight": 0.4299
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 4010,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 4024,
+          "weight": 0.427
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 4010,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 4311,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 4357,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GCHE",
+          "slot": 4311,
+          "weight": 0.3154
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 4453,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RNFT",
+          "slot": 4453,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 4514,
+          "weight": 0.2767
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 4514,
+          "weight": 0.4257
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 4581,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 4581,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLRP",
+          "slot": 4582,
+          "weight": 0.3033
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 4605,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 4710,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 4710,
+          "weight": 0.3211
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 4736,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 4776,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 4829,
+          "weight": 0.2761
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 4829,
+          "weight": 0.4247
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 4857,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 4878,
+          "weight": 0.4265
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 4913,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 4891,
+          "weight": 0.3727
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 4930,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 4930,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 4960,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MRKV",
+          "slot": 4941,
+          "weight": 0.2328
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 5003,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 5197,
+          "weight": 0.3881
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTLRP",
+          "slot": 5221,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 5253,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 5263,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 5283,
+          "weight": 0.3549
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 5334,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 5361,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 5396,
+          "weight": 0.2776
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 5424,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 5424,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 5452,
+          "weight": 0.2779
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 5511,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 5662,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 5662,
+          "weight": 0.4266
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TGKA",
+          "slot": 5717,
+          "weight": 0.4281
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSRG",
+          "slot": 5732,
+          "weight": 0.4244
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RNFT",
+          "slot": 5746,
+          "weight": 0.2766
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 5746,
+          "weight": 0.4256
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 5844,
+          "weight": 0.3842
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 5844,
+          "weight": 0.2787
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 5858,
+          "weight": 0.2809
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 5886,
+          "weight": 0.4275
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 5886,
+          "weight": 0.2778
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATNP",
+          "slot": 5914,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 5927,
+          "weight": 0.2767
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VTBR",
+          "slot": 5942,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 5942,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 5970,
+          "weight": 0.4266
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 5970,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 6012,
+          "weight": 0.4279
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 6038,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 6124,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 6124,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 6219,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBERP",
+          "slot": 6232,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NKNCP",
+          "slot": 6287,
+          "weight": 0.312
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 6320,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 6338,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 6348,
+          "weight": 0.4211
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 6397,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSRG",
+          "slot": 6397,
+          "weight": 0.2774
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 6386,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 6670,
+          "weight": 0.4313
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 6781,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 6810,
+          "weight": 0.4272
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 6810,
+          "weight": 0.2777
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 6838,
+          "weight": 0.2777
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OGKB",
+          "slot": 6838,
+          "weight": 0.4273
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 6922,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 6922,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ALRS",
+          "slot": 6936,
+          "weight": 0.4272
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 6946,
+          "weight": 0.4238
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "T",
+          "slot": 6960,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 6989,
+          "weight": 0.4172
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFLT",
+          "slot": 6989,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 7013,
+          "weight": 0.4044
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 7013,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 7056,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 7090,
+          "weight": 0.2809
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 7090,
+          "weight": 0.2428
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFLT",
+          "slot": 7244,
+          "weight": 0.3869
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VTBR",
+          "slot": 7244,
+          "weight": 0.2777
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 7398,
+          "weight": 0.3852
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 7426,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 7440,
+          "weight": 0.2776
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 7440,
+          "weight": 0.3889
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 7454,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 7482,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 7524,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AKRN",
+          "slot": 7510,
+          "weight": 0.2137
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 7552,
+          "weight": 0.3884
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 7580,
+          "weight": 0.3849
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 7608,
+          "weight": 0.3808
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 7622,
+          "weight": 0.2763
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 7636,
+          "weight": 0.3852
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 7622,
+          "weight": 0.3826
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRMK",
+          "slot": 7692,
+          "weight": 0.3922
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 7692,
+          "weight": 0.2796
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NKNCP",
+          "slot": 7720,
+          "weight": 0.3821
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NKNCP",
+          "slot": 7734,
+          "weight": 0.2642
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 7762,
+          "weight": 0.3756
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 7790,
+          "weight": 0.374
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RASP",
+          "slot": 7854,
+          "weight": 0.3786
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "UPRO",
+          "slot": 7832,
+          "weight": 0.3724
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 8140,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 8154,
+          "weight": 0.3876
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SGZH",
+          "slot": 8238,
+          "weight": 0.3813
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 8238,
+          "weight": 0.2756
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 8308,
+          "weight": 0.2777
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 8308,
+          "weight": 0.327
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 8350,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 8350,
+          "weight": 0.2323
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MVID",
+          "slot": 8377,
+          "weight": 0.3011
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 8417,
+          "weight": 0.3815
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "UPRO",
+          "slot": 8417,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 8448,
+          "weight": 0.3795
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 8434,
+          "weight": 0.381
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 8483,
+          "weight": 0.3811
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 8541,
+          "weight": 0.2734
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 8541,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 8575,
+          "weight": 0.3703
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 8660,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 8660,
+          "weight": 0.3643
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 8728,
+          "weight": 0.2764
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ABIO",
+          "slot": 8728,
+          "weight": 0.302
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 8813,
+          "weight": 0.3641
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 8813,
+          "weight": 0.2781
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 8869,
+          "weight": 0.3613
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 8881,
+          "weight": 0.2478
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 8898,
+          "weight": 0.3669
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VTBR",
+          "slot": 9216,
+          "weight": 0.3708
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 9272,
+          "weight": 0.2784
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 9272,
+          "weight": 0.3701
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 9306,
+          "weight": 0.3705
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 9692,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 9716,
+          "weight": 0.3695
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBERP",
+          "slot": 9718,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 9721,
+          "weight": 0.3744
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TTLK",
+          "slot": 9734,
+          "weight": 0.2575
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 9845,
+          "weight": 0.2783
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 9850,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 9850,
+          "weight": 0.2892
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 9845,
+          "weight": 0.2501
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSNGP",
+          "slot": 9913,
+          "weight": 0.3685
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 10077,
+          "weight": 0.3857
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 10081,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 10090,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 10094,
+          "weight": 0.3692
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NMTP",
+          "slot": 10077,
+          "weight": 0.2463
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10099,
+          "weight": 0.2027
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 10126,
+          "weight": 0.3577
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10123,
+          "weight": 0.2436
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10147,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10159,
+          "weight": 0.3182
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 10154,
+          "weight": 0.2615
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10162,
+          "weight": 0.2761
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10186,
+          "weight": 0.2581
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 10189,
+          "weight": 0.2619
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 10211,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 10214,
+          "weight": 0.3438
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 10236,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 10221,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10247,
+          "weight": 0.2657
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10257,
+          "weight": 0.2679
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 10432,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRMK",
+          "slot": 10461,
+          "weight": 0.3165
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10479,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFLT",
+          "slot": 10506,
+          "weight": 0.3224
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10518,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 10545,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10786,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 10808,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 10786,
+          "weight": 0.2392
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SMLT",
+          "slot": 10829,
+          "weight": 0.2078
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 10836,
+          "weight": 0.3353
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 10836,
+          "weight": 0.2767
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 10855,
+          "weight": 0.3202
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRMK",
+          "slot": 10851,
+          "weight": 0.246
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRMK",
+          "slot": 10896,
+          "weight": 0.2615
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 10907,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 10927,
+          "weight": 0.3103
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 10962,
+          "weight": 0.2768
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ALRS",
+          "slot": 10966,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TGKA",
+          "slot": 10952,
+          "weight": 0.2525
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 10997,
+          "weight": 0.3056
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 11047,
+          "weight": 0.3035
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TGKA",
+          "slot": 11047,
+          "weight": 0.2772
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 11060,
+          "weight": 0.2681
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 11081,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 11078,
+          "weight": 0.2998
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 11116,
+          "weight": 0.2961
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 11130,
+          "weight": 0.2253
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSNGP",
+          "slot": 11102,
+          "weight": 0.2119
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 11158,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 11172,
+          "weight": 0.2775
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 11178,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 11300,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 11312,
+          "weight": 0.2955
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 11354,
+          "weight": 0.277
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 11386,
+          "weight": 0.2939
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 11397,
+          "weight": 0.2953
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 11412,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 11415,
+          "weight": 0.2943
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 11425,
+          "weight": 0.2972
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 11452,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 11454,
+          "weight": 0.2767
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 11470,
+          "weight": 0.2284
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 11480,
+          "weight": 0.2773
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 11500,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 11514,
+          "weight": 0.2868
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 11543,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SIBN",
+          "slot": 11564,
+          "weight": 0.2406
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 11592,
+          "weight": 0.2769
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 11655,
+          "weight": 0.2831
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 11655,
+          "weight": 0.2778
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 11683,
+          "weight": 0.2765
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 11690,
+          "weight": 0.281
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 11720,
+          "weight": 0.2788
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SMLT",
+          "slot": 11725,
+          "weight": 0.2784
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "UPRO",
+          "slot": 11746,
+          "weight": 0.2723
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 11753,
+          "weight": 0.2818
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 11781,
+          "weight": 0.2819
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRMK",
+          "slot": 11775,
+          "weight": 0.2831
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 11806,
+          "weight": 0.2794
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 11806,
+          "weight": 0.2771
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 11858,
+          "weight": 0.2797
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 11879,
+          "weight": 0.2765
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 11879,
+          "weight": 0.2765
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 11905,
+          "weight": 0.2246
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 11931,
+          "weight": 0.2715
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 11958,
+          "weight": 0.2729
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 11972,
+          "weight": 0.2731
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 12002,
+          "weight": 0.2734
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 12012,
+          "weight": 0.2748
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 12026,
+          "weight": 0.2766
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 12033,
+          "weight": 0.2756
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 12040,
+          "weight": 0.2033
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 12035,
+          "weight": 0.2764
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 12045,
+          "weight": 0.2004
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 12056,
+          "weight": 0.2294
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 12145,
+          "weight": 0.2759
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 12159,
+          "weight": 0.2743
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 12173,
+          "weight": 0.273
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 12185,
+          "weight": 0.2742
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 12195,
+          "weight": 0.2727
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 12215,
+          "weight": 0.2736
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SGZH",
+          "slot": 12223,
+          "weight": 0.2736
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 12227,
+          "weight": 0.2737
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 12251,
+          "weight": 0.2711
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSNGP",
+          "slot": 12250,
+          "weight": 0.2717
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 12281,
+          "weight": 0.2709
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 12284,
+          "weight": 0.2722
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 12308,
+          "weight": 0.271
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 12313,
+          "weight": 0.2717
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 12321,
+          "weight": 0.2721
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 12339,
+          "weight": 0.2718
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RASP",
+          "slot": 12348,
+          "weight": 0.2641
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 12383,
+          "weight": 0.2727
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 12383,
+          "weight": 0.2727
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SMLT",
+          "slot": 12404,
+          "weight": 0.2113
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 12410,
+          "weight": 0.2722
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATNP",
+          "slot": 12439,
+          "weight": 0.2717
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 12461,
+          "weight": 0.2689
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 12463,
+          "weight": 0.2699
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SELG",
+          "slot": 12463,
+          "weight": 0.2699
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 12489,
+          "weight": 0.2445
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 12532,
+          "weight": 0.266
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 12560,
+          "weight": 0.2679
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 12560,
+          "weight": 0.2679
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 12579,
+          "weight": 0.2665
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 12593,
+          "weight": 0.2693
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TTLK",
+          "slot": 12593,
+          "weight": 0.2407
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 12621,
+          "weight": 0.2628
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CHMF",
+          "slot": 12632,
+          "weight": 0.263
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFLT",
+          "slot": 12642,
+          "weight": 0.2006
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 12647,
+          "weight": 0.2691
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 12642,
+          "weight": 0.2672
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 12677,
+          "weight": 0.2647
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 12663,
+          "weight": 0.2666
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 12677,
+          "weight": 0.2647
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 12691,
+          "weight": 0.2187
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SGZH",
+          "slot": 12691,
+          "weight": 0.2597
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 12702,
+          "weight": 0.2585
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 12715,
+          "weight": 0.2134
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 12715,
+          "weight": 0.2568
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 12729,
+          "weight": 0.2566
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 12740,
+          "weight": 0.2616
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBERP",
+          "slot": 12810,
+          "weight": 0.2531
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 12894,
+          "weight": 0.2564
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 12881,
+          "weight": 0.2517
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 12896,
+          "weight": 0.257
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 12908,
+          "weight": 0.2569
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 12952,
+          "weight": 0.2426
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 12971,
+          "weight": 0.2537
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 12979,
+          "weight": 0.254
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 13035,
+          "weight": 0.2491
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 13069,
+          "weight": 0.244
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 13097,
+          "weight": 0.2447
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 13111,
+          "weight": 0.2441
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 13125,
+          "weight": 0.2435
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 13153,
+          "weight": 0.2461
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 13181,
+          "weight": 0.2458
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 13207,
+          "weight": 0.2442
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 13223,
+          "weight": 0.2444
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 13223,
+          "weight": 0.2444
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LSNGP",
+          "slot": 13244,
+          "weight": 0.2072
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 13255,
+          "weight": 0.2437
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 13279,
+          "weight": 0.2413
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGS",
+          "slot": 13279,
+          "weight": 0.2134
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 13307,
+          "weight": 0.2352
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 13307,
+          "weight": 0.2352
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 13314,
+          "weight": 0.2345
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 13334,
+          "weight": 0.2315
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 13349,
+          "weight": 0.2311
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SMLT",
+          "slot": 13349,
+          "weight": 0.2311
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 13398,
+          "weight": 0.2342
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 13384,
+          "weight": 0.2323
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 13398,
+          "weight": 0.2342
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 13409,
+          "weight": 0.2348
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 13433,
+          "weight": 0.2345
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 13433,
+          "weight": 0.2345
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ABIO",
+          "slot": 13468,
+          "weight": 0.2213
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 13459,
+          "weight": 0.2338
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 13461,
+          "weight": 0.234
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 13468,
+          "weight": 0.2341
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 13485,
+          "weight": 0.2323
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 13483,
+          "weight": 0.2319
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 13496,
+          "weight": 0.2273
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 13538,
+          "weight": 0.2237
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 13559,
+          "weight": 0.2212
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 13587,
+          "weight": 0.2199
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 13601,
+          "weight": 0.2201
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 13625,
+          "weight": 0.2197
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 13628,
+          "weight": 0.2201
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 13652,
+          "weight": 0.2203
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 13666,
+          "weight": 0.2212
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MOEX",
+          "slot": 13668,
+          "weight": 0.2253
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 13951,
+          "weight": 0.2252
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 13979,
+          "weight": 0.2231
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RASP",
+          "slot": 14003,
+          "weight": 0.2059
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 14189,
+          "weight": 0.2222
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "AFKS",
+          "slot": 14203,
+          "weight": 0.222
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 14210,
+          "weight": 0.2225
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 14231,
+          "weight": 0.2169
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 14273,
+          "weight": 0.2186
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 14273,
+          "weight": 0.2186
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 14301,
+          "weight": 0.2199
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 14301,
+          "weight": 0.2199
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 14314,
+          "weight": 0.2199
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROLO",
+          "slot": 14646,
+          "weight": 0.2207
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 14654,
+          "weight": 0.2206
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ALRS",
+          "slot": 14669,
+          "weight": 0.2167
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 14669,
+          "weight": 0.2167
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SNGSP",
+          "slot": 14731,
+          "weight": 0.2194
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ALRS",
+          "slot": 14819,
+          "weight": 0.2175
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 14826,
+          "weight": 0.2174
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RTKM",
+          "slot": 14850,
+          "weight": 0.2205
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 14862,
+          "weight": 0.2174
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 14883,
+          "weight": 0.2191
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 14907,
+          "weight": 0.2198
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 14931,
+          "weight": 0.2197
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 14940,
+          "weight": 0.222
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 14936,
+          "weight": 0.2206
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SFIN",
+          "slot": 14952,
+          "weight": 0.2209
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 14960,
+          "weight": 0.2212
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 14967,
+          "weight": 0.2205
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 14991,
+          "weight": 0.2154
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 15001,
+          "weight": 0.2136
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 15026,
+          "weight": 0.2117
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PHOR",
+          "slot": 15051,
+          "weight": 0.2109
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "HYDR",
+          "slot": 15062,
+          "weight": 0.2113
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 15074,
+          "weight": 0.2113
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BELU",
+          "slot": 15092,
+          "weight": 0.2112
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 15098,
+          "weight": 0.2109
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 15132,
+          "weight": 0.2109
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 15122,
+          "weight": 0.211
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 15140,
+          "weight": 0.2115
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ROSN",
+          "slot": 15146,
+          "weight": 0.2114
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FLOT",
+          "slot": 15164,
+          "weight": 0.2089
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATNP",
+          "slot": 15176,
+          "weight": 0.2078
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 15206,
+          "weight": 0.2067
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATN",
+          "slot": 15202,
+          "weight": 0.2092
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 15224,
+          "weight": 0.2098
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 15275,
+          "weight": 0.2063
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MAGN",
+          "slot": 15372,
+          "weight": 0.2053
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 15403,
+          "weight": 0.2073
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "RUAL",
+          "slot": 15442,
+          "weight": 0.2087
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SMLT",
+          "slot": 15477,
+          "weight": 0.2091
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OZON",
+          "slot": 15505,
+          "weight": 0.2094
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 15530,
+          "weight": 0.209
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 15564,
+          "weight": 0.2091
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 15558,
+          "weight": 0.2091
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 15558,
+          "weight": 0.2091
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 15742,
+          "weight": 0.2114
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 15780,
+          "weight": 0.2112
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 15766,
+          "weight": 0.2108
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBERP",
+          "slot": 15790,
+          "weight": 0.2067
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 15816,
+          "weight": 0.2079
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 15872,
+          "weight": 0.2075
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 15882,
+          "weight": 0.2077
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBERP",
+          "slot": 15896,
+          "weight": 0.207
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NVTK",
+          "slot": 15917,
+          "weight": 0.2075
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 15944,
+          "weight": 0.2061
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 15970,
+          "weight": 0.2055
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 16036,
+          "weight": 0.2091
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "FEES",
+          "slot": 16052,
+          "weight": 0.2106
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MTSS",
+          "slot": 16052,
+          "weight": 0.2106
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SBER",
+          "slot": 16060,
+          "weight": 0.2102
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GMKN",
+          "slot": 16107,
+          "weight": 0.2109
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TATNP",
+          "slot": 16131,
+          "weight": 0.2108
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 16171,
+          "weight": 0.2108
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 16320,
+          "weight": 0.2117
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "BSPB",
+          "slot": 16346,
+          "weight": 0.2166
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "LKOH",
+          "slot": 16346,
+          "weight": 0.2166
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "OGKB",
+          "slot": 16348,
+          "weight": 0.2128
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "MGNT",
+          "slot": 16383,
+          "weight": 0.2123
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "PLZL",
+          "slot": 16390,
+          "weight": 0.2124
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "TRNFP",
+          "slot": 16409,
+          "weight": 0.2125
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 16429,
+          "weight": 0.2113
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "CBOM",
+          "slot": 16453,
+          "weight": 0.2109
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "GAZP",
+          "slot": 16482,
+          "weight": 0.2089
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "SMLT",
+          "slot": 16464,
+          "weight": 0.2107
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "POSI",
+          "slot": 16513,
+          "weight": 0.2106
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 16516,
+          "weight": 0.2103
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "NLMK",
+          "slot": 16540,
+          "weight": 0.2084
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "IRAO",
+          "slot": 16586,
+          "weight": 0.2049
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "ALRS",
+          "slot": 16592,
+          "weight": 0.2043
+        },
+        {
+          "cap": 0.2,
+          "kind": "name",
+          "name": "VKCO",
+          "slot": 16593,
+          "weight": 0.205
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MOEX",
+          "slot": 1848,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MOEX",
+          "slot": 1876,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MGNT",
+          "slot": 1903,
+          "weight": 0.4259
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MGNT",
+          "slot": 1933,
+          "weight": 0.427
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "HYDR",
+          "slot": 1965,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "HYDR",
+          "slot": 1973,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "HYDR",
+          "slot": 2006,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NVTK",
+          "slot": 2051,
+          "weight": 0.428
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "BANEP",
+          "slot": 2062,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CHMF",
+          "slot": 2074,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "GMKN",
+          "slot": 2105,
+          "weight": 0.4267
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 2170,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 2179,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MVID",
+          "slot": 2152,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 2188,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGSP",
+          "slot": 2212,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "GMKN",
+          "slot": 2236,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 2260,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 2285,
+          "weight": 0.4305
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTSS",
+          "slot": 2290,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "FEES",
+          "slot": 2297,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MAGN",
+          "slot": 2314,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "HYDR",
+          "slot": 2352,
+          "weight": 0.3435
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "VTBR",
+          "slot": 2369,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RUAL",
+          "slot": 2391,
+          "weight": 0.3675
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RTKM",
+          "slot": 2405,
+          "weight": 0.4288
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTLR",
+          "slot": 2431,
+          "weight": 0.3542
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LSRG",
+          "slot": 2488,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LSNGP",
+          "slot": 2584,
+          "weight": 0.4265
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MAGN",
+          "slot": 2968,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MOEX",
+          "slot": 3066,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "GMKN",
+          "slot": 3075,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "KZOS",
+          "slot": 3025,
+          "weight": 0.3677
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SBERP",
+          "slot": 3105,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGS",
+          "slot": 3109,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "GMKN",
+          "slot": 3124,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "FEES",
+          "slot": 3150,
+          "weight": 0.4266
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGS",
+          "slot": 3174,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGS",
+          "slot": 3189,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 3228,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGS",
+          "slot": 3237,
+          "weight": 0.4267
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CHMF",
+          "slot": 3252,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MGNT",
+          "slot": 3280,
+          "weight": 0.427
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "IRAO",
+          "slot": 3304,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "ALRS",
+          "slot": 3463,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "AFKS",
+          "slot": 3478,
+          "weight": 0.4276
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "GAZP",
+          "slot": 3501,
+          "weight": 0.4263
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGSP",
+          "slot": 3527,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTLRP",
+          "slot": 3517,
+          "weight": 0.3873
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 3799,
+          "weight": 0.426
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 3821,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "VTBR",
+          "slot": 3856,
+          "weight": 0.4276
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RTKM",
+          "slot": 3870,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TATNP",
+          "slot": 3982,
+          "weight": 0.4299
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 4024,
+          "weight": 0.427
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SIBN",
+          "slot": 4010,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "HYDR",
+          "slot": 4357,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "GCHE",
+          "slot": 4311,
+          "weight": 0.3154
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TRNFP",
+          "slot": 4453,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 4514,
+          "weight": 0.4257
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "IRAO",
+          "slot": 4581,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTLRP",
+          "slot": 4582,
+          "weight": 0.3033
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "PHOR",
+          "slot": 4605,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 4710,
+          "weight": 0.3211
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "BSPB",
+          "slot": 4736,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "BSPB",
+          "slot": 4776,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 4829,
+          "weight": 0.4247
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "BSPB",
+          "slot": 4857,
+          "weight": 0.4261
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 4878,
+          "weight": 0.4265
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "BSPB",
+          "slot": 4891,
+          "weight": 0.3727
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CHMF",
+          "slot": 4930,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SIBN",
+          "slot": 5003,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 5197,
+          "weight": 0.3881
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTLRP",
+          "slot": 5221,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 5283,
+          "weight": 0.3549
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NVTK",
+          "slot": 5334,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 5424,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MAGN",
+          "slot": 5662,
+          "weight": 0.4266
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TGKA",
+          "slot": 5717,
+          "weight": 0.4281
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LSRG",
+          "slot": 5732,
+          "weight": 0.4244
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SIBN",
+          "slot": 5746,
+          "weight": 0.4256
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 5844,
+          "weight": 0.3842
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 5886,
+          "weight": 0.4275
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TATNP",
+          "slot": 5914,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "VTBR",
+          "slot": 5942,
+          "weight": 0.4269
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 5970,
+          "weight": 0.4266
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SIBN",
+          "slot": 6012,
+          "weight": 0.4279
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "IRAO",
+          "slot": 6124,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 6219,
+          "weight": 0.4258
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NKNCP",
+          "slot": 6287,
+          "weight": 0.312
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "BELU",
+          "slot": 6348,
+          "weight": 0.4211
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 6397,
+          "weight": 0.4268
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CBOM",
+          "slot": 6386,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RUAL",
+          "slot": 6670,
+          "weight": 0.4313
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MAGN",
+          "slot": 6781,
+          "weight": 0.4264
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RUAL",
+          "slot": 6810,
+          "weight": 0.4272
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "OGKB",
+          "slot": 6838,
+          "weight": 0.4273
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "FEES",
+          "slot": 6922,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "ALRS",
+          "slot": 6936,
+          "weight": 0.4272
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NVTK",
+          "slot": 6946,
+          "weight": 0.4238
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "T",
+          "slot": 6960,
+          "weight": 0.4262
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTSS",
+          "slot": 6989,
+          "weight": 0.4172
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "AFKS",
+          "slot": 7013,
+          "weight": 0.4044
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "AFLT",
+          "slot": 7244,
+          "weight": 0.3869
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RUAL",
+          "slot": 7398,
+          "weight": 0.3852
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "FEES",
+          "slot": 7440,
+          "weight": 0.3889
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CHMF",
+          "slot": 7552,
+          "weight": 0.3884
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MOEX",
+          "slot": 7580,
+          "weight": 0.3849
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 7608,
+          "weight": 0.3808
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "IRAO",
+          "slot": 7636,
+          "weight": 0.3852
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "OZON",
+          "slot": 7622,
+          "weight": 0.3826
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TRMK",
+          "slot": 7692,
+          "weight": 0.3922
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NKNCP",
+          "slot": 7720,
+          "weight": 0.3821
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MOEX",
+          "slot": 7762,
+          "weight": 0.3756
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "PHOR",
+          "slot": 7790,
+          "weight": 0.374
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RASP",
+          "slot": 7854,
+          "weight": 0.3786
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "UPRO",
+          "slot": 7832,
+          "weight": 0.3724
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "IRAO",
+          "slot": 8154,
+          "weight": 0.3876
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SGZH",
+          "slot": 8238,
+          "weight": 0.3813
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SIBN",
+          "slot": 8308,
+          "weight": 0.327
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MVID",
+          "slot": 8377,
+          "weight": 0.3011
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 8417,
+          "weight": 0.3815
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "FEES",
+          "slot": 8448,
+          "weight": 0.3795
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "FLOT",
+          "slot": 8434,
+          "weight": 0.381
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "NLMK",
+          "slot": 8483,
+          "weight": 0.3811
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CHMF",
+          "slot": 8575,
+          "weight": 0.3703
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LKOH",
+          "slot": 8660,
+          "weight": 0.3643
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "ABIO",
+          "slot": 8728,
+          "weight": 0.302
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MGNT",
+          "slot": 8813,
+          "weight": 0.3641
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TATN",
+          "slot": 8869,
+          "weight": 0.3613
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RTKM",
+          "slot": 8898,
+          "weight": 0.3669
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "VTBR",
+          "slot": 9216,
+          "weight": 0.3708
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RTKM",
+          "slot": 9272,
+          "weight": 0.3701
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGS",
+          "slot": 9306,
+          "weight": 0.3705
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGSP",
+          "slot": 9716,
+          "weight": 0.3695
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RUAL",
+          "slot": 9721,
+          "weight": 0.3744
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "LSNGP",
+          "slot": 9913,
+          "weight": 0.3685
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "MTSS",
+          "slot": 10077,
+          "weight": 0.3857
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "CBOM",
+          "slot": 10094,
+          "weight": 0.3692
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "SNGSP",
+          "slot": 10126,
+          "weight": 0.3577
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "PLZL",
+          "slot": 10159,
+          "weight": 0.3182
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TATN",
+          "slot": 10214,
+          "weight": 0.3438
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "TRMK",
+          "slot": 10461,
+          "weight": 0.3165
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "AFLT",
+          "slot": 10506,
+          "weight": 0.3224
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "PLZL",
+          "slot": 10836,
+          "weight": 0.3353
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "RUAL",
+          "slot": 10855,
+          "weight": 0.3202
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "ROSN",
+          "slot": 10927,
+          "weight": 0.3103
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "AFKS",
+          "slot": 10997,
+          "weight": 0.3056
+        },
+        {
+          "cap": 0.3,
+          "kind": "sector",
+          "name": "PLZL",
+          "slot": 11047,
+          "weight": 0.3035
+        }
+      ]
+    },
+    "month_block_placebo": {
+      "mean_fact": 2.0068,
+      "months": 71,
+      "n_above": 107,
+      "n_perm": 128,
+      "p_value": 0.8359,
+      "seed": 20261228
+    },
+    "sl_worst": {
+      "fill": "worst",
+      "metrics": {
+        "cost_drag_pct": 0.731,
+        "maxdd_pct": -13.51,
+        "mean_pct": 1.709,
+        "months": 71,
+        "n_sl_adjusted": 542,
+        "p5_pct": -2.82,
+        "sl_shortfall_sum": 0.76389889,
+        "worst_pct": -3.47
+      },
+      "n_adjusted": 542,
+      "n_sl": 542,
+      "shortfall_sum": 0.76389889
+    }
+  },
+  "pbo": {
+    "cp_cv": 0.0548,
+    "group_sizes": [
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      8
+    ],
+    "n_groups": 8,
+    "n_pairs": 70,
+    "pbo": 0.3,
+    "rule": "max mean s.t. worst >= -2.5 (IS), fallback max-mean, tie-break cfg_pack",
+    "valid_worst": -2.5
+  },
+  "placebo": {
+    "n_perm": 128,
+    "p_deployment": 0.0,
+    "per_config": {
+      "k4_q0.85": {
+        "p_value": 0.0
+      },
+      "k4_q0.88": {
+        "p_value": 0.0
+      },
+      "k4_q0.90": {
+        "p_value": 0.0
+      },
+      "k5_q0.85": {
+        "p_value": 0.0
+      },
+      "k5_q0.88": {
+        "p_value": 0.0
+      },
+      "k5_q0.90": {
+        "p_value": 0.0
+      }
+    },
+    "placebo_cfg": {
+      "k4_q0.85": [
+        -0.135,
+        -0.318,
+        0.243,
+        -0.373,
+        -0.274,
+        0.193,
+        -0.494,
+        -0.477,
+        -0.433,
+        -0.493,
+        -0.436,
+        -0.273,
+        -0.428,
+        -0.383,
+        0.076,
+        -0.57,
+        -0.518,
+        -0.108,
+        -0.285,
+        -0.181,
+        -0.033,
+        0.1,
+        -0.187,
+        -0.293,
+        -0.374,
+        -0.268,
+        0.055,
+        -0.391,
+        -0.069,
+        -0.259,
+        -0.243,
+        -0.405,
+        -0.011,
+        -0.128,
+        -0.135,
+        -0.417,
+        0.212,
+        -0.041,
+        0.108,
+        -0.555,
+        -0.529,
+        0.044,
+        0.128,
+        0.144,
+        -0.255,
+        -0.315,
+        -0.548,
+        -0.607,
+        -0.51,
+        -0.02,
+        -0.496,
+        -0.269,
+        -0.136,
+        -0.165,
+        0.139,
+        0.146,
+        -0.47,
+        -0.095,
+        -0.363,
+        0.094,
+        -0.012,
+        -0.365,
+        -0.363,
+        -0.107,
+        -0.139,
+        0.105,
+        -0.139,
+        -0.142,
+        -0.054,
+        -0.223,
+        -0.314,
+        -0.263,
+        -0.482,
+        -0.428,
+        -0.212,
+        -0.434,
+        -0.684,
+        0.086,
+        -0.46,
+        0.344,
+        -0.665,
+        -0.216,
+        -0.29,
+        -0.367,
+        -0.478,
+        -0.629,
+        -0.72,
+        0.17,
+        -0.719,
+        -0.162,
+        -0.508,
+        -0.247,
+        0.188,
+        -0.265,
+        -0.441,
+        -0.473,
+        -0.3,
+        -0.284,
+        -0.285,
+        -0.399,
+        -0.398,
+        -0.328,
+        -0.309,
+        -0.381,
+        -0.353,
+        -0.875,
+        -0.202,
+        -0.679,
+        -0.099,
+        -0.353,
+        -0.24,
+        0.103,
+        0.065,
+        -0.11,
+        -0.221,
+        0.069,
+        -0.081,
+        -0.488,
+        0.306,
+        -0.409,
+        -0.411,
+        -0.384,
+        -0.307,
+        -0.56,
+        -0.356,
+        -0.353,
+        0.233,
+        -0.179
+      ],
+      "k4_q0.88": [
+        -0.125,
+        -0.264,
+        -0.399,
+        0.038,
+        -0.587,
+        -0.055,
+        -0.181,
+        -0.487,
+        -0.341,
+        -0.468,
+        -0.409,
+        -0.339,
+        -0.311,
+        -0.472,
+        -0.333,
+        0.029,
+        -0.383,
+        -0.08,
+        -0.232,
+        -0.553,
+        0.482,
+        -0.217,
+        -0.627,
+        -0.184,
+        -0.064,
+        -0.184,
+        -0.386,
+        -0.432,
+        -0.161,
+        -0.815,
+        -0.687,
+        -0.518,
+        -0.08,
+        -0.526,
+        -0.237,
+        -0.341,
+        0.217,
+        -0.319,
+        -0.149,
+        -0.628,
+        -0.594,
+        -0.278,
+        -0.096,
+        -0.178,
+        0.258,
+        -0.167,
+        -0.212,
+        -0.193,
+        -0.493,
+        -0.029,
+        -0.213,
+        -0.116,
+        -0.313,
+        -0.41,
+        0.335,
+        -0.205,
+        -0.378,
+        -0.343,
+        -0.253,
+        0.417,
+        -0.148,
+        -0.205,
+        -0.284,
+        0.011,
+        -0.289,
+        0.154,
+        -0.109,
+        -0.465,
+        -0.363,
+        -0.005,
+        -0.091,
+        -0.461,
+        -0.147,
+        -0.28,
+        -0.145,
+        0.029,
+        -0.041,
+        -0.036,
+        -0.642,
+        0.059,
+        -0.141,
+        -0.085,
+        -0.232,
+        -0.108,
+        -0.289,
+        -0.207,
+        -0.49,
+        -0.288,
+        -0.345,
+        -0.077,
+        -0.097,
+        -0.441,
+        -0.272,
+        -0.194,
+        0.066,
+        -0.33,
+        -0.129,
+        -0.047,
+        -0.251,
+        -0.083,
+        -0.46,
+        -0.245,
+        -0.174,
+        -0.387,
+        -0.043,
+        -0.597,
+        -0.38,
+        -0.333,
+        -0.015,
+        -0.336,
+        -0.068,
+        0.19,
+        -0.099,
+        -0.03,
+        0.197,
+        -0.111,
+        -0.176,
+        -0.725,
+        -0.24,
+        -0.177,
+        -0.165,
+        -0.057,
+        -0.251,
+        -0.559,
+        -0.122,
+        -0.58,
+        -0.333,
+        -0.434
+      ],
+      "k4_q0.90": [
+        -0.084,
+        -0.131,
+        -0.471,
+        0.401,
+        -0.09,
+        -0.158,
+        -0.068,
+        -0.609,
+        -0.328,
+        -0.425,
+        -0.124,
+        -0.018,
+        -0.524,
+        -0.083,
+        -0.082,
+        -0.354,
+        -0.328,
+        -0.092,
+        0.122,
+        -0.394,
+        -0.087,
+        -0.169,
+        -0.279,
+        -0.157,
+        -0.321,
+        -0.443,
+        -0.129,
+        -0.053,
+        0.066,
+        -0.349,
+        -0.403,
+        -0.384,
+        -0.217,
+        -0.327,
+        -0.506,
+        -0.35,
+        0.253,
+        -0.217,
+        -0.427,
+        0.217,
+        -0.58,
+        -0.102,
+        -0.273,
+        -0.249,
+        0.099,
+        0.157,
+        -0.234,
+        -0.454,
+        -0.068,
+        -0.266,
+        -0.383,
+        -0.409,
+        -0.152,
+        -0.039,
+        -0.229,
+        -0.389,
+        -0.028,
+        -0.002,
+        -0.02,
+        -0.163,
+        0.084,
+        -0.239,
+        0.018,
+        -0.075,
+        -0.226,
+        0.124,
+        0.36,
+        -0.232,
+        -0.547,
+        -0.365,
+        -0.26,
+        -0.504,
+        -0.254,
+        -0.056,
+        -0.041,
+        -0.006,
+        -0.223,
+        -0.068,
+        -0.574,
+        -0.439,
+        -0.048,
+        0.013,
+        -0.239,
+        -0.194,
+        -0.452,
+        -0.365,
+        -0.548,
+        -0.405,
+        -0.318,
+        -0.362,
+        -0.454,
+        -0.554,
+        -0.258,
+        -0.166,
+        -0.167,
+        -0.477,
+        -0.111,
+        0.239,
+        -0.002,
+        -0.631,
+        -0.225,
+        -0.117,
+        -0.452,
+        -0.328,
+        -0.121,
+        -0.05,
+        -0.022,
+        -0.42,
+        -0.239,
+        0.151,
+        -0.023,
+        -0.425,
+        -0.066,
+        -0.124,
+        -0.025,
+        -0.008,
+        -0.097,
+        -0.369,
+        0.155,
+        0.06,
+        -0.246,
+        -0.207,
+        -0.385,
+        -0.277,
+        -0.046,
+        -0.353,
+        -0.538,
+        -0.445
+      ],
+      "k5_q0.85": [
+        -0.379,
+        -0.504,
+        -0.534,
+        -0.355,
+        -0.554,
+        -0.211,
+        -0.175,
+        -0.368,
+        -0.288,
+        -0.286,
+        -0.357,
+        -0.611,
+        -0.448,
+        -0.604,
+        -0.122,
+        -0.476,
+        -0.778,
+        -0.422,
+        -0.39,
+        -0.362,
+        -0.272,
+        -0.099,
+        -0.111,
+        -0.157,
+        -0.202,
+        -0.265,
+        -0.296,
+        -0.154,
+        0.146,
+        -0.411,
+        -0.237,
+        -0.362,
+        -0.232,
+        -0.437,
+        0.044,
+        -0.438,
+        0.093,
+        -0.111,
+        -0.208,
+        -0.438,
+        -0.753,
+        -0.268,
+        -0.226,
+        -0.105,
+        -0.085,
+        -0.34,
+        -0.479,
+        -0.265,
+        -0.328,
+        -0.032,
+        -0.231,
+        0.015,
+        0.229,
+        0.031,
+        0.268,
+        -0.279,
+        -0.779,
+        -0.296,
+        -0.285,
+        -0.223,
+        0.01,
+        -0.064,
+        0.05,
+        -0.158,
+        -0.43,
+        -0.223,
+        -0.189,
+        -0.242,
+        -0.221,
+        -0.133,
+        -0.604,
+        -0.35,
+        -0.366,
+        -0.567,
+        -0.126,
+        -0.569,
+        -0.41,
+        -0.13,
+        -0.769,
+        -0.232,
+        -0.252,
+        -0.304,
+        -0.103,
+        -0.479,
+        -0.432,
+        -0.702,
+        -0.691,
+        -0.084,
+        -0.548,
+        -0.386,
+        -0.318,
+        -0.354,
+        -0.172,
+        -0.211,
+        -0.292,
+        -0.461,
+        -0.416,
+        0.038,
+        -0.639,
+        -0.37,
+        -0.176,
+        -0.364,
+        -0.282,
+        -0.244,
+        -0.264,
+        -0.59,
+        0.078,
+        -0.225,
+        -0.189,
+        -0.454,
+        -0.154,
+        0.103,
+        -0.265,
+        -0.475,
+        -0.18,
+        -0.587,
+        0.247,
+        -0.427,
+        -0.115,
+        -0.359,
+        -0.614,
+        -0.31,
+        -0.343,
+        -0.399,
+        -0.725,
+        -0.059,
+        0.008,
+        -0.293
+      ],
+      "k5_q0.88": [
+        -0.098,
+        -0.163,
+        -0.413,
+        0.174,
+        -0.572,
+        -0.283,
+        -0.234,
+        -0.584,
+        -0.374,
+        -0.298,
+        -0.642,
+        -0.023,
+        -0.348,
+        -0.409,
+        -0.107,
+        -0.093,
+        -0.503,
+        0.13,
+        -0.429,
+        -0.432,
+        0.051,
+        -0.085,
+        -0.567,
+        -0.29,
+        0.037,
+        0.026,
+        -0.31,
+        -0.029,
+        0.16,
+        -0.452,
+        -0.752,
+        -0.509,
+        -0.534,
+        -0.369,
+        -0.129,
+        -0.323,
+        -0.223,
+        -0.282,
+        -0.32,
+        -0.293,
+        -0.583,
+        -0.607,
+        -0.331,
+        -0.088,
+        -0.033,
+        -0.443,
+        -0.431,
+        -0.52,
+        -0.39,
+        -0.32,
+        -0.087,
+        -0.134,
+        0.092,
+        -0.316,
+        -0.024,
+        0.023,
+        -0.477,
+        -0.21,
+        -0.377,
+        -0.007,
+        -0.147,
+        -0.124,
+        0.149,
+        -0.391,
+        -0.549,
+        -0.133,
+        -0.123,
+        -0.145,
+        -0.248,
+        -0.127,
+        -0.479,
+        -0.391,
+        -0.363,
+        -0.557,
+        -0.135,
+        0.053,
+        -0.082,
+        -0.081,
+        -0.271,
+        0.073,
+        -0.374,
+        -0.147,
+        -0.357,
+        -0.433,
+        -0.239,
+        -0.375,
+        -0.354,
+        -0.219,
+        -0.288,
+        0.051,
+        -0.244,
+        -0.384,
+        -0.108,
+        0.06,
+        0.144,
+        -0.331,
+        -0.08,
+        -0.203,
+        -0.368,
+        -0.285,
+        -0.242,
+        -0.527,
+        -0.286,
+        -0.252,
+        -0.198,
+        -0.337,
+        -0.376,
+        -0.004,
+        -0.301,
+        -0.142,
+        -0.187,
+        -0.17,
+        -0.146,
+        0.001,
+        0.124,
+        -0.021,
+        0.155,
+        -0.497,
+        -0.319,
+        -0.227,
+        -0.447,
+        0.235,
+        -0.256,
+        -0.447,
+        -0.358,
+        -0.409,
+        -0.401,
+        -0.502
+      ],
+      "k5_q0.90": [
+        -0.098,
+        -0.367,
+        -0.379,
+        -0.265,
+        0.24,
+        -0.125,
+        -0.123,
+        -0.681,
+        -0.21,
+        -0.638,
+        -0.23,
+        -0.337,
+        -0.416,
+        -0.26,
+        -0.342,
+        -0.117,
+        -0.246,
+        0.026,
+        -0.153,
+        -0.26,
+        -0.034,
+        -0.292,
+        -0.229,
+        -0.185,
+        -0.419,
+        -0.246,
+        -0.16,
+        -0.164,
+        0.064,
+        -0.28,
+        -0.348,
+        0.045,
+        -0.197,
+        -0.192,
+        -0.494,
+        -0.355,
+        0.016,
+        -0.15,
+        -0.448,
+        -0.099,
+        -0.359,
+        -0.14,
+        -0.545,
+        -0.095,
+        0.274,
+        -0.11,
+        -0.256,
+        -0.198,
+        -0.202,
+        -0.232,
+        -0.276,
+        -0.173,
+        -0.152,
+        -0.052,
+        0.082,
+        -0.248,
+        0.011,
+        -0.127,
+        -0.005,
+        -0.336,
+        -0.443,
+        -0.455,
+        0.263,
+        -0.087,
+        -0.256,
+        -0.222,
+        -0.074,
+        -0.318,
+        -0.475,
+        -0.348,
+        -0.212,
+        -0.356,
+        0.007,
+        -0.348,
+        0.041,
+        0.016,
+        -0.102,
+        -0.27,
+        -0.474,
+        -0.154,
+        -0.064,
+        -0.133,
+        -0.376,
+        -0.238,
+        -0.169,
+        -0.087,
+        -0.271,
+        -0.417,
+        -0.444,
+        -0.266,
+        -0.411,
+        -0.366,
+        -0.147,
+        -0.294,
+        0.038,
+        -0.245,
+        -0.21,
+        0.095,
+        -0.189,
+        -0.63,
+        -0.371,
+        -0.139,
+        -0.154,
+        -0.368,
+        -0.32,
+        -0.173,
+        -0.079,
+        -0.596,
+        -0.432,
+        0.225,
+        -0.173,
+        0.03,
+        -0.31,
+        -0.128,
+        -0.329,
+        -0.013,
+        -0.271,
+        -0.657,
+        -0.075,
+        0.218,
+        -0.461,
+        0.113,
+        -0.312,
+        -0.321,
+        -0.291,
+        -0.197,
+        -0.293,
+        -0.534
+      ]
+    },
+    "seed": 20261228
+  },
+  "pre_reg_ticket": "T-20261228-107",
+  "score_path": "reports\\surge-cand3-gbdt70-vrfy.S.npz",
+  "screens": {
+    "d8_full_bp": 61.65,
+    "d8_full_n": 17960,
+    "d8_masked_bp": 48.33,
+    "d8_masked_n": 14300,
+    "ic_raw": 0.0717
+  },
+  "splits": {
+    "first_val_day": "2023-09-13",
+    "n_test_read": 0,
+    "train_end": "2023-09-12",
+    "val_end": "2025-04-23"
+  },
+  "stress": {
+    "rt14.5": {
+      "cost_bp_per_side": 7.25,
+      "cost_bp_rt": 14.5,
+      "cost_drag": 0.647,
+      "dd": -8.27,
+      "mean": 1.948,
+      "n": 1716,
+      "p5": -2.22,
+      "worst": -2.51
+    },
+    "rt20.0": {
+      "cost_bp_per_side": 10.0,
+      "cost_bp_rt": 20.0,
+      "cost_drag": 0.858,
+      "dd": -9.35,
+      "mean": 1.685,
+      "n": 1557,
+      "p5": -2.26,
+      "worst": -2.97
+    },
+    "rt30.0": {
+      "cost_bp_per_side": 15.0,
+      "cost_bp_rt": 30.0,
+      "cost_drag": 1.199,
+      "dd": -9.57,
+      "mean": 1.146,
+      "n": 1327,
+      "p5": -2.35,
+      "worst": -2.62
+    },
+    "rt40.0": {
+      "cost_bp_per_side": 20.0,
+      "cost_bp_rt": 40.0,
+      "cost_drag": 1.463,
+      "dd": -26.44,
+      "mean": 0.338,
+      "n": 1167,
+      "p5": -2.66,
+      "worst": -3.38
+    },
+    "rt50.0": {
+      "cost_bp_per_side": 25.0,
+      "cost_bp_rt": 50.0,
+      "cost_drag": 1.826,
+      "dd": -18.76,
+      "mean": 0.297,
+      "n": 1154,
+      "p5": -2.73,
+      "worst": -3.36
+    }
+  },
+  "verdict": "МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_worst_ge_m3, gate_maxdd_ge_m10, inner_worst_ge_m2p5, inner_cost_le_027, inner_val_mean_ge_3, next_pbo_le_02, next_kf_in_45, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27"
+}

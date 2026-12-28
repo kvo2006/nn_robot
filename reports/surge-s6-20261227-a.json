@@ -1,0 +1,431 @@
+{
+  "trial": "T-20261227-103",
+  "step": "S6",
+  "plan": "PLAN-20261227x",
+  "dataset": "df-c1-20261225",
+  "generated_utc": "2026-12-28T02:12:11.541819+00:00",
+  "elapsed_s": 88.3,
+  "params": {
+    "train_end": "2023-09-12",
+    "first_val_day": "2023-09-13",
+    "val_end": "2025-04-23",
+    "n_slots": 20087,
+    "n_names": 153,
+    "seed": 20261227,
+    "bar": {
+      "auc_oof": 0.55,
+      "note": "доля 1 = 0.546 (S0) — классы ~сбалансированы; scale_pos_weight=1.0 (дефолт, документируем как фиксированную константу)",
+      "val_by_year_note": "val содержит 2 календарных года (2024, 2025); аналог «>=5/7 лет val»: требуем AUC>0.5 во ВСЕХ них (стабильность-заметка, НЕ гейт; гейт — AUC_OOF ≥ 0.55)"
+    },
+    "device": "cuda"
+  },
+  "audit": {
+    "n_rows": 1197785,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "train_day_max": "2024-06-03",
+    "val_day_min": "2024-06-04",
+    "val_day_max": "2025-04-23",
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "split": "85.02/14.98 train/val по дням; test не читался (ADR-0044)",
+    "do_not_repeat": "данные только <= VAL_END (2025-04-23); нового сбора данных нет; frozen-артефакты (judge v4/v5, df-h1/df-c1, surge-p2 S.npz) не менялись"
+  },
+  "data": {
+    "magnitude_8": {
+      "binary_only": [
+        0.0,
+        1.0
+      ],
+      "shares": {
+        "overall": 0.54622,
+        "train": 0.5399,
+        "val": 0.56788
+      },
+      "s0_reference": {
+        "share1_overall": 0.54622,
+        "share1_train": 0.5399,
+        "share1_val": 0.56788
+      },
+      "n_finite": 1195337,
+      "n_train": 925608,
+      "n_val": 269729,
+      "spw": 1.0,
+      "spw_bal": 0.8522,
+      "n_pos_train": 499738,
+      "n_neg_train": 425870
+    }
+  },
+  "features": {
+    "n": 70,
+    "columns": [
+      "rv_1m",
+      "skew_1m",
+      "kurt_1m",
+      "jump_max_1m",
+      "jump_n_3sig",
+      "vwap_dev",
+      "active_min_density",
+      "range_pos",
+      "hour_dir",
+      "ret_intraday",
+      "log_value",
+      "ret_1h",
+      "ret_overnight",
+      "vol_z",
+      "val_z",
+      "hour_int",
+      "hour_MORN",
+      "hour_OPEN",
+      "hour_MID",
+      "hour_PM",
+      "hour_CLOSE",
+      "hour_EVE",
+      "imx_ret20_pit",
+      "imx_ret20_q",
+      "ret_xs_mkt",
+      "ret_xs_sector",
+      "rank_ret_1h",
+      "rank_vwap_dev",
+      "rank_vol_z",
+      "ew_mkt_ret_1h",
+      "ew_mkt_vol_z",
+      "breadth",
+      "dispersion",
+      "overnight_gap_z",
+      "bvc_signed_vol",
+      "vpin_proxy",
+      "amihud",
+      "auc_open_vol_share",
+      "auc_open_ret",
+      "auc_close_vol_share",
+      "auc_close_ret",
+      "ret_tod_z",
+      "ret_1h_l1",
+      "ret_1h_l2",
+      "ret_1h_l3",
+      "rv_1m_l1",
+      "rv_1m_l2",
+      "rv_1m_l3",
+      "vwap_dev_l1",
+      "vwap_dev_l2",
+      "vwap_dev_l3",
+      "vol_z_l1",
+      "vol_z_l2",
+      "vol_z_l3",
+      "div_days_since_decl",
+      "div_decl_yield",
+      "div_decl_yield_z",
+      "days_to_exp",
+      "exp_window",
+      "sector_id",
+      "sector_cov",
+      "opts_cov",
+      "exp_week_flag",
+      "exp_next_bucket",
+      "div_ex_days_ahead",
+      "post_holiday_flag",
+      "short_session_flag",
+      "eom_flag",
+      "eoq_flag",
+      "week_of_month"
+    ],
+    "groups": {
+      "base": 62,
+      "cal": 8
+    },
+    "standardization": "train-only: NaN -> train-медиана, z-скор по train mean/std (S1, verbatim)"
+  },
+  "model": {
+    "s6": {
+      "engine": "xgboost.XGBClassifier",
+      "params": {
+        "n_estimators": 500,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "min_child_weight": 100,
+        "n_jobs": 1,
+        "tree_method": "hist",
+        "random_state": 20261227,
+        "verbosity": 0,
+        "subsample": 1.0,
+        "colsample_bytree": 1.0,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "scale_pos_weight": 1.0
+      },
+      "early_stopping_rounds": 30,
+      "fit_share": 0.85,
+      "seed": 20261227,
+      "device": "cuda",
+      "scale_pos_weight": 1.0,
+      "scale_pos_weight_note": "доля 1 ≈ 0.546 (S0) — классы ~сбалансированы; scale_pos_weight=1.0 (фиксированная константа, документирована). Дополнительно — robustness вариант spw_bal = n_neg/n_pos по TRAIN-строкам (PIT, единая константа): планка (гейт) считается ТОЛЬКО по primary spw=1.0.",
+      "determinism": "n_jobs=1; канон==RERUN payload байт-идентичен"
+    }
+  },
+  "cv": {
+    "n_folds": 8,
+    "purge": 8,
+    "embargo": 24,
+    "warmup_fold": 0,
+    "train_days": 1167,
+    "c_boundaries": [
+      0,
+      146,
+      292,
+      438,
+      584,
+      729,
+      875,
+      1021,
+      1167
+    ],
+    "train_days_range": [
+      "2019-01-03",
+      "2023-09-12"
+    ],
+    "note": "build_folds импортирован из surge_s1 (verbatim r1) — ТЕ ЖЕ границы, что S1/S2/S5"
+  },
+  "s6": {
+    "label": {
+      "target": "magnitude_8",
+      "shares": {
+        "overall": 0.54622,
+        "train": 0.5399,
+        "val": 0.56788
+      },
+      "source": "существующая метка df-c1 (нового сбора данных нет; без построения)",
+      "pit_proof": "таргет hg_d2h1_features — magnitude (|ret|>=ATR-порог) на горизонте 8ч после слота; PIT; все 70 фич df-c1 — causal (манифест: no-lookahead base/cal)"
+    },
+    "metric": {
+      "definition": "AUC (Mann–Whitney) P(positive) на pooled OOF",
+      "bar": {
+        "auc_oof": 0.55,
+        "note": "доля 1 = 0.546 (S0) — классы ~сбалансированы; scale_pos_weight=1.0 (дефолт, документируем как фиксированную константу)",
+        "val_by_year_note": "val содержит 2 календарных года (2024, 2025); аналог «>=5/7 лет val»: требуем AUC>0.5 во ВСЕХ них (стабильность-заметка, НЕ гейт; гейт — AUC_OOF ≥ 0.55)"
+      }
+    },
+    "oof": {
+      "spw": {
+        "auc": 0.557,
+        "n": 667092,
+        "spw": 1.0,
+        "by_year": {
+          "2019": {
+            "auc": 0.5327,
+            "label_share": 0.5412,
+            "n_rows": 35360
+          },
+          "2020": {
+            "auc": 0.5274,
+            "label_share": 0.5519,
+            "n_rows": 126235
+          },
+          "2021": {
+            "auc": 0.5642,
+            "label_share": 0.5379,
+            "n_rows": 175540
+          },
+          "2022": {
+            "auc": 0.5461,
+            "label_share": 0.5467,
+            "n_rows": 153828
+          },
+          "2023": {
+            "auc": 0.5769,
+            "label_share": 0.5054,
+            "n_rows": 176129
+          }
+        },
+        "years": [
+          2019,
+          2020,
+          2021,
+          2022,
+          2023
+        ],
+        "random_baseline": 0.5
+      },
+      "spw_bal": {
+        "auc": 0.5584,
+        "n": 667092,
+        "spw": 0.8522,
+        "by_year": {
+          "2019": {
+            "auc": 0.5367,
+            "label_share": 0.5412,
+            "n_rows": 35360
+          },
+          "2020": {
+            "auc": 0.5269,
+            "label_share": 0.5519,
+            "n_rows": 126235
+          },
+          "2021": {
+            "auc": 0.5654,
+            "label_share": 0.5379,
+            "n_rows": 175540
+          },
+          "2022": {
+            "auc": 0.5477,
+            "label_share": 0.5467,
+            "n_rows": 153828
+          },
+          "2023": {
+            "auc": 0.5769,
+            "label_share": 0.5054,
+            "n_rows": 176129
+          }
+        },
+        "years": [
+          2019,
+          2020,
+          2021,
+          2022,
+          2023
+        ],
+        "random_baseline": 0.5
+      },
+      "n_rows": 667092,
+      "per_fold": [
+        {
+          "fold": 1,
+          "n_train": 35194,
+          "n_stop": 6643,
+          "n_eval": 53146,
+          "label_share": 0.5553,
+          "best_iter_spw": 41,
+          "auc_spw": 0.5273,
+          "best_iter_spw_bal": 33,
+          "auc_spw_bal": 0.5281
+        },
+        {
+          "fold": 2,
+          "n_train": 76476,
+          "n_stop": 19231,
+          "n_eval": 71030,
+          "label_share": 0.5479,
+          "best_iter_spw": 1,
+          "auc_spw": 0.5076,
+          "best_iter_spw_bal": 1,
+          "auc_spw_bal": 0.5079
+        },
+        {
+          "fold": 3,
+          "n_train": 143315,
+          "n_stop": 24760,
+          "n_eval": 92654,
+          "label_share": 0.5341,
+          "best_iter_spw": 88,
+          "auc_spw": 0.5499,
+          "best_iter_spw_bal": 128,
+          "auc_spw_bal": 0.552
+        },
+        {
+          "fold": 4,
+          "n_train": 215676,
+          "n_stop": 45928,
+          "n_eval": 100098,
+          "label_share": 0.5461,
+          "best_iter_spw": 89,
+          "auc_spw": 0.5778,
+          "best_iter_spw_bal": 67,
+          "auc_spw_bal": 0.5783
+        },
+        {
+          "fold": 5,
+          "n_train": 298344,
+          "n_stop": 64552,
+          "n_eval": 97001,
+          "label_share": 0.5519,
+          "best_iter_spw": 164,
+          "auc_spw": 0.5358,
+          "best_iter_spw_bal": 153,
+          "auc_spw_bal": 0.5379
+        },
+        {
+          "fold": 6,
+          "n_train": 375631,
+          "n_stop": 85539,
+          "n_eval": 102542,
+          "label_share": 0.5289,
+          "best_iter_spw": 116,
+          "auc_spw": 0.5648,
+          "best_iter_spw_bal": 55,
+          "auc_spw_bal": 0.5671
+        },
+        {
+          "fold": 7,
+          "n_train": 464868,
+          "n_stop": 100418,
+          "n_eval": 150621,
+          "label_share": 0.5045,
+          "best_iter_spw": 67,
+          "auc_spw": 0.5755,
+          "best_iter_spw_bal": 100,
+          "auc_spw_bal": 0.5759
+        }
+      ]
+    },
+    "val": {
+      "spw": {
+        "auc": 0.5391,
+        "n": 269729,
+        "best_iter": 500,
+        "by_year": {
+          "2024": {
+            "auc": 0.5534,
+            "label_share": 0.5811,
+            "n_rows": 164301
+          },
+          "2025": {
+            "auc": 0.5212,
+            "label_share": 0.5473,
+            "n_rows": 105428
+          }
+        },
+        "years": [
+          2024,
+          2025
+        ],
+        "n_rows": 269729
+      },
+      "spw_bal": {
+        "auc": 0.5381,
+        "n": 269729,
+        "best_iter": 498,
+        "by_year": {
+          "2024": {
+            "auc": 0.5523,
+            "label_share": 0.5811,
+            "n_rows": 164301
+          },
+          "2025": {
+            "auc": 0.5193,
+            "label_share": 0.5473,
+            "n_rows": 105428
+          }
+        },
+        "years": [
+          2024,
+          2025
+        ],
+        "n_rows": 269729
+      }
+    },
+    "bar": {
+      "pre_registered": {
+        "auc_oof": 0.55,
+        "note": "доля 1 = 0.546 (S0) — классы ~сбалансированы; scale_pos_weight=1.0 (дефолт, документируем как фиксированную константу)",
+        "val_by_year_note": "val содержит 2 календарных года (2024, 2025); аналог «>=5/7 лет val»: требуем AUC>0.5 во ВСЕХ них (стабильность-заметка, НЕ гейт; гейт — AUC_OOF ≥ 0.55)"
+      },
+      "auc_oof_ok": true,
+      "val_by_year_ok": true,
+      "ok": true,
+      "primary": "auc на OOF по spw=1.0 (гейт); spw_bal — robustness-справка, НЕ гейт",
+      "verdict": "РЕШАЕТСЯ",
+      "interpretation": "Планка S6 (пре-рег): AUC_OOF ≥ 0.55 (доля 1 = 0.546 — классы ~сбалансированы, spw=1.0 не меняем). val-сегмент реально содержит 2 календарных года ([2024, 2025]) -> стабильность-заметка (НЕ гейт): AUC>0.5 во всех; OOF-часть покрывает 5 лет train [2019, 2020, 2021, 2022, 2023]. Гейт — только AUC_OOF (по spw=1.0)."
+    }
+  },
+  "payload_sha256": "40b4a79c7cd449951add7394b352f294f8b4b90121dcbd50f0c025814e8f964e"
+}

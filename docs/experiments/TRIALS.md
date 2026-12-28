@@ -4988,5 +4988,35 @@ S1–S8. Источник — `data/processed/datasets/df-c1-20261225/{index.par
 
 **Отчёт:** пре-рег здесь; ИТОГ — в TRIALS после запуска; EXP-…-00X; VER при кандидате/артефакте; journal 2026-12-28/29; STATE update-90+. Воспроизведение — в EXP после реализации.
 
+**AMEND-T109-B0 (пре-рег CPU-фазы ДО кода/прогона, 2026-12-28; объединено с задачами B0 ../EXP в волне T-109):**
+
+*Какое целевое (book-осознанное, НЕ h8 — фиксация как требует T-109):* `Y_book[s,col]` = реализованная per-unit net-доходность **длинной** позиции по замороженной геометрии судьи v5, изолированно на (slot,name):
+- вход — delay-7 fill (entry_map, open), NaN где нет fill;
+- `sl_i = max(0.02, 2.0·ATR20_i)`, `tp_i = 4·sl_i`;
+- walk own-баров строго после `s`: SL-first both-touch с gap-fill (exit = open при разрыве мимо уровня, иначе уровень); time-exit когда `own_count−own0 ≥ 24` (H_CANON) ИЛИ `s−s0 ≥ 48` (WALL_CANON) → exit = close;
+- `r_net = (x/entry·(1−cost))/(1+cost) − 1`, `cost = 7.25/1e4` (COST_BP_PER_SIDE, RT 14.5 бп);
+- только строки ≤ VAL_END (панель df-c1 заканчивается 2025-04-23 ⇒ нет test; аудит n_test=0).
+Переиспользует `_own_bar_count`, ATR из батареи (`_shared`), entry_map delay-7 — всё frozen.
+
+*Судьи-совместимая мера (фикс до прогона; НЕ D@8, НЕ h8):* `D_book@k` = де-центрированная per-slot: для каждого слота валид `μ=mean(G)`, `sd=sign(G−μ)`, top-k по `|G−μ|`;
+`d_slot = mean(sd·Y_book | top-k) − mean(sd·Y_book | all finite слота)`; `D_book@k = mean(d_slot)`, бп.
+CI — bootstrap B=2000 по per-slot d, seed 20261228 (прецедент T-106). Маска: M_BOTH & isfinite(G) & isfinite(Y_book), val (время > TRAIN_END).
+
+*Ворота B0 (пре-рег, ДО GPU):*
+- **B0-K1 (целевое строится):** coverage `isfinite(Y_book)` под M_BOTH на train+val ≥ 1 % ячеек и ≥ 30 % валидных слотихов с ≥ k имён.
+- **B0-K2 (консистентность, sanity на frozen-скорах):** `D_book@8(val, gbdt70) > 0` И `D_book@8(val, gbdt70) ≥ D_book@8(val, mlp70)` (порядок согласован с реальными книгами cand3 +1.587 vs cand4 −0.399). Если нет — целевое не согласовано с книгой → пересборка геометрии по diff с judge (не останова).
+- **B0-K3 (n_test=0):** аудит — нет строк позже VAL_END.
+- **B0-K4 (ORACLE upper bound, информативно — решение по пре-регу, НЕ kill):** полная замороженная батарея `run_experiment` со скором `G=Y_book` («идеальный book-осознанный предиктор», non-material, НЕ кандидат). Если Oracle `mean < 3.0` → даже идеальный предиктор Y_book не достигает цели → **Stage B отменяется честно** и очередь → дальние (L2 ≤0.7 / L3 5m / L4 forward / options IV), без траты GPU. Если Oracle `mean ≥ 3.0` (np. с маргином ≥ 4.0) → Stage B: обучение оправдано → B1 GPU (XGB/NN на Y_book, df-c1 70 фич, purged WFCV, критерии кандидата — после канона).
+
+*Выполнение:* `surge_b0_book_target_20261228.py` (build Y_book + D_book sanity + oracle run_experiment), канон==RERUN byte-в-byte, CPU ~3–6 мин, GPU 0. EXP-20261228-008 (DIAG, non-material, VER не требуется — прецедент T-105/106).
+
+**ИТОГ B0 (2026-12-28; гейт-фаза payload `cbd8c407…`, оракул `892378…`/`cc6c45b7…`; канон==RERUN байт-в-байт; EXP-20261228-008; CPU ~17 с/141 с, GPU 0):**
+- **B0-K1 ✓**: coverage Y_book train 48.4 % / val 76.6 %, val-слотов с ≥8 имён 99.9 % (y_finite 1 192 844).
+- **B0-K2 ✓**: `D_book@8(val)` = gbdt70 **+42.78** (CI 38.71…47.01) > mlp70 **+18.55** (14.66…22.52) > 0 ⇒ порядок согласован с реальными книгами (cand3 +1.587 vs cand4 −0.399); D_book@4 gbdt70 +71.17 / @5 +61.84 (n_slots 4639).
+- **B0-K3 ✓**: n_test=0 (панель ≤ VAL_END; audit n_test_days=0).
+- **B0-K4 → CONTINUE_StageB:** Oracle (`G=Y_book`, frozen-батарея, deployment k=4, k_f=3→fallback): n=1453, **mean +4.892 %/мес ≥ 3.0** (CI LB +4.002, placebo p 0.0, by_year 7/7, worst 0.0, maxDD −5.41, cost 0.125, ev_gross 476.5/ev_net 462.0 бп). Сегменты: **train 6.006 / val 2.076**; oracle FAIL по внутренним NEXT-гейтам (inner_val_mean 2.08<3.0, PBO, k_f∉{4,5}, month_block, concentration) — в том числе val даже у идеального предиктора 2.08 < 3.0 ⇒ кавеат: inner-val-гейт 3.0 для обученной модели почти недостижим в текущем val-режиме; гейт B0-K4 (общий mean ≥ 3.0) пройден по пре-регу ⇒ Stage B продолжается.
+- **Useful bugs found/исправлены до прогона:** (1) `_shared()` lru_cache с `_SCORE_PATH=cand4` дал оракул=кандидат-4 байт-в-байт → `_shared.cache_clear()` перед `run_experiment`; (2) первая версия `per_slot_d` итерировала ИМЕНА вместо СЛОТОВ (n_slots=153 вместо 4639) — исправлено до канона (тесты `tests/test_surge_b0_book_target_20261228.py`, 7 PASS).
+- **Следующее:** B1 GPU — обучение предиктора Y_book (XGB-GPU/NN, df-c1 70 фич frozen, purged WFCV, пре-рег AMEND до GPU) → кандидат → полная батарея канон==RERUN → A1 3×2 → test (ADR-0044).
+
 
 

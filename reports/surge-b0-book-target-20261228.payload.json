@@ -1,0 +1,85 @@
+{
+ "kind": "T-20261228-109/AMEND-B0 Stage B CPU phase (DIAG, non-material; NOT a candidate)",
+ "measure": "Y_book = judge-v5 long net per-unit r_net; D_book@k = de-centered mean(sd·Y|top-k) - mean(sd·Y|all-slot), val",
+ "geometry": {
+  "sl_floor": 0.02,
+  "k_sl": 2.0,
+  "tp_mult": 4.0,
+  "H": 24,
+  "wall": 48,
+  "cost_bp_side": 7.25
+ },
+ "val_seg": "[2023-09-13 00:00:00, 2025-04-23 23:00:00]",
+ "cov_stats": {
+  "y_finite": 1192844,
+  "tr_share": 48.3925,
+  "va_share": 76.5555,
+  "val_slots_ge_k_share": 0.9994
+ },
+ "d_book": [
+  {
+   "score": "gbdt70",
+   "k": 4,
+   "d_book_bp": 71.17,
+   "raw_top_bp": null,
+   "ci_lo": 64.77,
+   "ci_hi": 77.57,
+   "n_slots": 4639
+  },
+  {
+   "score": "gbdt70",
+   "k": 5,
+   "d_book_bp": 61.84,
+   "raw_top_bp": null,
+   "ci_lo": 56.46,
+   "ci_hi": 67.48,
+   "n_slots": 4639
+  },
+  {
+   "score": "gbdt70",
+   "k": 8,
+   "d_book_bp": 42.78,
+   "raw_top_bp": null,
+   "ci_lo": 38.71,
+   "ci_hi": 47.01,
+   "n_slots": 4639
+  },
+  {
+   "score": "mlp70",
+   "k": 4,
+   "d_book_bp": 30.15,
+   "raw_top_bp": null,
+   "ci_lo": 24.08,
+   "ci_hi": 36.4,
+   "n_slots": 4639
+  },
+  {
+   "score": "mlp70",
+   "k": 5,
+   "d_book_bp": 25.89,
+   "raw_top_bp": null,
+   "ci_lo": 20.45,
+   "ci_hi": 31.31,
+   "n_slots": 4639
+  },
+  {
+   "score": "mlp70",
+   "k": 8,
+   "d_book_bp": 18.55,
+   "raw_top_bp": null,
+   "ci_lo": 14.66,
+   "ci_hi": 22.52,
+   "n_slots": 4639
+  }
+ ],
+ "gates": {
+  "B0_K1_coverage": true,
+  "B0_K2_gbdt70_pos_and_order": true,
+  "B0_K3_n_test": true
+ },
+ "seed": 20261228,
+ "B_boot": 2000,
+ "oracle_decision": "CONTINUE_StageB",
+ "elapsed_s": 140.7,
+ "payload_sha256": "892378f3f33807d9e5532beb5be283bb5d43c3a241bd39868276854f6564677f"
+}

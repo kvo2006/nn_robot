@@ -1,0 +1,339 @@
+{
+ "experiment": "surge-c0-ensemble-20261228",
+ "pre_reg_ticket": "T-20261228-109/C0 (AMEND-C0)",
+ "kind": "C0 L2-ensemble G_B1+G_gbdt70+G_n1 (очередь дальних)",
+ "selected": [
+  "gbdt70",
+  "n1",
+  "B1"
+ ],
+ "selected_all": true,
+ "corr": {
+  "pairs": {
+   "gbdt70~n1": {
+    "rho": 0.437285,
+    "abs_rho": 0.437285
+   },
+   "gbdt70~B1": {
+    "rho": 0.449935,
+    "abs_rho": 0.449935
+   },
+   "n1~B1": {
+    "rho": 0.240513,
+    "abs_rho": 0.240513
+   }
+  },
+  "n_train_cells": 498279
+ },
+ "score_npz": "reports\\surge-c0-ensemble-20261228.S.npz",
+ "score_finite": 1117419,
+ "comp_refs": {
+  "gbdt70": {
+   "payload_sha256": "7b8e1100fa59ba5dd935d5a58f7828241c5fe70efc0b5a94695f87ebb69c0ac3",
+   "deployment": {
+    "k": 4,
+    "q": 0.85,
+    "k_f": 3,
+    "k_mode": 3,
+    "k_f_in_45": false,
+    "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)"
+   },
+   "book": {
+    "n": 1716,
+    "ev_gross_bp": 45.1,
+    "ev_net14_bp": 30.6,
+    "se_bp": 9.1,
+    "nw_free": 5.96,
+    "trades_per_month": 23.83,
+    "mean_pct": 1.948,
+    "std_pct": 3.579,
+    "p5_pct": -2.22,
+    "worst_pct": -2.51,
+    "maxdd_pct": -8.27,
+    "cost_drag_pct": 0.647,
+    "exit_mix": {
+     "time": 1060,
+     "sl": 542,
+     "tp": 57,
+     "dstop": 57
+    }
+   },
+   "segments": {
+    "train": {
+     "months": 52,
+     "mean_pct": 2.413,
+     "p5_pct": -2.18,
+     "worst_pct": -2.4,
+     "maxdd_pct": -7.38
+    },
+    "val": {
+     "months": 19,
+     "mean_pct": 0.894,
+     "p5_pct": -2.21,
+     "worst_pct": -2.51,
+     "maxdd_pct": -8.27
+    }
+   },
+   "ci_lb": 1.331,
+   "ci": {
+    "lb": 1.331,
+    "mean": 2.007,
+    "months": 71,
+    "B": 2000,
+    "seed": 20261228,
+    "q": 0.05
+   },
+   "placebo_n": 128,
+   "placebo_p": 0.0,
+   "pbo": 0.3,
+   "by_year": {
+    "2019": 1.1985,
+    "2020": 2.9719,
+    "2021": 2.5226,
+    "2022": 2.1978,
+    "2023": 2.4889,
+    "2024": 1.0939,
+    "2025": -0.8009
+   },
+   "verdict": "МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_worst_ge_m3, gate_maxdd_ge_m10, inner_worst_ge_m2p5, inner_cost_le_027, inner_val_mean_ge_3, next_pbo_le_02, next_kf_in_45, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27",
+   "n_test_read": 0,
+   "score_path": "D:\\Projects\\nn_robot\\.tmp\\c0_components\\G_gbdt70.npz"
+  },
+  "n1": {
+   "payload_sha256": "0ed6bbd21003997b5208a2455d050c48dcdf8945ac1f34967b872089f05bd11d",
+   "deployment": {
+    "k": 4,
+    "q": 0.85,
+    "k_f": 3,
+    "k_mode": 3,
+    "k_f_in_45": false,
+    "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)"
+   },
+   "book": {
+    "n": 1124,
+    "ev_gross_bp": 16.8,
+    "ev_net14_bp": 2.3,
+    "se_bp": 11.28,
+    "nw_free": 3.9,
+    "trades_per_month": 15.61,
+    "mean_pct": -0.086,
+    "std_pct": 2.567,
+    "p5_pct": -2.74,
+    "worst_pct": -3.4,
+    "maxdd_pct": -19.63,
+    "cost_drag_pct": 0.512,
+    "exit_mix": {
+     "time": 641,
+     "sl": 380,
+     "dstop": 78,
+     "tp": 25
+    }
+   },
+   "segments": {
+    "train": {
+     "months": 52,
+     "mean_pct": -0.005,
+     "p5_pct": -2.74,
+     "worst_pct": -3.4,
+     "maxdd_pct": -14.34
+    },
+    "val": {
+     "months": 19,
+     "mean_pct": -0.293,
+     "p5_pct": -2.61,
+     "worst_pct": -2.88,
+     "maxdd_pct": -16.11
+    }
+   },
+   "ci_lb": -0.577,
+   "ci": {
+    "lb": -0.577,
+    "mean": -0.082,
+    "months": 71,
+    "B": 2000,
+    "seed": 20261228,
+    "q": 0.05
+   },
+   "placebo_n": 128,
+   "placebo_p": 0.2109375,
+   "pbo": 0.5143,
+   "by_year": {
+    "2019": -0.5671,
+    "2020": -0.0378,
+    "2021": 0.105,
+    "2022": 0.3036,
+    "2023": -0.247,
+    "2024": 0.3029,
+    "2025": -2.1306
+   },
+   "verdict": "МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_p5_ge_m3, gate_worst_ge_m3, gate_maxdd_ge_m10, gate_ci_lb_gt_0, gate_placebo_p_le_005, inner_worst_ge_m2p5, inner_cost_le_027, inner_val_mean_ge_3, inner_by_year_5of7, next_pbo_le_02, next_kf_in_45, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27",
+   "n_test_read": 0,
+   "score_path": "D:\\Projects\\nn_robot\\.tmp\\c0_components\\G_n1.npz"
+  },
+  "B1": {
+   "payload_sha256": "719f174009c6a1f098bcdb52c34675a4256ad99864cb988131f5db2136295938",
+   "deployment": {
+    "k": 5,
+    "q": 0.85,
+    "k_f": 5,
+    "k_mode": 5,
+    "k_f_in_45": true,
+    "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)"
+   },
+   "book": {
+    "n": 1028,
+    "ev_gross_bp": 5.3,
+    "ev_net14_bp": -9.2,
+    "se_bp": 13.5,
+    "nw_free": 2.86,
+    "trades_per_month": 14.28,
+    "mean_pct": 0.138,
+    "std_pct": 2.943,
+    "p5_pct": -2.46,
+    "worst_pct": -3.26,
+    "maxdd_pct": -21.7,
+    "cost_drag_pct": 0.301,
+    "exit_mix": {
+     "time": 482,
+     "sl": 452,
+     "dstop": 62,
+     "tp": 32
+    }
+   },
+   "segments": {
+    "train": {
+     "months": 52,
+     "mean_pct": 0.403,
+     "p5_pct": -2.3,
+     "worst_pct": -3.26,
+     "maxdd_pct": -11.78
+    },
+    "val": {
+     "months": 19,
+     "mean_pct": -0.57,
+     "p5_pct": -2.84,
+     "worst_pct": -2.89,
+     "maxdd_pct": -20.7
+    }
+   },
+   "ci_lb": -0.382,
+   "ci": {
+    "lb": -0.382,
+    "mean": 0.143,
+    "months": 71,
+    "B": 2000,
+    "seed": 20261228,
+    "q": 0.05
+   },
+   "placebo_n": 128,
+   "placebo_p": 0.078125,
+   "pbo": 0.4714,
+   "by_year": {
+    "2019": 0.0265,
+    "2020": -0.0768,
+    "2021": 0.9424,
+    "2022": 1.357,
+    "2023": -0.3214,
+    "2024": -1.2211,
+    "2025": 0.5845
+   },
+   "verdict": "МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_p5_ge_m3, gate_worst_ge_m3, gate_maxdd_ge_m10, gate_ci_lb_gt_0, gate_placebo_p_le_005, inner_worst_ge_m2p5, inner_cost_le_027, inner_val_mean_ge_3, inner_by_year_5of7, next_pbo_le_02, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27",
+   "n_test_read": 0,
+   "score_path": "D:\\Projects\\nn_robot\\.tmp\\c0_components\\G_B1.npz"
+  }
+ },
+ "ensemble": {
+  "payload_sha256": "f586ee34fb06797fa3d786ba8f08e7e3b6775a95b27d045f5974f9e4e3432c42",
+  "deployment": {
+   "k": 4,
+   "q": 0.85,
+   "k_f": 3,
+   "k_mode": 3,
+   "k_f_in_45": false,
+   "fallback_rule": "k_f if in {4,5} else 4 (k=3 excluded from trading)"
+  },
+  "book": {
+   "n": 1047,
+   "ev_gross_bp": 22.6,
+   "ev_net14_bp": 8.1,
+   "se_bp": 11.81,
+   "nw_free": 3.64,
+   "trades_per_month": 14.54,
+   "mean_pct": 0.384,
+   "std_pct": 3.013,
+   "p5_pct": -2.49,
+   "worst_pct": -3.42,
+   "maxdd_pct": -23.07,
+   "cost_drag_pct": 0.448,
+   "exit_mix": {
+    "time": 558,
+    "sl": 373,
+    "dstop": 81,
+    "tp": 35
+   }
+  },
+  "segments": {
+   "train": {
+    "months": 52,
+    "mean_pct": 0.724,
+    "p5_pct": -2.49,
+    "worst_pct": -3.42,
+    "maxdd_pct": -13.97
+   },
+   "val": {
+    "months": 19,
+    "mean_pct": -0.543,
+    "p5_pct": -2.29,
+    "worst_pct": -2.76,
+    "maxdd_pct": -23.07
+   }
+  },
+  "ci_lb": -0.187,
+  "ci": {
+   "lb": -0.187,
+   "mean": 0.385,
+   "months": 71,
+   "B": 2000,
+   "seed": 20261228,
+   "q": 0.05
+  },
+  "placebo_n": 128,
+  "placebo_p": 0.0,
+  "pbo": 0.4286,
+  "by_year": {
+   "2019": 0.1608,
+   "2020": -0.111,
+   "2021": 1.5419,
+   "2022": -0.5154,
+   "2023": 2.7983,
+   "2024": -1.0127,
+   "2025": -2.1275
+  },
+  "verdict": "МАРГИН-ПРИЁМКА FAIL — gate_mean_ge_3, gate_p5_ge_m3, gate_worst_ge_m3, gate_maxdd_ge_m10, gate_ci_lb_gt_0, inner_worst_ge_m2p5, inner_cost_le_027, inner_val_mean_ge_3, inner_by_year_5of7, next_pbo_le_02, next_kf_in_45, next_month_block_p_le_005, next_concentration_ok, next_stress20_mean_ge_27",
+  "n_test_read": 0,
+  "score_path": "D:\\Projects\\nn_robot\\reports\\surge-c0-ensemble-20261228.S.npz"
+ },
+ "c0_gates": {
+  "gate_mean_ens_gt_max": false,
+  "mean_ens": 0.384,
+  "mean_max_comp": 1.948,
+  "gate_delta_ci_lb_gt_0": false,
+  "delta_ci_lb": -2.432,
+  "delta_ci_note": "month-block bootstrap B=2000 seed=20261228 на попарной разнице месяц-серий",
+  "gate_pbo_le_02": false,
+  "pbo": 0.4286,
+  "gate_placebo_n_ge_100": true,
+  "placebo_n": 128,
+  "gate_cost_le_027": false,
+  "cost_drag_pct": 0.448
+ },
+ "gate_pass": false,
+ "elapsed_s": 476.5,
+ "payload_sha256": "23bf93caf6b7de0faf966babd984acdb3281c713325ca353962d2de362a36b57",
+ "rerun": {
+  "base": "reports\\surge-c0-ensemble-20261228",
+  "max_dG": 0.0,
+  "payload_matches": true,
+  "battery_payload_matches": true
+ }
+}

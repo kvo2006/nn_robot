@@ -1,0 +1,34 @@
+{
+ "kind": "T-20261228-108 (Stage A) frozen P2 score direction scan (NOT candidate, NOT test)",
+ "score_npz": "D:\\Projects\\nn_robot\\reports\\surge-p2-20261225-real-b.S.npz",
+ "val_seg": "[2023-09-13 00:00:00, 2025-04-23 23:00:00]",
+ "mask_operative": "isfinite(score-own) & M_BOTH & val (per-score own coverage)",
+ "sanity_mask": "chain-coverage (isfinite(G_cand2) & M_BOTH & val) — байт-комп. T-106 226485b6",
+ "seed": 20261228,
+ "B_boot": 2000,
+ "measure": "de-centered D@8 (mean(top-k)-mean(all|slot)) per T-106; raw=справка (бета рынка)",
+ "sanity_t106_chain": {
+  "got": {
+   "top8": 70.5,
+   "ci_lo": 37.8,
+   "ci_hi": 103.3,
+   "bot8": -86.6,
+   "train8": 68.9,
+   "val_all": -26.65,
+   "mask": "chain-coverage (T-106)"
+  },
+  "expected": {
+   "top8": 70.5,
+   "ci_lo": 37.8,
+   "ci_hi": 103.3,
+   "bot8": -86.6,
+   "train8": 68.9,
+   "val_all": -26.65
+  },
+  "passed": true
+ },
+ "sanity_passed": true,
+ "elapsed_s": 2.0,
+ "scan_verdict": "Case SHOT: mlp70",
+ "payload_sha256": "861c5a7e372d38c86151e7cf009ef209d38751a10c6742c6a0097ac3a86869ae"
+}

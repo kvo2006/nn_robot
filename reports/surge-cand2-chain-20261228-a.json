@@ -1,0 +1,142 @@
+{
+  "trial": "T-20261228-104",
+  "step": "CAND2-CHAIN",
+  "plan": "PLAN-20261227x",
+  "dataset": "df-c1-20261225",
+  "composite": "G = sign(gbdt70_cs) * c; c = CS-rank{conviction}, conviction = rank(p_tp)*w_inplay*w_mag",
+  "generated_utc": "2026-12-28T06:01:55.431245+00:00",
+  "elapsed_s": 133.8,
+  "params": {
+    "train_end": "2023-09-12",
+    "first_val_day": "2023-09-13",
+    "val_end": "2025-04-23",
+    "n_slots": 20087,
+    "n_names": 153,
+    "seed": 20261227,
+    "device": "cuda",
+    "n_features": 70,
+    "q85_method": "0.85-квантиль p_tp по OOF-строкам train (day<=TRAIN_END), PIT",
+    "rank_method": "per-slot ранг: (средний ранг pandas rank(average)-1)/(n-1), NaN preserve",
+    "gbdt70_source": "surge-p2-20261225-real-b.S.npz",
+    "coverage": "OOF(fold1..7) ∪ final-val; GAP day>TRAIN_END в train -> NaN",
+    "not_in_chain": "S3 barrier, S5 meta, S7 direction (FAIL) — не входят; S6 spw_bal — нет"
+  },
+  "audit": {
+    "n_rows": 1197785,
+    "n_train_rows": 926752,
+    "n_val_rows": 271033,
+    "train_day_max": "2024-06-03",
+    "val_day_min": "2024-06-04",
+    "val_day_max": "2025-04-23",
+    "n_rows_day_gt_VAL_END": 0,
+    "n_test": 0,
+    "split": "85.02/14.98 train/val по дням; test не читался (ADR-0044)",
+    "gap_rows": 207601,
+    "gap_cells_uncovered": 207601,
+    "gap_note": "df-c1 train c day>TRAIN_END (2023-09-13..2024-06-03): у лестницы нет PIT-предсказания (in-sample для final-fit) -> NaN в G (задокум.)"
+  },
+  "anchors": {
+    "s1": {
+      "report": {
+        "oof_r2": 0.6544,
+        "oof_rankic": 0.8194,
+        "val_r2": 0.5272,
+        "val_rankic": 0.7639
+      },
+      "measured": {
+        "oof_r2": 0.6544,
+        "oof_rankic": 0.8194,
+        "val_r2": 0.5272,
+        "val_rankic": 0.7639
+      }
+    },
+    "s2": {
+      "report": {
+        "oof_p5": 0.3348,
+        "oof_auc": 0.843,
+        "val_p5": 0.3341,
+        "val_auc": 0.7577
+      },
+      "measured": {
+        "q90_train_pct": 3.543,
+        "oof_p5": 0.3348,
+        "oof_auc": 0.843,
+        "val_p5": 0.3341,
+        "val_auc": 0.7577
+      }
+    },
+    "s4": {
+      "report": {
+        "spw": 12.8005,
+        "oof_auc": 0.7683,
+        "val_auc": 0.7532
+      },
+      "measured": {
+        "spw": 12.8005,
+        "oof_auc": 0.7683,
+        "val_auc": 0.7532
+      }
+    },
+    "s6": {
+      "report": {
+        "spw": 1.0,
+        "oof_auc": 0.557,
+        "val_auc": 0.5391
+      },
+      "measured": {
+        "spw": 1.0,
+        "oof_auc": 0.557,
+        "val_auc": 0.5391
+      }
+    },
+    "s8": {
+      "report": {
+        "oof_rankic": 0.4095,
+        "oof_r2": 0.0909,
+        "val_rankic": 0.4419
+      },
+      "measured": {
+        "oof_rankic": 0.4095,
+        "oof_r2": 0.0909,
+        "val_rankic": 0.4419,
+        "val_r2": 0.0532
+      }
+    }
+  },
+  "q85_thr": 0.587032,
+  "q90_train_pct": 3.543,
+  "coverage": {
+    "n_cells_cov": 938041,
+    "n_cells_oof": 667297,
+    "n_cells_val": 270744,
+    "n_cells_ccov": 903752,
+    "c_cov": {
+      "n_slots_cov_ge4": 15425,
+      "n_slots_cov_ge5": 15425,
+      "mean_names_per_slot_cov": 58.59,
+      "n_slots_total": 20087,
+      "val_n_slots": 6032,
+      "val_n_slots_cov_ge4": 3427,
+      "val_n_slots_cov_ge5": 3427
+    }
+  },
+  "g_stats": {
+    "n_g_nonzero": 134449,
+    "mean_abs_G": 0.840973,
+    "share_nonzero": 0.1433
+  },
+  "cluster_preview": {
+    "k": 5,
+    "method": "топ-1 кластер: доля |G| топ-k; k=5",
+    "n_slots_val_topk": 2417,
+    "mean_top1_cluster_share": 0.9272,
+    "max_top1_cluster_share": 1.0,
+    "mean_distinct_clusters_topk": 1.345,
+    "p90_top1_cluster_share": 1.0,
+    "sector_map_40_covered": 40,
+    "sector_map_40_total": 40
+  },
+  "frozen_snapshot": "reports/surge-p2-20261225-real-b.S.npz (frozen, read-only)",
+  "do_not_repeat": "test не читался (n_test=0); frozen gbdt70/judge не менялись; формула/пороги зафиксированы до прогона (ADR-0065)",
+  "payload_sha256": "103d013b322d925d315a13d5bb188c5af436e5e32a9730302f3340d5543b4a17"
+}

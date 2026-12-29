@@ -1,0 +1,2214 @@
+{
+ "kind": "G3 canonical measurement with corp-actions mask (PLAN-20261229-goal3)",
+ "ticket": "T-20261229-115",
+ "universe": {
+  "n_panel": 153,
+  "n_liquid": 121,
+  "n_tradable": 79,
+  "tradable": [
+   "AFKS",
+   "AFLT",
+   "ALRS",
+   "APTK",
+   "AQUA",
+   "ASTR",
+   "BANEP",
+   "BELU",
+   "BSPB",
+   "CBOM",
+   "CHMF",
+   "DATA",
+   "ENPG",
+   "FEES",
+   "FESH",
+   "FLOT",
+   "GAZP",
+   "GMKN",
+   "HEAD",
+   "HYDR",
+   "IRAO",
+   "IRKT",
+   "IVAT",
+   "LEAS",
+   "LENT",
+   "LKOH",
+   "LSNGP",
+   "LSRG",
+   "MAGN",
+   "MBNK",
+   "MDMG",
+   "MGNT",
+   "MOEX",
+   "MRKC",
+   "MSNG",
+   "MTLR",
+   "MTLRP",
+   "MTSS",
+   "NLMK",
+   "NMTP",
+   "NVTK",
+   "OZON",
+   "OZPH",
+   "PHOR",
+   "PLZL",
+   "POSI",
+   "PRMD",
+   "RAGR",
+   "RENI",
+   "RNFT",
+   "ROSN",
+   "RTKM",
+   "RTKMP",
+   "RUAL",
+   "SBER",
+   "SBERP",
+   "SELG",
+   "SFIN",
+   "SGZH",
+   "SIBN",
+   "SMLT",
+   "SNGS",
+   "SNGSP",
+   "SOFL",
+   "SVCB",
+   "T",
+   "TATN",
+   "TATNP",
+   "TRMK",
+   "TRNFP",
+   "UGLD",
+   "UNAC",
+   "UPRO",
+   "VKCO",
+   "VSEH",
+   "VTBR",
+   "WUSH",
+   "X5",
+   "YDEX"
+  ],
+  "n_shortable": 73,
+  "shortable": [
+   "AFKS",
+   "AFLT",
+   "ALRS",
+   "APTK",
+   "AQUA",
+   "ASTR",
+   "BANEP",
+   "BELU",
+   "BSPB",
+   "CHMF",
+   "ENPG",
+   "FEES",
+   "FESH",
+   "FLOT",
+   "GAZP",
+   "GMKN",
+   "HEAD",
+   "HYDR",
+   "IRAO",
+   "IRKT",
+   "LEAS",
+   "LENT",
+   "LKOH",
+   "LSNGP",
+   "MAGN",
+   "MBNK",
+   "MDMG",
+   "MGNT",
+   "MOEX",
+   "MRKC",
+   "MSNG",
+   "MTLR",
+   "MTLRP",
+   "MTSS",
+   "NLMK",
+   "NMTP",
+   "NVTK",
+   "OZON",
+   "PHOR",
+   "PLZL",
+   "POSI",
+   "PRMD",
+   "RAGR",
+   "RENI",
+   "RNFT",
+   "ROSN",
+   "RTKM",
+   "RTKMP",
+   "RUAL",
+   "SBER",
+   "SBERP",
+   "SELG",
+   "SFIN",
+   "SGZH",
+   "SIBN",
+   "SMLT",
+   "SNGS",
+   "SNGSP",
+   "SOFL",
+   "SVCB",
+   "T",
+   "TATN",
+   "TATNP",
+   "TRMK",
+   "TRNFP",
+   "UGLD",
+   "UNAC",
+   "UPRO",
+   "VKCO",
+   "VSEH",
+   "VTBR",
+   "X5",
+   "YDEX"
+  ],
+  "long_only": [
+   "CBOM",
+   "DATA",
+   "IVAT",
+   "LSRG",
+   "OZPH",
+   "WUSH"
+  ],
+  "n_long_only": 6,
+  "as_of_utc": "2026-12-28T23:00:25.980828+00:00",
+  "sources": {
+   "t_vest_shares": "InstrumentsService/Shares (TQBR)",
+   "iss_liquid": "ISS TQBR VALTODAY >= 50M RUB"
+  },
+  "n_shares_total": 253,
+  "n_tqbr": 253,
+  "flags": {
+   "VSMO": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CNRU": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VKCO": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KZOSP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "UGLD": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MFGS": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ALRS": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "DIOD": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ZILL": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "TGKN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TRNFP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NAUK": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MAGE": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "GEMA": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "RAGR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SVETP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "GCHE": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TASBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SNGSP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MRSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SLEN": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "VRSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "URKZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "STSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SNGS": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TGKBP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MRKU": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ENPG": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "T": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CNTL": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KRKOP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KUZB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KZOS": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ELFV": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RGSS": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "EELT": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "BSPB": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LSNG": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RENI": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SVET": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "VSYDP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KROT": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KLSB": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MRKZ": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "APTK": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "HYDR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "STSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "RASP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GMKN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "UPRO": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MSNG": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "AFKS": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RTSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "PLZL": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RTSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "LEAS": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "OZON": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LIFE": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "DATA": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SVCB": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GEMC": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "HNFG": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "YRSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KROTP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "WTCM": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "BANEP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "FLOT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KCHE": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "YKENP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SAREP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MTSS": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KOGK": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ARSA": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "RBCM": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VJGZP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "NSVZ": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "BLNG": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "X5": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NVTK": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LMBZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KRSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "CBOM": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TRMK": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KRKNP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CHMF": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NKNCP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "EVRZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MISB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "RTKMP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KLVZ": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "IGST": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "VSYD": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "BANE": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "AFLT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MISBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MVID": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "WTCMP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "PAZA": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "PMSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "USBN": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "IVAT": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ASTR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RKKE": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MRKC": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KAZT": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "YAKG": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GTRK": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "BELU": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "FESH": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "BSPBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SGZH": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LSNGP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "JNOS": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "DELI": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CHGZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "INCB": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TGKA": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MTLRP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TORSP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "BTBR": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LPSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "VLHZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KBSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "RZSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KCHEP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "UNAC": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TASB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "BISVP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MGNT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "WUSH": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LNZL": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SELG": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RUSI": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "DZRDP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "PRFN": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CARM": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RUAL": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NKHP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VGSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "DIAS": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TATN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "HIMCP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KMEZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "RTKM": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "PRMD": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "DOMRF": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KRSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "JNOSP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "TNSE": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ZVEZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ASSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "LVHK": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "UWGN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VJGZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "BRZL": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "FIXR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NKNC": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VRSB": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RDRB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MBNK": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MOEX": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NFAZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KAZTP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ROSN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MRKV": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VSEH": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SVAV": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MRKK": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KMAZ": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "OMZZP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "HEAD": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ETLN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SMLT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SBER": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "YRSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "GECO": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GAZP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "POSI": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SIBN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CHMK": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NKSH": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "LNZLP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SFIN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "BAZA": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "CHKZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "KFBA": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "APRI": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "UTAR": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "AVAN": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "TUZA": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "CNTLP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "IRKT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ROST": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "TTLK": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NNSB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SARE": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "PHOR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "HHRU": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TATNP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MAGN": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "VTBR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "OKEY": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MRKP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "UKUZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ABIO": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "DVEC": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "ZAYM": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "OZPH": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "FEES": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "PMSB": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GLRX": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MSRS": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "IRAO": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "DZRD": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "UNKL": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "AQUA": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "KRKN": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ROLO": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "OGKB": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MGTS": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "ABRD": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SOFL": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SAGO": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "LSRG": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GAZAP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "TORS": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MGTSP": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "IGSTP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "VEON-RX": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "SAGOP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "YDEX": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MFGSP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "YKEN": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MSTT": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MTLR": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "AKRN": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MDMG": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "SBERP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LENT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "TGKB": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RNFT": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "PRMB": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "NLMK": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "RTGZ": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "VGSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MRKS": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "LKOH": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MGKL": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "MAGEP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "NMTP": {
+    "shortable": true,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "NNSBP": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   },
+   "MRKY": {
+    "shortable": false,
+    "api": true,
+    "qual": false,
+    "tests": 0
+   },
+   "GAZA": {
+    "shortable": false,
+    "api": true,
+    "qual": true,
+    "tests": 0
+   }
+  },
+  "artifact_dir": "data\\reference\\tradable_universe\\RUN-20261228-g1",
+  "universe_csv": "data\\reference\\tradable_universe\\RUN-20261228-g1\\universe.csv",
+  "universe_sha256": "4b1f80db2c4d805a214244aaf58d970a972d99ad42a95c012ade9731a7025371"
+ },
+ "cfg": {
+  "k": 4,
+  "q": 0.85,
+  "dec": 0.65,
+  "floor": -0.02,
+  "mask": "both",
+  "k_sl": 2.0
+ },
+ "noBELU": false,
+ "risk_cap_nav": true,
+ "mask": "corp_actions_g2(split/consolidation)",
+ "train_end": "2023-09-12",
+ "val_end": "2025-04-23",
+ "audit": {
+  "whitelist_sha256": "1557d99cc63ce5e132d7fe24a8eb54002e1bd348308ec69a4ea1eff0a7ff53fa",
+  "whitelist_path": "data\\reference\\corp_actions\\RUN-g2\\table.json",
+  "mask_types": [
+   "consolidation",
+   "split"
+  ],
+  "mask_events": [
+   {
+    "secid": "BELU",
+    "date": "2024-08-22",
+    "type": "split",
+    "ratio": 6.5546,
+    "n_slots": 14,
+    "col": 13
+   },
+   {
+    "secid": "GMKN",
+    "date": "2024-04-08",
+    "type": "split",
+    "ratio": 98.4179,
+    "n_slots": 14,
+    "col": 40
+   },
+   {
+    "secid": "PLZL",
+    "date": "2025-03-27",
+    "type": "split",
+    "ratio": 10.1826,
+    "n_slots": 17,
+    "col": 96
+   },
+   {
+    "secid": "ROLO",
+    "date": "2023-01-19",
+    "type": "split",
+    "ratio": 8.8399,
+    "n_slots": 14,
+    "col": 109
+   },
+   {
+    "secid": "TRNFP",
+    "date": "2024-02-21",
+    "type": "split",
+    "ratio": 105.3679,
+    "n_slots": 14,
+    "col": 136
+   },
+   {
+    "secid": "VTBR",
+    "date": "2024-07-15",
+    "type": "consolidation",
+    "ratio": 0.0002,
+    "n_slots": 14,
+    "col": 147
+   }
+  ],
+  "mask_slots_nulled": {
+   "BELU": 14,
+   "GMKN": 14,
+   "PLZL": 17,
+   "ROLO": 14,
+   "TRNFP": 14,
+   "VTBR": 14
+  },
+  "mask_slots_total": 87,
+  "mask_entries_blocked": true,
+  "n_test_read": 0,
+  "git_sha": "fa0683c700ac82fa96ff25e68ff122528f4c0c44",
+  "judge_sha256": "2d37b938c1c39b2c7c14bc7baa4458dddc04ce5390c24469dd525d06bde4b207",
+  "script_sha256": "3a0c7b6858bd155192ab61a09e1262976193b3b1361e84fdacc1848f9f3a7962",
+  "panel_max_date": "2025-04-23",
+  "cfg": {
+   "k": 4,
+   "q": 0.85,
+   "dec": 0.65,
+   "floor": -0.02,
+   "mask": "both",
+   "k_sl": 2.0
+  }
+ },
+ "results": {
+  "oracle_Ybook|shortable": {
+   "mean_pct": 11.974,
+   "p5": 0.0,
+   "worst": -0.0,
+   "std": 13.113,
+   "maxDD": -5.96,
+   "n": 850,
+   "tpm": 11.81,
+   "ev_bp": 359.5,
+   "cost": 0.453,
+   "final_eq": 2231.7005,
+   "avg_frac_Nav": 0.2123,
+   "turnover_T_Nav_per_month": 2.506,
+   "r_net_pct": 3.595,
+   "mean_from_T_r": 9.01,
+   "c_bp": 18.07,
+   "r_w_bp": 495.81,
+   "exit_mix": {
+    "time": 336,
+    "sl": 323,
+    "tp": 191
+   },
+   "train_n": 599,
+   "train_ev_bp": 390.7,
+   "train_frac": 0.2092,
+   "train_wr_bp": 100.5,
+   "val_n": 251,
+   "val_ev_bp": 285.1,
+   "val_frac": 0.2196,
+   "val_wr_bp": 87.8,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 888,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": 100.0
+  },
+  "oracle_Ybook|tradable": {
+   "mean_pct": 12.154,
+   "p5": 0.0,
+   "worst": -0.41,
+   "std": 13.116,
+   "maxDD": -8.56,
+   "n": 823,
+   "tpm": 11.43,
+   "ev_bp": 386.1,
+   "cost": 0.411,
+   "final_eq": 2499.4506,
+   "avg_frac_Nav": 0.213,
+   "turnover_T_Nav_per_month": 2.434,
+   "r_net_pct": 3.861,
+   "mean_from_T_r": 9.399,
+   "c_bp": 16.88,
+   "r_w_bp": 516.13,
+   "exit_mix": {
+    "time": 334,
+    "sl": 291,
+    "tp": 194,
+    "dstop": 4
+   },
+   "train_n": 578,
+   "train_ev_bp": 412.3,
+   "train_frac": 0.2083,
+   "train_wr_bp": 102.7,
+   "val_n": 245,
+   "val_ev_bp": 324.2,
+   "val_frac": 0.224,
+   "val_wr_bp": 98.3,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 858,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": 100.0
+  },
+  "gbdt70|shortable": {
+   "mean_pct": 1.476,
+   "p5": -2.48,
+   "worst": -3.07,
+   "std": 4.015,
+   "maxDD": -14.84,
+   "n": 1276,
+   "tpm": 17.72,
+   "ev_bp": 33.6,
+   "cost": 0.723,
+   "final_eq": 2.7198,
+   "avg_frac_Nav": 0.2561,
+   "turnover_T_Nav_per_month": 4.539,
+   "r_net_pct": 0.336,
+   "mean_from_T_r": 1.525,
+   "c_bp": 15.93,
+   "r_w_bp": 48.45,
+   "exit_mix": {
+    "time": 784,
+    "sl": 403,
+    "dstop": 58,
+    "tp": 31
+   },
+   "train_n": 733,
+   "train_ev_bp": 31.4,
+   "train_frac": 0.2534,
+   "train_wr_bp": 13.0,
+   "val_n": 543,
+   "val_ev_bp": 36.6,
+   "val_frac": 0.2597,
+   "val_wr_bp": 10.5,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 1435,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": 9.77
+  },
+  "gbdt70|tradable": {
+   "mean_pct": 1.647,
+   "p5": -2.38,
+   "worst": -2.85,
+   "std": 4.349,
+   "maxDD": -16.07,
+   "n": 1239,
+   "tpm": 17.21,
+   "ev_bp": 30.8,
+   "cost": 0.674,
+   "final_eq": 3.0442,
+   "avg_frac_Nav": 0.2544,
+   "turnover_T_Nav_per_month": 4.379,
+   "r_net_pct": 0.308,
+   "mean_from_T_r": 1.349,
+   "c_bp": 15.39,
+   "r_w_bp": 53.01,
+   "exit_mix": {
+    "time": 725,
+    "sl": 408,
+    "dstop": 74,
+    "tp": 32
+   },
+   "train_n": 773,
+   "train_ev_bp": 31.4,
+   "train_frac": 0.2529,
+   "train_wr_bp": 14.0,
+   "val_n": 466,
+   "val_ev_bp": 29.8,
+   "val_frac": 0.257,
+   "val_wr_bp": 11.7,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 1447,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": 10.27
+  },
+  "mlp70|shortable": {
+   "mean_pct": -0.308,
+   "p5": -2.65,
+   "worst": -3.16,
+   "std": 2.328,
+   "maxDD": -36.64,
+   "n": 1020,
+   "tpm": 14.17,
+   "ev_bp": 0.9,
+   "cost": 0.524,
+   "final_eq": 0.7859,
+   "avg_frac_Nav": 0.2541,
+   "turnover_T_Nav_per_month": 3.599,
+   "r_net_pct": 0.009,
+   "mean_from_T_r": 0.033,
+   "c_bp": 14.56,
+   "r_w_bp": 6.0,
+   "exit_mix": {
+    "time": 573,
+    "sl": 357,
+    "dstop": 78,
+    "tp": 12
+   },
+   "train_n": 668,
+   "train_ev_bp": 2.2,
+   "train_frac": 0.2533,
+   "train_wr_bp": 2.6,
+   "val_n": 352,
+   "val_ev_bp": -1.6,
+   "val_frac": 0.2554,
+   "val_wr_bp": -0.4,
+   "n_test": 0,
+   "n_missed": 1,
+   "n_attempts": 1092,
+   "missed_ratio": 0.000916,
+   "mask_entry_violations": [],
+   "omega_pct_rw": 1.21
+  },
+  "mlp70|tradable": {
+   "mean_pct": -0.113,
+   "p5": -2.46,
+   "worst": -3.26,
+   "std": 2.132,
+   "maxDD": -25.9,
+   "n": 1063,
+   "tpm": 14.76,
+   "ev_bp": 10.8,
+   "cost": 0.552,
+   "final_eq": 0.907,
+   "avg_frac_Nav": 0.2568,
+   "turnover_T_Nav_per_month": 3.791,
+   "r_net_pct": 0.108,
+   "mean_from_T_r": 0.409,
+   "c_bp": 14.56,
+   "r_w_bp": 11.58,
+   "exit_mix": {
+    "time": 642,
+    "sl": 345,
+    "dstop": 65,
+    "tp": 11
+   },
+   "train_n": 686,
+   "train_ev_bp": 7.7,
+   "train_frac": 0.2529,
+   "train_wr_bp": 3.2,
+   "val_n": 377,
+   "val_ev_bp": 16.4,
+   "val_frac": 0.2638,
+   "val_wr_bp": 2.8,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 1171,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": 2.24
+  },
+  "cand2_chain|shortable": {
+   "mean_pct": -0.555,
+   "p5": -2.61,
+   "worst": -3.06,
+   "std": 2.191,
+   "maxDD": -44.68,
+   "n": 757,
+   "tpm": 10.51,
+   "ev_bp": 0.1,
+   "cost": 0.319,
+   "final_eq": 0.659,
+   "avg_frac_Nav": 0.2062,
+   "turnover_T_Nav_per_month": 2.168,
+   "r_net_pct": 0.001,
+   "mean_from_T_r": 0.003,
+   "c_bp": 14.72,
+   "r_w_bp": -10.89,
+   "exit_mix": {
+    "time": 360,
+    "sl": 272,
+    "dstop": 117,
+    "tp": 8
+   },
+   "train_n": 581,
+   "train_ev_bp": -6.4,
+   "train_frac": 0.2047,
+   "train_wr_bp": -2.6,
+   "val_n": 176,
+   "val_ev_bp": 21.5,
+   "val_frac": 0.2109,
+   "val_wr_bp": -1.0,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 793,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": -2.2
+  },
+  "cand2_chain|tradable": {
+   "mean_pct": -0.65,
+   "p5": -3.02,
+   "worst": -3.91,
+   "std": 2.048,
+   "maxDD": -47.02,
+   "n": 745,
+   "tpm": 10.35,
+   "ev_bp": -3.3,
+   "cost": 0.33,
+   "final_eq": 0.6163,
+   "avg_frac_Nav": 0.2137,
+   "turnover_T_Nav_per_month": 2.211,
+   "r_net_pct": -0.033,
+   "mean_from_T_r": -0.072,
+   "c_bp": 14.92,
+   "r_w_bp": -14.47,
+   "exit_mix": {
+    "time": 369,
+    "sl": 272,
+    "dstop": 92,
+    "tp": 12
+   },
+   "train_n": 585,
+   "train_ev_bp": -13.7,
+   "train_frac": 0.2115,
+   "train_wr_bp": -4.2,
+   "val_n": 160,
+   "val_ev_bp": 34.7,
+   "val_frac": 0.2217,
+   "val_wr_bp": 0.9,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 802,
+   "missed_ratio": 0.0,
+   "mask_entry_violations": [],
+   "omega_pct_rw": -2.8
+  }
+ },
+ "provenance": {
+  "oracle_Ybook|shortable": {
+   "score_sha256": "72d2d3aa26c7cdc260c9867d41518a9c1137ed2af8eac77062a48e7a5cc53408",
+   "thr_q85": 0.032718
+  },
+  "oracle_Ybook|tradable": {
+   "score_sha256": "72d2d3aa26c7cdc260c9867d41518a9c1137ed2af8eac77062a48e7a5cc53408",
+   "thr_q85": 0.032718
+  },
+  "gbdt70|shortable": {
+   "score_sha256": "15ad96c2456f82137d326a95a21c8bb2a398adf1dc6e6ed0990844a5b0413cfa",
+   "thr_q85": 0.030306
+  },
+  "gbdt70|tradable": {
+   "score_sha256": "15ad96c2456f82137d326a95a21c8bb2a398adf1dc6e6ed0990844a5b0413cfa",
+   "thr_q85": 0.030306
+  },
+  "mlp70|shortable": {
+   "score_sha256": "2e870141d8c6491580aaf9d8bf7128f4bc7332afb3c9d5ad45d31fb2630555ee",
+   "thr_q85": 0.148138
+  },
+  "mlp70|tradable": {
+   "score_sha256": "2e870141d8c6491580aaf9d8bf7128f4bc7332afb3c9d5ad45d31fb2630555ee",
+   "thr_q85": 0.148138
+  },
+  "cand2_chain|shortable": {
+   "score_sha256": "6aadf817af3fdf4d881aefd36c84a2aab990d02b7bd365bb5480c22e1898fab7",
+   "thr_q85": 0.0
+  },
+  "cand2_chain|tradable": {
+   "score_sha256": "6aadf817af3fdf4d881aefd36c84a2aab990d02b7bd365bb5480c22e1898fab7",
+   "thr_q85": 0.0
+  }
+ },
+ "g1_delta": {
+  "oracle_Ybook|shortable": {
+   "mean": 0.214,
+   "T": 0.049,
+   "c_bp": -0.2,
+   "r_w_bp": -1.09,
+   "omega_pct": 0.0,
+   "ev_bp": 1.9,
+   "n": 22
+  },
+  "oracle_Ybook|tradable": {
+   "mean": -0.481,
+   "T": -0.063,
+   "c_bp": 0.5,
+   "r_w_bp": -6.21,
+   "omega_pct": 0.0,
+   "ev_bp": -2.2,
+   "n": -20
+  },
+  "gbdt70|shortable": {
+   "mean": 0.218,
+   "T": 0.176,
+   "c_bp": 0.14,
+   "r_w_bp": 3.83,
+   "omega_pct": 0.79,
+   "ev_bp": 4.2,
+   "n": 44
+  },
+  "gbdt70|tradable": {
+   "mean": -0.179,
+   "T": -0.104,
+   "c_bp": -0.29,
+   "r_w_bp": -3.4,
+   "omega_pct": -0.53,
+   "ev_bp": -4.1,
+   "n": -25
+  },
+  "mlp70|shortable": {
+   "mean": -0.345,
+   "T": -0.01,
+   "c_bp": -0.13,
+   "r_w_bp": -9.71,
+   "omega_pct": -1.95,
+   "ev_bp": -11.5,
+   "n": -13
+  },
+  "mlp70|tradable": {
+   "mean": 0.019,
+   "T": 0.059,
+   "c_bp": -0.13,
+   "r_w_bp": 0.43,
+   "omega_pct": 0.11,
+   "ev_bp": 1.7,
+   "n": 11
+  },
+  "cand2_chain|shortable": {
+   "mean": 0.096,
+   "T": 0.009,
+   "c_bp": -0.19,
+   "r_w_bp": 4.35,
+   "omega_pct": 0.87,
+   "ev_bp": 8.9,
+   "n": 30
+  },
+  "cand2_chain|tradable": {
+   "mean": -0.034,
+   "T": -0.023,
+   "c_bp": -0.12,
+   "r_w_bp": -1.94,
+   "omega_pct": -0.4,
+   "ev_bp": -1.5,
+   "n": 8
+  }
+ },
+ "elapsed_s": 24.8,
+ "payload_sha256": "8841c4ce6531b1fd40c9e4eba4f0d250ead62f462f07ae20cccd584e269c0202"
+}

@@ -4,13 +4,15 @@
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
 
-> **СЛЕДУЮЩИЙ ШАГ: G5 (2026-12-30)** — [PLAN-20261229 «GOAL-3»](research/PLAN-20261229-goal3.md) рев.4
-> ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md)): парад моделей на **dividend-adjusted**
-> цене (linear→GBDT→MLP→seq→ans), ворота `r_w ≥ 50 бп ∧ mean > 0` OOF ≥5/7 лет. Шаг A: сырая база gbdt70
-> (1.476 %/мес на G3) — дивидендный артефакт (adj **−0.596 %/мес**, r_w −3.69 бп); adj-оракул 9.91 (r_w 417);
-> потолок жив (нужен r_w ≈ 102 бп = 24 % оракула). G0–G4 — история (G4 = честный FAIL, ADR-0070), не терминал;
-> `test` не читался (n_test=0, ADR-0044); живая торговля запрещена. Числа — `docs/STATE.md` §0.
-> Очередь: G5 → G6 (книга+приёмка) → G7 (одно чтение заповедника) → ПЛАН ВЫПОЛНЕН.
+> **СЛЕДУЮЩИЙ ШАГ: G5 — волна G5-target (2026-12-30)** — [PLAN-20261229 «GOAL-3»](research/PLAN-20261229-goal3.md) рев.5
+> ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md)): парад R1–R5 (linear/GBDT/MLP/seq/ans) —
+> **все FAIL**, лучший `xgb_md6_lr03` r_w 43.83 бп, mean 0.568 %/мес, T 1.891, 4/5 покрытых лет (2021 = +2.92 из 3.49).
+> Причины частично методические: все классы на одном таргете `ret_net_h8` (MSE), без nested HP, OOF без val
+> (2019-01…2023-09). → **ось таргетов** на замороженном `g5-20261230` (rank_pct_h8/h24, tp_before_sl_8/24,
+> barrier_outcome, holding-path trend_ret/signed_path_area/qv) + walk-forward до 2025-04. Ворота `r_w ≥ 50 бп ∧
+> mean > 0`, ≥5 положительных покрытых лет. Шаг A: adj-база −0.596 %/мес (r_w −3.69), adj-оракул 9.91 (r_w 417),
+> нужен r_w ≈ 102 бп = 24 % оракула. `test` не читался (n_test=0). Числа — `docs/STATE.md` §0.
+> Очередь: G5 (target) → G6 (книга+приёмка) → G7 (одно чтение заповедника) → ПЛАН ВЫПОЛНЕН.
 
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;

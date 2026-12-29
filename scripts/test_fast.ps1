@@ -46,7 +46,8 @@ $files = @(
     'tests\test_g5_judge.py',
     'tests\test_g5_dataset_20261230.py',
     'tests\test_g5_train_r1r2.py',
-    'tests\test_g5_train_r3_mlp.py'
+    'tests\test_g5_train_r3_mlp.py',
+    'tests\test_g5_train_r4_seq.py'
 )
 Push-Location $root
 try {

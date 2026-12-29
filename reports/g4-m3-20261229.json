@@ -1,0 +1,405 @@
+{
+ "kind": "G4 alpha-screen M3 lead-lag futures (PLAN-20261229-goal3)",
+ "ticket": "T-20261229-116",
+ "family": "M3 (BR/CNY/RTS)",
+ "n_variants": 3,
+ "train_end": "2023-09-12",
+ "max_panel_day": "2025-04-23",
+ "ev_base_bp": 9.04,
+ "base": {
+  "n_bets": 90586,
+  "ev_bp_per_trade": 9.04,
+  "hit": 0.5016,
+  "precision_k": 0.1007,
+  "per_year": {
+   "2019": {
+    "ev_bp": 5.418,
+    "n_bets": 2265,
+    "n_slots": 453
+   },
+   "2020": {
+    "ev_bp": 7.38,
+    "n_bets": 14500,
+    "n_slots": 2900
+   },
+   "2021": {
+    "ev_bp": 2.767,
+    "n_bets": 18015,
+    "n_slots": 3603
+   },
+   "2022": {
+    "ev_bp": 20.627,
+    "n_bets": 13740,
+    "n_slots": 2748
+   },
+   "2023": {
+    "ev_bp": 2.508,
+    "n_bets": 17540,
+    "n_slots": 3508
+   },
+   "2024": {
+    "ev_bp": 18.157,
+    "n_bets": 17760,
+    "n_slots": 3552
+   },
+   "2025": {
+    "ev_bp": -0.021,
+    "n_bets": 6766,
+    "n_slots": 1356
+   }
+  },
+  "n_years_pos": 6,
+  "n_years": 7
+ },
+ "fdr": {
+  "p_values": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "q_bh_per_variant": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sig_at_010": [
+   false,
+   false,
+   false
+  ],
+  "q_bh_min": 1.0,
+  "alpha": 0.1
+ },
+ "assets": {
+  "BR": {
+   "variant": "M3a",
+   "coverage_note": "front BR из front_calendar (n_secid 76)",
+   "coverage": {
+    "by_year_slots_finite": {
+     "2019": 2218,
+     "2020": 2912,
+     "2021": 3615,
+     "2022": 2760,
+     "2023": 3544,
+     "2024": 3564,
+     "2025": 1361
+    },
+    "total_slots": 20087,
+    "finite_slots": 19974,
+    "min_slot_day": "2019-01-03",
+    "max_slot_day": "2025-04-23"
+   },
+   "n_bars_front": 1326363,
+   "max_bar_msk": "2025-04-23 22:59:00",
+   "n_roll_nan": 113
+  },
+  "CNY": {
+   "variant": "M3b",
+   "coverage_note": "CNYRUBF v1 2022-04-26+ (single series, no roll)",
+   "coverage": {
+    "by_year_slots_finite": {
+     "2019": 0,
+     "2020": 0,
+     "2021": 0,
+     "2022": 1950,
+     "2023": 3556,
+     "2024": 3576,
+     "2025": 1364
+    },
+    "total_slots": 20087,
+    "finite_slots": 10446,
+    "min_slot_day": "2019-01-03",
+    "max_slot_day": "2025-04-23"
+   },
+   "n_bars_front": 425152,
+   "max_bar_msk": "2025-04-23 22:59:00",
+   "n_roll_nan": 9641
+  },
+  "RI": {
+   "variant": "M3c",
+   "coverage_note": "front RI из front_calendar (n_secid 26)",
+   "coverage": {
+    "by_year_slots_finite": {
+     "2019": 2226,
+     "2020": 2920,
+     "2021": 3623,
+     "2022": 2768,
+     "2023": 3552,
+     "2024": 3572,
+     "2025": 1363
+    },
+    "total_slots": 20087,
+    "finite_slots": 20024,
+    "min_slot_day": "2019-01-03",
+    "max_slot_day": "2025-04-23"
+   },
+   "n_bars_front": 1300666,
+   "max_bar_msk": "2025-04-23 22:59:00",
+   "n_roll_nan": 63
+  }
+ },
+ "variants": {
+  "M3a": {
+   "label": "M3a",
+   "n_bets": 97321,
+   "ev_bp_per_trade": -15.354,
+   "hit": 0.4506,
+   "precision_k": 0.0912,
+   "per_year": {
+    "2019": {
+     "ev_bp": -16.778,
+     "n_bets": 8595,
+     "n_slots": 1719
+    },
+    "2020": {
+     "ev_bp": -14.618,
+     "n_bets": 14560,
+     "n_slots": 2912
+    },
+    "2021": {
+     "ev_bp": -16.838,
+     "n_bets": 18075,
+     "n_slots": 3615
+    },
+    "2022": {
+     "ev_bp": -13.878,
+     "n_bets": 13800,
+     "n_slots": 2760
+    },
+    "2023": {
+     "ev_bp": -14.922,
+     "n_bets": 17720,
+     "n_slots": 3544
+    },
+    "2024": {
+     "ev_bp": -16.635,
+     "n_bets": 17820,
+     "n_slots": 3564
+    },
+    "2025": {
+     "ev_bp": -11.929,
+     "n_bets": 6751,
+     "n_slots": 1353
+    }
+   },
+   "n_years_pos": 0,
+   "n_years": 7,
+   "fdr_p": {
+    "p_value": 1.0,
+    "obs_ev_frac": -0.0015354239095181656,
+    "B": 2000,
+    "seed": 20261229,
+    "n_days": 1589
+   },
+   "ev_frac_from_slot_agg": -15.354239095181656,
+   "beta_mu_sd": {
+    "mu": 7e-06,
+    "sd": 0.002001
+   },
+   "coverage": {
+    "by_year_slots_finite": {
+     "2019": 2218,
+     "2020": 2912,
+     "2021": 3615,
+     "2022": 2760,
+     "2023": 3544,
+     "2024": 3564,
+     "2025": 1361
+    },
+    "total_slots": 20087,
+    "finite_slots": 19974,
+    "min_slot_day": "2019-01-03",
+    "max_slot_day": "2025-04-23"
+   },
+   "verdict": {
+    "ev_bar": false,
+    "years_bar_5of7": false,
+    "fdr_bar_le_010": false,
+    "pass": false,
+    "rule": "EV >= max(EV_base*1.15, 30bp) OR EV>=60bp; years>=5/7; FDR BH(3)<=0.10"
+   },
+   "fdr_q_bh": 1.0,
+   "fdr_sig_at_010": false
+  },
+  "M3b": {
+   "label": "M3b",
+   "n_bets": 51572,
+   "ev_bp_per_trade": -13.289,
+   "hit": 0.4501,
+   "precision_k": 0.0875,
+   "per_year": {
+    "2022": {
+     "ev_bp": -12.884,
+     "n_bets": 9150,
+     "n_slots": 1830
+    },
+    "2023": {
+     "ev_bp": -7.19,
+     "n_bets": 17780,
+     "n_slots": 3556
+    },
+    "2024": {
+     "ev_bp": -16.379,
+     "n_bets": 17880,
+     "n_slots": 3576
+    },
+    "2025": {
+     "ev_bp": -21.699,
+     "n_bets": 6762,
+     "n_slots": 1356
+    }
+   },
+   "n_years_pos": 0,
+   "n_years": 4,
+   "fdr_p": {
+    "p_value": 1.0,
+    "obs_ev_frac": -0.0013288671867883735,
+    "B": 2000,
+    "seed": 20261229,
+    "n_days": 1589
+   },
+   "ev_frac_from_slot_agg": -13.28867186788374,
+   "beta_mu_sd": {
+    "mu": -9e-06,
+    "sd": 0.001062
+   },
+   "coverage": {
+    "by_year_slots_finite": {
+     "2019": 0,
+     "2020": 0,
+     "2021": 0,
+     "2022": 1950,
+     "2023": 3556,
+     "2024": 3576,
+     "2025": 1364
+    },
+    "total_slots": 20087,
+    "finite_slots": 10446,
+    "min_slot_day": "2019-01-03",
+    "max_slot_day": "2025-04-23"
+   },
+   "verdict": {
+    "ev_bar": false,
+    "years_bar_5of7": false,
+    "fdr_bar_le_010": false,
+    "pass": false,
+    "rule": "EV >= max(EV_base*1.15, 30bp) OR EV>=60bp; years>=5/7; FDR BH(3)<=0.10"
+   },
+   "fdr_q_bh": 1.0,
+   "fdr_sig_at_010": false
+  },
+  "M3c": {
+   "label": "M3c",
+   "n_bets": 97557,
+   "ev_bp_per_trade": -9.648,
+   "hit": 0.4658,
+   "precision_k": 0.1167,
+   "per_year": {
+    "2019": {
+     "ev_bp": -14.075,
+     "n_bets": 8625,
+     "n_slots": 1725
+    },
+    "2020": {
+     "ev_bp": -6.254,
+     "n_bets": 14600,
+     "n_slots": 2920
+    },
+    "2021": {
+     "ev_bp": -13.047,
+     "n_bets": 18115,
+     "n_slots": 3623
+    },
+    "2022": {
+     "ev_bp": -0.056,
+     "n_bets": 13840,
+     "n_slots": 2768
+    },
+    "2023": {
+     "ev_bp": -12.425,
+     "n_bets": 17760,
+     "n_slots": 3552
+    },
+    "2024": {
+     "ev_bp": -11.005,
+     "n_bets": 17860,
+     "n_slots": 3572
+    },
+    "2025": {
+     "ev_bp": -10.975,
+     "n_bets": 6757,
+     "n_slots": 1355
+    }
+   },
+   "n_years_pos": 0,
+   "n_years": 7,
+   "fdr_p": {
+    "p_value": 1.0,
+    "obs_ev_frac": -0.0009647511715166166,
+    "B": 2000,
+    "seed": 20261229,
+    "n_days": 1589
+   },
+   "ev_frac_from_slot_agg": -9.647511715166166,
+   "beta_mu_sd": {
+    "mu": 7e-06,
+    "sd": 0.003605
+   },
+   "coverage": {
+    "by_year_slots_finite": {
+     "2019": 2226,
+     "2020": 2920,
+     "2021": 3623,
+     "2022": 2768,
+     "2023": 3552,
+     "2024": 3572,
+     "2025": 1363
+    },
+    "total_slots": 20087,
+    "finite_slots": 20024,
+    "min_slot_day": "2019-01-03",
+    "max_slot_day": "2025-04-23"
+   },
+   "verdict": {
+    "ev_bar": false,
+    "years_bar_5of7": false,
+    "fdr_bar_le_010": false,
+    "pass": false,
+    "rule": "EV >= max(EV_base*1.15, 30bp) OR EV>=60bp; years>=5/7; FDR BH(3)<=0.10"
+   },
+   "fdr_q_bh": 1.0,
+   "fdr_sig_at_010": false
+  }
+ },
+ "family_pass": false,
+ "audit": {
+  "n_test_in_aggregates": 0,
+  "panel_max_date": "2025-04-23",
+  "whitelist_sha256": "1557d99cc63ce5e132d7fe24a8eb54002e1bd348308ec69a4ea1eff0a7ff53fa",
+  "mask_events": 6,
+  "mask_slots_nulled": 87,
+  "script_git_sha": "bedaeaa9142a606c5560044cdcb6e96a0093659e",
+  "script_sha256": "3f56438123927f19ffd11fa279cbf5f3ebaeb2289e3bbf0d6a8312e4df33d876",
+  "metric": {
+   "k": 5,
+   "H": 8,
+   "cost_bp_rt": 14.5,
+   "min_beta_obs": 120
+  },
+  "train_end": "2023-09-12",
+  "sanctuary_cut_utc": "2025-04-23 20:00:00+00:00",
+  "universe": {
+   "shortable": 73,
+   "long_only": [
+    "CBOM",
+    "DATA",
+    "IVAT",
+    "LSRG",
+    "OZPH",
+    "WUSH"
+   ]
+  }
+ },
+ "elapsed_s": 29.0,
+ "payload_sha256": "a4b513161d23cee7c5cb0fbf73d1b15bae7fdfae86bc1f99cbb9059a85d5165e"
+}

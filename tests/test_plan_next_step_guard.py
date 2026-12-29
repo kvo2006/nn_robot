@@ -6,7 +6,8 @@
 - у каждого шага есть хотя бы один переход «→» (PASS или FAIL), а последний шаг ведёт в терминал
   `ПЛАН ВЫПОЛНЕН`;
 - следуя по PASS-переходам от шага, указанного в STATE, за ≤ len(шагов) шагов достигаем терминала
-  (нет тупиков и циклов);
+  (нет тупиков и циклов); при терминале в STATE (`ПЛАН ВЫПОЛНЕН`, ADR-0066: G8-успех или
+  FAIL-ветка G4/G7 с числом) цепочку из указателя не проверяем;
 - шаг из указателя STATE существует в очереди плана;
 - правило перехода (запись `СЛЕДУЮЩИЙ ШАГ` в STATE §0) и терминал `ПЛАН ВЫПОЛНЕН` описаны в плане;
 - граница теста ≤ 15 % зафиксирована в плане (RULES §3).
@@ -98,7 +99,13 @@ def test_every_step_has_a_next() -> None:
 def test_pass_chain_from_state_pointer_reaches_terminal() -> None:
     plan = _plan_path().read_text(encoding="utf-8")
     tr = _transitions(plan)
-    m = PTR_RE.search(_state_text())
+    state = _state_text()
+    if TERMINAL in state:
+        # Терминал (план выполнен: G8-успех или FAIL-ветка G4/G7 с числом, §4a) —
+        # цепочку PASS-переходов проверять нечего; одиночность маркера (шаг XOR
+        # терминал) и отсутствие стоп-указателей гарантирует test_autonomy_guard.
+        return
+    m = PTR_RE.search(state)
     assert m, "в STATE §0 нет строки **СЛЕДУЮЩИЙ ШАГ: <id>**"
     cur = m.group(1).upper()
     assert cur in tr, f"шаг из указателя STATE ({cur}) отсутствует в очереди плана {sorted(tr)}"

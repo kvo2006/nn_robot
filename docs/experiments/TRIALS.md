@@ -5337,3 +5337,54 @@ max-дату): сплиты/консолидации (overnight `|gap| > 25 %` �
 **G3 (T-20261229-115, 2026-12-29; PLAN-20261229 §4 G3, рев. 3; выполнен 2026-12-29 → PASS, далее G4).** Задача: каноническое измерение книги 4 frozen-скоров × 2 вселенные с **маской корп. действий** (белый список G2, тип `split`/`consolidation`) вместо грубого noBELU (ADR-0067). Гипотеза: Δ(G3−G1) определяется ТОЛЬКО маской (BELU больше не выброшен целой колонкой, маскируется бар дня сплита); n_test=0 (панель ≤ 2025-04-23, заповедник не читается). Планка: gbdt70|shortable mean > 1.258 (G1) при Ω > 9.0 %; кандидат (mean ≥ 3.0 по T-20261217-54) на этом шаге НЕ ожидается — G3 закрывает канон для G4. Скрипт `scripts/diag/surge_g3_canon_20261229.py`: `--universe` обязателен (frozen G1, live-build не нужен); маска — копия панели + `G[:,col]=NaN` на слотах события (6 событий / 87 слотов; big_dividend не маскируется; GEMA вне панели); аудит: mask_events / mask_slots_nulled / whitelist_sha256=`1557d99c…` / n_test_read / git_sha / judge_sha256 / script_sha256 / panel_max_date / cfg / mask_entry_violations=[]. Политика без изменений (judge v5 `risk_cap_nav=True`, k=4/dec=.65/floor −2 %/q=.85, q-гейт train-q85 на полном пуле). CPU; n_test=0 assert.
 
 **Результат (скрипт `scripts/diag/surge_g3_canon_20261229.py`):** маска — 6 событий / **87 слотов** (BELU 2024-08-22 14 · GMKN 2024-04-08 14 · PLZL 2025-03-27 17 · ROLO 2023-01-19 14 · TRNFP 2024-02-21 14 · VTBR 2024-07-15 consolidation 14); big_dividend не маскируется, GEMA вне панели; `mask_entry_violations` = [] во всех 8 прогонах (mask_entries_blocked=true). **shortable:** gbdt70 mean **1.476** (Δ+0.218 vs G1 1.258), r_w **48.45** бп (Δ+3.83), EV 33.6, T 4.539, cost 0.723, c 15.93, **Ω 9.77 %**, maxDD −14.84, n 1276; oracle mean **11.974** (Δ+0.214), r_w 495.81, T 2.506; mlp70 −0.308; cand2 −0.555. **tradable:** gbdt70 mean 1.647 (Δ−0.179 — единственное отрицательное Δ), oracle 12.154, mlp70 −0.113, cand2 −0.65. **canon==RERUN:** повтор payload **`8841c4ce…`** байт-идентичен (tmp-файлы удалены). Fast gate **404 passed** (395 + 9 новых, `tests/test_surge_g3_canon_mask.py`), 41.7 с; CPU 24.8 с; n_test=0 во всех 8 прогонах; max-дата 2025-04-23; whitelist sha сверен (`1557d99c…`). **Вывод:** маска корп. действий не даёт кандидата (gbdt70 1.476 ≪ 3.0; Ω 9.77 %); кандидат не найден, `test` не читался (n_test=0). G3 закрыт; следующий рычаг по рев. 3 — **G4 альфа-скрининг M1–M10**. Артефакты: `scripts/diag/surge_g3_canon_20261229.py`, `tests/test_surge_g3_canon_mask.py`, `reports/g3-canon-20261229.{json,md}`; VER reduced 2/2 PASS — [VER-20261229-020-G3](verification/VER-20261229-020-G3/VER-20261229-020-G3.md) (A1 бит-в-бит, A2 PASS). **СЛЕДУЮЩИЙ ШАГ: G4**.
+
+**G4 (T-20261229-116 / пре-рег, 2026-12-29; PLAN-20261229 §3/§4, рев. 3; ЗАРЕГИСТРИРОВАНО ДО КОДА/ПРОГОНОВ).**
+Задача: **альфа-скрининг M1–M10** — найти ≥1 механизм MOEX-специфики, чей сигнал устойчиво (OOF, FDR по
+семейству, ≥5/7 лет) даёт **ΔEV@top-k ≥ +15 %** к текущему скору; иначе — честный FAIL с числом (kill-критерий G4,
+ветка → **ПЛАН ВЫПОЛНЕН** + ADR). Кандидата в книгу на этом шаге НЕ ищем (G5 — модель под механизм). Все триалы
+учитываются в DSR (N).
+
+- **Измерительная схема (ЕДИНАЯ, фиксирована ДО прогонов):** метрика `EV@top-k` = `topk_ev_hit.ev_bp_per_trade`
+  (`src/nn_robot/data/hg_d3_metrics.py`, k=5, H=8, cost 14.5 бп RT), **панель = канон-маска G3** (6 событий/87 слотов,
+  `masked_panel_copy`+`mask_score_events` из `surge_g3_canon_20261229.py`) **× allленная shortable 73**
+  (колонки вне shortable → NaN через `restrict_columns`, `data/reference/tradable_universe/RUN-20261228-g1/`).
+  Конвенция скора: `score=|G|`, `sides=sign(G)` (0 — вне allленной/маски); панель — `sh.panel` батареи
+  (`surge_cand2_accept_20261228.py::_shared()`), G-массив (n,m) = слоти×secid.
+- **База для Δ:** gbdt70|shortable = `G` из `reports/surge-cand3-gbdt70.S.npz` на той же маске/allленной → `EV_base`
+  (вычисляется харнессом; ожидание ~15–25 бп). ∂EV_rel = (EV_mech − EV_base)/|EV_base|.
+- **Планка механизма (PASS):** `EV_mech ≥ EV_base×1.15` **и** `EV_mech ≥ 30 бп` (пол установлен, чтобы +15 % от
+  крошечной базы не проходил); альтернатива по плану — `EV_mech ≥ 60 бп` абсолютно. **Устойчивость:** (1) OOF —
+  любые параметры (квантили/пороги/бета-регрессии) только по train-префиксу ≤ TRAIN_END 2023-09-12 или rolling-PIT,
+  НИКАКОГО подбора по валидационному хвосту; (2) годы: mean EV года > 0 в ≥5/7 календарных лет; (3) FDR BH по
+  семейству подвариантов механизма ≤ 0.10 (семейство = подварианты данного механизма; все варианты всех M —
+  в DSR).
+- **N_test/заповедник:** панель ≤ 2025-04-23 (assert), `n_test_in_aggregates==0`, заповедник 2025-04-24…2026-12-07
+  НЕ читается (ADR-0044). CPU (тяжёлая агрегация фьючерсов М3 — CPU + лимит времени, GPU не требуется для экрана).
+- **Механизмы и подварианты (зарегистрированы, знак/окно фиксированы в коде до оценки):**
+  - **M1 дивиденды** (данные `data/raw/dividends/RUN-20261215-075954-4f86c04/dividends.parquet`, PIT-гейт
+    `declared_date ≤ hidx`): M1a pre-ex окно [−5,−1] side=short (по мерке H8 DV_−5..−1 = −60.6 бп) / side=long —
+    2 подварианта; M1b post-ex окно [+1,+3] side=long / side=short — 2 подварианта. Итого M1=4.
+  - **M3 лид-лаг BR/CNY/RTS** (новые фичи из 1m фьючерсов v2 523 + front-ролл `front_calendar.parquet` + CNY/USD v1
+    2022+): M3a лид BR, M3b лид CNY, M3c лид RTS(RI); сигнал = PIT-бета акция↔ассет (expanding, train) ×
+    asset_ret_lag1/2h; side=sign(сигнала), score=|z|(train). Итого M3=3.
+  - **M4 US-гэп** (IMOEX daily + w1_venue spx/ndx/brn + df-c1 overnight_gap_z): M4a continuation side=+sign(US_o/n),
+    M4b reversal side=−sign(US_o/n). Итого M4=2.
+  - **M6 крупный часовой ход** (панель, ret_prev_1h лаг 1 слот, |z|≥1σ train): M6a reversal side=−sign,
+    M6b continuation side=+sign. Итого M6=2.
+  - **M9 розничный поток** (df-c1: vpin_proxy, ofi_bvc_60, auc_imb_open, лаг 1 слот): M9a vpin, M9b ofi,
+    M9c auc_imb; side=sign(потока). Итого M9=3.
+  - **M10 вола-фильтр** (df-c1 magnitude/rv): M10a overlay — базовый gbdt70-скор, слоты с прогнозом магнитуды ≥
+    train-q60 (sides вне слотов=0). Итого M10=1 (overlay).
+  - **M5 периодичность (overlay)**: M5a — базовый скор на слотах train-лучших часов (подмножество слотов по train,
+    справочно; кандидат не объявляется). M5=1.
+  - **M7 экспирации/ребалансы (overlay)**: M7a — базовый скор на exp/eom-неделях (train-правило). M7=1.
+  - **M2 ставка ЦБ = NO-GO (число):** дат заседаний нет (`configs/calendar_v3.yaml` `cbr_meeting_dates: []`,
+    `x_key_rate`=NaN); есть только прокси RGBI/OFZ/usd/cny daily без сектор-привязки → фиксируется числом, код нет.
+  - **M8 корп. события = NO-GO (число):** SPO/байбэков в данных нет (grep 0); сплиты/консолидации уже закрыты
+    маской G2/G3, дивиденды — M1.
+- **Kill-критерий G4:** ни один механизм не прошёл планку → **честный FAIL с числом** (EV каждого механизма,
+  таблица, FDR), ADR, **ПЛАН ВЫПОЛНЕН** (ветвь §4a). `test` не читается (n_test=0).
+- **Артефакты:** `scripts/diag/surge_g4_screen_20261229.py` (харнесс+база+M1/M4/M5/M6/M7/M9/M10),
+  `scripts/diag/surge_g4_m3_futures_20261229.py` (M3, фьючерсы), `tests/test_surge_g4_*.py` (в fast-гейт, ненагружённые),
+  `reports/g4-screen-20261229.{json,payload.json,md}`, `reports/g4-m3-20261229.{json,md}`; EXP-…, VER reduced 2/2
+  (решение владельца 2026-12-06) A1+A2; кандидат G4→G5, FAIL→ПЛАН ВЫПОЛНЕН.

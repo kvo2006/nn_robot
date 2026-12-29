@@ -31,6 +31,7 @@ G3 = ROOT / "scripts" / "diag" / "surge_g3_canon_20261229.py"
 G4S = ROOT / "scripts" / "diag" / "surge_g4_screen_20261229.py"
 DIV_PARQUET = ROOT / "data" / "raw" / "dividends" / "RUN-20261215-075954-4f86c04" / "dividends.parquet"
 ORACLE_NPZ = ROOT / "reports" / "surge-b0-book-target-20261228-oracle.S.npz"
+FX_PARQUET = ROOT / "data" / "raw" / "moex_iss" / "candles" / "RUN-20261128-211210-3fe426b" / "USDRUBF" / "1m.parquet"
 EX_SWITCH = pd.Timestamp("2023-08-01")     # до: ex = last_buy_date; после: ex = след. торг. день
 
 
@@ -46,14 +47,20 @@ def sha256_of(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def dividend_events(div_df, secids, panel) -> list:
-    """События: {col, dnet, ex_rank, ex_day, rule} с правильной датой ex-дня."""
+def dividend_events(div_df, secids, panel, fx_daily: dict | None = None):
+    """События: {col, dnet, ex_rank, ex_day, rule} + статистика.
+
+    Фиксы v2.1: (a) USD-дивиденды конвертируются в RUB по курсу ex-дня (USDRUBF, 2022-04+); без курса —
+        событие пропускается (счётчик usd_skipped); (b) точные дубли (secid, last_buy_date, dnet) отбрасываются;
+        (c) события до первого дня панели помечаются pre_panel и не участвуют.
+    """
     col_of = {str(s): i for i, s in enumerate(secids)}
     slot_day_np = np.asarray([np.datetime64(pd.Timestamp(d), "D") for d in panel.slot_day],
                              dtype="datetime64[D]")
     day_idx = np.asarray(panel.day_idx, dtype=np.int64)
     uniq = np.unique(slot_day_np)
-    out = []
+    out, seen = [], set()
+    st = dict(dup_dropped=0, pre_panel=0, usd_converted=0, usd_skipped=0, post_panel=0)
     for r in div_df.itertuples(index=False):
         col = col_of.get(str(r.secid))
         if col is None:
@@ -63,8 +70,16 @@ def dividend_events(div_df, secids, panel) -> list:
             continue
         if pd.isna(r.last_buy_date):
             continue
+        key = (str(r.secid), str(r.last_buy_date), round(dnet, 6))
+        if key in seen:
+            st["dup_dropped"] += 1
+            continue
+        seen.add(key)
         lb_ts = pd.Timestamp(r.last_buy_date)
         lb = np.datetime64(lb_ts, "D")
+        if lb < uniq[0]:
+            st["pre_panel"] += 1
+            continue
         if lb_ts < EX_SWITCH:
             i = int(np.searchsorted(uniq, lb, side="left"))      # ex = сам last_buy_date
             rule = "same_day"
@@ -72,22 +87,39 @@ def dividend_events(div_df, secids, panel) -> list:
             i = int(np.searchsorted(uniq, lb, side="right"))     # ex = след. торг. день
             rule = "next_day"
         if i >= len(uniq):
+            st["post_panel"] += 1
             continue
         ex_day = uniq[i]
         hit = np.flatnonzero(slot_day_np == ex_day)
         if not hit.size:
             continue
+        cur = str(getattr(r, "currency", "") or "").lower()
+        if cur == "usd":
+            rate = (fx_daily or {}).get(ex_day)
+            if rate is None:
+                st["usd_skipped"] += 1
+                continue
+            dnet = dnet * float(rate)
+            st["usd_converted"] += 1
         out.append(dict(col=int(col), dnet=float(dnet), ex_rank=int(day_idx[hit[0]]),
                         ex_day=str(ex_day), rule=rule))
     out.sort(key=lambda e: (e["col"], e["ex_rank"]))
-    return out
+    return out, st
 
 
-def build_mult_adjusted(pm, panel, secids, div_df):
+def load_fx_daily(path: Path) -> dict:
+    """Курс USD/RUB по дням (USDRUBF 1m -> последний close дня; 2022-04-26+)."""
+    d = pd.read_parquet(path, columns=["begin", "close"])
+    ts = pd.to_datetime(d["begin"]).dt.tz_convert(None).dt.normalize()
+    s = d.assign(day=ts.to_numpy().astype("datetime64[D]")).groupby("day")["close"].last()
+    return {k: float(v) for k, v in s.items()}
+
+
+def build_mult_adjusted(pm, panel, secids, div_df, fx_daily=None):
     """Back-adjustment: P_adj(t) = P(t) · Π_{ex_i > t} (1 − D_i / P_prev_i)."""
     from nn_robot.signal.hg_hourly_judge import HourlyPanel
 
-    events = dividend_events(div_df, secids, panel)
+    events, ev_stats = dividend_events(div_df, secids, panel, fx_daily)
     day_idx = np.asarray(panel.day_idx, dtype=np.int64)
     C = np.asarray(panel.close, dtype=np.float64)
     F = np.ones((panel.n, panel.m), dtype=np.float64)
@@ -118,6 +150,7 @@ def build_mult_adjusted(pm, panel, secids, div_df):
         valid=np.array(pm.valid, copy=True), hbp=list(pm.hbp), secids=list(pm.secids),
     )
     audit = {
+        "events_stats": ev_stats,
         "n_events": int(len(events)), "n_events_applied": int(len(events) - n_skipped),
         "n_skipped": int(n_skipped), "rules": rules, "ex_switch": str(EX_SWITCH.date()),
         "adjust": "multiplicative back-adjustment f=(P_prev−D)/P_prev для баров до ex-дня",
@@ -196,14 +229,15 @@ def main() -> int:
     div = pd.read_parquet(DIV_PARQUET)
     div["dividend_net"] = pd.to_numeric(div["dividend_net"], errors="coerce")
     div_panel = div[div["secid"].isin([str(s) for s in secids])]
-    panel_adj, F, adj_audit = build_mult_adjusted(pm, panel, secids, div_panel)
+    fx_daily = load_fx_daily(FX_PARQUET)
+    panel_adj, F, adj_audit = build_mult_adjusted(pm, panel, secids, div_panel, fx_daily)
     ep_adj, n_miss = scale_entry_map(sh["ep"], panel, F)
     sh_adj = dict(sh)
     sh_adj["ep"] = ep_adj
     sh_adj["panel"] = panel_adj
     sh_adj["atr"] = b._compute_atr(panel_adj)
 
-    ev = dividend_events(div_panel, secids, panel)
+    ev, _ev_stats = dividend_events(div_panel, secids, panel, fx_daily)
     gap_audit = {"raw": exday_gap_audit(pm, ev), "adjusted": exday_gap_audit(panel_adj, ev)}
 
     scores = {"gbdt70": np.asarray(sh["G"], dtype=np.float64)}

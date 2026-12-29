@@ -12,12 +12,19 @@
  "whitelist_sha256": "1557d99cc63ce5e132d7fe24a8eb54002e1bd348308ec69a4ea1eff0a7ff53fa",
  "n_mask_slots": 87,
  "adj_audit": {
-  "n_events": 1085,
-  "n_events_applied": 647,
-  "n_skipped": 438,
+  "events_stats": {
+   "dup_dropped": 1,
+   "pre_panel": 402,
+   "usd_converted": 3,
+   "usd_skipped": 7,
+   "post_panel": 226
+  },
+  "n_events": 675,
+  "n_events_applied": 641,
+  "n_skipped": 34,
   "rules": {
-   "same_day": 475,
-   "next_day": 172
+   "same_day": 470,
+   "next_day": 171
   },
   "ex_switch": "2023-08-01",
   "adjust": "multiplicative back-adjustment f=(P_prev−D)/P_prev для баров до ex-дня",
@@ -26,14 +33,14 @@
  },
  "exday_gap_audit": {
   "raw": {
-   "n": 591,
-   "median_gap": -0.03837,
-   "mean_gap": -0.04609
+   "n": 585,
+   "median_gap": -0.03951,
+   "mean_gap": -0.04653
   },
   "adjusted": {
-   "n": 591,
-   "median_gap": 0.00503,
-   "mean_gap": 0.0072
+   "n": 585,
+   "median_gap": 0.00508,
+   "mean_gap": 0.00787
   }
  },
  "ep_keys_unmapped": 0,
@@ -84,12 +91,12 @@
    "p5": -2.97,
    "worst": -10.23,
    "std": 2.711,
-   "maxDD": -45.72,
+   "maxDD": -45.71,
    "n": 981,
    "tpm": 13.62,
    "ev_bp": 4.0,
    "cost": 0.47,
-   "final_eq": 0.6333,
+   "final_eq": 0.6334,
    "avg_frac_Nav": 0.2505,
    "turnover_T_Nav_per_month": 3.413,
    "r_net_pct": 0.04,
@@ -182,8 +189,8 @@
   }
  },
  "n_test_read": 0,
- "elapsed_s": 13.6,
- "script_sha256": "c9819403308683f9cbff95709711a56f0dbf7f0cdf73cd317952ef57a054e0a1",
+ "elapsed_s": 13.4,
+ "script_sha256": "f93722f13d2dd46284ca7141590ed2b1458238f0068883285628f479284151d9",
  "div_sha256": "530ce3b6213f2409cb562253d7bbeb71d750aa708335b65dd1389e25655b11bd",
- "payload_sha256": "62ef0d73c805dcbd266cbe877054ff11b64f30f5e40d4a49302681a33644918c"
+ "payload_sha256": "4f7fc5ec087234ce0120f91493035738da5c4bdeeae2e6bff9af998744e6a354"
 }

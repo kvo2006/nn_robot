@@ -42,7 +42,9 @@ $files = @(
     'tests\test_surge_g3_canon_mask.py',
     'tests\test_surge_g4_m3_futures.py',
     'tests\test_surge_g4_screen.py',
-    'tests\test_surge_g4_m1_adjusted.py'
+    'tests\test_surge_g4_m1_adjusted.py',
+    'tests\test_g5_judge.py',
+    'tests\test_g5_dataset_20261230.py'
 )
 Push-Location $root
 try {

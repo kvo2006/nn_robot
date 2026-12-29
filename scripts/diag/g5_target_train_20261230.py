@@ -257,10 +257,12 @@ def fista_elastic(X: torch.Tensor, y: torch.Tensor, alpha: float,
 
 
 def linear_fit_predict(Xtr_np, ytr_np, Xev_np, cfg, device) -> np.ndarray:
-    """Один fold R1: ridge/elastic closed-form, float64 CUDA."""
-    Xt = torch.as_tensor(Xtr_np, dtype=torch.float64, device=device)
+    """Один fold R1: ridge/elastic closed-form, float64 CUDA. NaN y исключаются."""
+    Xt_all = torch.as_tensor(Xtr_np, dtype=torch.float64, device=device)
     yt = torch.as_tensor(ytr_np, dtype=torch.float64, device=device)
-    if len(ytr_np) == 0:
+    ok = torch.isfinite(yt)
+    Xt, yt = Xt_all[ok], yt[ok]
+    if Xt.shape[0] == 0:
         return np.full(len(Xev_np), np.nan, dtype=np.float64)
     if cfg["model"] == "ridge":
         w = ridge_weights(Xt, yt, float(cfg["alpha"]))
@@ -310,13 +312,22 @@ def run_xgb_regress(Xfit, yfit, Xstop, ystop, Xev, cfg) -> tuple[np.ndarray, int
 
 
 def run_xgb_rank(Xfit, yfit, gfit, Xstop, ystop, gstop, Xev, gev, cfg) -> tuple[np.ndarray, int]:
-    """Lambdarank ``rank:pairwise``: query = slot, label = rank_pct (выше=ранг выше)."""
+    """Lambdarank ``rank:pairwise``: query = slot, метка = целочисленный relevance.
+
+    frozen ``rank_pct`` — непрерывный CS-перцентиль [0,1]; XGBoost rank:pairwise
+    требует relevance-метку «0 или положительное целое» ≤31 (экспоненциальный
+    NDCG-гейн) → конвертация ``round(rank_pct*30)`` (0..30 уровней), монотонно
+    сохраняет порядок.  Выше relevance = выше ожидаемая доходность."""
     from xgboost import XGBRanker
     p = _xgb_base_params(cfg, "rank:pairwise", "ndcg@10")
     p["early_stopping_rounds"] = XGB_EARLY_STOP if len(Xstop) >= 50 else None
+    yi = np.clip(np.rint(np.asarray(yfit, dtype=np.float64) * 30.0),
+                 0.0, 30.0).astype(np.int64)
+    ys = np.clip(np.rint(np.asarray(ystop, dtype=np.float64) * 30.0),
+                 0.0, 30.0).astype(np.int64)
     m = XGBRanker(**p)
-    m.fit(Xfit, yfit, group=gfit,
-          eval_set=None if p["early_stopping_rounds"] is None else [(Xstop, ystop)],
+    m.fit(Xfit, yi, group=gfit,
+          eval_set=None if p["early_stopping_rounds"] is None else [(Xstop, ys)],
           eval_group=None if p["early_stopping_rounds"] is None else [gstop],
           verbose=False)
     n_best = int(m.best_iteration) + 1 if m.best_iteration is not None \
@@ -647,20 +658,19 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out-dir", default="reports/g5-target-20261230",
                     help="префикс {out}.json/.md; S.npz — в {out}-scores/")
-    ap.add_argument("--axes", default="",
-                    help="подмножество осей (по умолчанию — все 9)")
-    ap.add_argument("--configs", default="",
-                    help="подмножество тэгов конфигов через запятую")
+    ap.add_argument("--axes", nargs="*", default=[],
+                    help="подмножество осей (пробел-разделитель; по умолчанию — все 9)")
+    ap.add_argument("--configs", nargs="*", default=[],
+                    help="подмножество тэгов конфигов (пробел-разделитель)")
     ap.add_argument("--no-judge", action="store_true",
                     help="train+score только, без судьи (проверка пайплайна)")
     a = ap.parse_args(argv)
 
     set_determinism()
-    axes = [ax for ax in AXES if (not a.axes or ax["name"] in
-                                  [x.strip() for x in a.axes.split(",")])]
+    axes = [ax for ax in AXES if (not a.axes or ax["name"] in a.axes)]
     cfg_all = configs()
-    cfg_want = cfg_all if not a.configs else \
-        [c for c in cfg_all if c["tag"] in [x.strip() for x in a.configs.split(",")]]
+    want = a.configs or [c["tag"] for c in cfg_all]
+    cfg_want = [c for c in cfg_all if c["tag"] in want]
     if not cfg_want or not axes:
         raise SystemExit("пусто: осей/конфигов нет")
     if not torch.cuda.is_available():

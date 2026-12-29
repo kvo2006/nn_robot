@@ -1,0 +1,307 @@
+{
+ "kind": "G5 judge harness (PLAN-20261229 rev.4, ADR-0071): canon judge v5 book on dividend-adjusted (multiplicative) price",
+ "label": "g5-rank_pct_h8_r1_ridge_a10",
+ "score": {
+  "path": "reports\\g5-target-20261230-scores\\rank_pct_h8_r1_ridge_a10.S.npz",
+  "sha256": "291389f32321cd64180def5f4773dcfed7c407f4487fdb7436d01ec306b9542e",
+  "cs_audit": {
+   "n_finite_cells": 1129180,
+   "share_gt0": 0.512,
+   "mean": -0.0,
+   "slot_mean_median": 0.0,
+   "slot_mean_min_max": [
+    -0.0,
+    0.0
+   ],
+   "slots_mean_abs_lt_1e-3_share": 1.0,
+   "shape": [
+    20087,
+    153
+   ],
+   "note": "контракт г5: score CS-центрирована (median по-слотовых mean ≈ 0); не принуждается"
+  }
+ },
+ "cfg": {
+  "k": 4,
+  "q": 0.85,
+  "dec": 0.65,
+  "floor": -0.02,
+  "mask": "both",
+  "k_sl": 2.0
+ },
+ "universe": "shortable 73 (freeze G1)",
+ "mask": {
+  "whitelist_sha256": "1557d99cc63ce5e132d7fe24a8eb54002e1bd348308ec69a4ea1eff0a7ff53fa",
+  "events": 6,
+  "slots_nulled": 87
+ },
+ "adj_audit": {
+  "events_stats": {
+   "dup_dropped": 1,
+   "pre_panel": 402,
+   "usd_converted": 3,
+   "usd_skipped": 7,
+   "post_panel": 226
+  },
+  "n_events": 675,
+  "n_events_applied": 641,
+  "n_skipped": 34,
+  "rules": {
+   "same_day": 470,
+   "next_day": 171
+  },
+  "ex_switch": "2023-08-01",
+  "adjust": "multiplicative back-adjustment f=(P_prev−D)/P_prev для баров до ex-дня",
+  "f_min": 0.2933,
+  "n_names_adjusted": 109
+ },
+ "book_adj": {
+  "mean_pct": -0.21,
+  "p5": -2.47,
+  "worst": -3.45,
+  "std": 2.846,
+  "maxDD": -36.58,
+  "n": 815,
+  "tpm": 11.32,
+  "ev_bp": 5.3,
+  "cost": 0.383,
+  "final_eq": 0.8362,
+  "avg_frac_Nav": 0.2404,
+  "turnover_T_Nav_per_month": 2.721,
+  "r_net_pct": 0.053,
+  "mean_from_T_r": 0.145,
+  "c_bp": 14.07,
+  "r_w_bp": 6.36,
+  "exit_mix": {
+   "time": 414,
+   "sl": 308,
+   "dstop": 75,
+   "tp": 18
+  },
+  "train_n": 402,
+  "train_ev_bp": -26.9,
+  "train_frac": 0.2105,
+  "train_wr_bp": -6.7,
+  "val_n": 413,
+  "val_ev_bp": 36.6,
+  "val_frac": 0.2695,
+  "val_wr_bp": 9.8,
+  "n_test": 0,
+  "n_missed": 0,
+  "n_attempts": 909,
+  "mask_entry_violations": 0
+ },
+ "by_year": {
+  "2019": {
+   "n": 23,
+   "n_months": 8,
+   "mean_pct": -0.493,
+   "T": 0.589,
+   "r_w_bp": -69.72,
+   "r_net_bp": -61.4
+  },
+  "2020": {
+   "n": 106,
+   "n_months": 12,
+   "mean_pct": -1.122,
+   "T": 1.595,
+   "r_w_bp": -56.31,
+   "r_net_bp": -66.0
+  },
+  "2021": {
+   "n": 32,
+   "n_months": 12,
+   "mean_pct": 0.031,
+   "T": 0.567,
+   "r_w_bp": 19.61,
+   "r_net_bp": 12.3
+  },
+  "2022": {
+   "n": 153,
+   "n_months": 12,
+   "mean_pct": -0.473,
+   "T": 2.809,
+   "r_w_bp": -2.76,
+   "r_net_bp": 17.7
+  },
+  "2023": {
+   "n": 154,
+   "n_months": 12,
+   "mean_pct": -1.592,
+   "T": 3.047,
+   "r_w_bp": -38.18,
+   "r_net_bp": -39.9
+  },
+  "2024": {
+   "n": 258,
+   "n_months": 12,
+   "mean_pct": 1.64,
+   "T": 5.951,
+   "r_w_bp": 41.63,
+   "r_net_bp": 45.2
+  },
+  "2025": {
+   "n": 89,
+   "n_months": 4,
+   "mean_pct": 1.76,
+   "T": 5.898,
+   "r_w_bp": 43.91,
+   "r_net_bp": 46.2
+  },
+  "ALL": {
+   "n": 815,
+   "n_months": 72,
+   "mean_pct": -0.21,
+   "T": 2.721,
+   "r_w_bp": 6.36,
+   "r_net_bp": 5.3
+  }
+ },
+ "omega_pct_rw": 1.53,
+ "ev_topk": {
+  "k": 5,
+  "H": 8,
+  "cost_bp_rt": 14.5,
+  "n_bets": 61206,
+  "ev_bp_per_trade": -2.86,
+  "hit": 0.4951,
+  "precision_k": 0.2872,
+  "per_year_net_bp": {
+   "2019": -10.0,
+   "2020": -10.0,
+   "2021": 0.0,
+   "2022": 10.0,
+   "2023": -0.0,
+   "2024": -0.0,
+   "2025": -0.0
+  },
+  "se_year_net_bp": 0.0
+ },
+ "ic_auc": {
+  "horizon_h": 8,
+  "min_names": 20,
+  "n_slots_ic": 2630,
+  "ic_spearman_mean": 0.072,
+  "ic_spearman_se": 0.0048,
+  "n_slots_auc": 2438,
+  "auc_dir_mean": 0.539,
+  "note": "справка (не гейт): IC — средний Spearman G↔fwd-H по слотам; AUC — направленность (Mann-Whitney, P(выше score при fwd>0))"
+ },
+ "oracle_info": {
+  "stats": {
+   "mean_pct": 9.91,
+   "p5": -0.0,
+   "worst": -2.27,
+   "std": 10.898,
+   "maxDD": -5.96,
+   "n": 845,
+   "tpm": 11.74,
+   "ev_bp": 317.8,
+   "cost": 0.446,
+   "final_eq": 654.5209,
+   "avg_frac_Nav": 0.2116,
+   "turnover_T_Nav_per_month": 2.484,
+   "r_net_pct": 3.178,
+   "mean_from_T_r": 7.894,
+   "c_bp": 17.96,
+   "r_w_bp": 416.98,
+   "exit_mix": {
+    "sl": 348,
+    "time": 324,
+    "tp": 170,
+    "dstop": 3
+   },
+   "train_n": 596,
+   "train_ev_bp": 347.8,
+   "train_frac": 0.2082,
+   "train_wr_bp": 86.2,
+   "val_n": 249,
+   "val_ev_bp": 246.0,
+   "val_frac": 0.2199,
+   "val_wr_bp": 72.4,
+   "n_test": 0,
+   "n_missed": 0,
+   "n_attempts": 883,
+   "mask_entry_violations": 0
+  },
+  "by_year": {
+   "2019": {
+    "n": 30,
+    "n_months": 8,
+    "mean_pct": 1.46,
+    "T": 0.809,
+    "r_w_bp": 198.54,
+    "r_net_bp": 258.3
+   },
+   "2020": {
+    "n": 85,
+    "n_months": 12,
+    "mean_pct": 7.532,
+    "T": 1.606,
+    "r_w_bp": 487.1,
+    "r_net_bp": 361.0
+   },
+   "2021": {
+    "n": 96,
+    "n_months": 12,
+    "mean_pct": 5.51,
+    "T": 1.612,
+    "r_w_bp": 359.75,
+    "r_net_bp": 306.3
+   },
+   "2022": {
+    "n": 201,
+    "n_months": 12,
+    "mean_pct": 19.627,
+    "T": 3.465,
+    "r_w_bp": 584.38,
+    "r_net_bp": 461.0
+   },
+   "2023": {
+    "n": 215,
+    "n_months": 12,
+    "mean_pct": 12.202,
+    "T": 3.696,
+    "r_w_bp": 348.13,
+    "r_net_bp": 255.0
+   },
+   "2024": {
+    "n": 132,
+    "n_months": 12,
+    "mean_pct": 8.366,
+    "T": 2.332,
+    "r_w_bp": 376.67,
+    "r_net_bp": 286.9
+   },
+   "2025": {
+    "n": 86,
+    "n_months": 4,
+    "mean_pct": 15.753,
+    "T": 4.955,
+    "r_w_bp": 335.86,
+    "r_net_bp": 178.9
+   },
+   "ALL": {
+    "n": 845,
+    "n_months": 72,
+    "mean_pct": 9.91,
+    "T": 2.484,
+    "r_w_bp": 416.98,
+    "r_net_bp": 317.8
+   }
+  },
+  "sha256": "72d2d3aa26c7cdc260c9867d41518a9c1137ed2af8eac77062a48e7a5cc53408"
+ },
+ "audit": {
+  "git_sha": "74b9368622ad987d761141e597a5d4e7a37a6d6b",
+  "script_sha256": "cc970a6b48c211f66ae37965eaf57319141a907855fc6565af43eb4bda9af604",
+  "judge_sha256": "2d37b938c1c39b2c7c14bc7baa4458dddc04ce5390c24469dd525d06bde4b207",
+  "n_test_read": 0,
+  "panel_max_date": "2025-04-23",
+  "thr_q85": 0.023675,
+  "n_test": 0,
+  "mask_entry_violations": 0,
+  "seed": 20261230
+ },
+ "payload_sha256": "c20a34cfde685a3fadc84f96d6f3a3f4a4915ea9937365b5787e807ca17c21fb"
+}

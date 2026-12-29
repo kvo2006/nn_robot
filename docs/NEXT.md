@@ -4,15 +4,14 @@
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
 
-> **СЛЕДУЮЩИЙ ШАГ: G5 — волна G5-target (2026-12-30)** — [PLAN-20261229 «GOAL-3»](research/PLAN-20261229-goal3.md) рев.5
-> ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md)): парад R1–R5 (linear/GBDT/MLP/seq/ans) —
-> **все FAIL**, лучший `xgb_md6_lr03` r_w 43.83 бп, mean 0.568 %/мес, T 1.891, 4/5 покрытых лет (2021 = +2.92 из 3.49).
-> Причины частично методические: все классы на одном таргете `ret_net_h8` (MSE), без nested HP, OOF без val
-> (2019-01…2023-09). → **ось таргетов** на замороженном `g5-20261230` (rank_pct_h8/h24, tp_before_sl_8/24,
-> barrier_outcome, holding-path trend_ret/signed_path_area/qv) + walk-forward до 2025-04. Ворота `r_w ≥ 50 бп ∧
-> mean > 0`, ≥5 положительных покрытых лет. Шаг A: adj-база −0.596 %/мес (r_w −3.69), adj-оракул 9.91 (r_w 417),
-> нужен r_w ≈ 102 бп = 24 % оракула. `test` не читался (n_test=0). Числа — `docs/STATE.md` §0.
-> Очередь: G5 (target) → G6 (книга+приёмка) → G7 (одно чтение заповедника) → ПЛАН ВЫПОЛНЕН.
+> **ПЛАН ВЫПОЛНЕН (2026-12-30) — план выполнен: [PLAN-20261229 «GOAL-3»](research/PLAN-20261229-goal3.md) рев.5
+> ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md), [ADR-0072](decisions/ADR-0072-g5-target-fail-plan-done.md)):
+> терминальная FAIL-ветвь — G5 парад R1–R5 все FAIL (лучший r_w 43.83 бп) + волна G5-target (9 осей × 8 конфигов =
+> 72 триала, расширенный CV 7/7 лет, T-20261230-G5T): лучший `trend_ret_8:xgb_md6_lr03_n800` mean 0.782 %/мес,
+> r_w **48.92 бп < 50** → **кандидата нет; честный FAIL с числом** (ADR-0072). Все 8 альтернативных осей таргетов
+> слабее якорной регрессии (binary 36.84 · path 27.55 · qv 24.14 · multiclass 24.33 · rank 17.88 бп); DSR-семейство
+> 106; `test` не читался (n_test=0, ADR-0044). Дальше — только принципиально другой источник сигнала (часовой
+> lookback E6/M6, потоковые микроструктурные — forward отозван ADR-0068), отдельным планом. Числа — `docs/STATE.md` §0.
 
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;

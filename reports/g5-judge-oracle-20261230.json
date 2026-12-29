@@ -189,7 +189,7 @@
  },
  "oracle_info": null,
  "audit": {
-  "git_sha": "e8331608cca801326329be066b9b8678d94fcc25",
+  "git_sha": "74b9368622ad987d761141e597a5d4e7a37a6d6b",
   "script_sha256": "cc970a6b48c211f66ae37965eaf57319141a907855fc6565af43eb4bda9af604",
   "judge_sha256": "2d37b938c1c39b2c7c14bc7baa4458dddc04ce5390c24469dd525d06bde4b207",
   "n_test_read": 0,
@@ -199,5 +199,5 @@
   "mask_entry_violations": 0,
   "seed": 20261230
  },
- "payload_sha256": "793ec029a5192aeab4d78f8b13d1c541b6a71884feec716d8230807a133cf1e4"
+ "payload_sha256": "618c5df4dc1031b3a13fa9c4530c39cf328b6e5ad2fd10926e07dc91af04a094"
 }

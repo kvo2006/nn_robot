@@ -1,0 +1,647 @@
+{
+  "dataset": "g6-20261230",
+  "generated_utc": "2026-12-30T11:54:42.092873+00:00",
+  "git_sha": "b35ed84",
+  "payload_sha256": "5f29cb3f9c8bb975e1795feb06d7a900b7605af6bdb94533c25ae92d32e2f03e",
+  "files_sha256": {
+    "features.raw": "5f29cb3f9c8bb975e1795feb06d7a900b7605af6bdb94533c25ae92d32e2f03e",
+    "feature_names.json": "aecf7e19524e971e0da20139f4d82bb684013a6d59831bacf83e8020f4bddb2b"
+  },
+  "N_obs": 1197705,
+  "n_features": 36,
+  "n_features_by_group": {
+    "micro_ret": 4,
+    "rv": 5,
+    "dist": 7,
+    "excursion": 4,
+    "vwap": 3,
+    "volprof": 4,
+    "auction": 3,
+    "flow": 3,
+    "intensity": 3
+  },
+  "val_end": "2025-04-23",
+  "MIN_ROWS": 40,
+  "n_nan_total": 277636,
+  "n_nan_by_group": {
+    "micro_ret": 0,
+    "rv": 179644,
+    "dist": 944,
+    "excursion": 0,
+    "vwap": 32430,
+    "volprof": 3582,
+    "auction": 33878,
+    "flow": 16215,
+    "intensity": 10943
+  },
+  "n_nan_by_year": {
+    "2019": 15588,
+    "2020": 17818,
+    "2021": 34785,
+    "2022": 48039,
+    "2023": 30233,
+    "2024": 32114,
+    "2025": 99059
+  },
+  "per_feature": {
+    "ret_1h_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.409467,
+      "median": 0.0,
+      "max": 0.804372
+    },
+    "ret_5m_lh": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.135838,
+      "median": 0.0,
+      "max": 0.140351
+    },
+    "ret_15m_lh": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.230744,
+      "median": 0.0,
+      "max": 0.270813
+    },
+    "ret_30m_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.32029,
+      "median": 0.0,
+      "max": 0.523179
+    },
+    "rv_1m_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.005629,
+      "max": 0.698407
+    },
+    "rv_5m_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.00425,
+      "max": 0.524309
+    },
+    "rv_15m_d": {
+      "n_nan": 16215,
+      "nan_share": 0.013538,
+      "min": 0.0,
+      "median": 0.050724,
+      "max": 2.936011
+    },
+    "rv_1m_d": {
+      "n_nan": 16215,
+      "nan_share": 0.013538,
+      "min": 0.0,
+      "median": 0.016905,
+      "max": 0.970965
+    },
+    "rv_ratio": {
+      "n_nan": 147214,
+      "nan_share": 0.122913,
+      "min": 0.0,
+      "median": 0.320402,
+      "max": 34.950062
+    },
+    "skew_1m_h": {
+      "n_nan": 472,
+      "nan_share": 0.000394,
+      "min": -7.615773,
+      "median": -0.041752,
+      "max": 7.745967
+    },
+    "kurt_1m_h": {
+      "n_nan": 472,
+      "nan_share": 0.000394,
+      "min": -1.609709,
+      "median": 1.825027,
+      "max": 60.0
+    },
+    "jump_1m_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 6.989667,
+      "max": 384236448.0
+    },
+    "n0ret_min_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.216667,
+      "max": 1.0
+    },
+    "n0vol_min_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "maxret_1m_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.002027,
+      "max": 0.5
+    },
+    "minret_1m_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.350888,
+      "median": -0.002086,
+      "max": 0.0
+    },
+    "mfe_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.00247,
+      "max": 0.939891
+    },
+    "mae_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.460292,
+      "median": -0.002836,
+      "max": 0.0
+    },
+    "range_pos_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.511111,
+      "max": 1.0
+    },
+    "hl_ratio_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.00668,
+      "max": 1.038251
+    },
+    "vwap_dev_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.211274,
+      "median": 2.7e-05,
+      "max": 0.428919
+    },
+    "vwap_dev_d": {
+      "n_nan": 16215,
+      "nan_share": 0.013538,
+      "min": -0.326193,
+      "median": -0.000426,
+      "max": 0.398853
+    },
+    "vwap_path_d": {
+      "n_nan": 16215,
+      "nan_share": 0.013538,
+      "min": -0.428027,
+      "median": -0.000835,
+      "max": 0.728894
+    },
+    "poc_dist_pd": {
+      "n_nan": 843,
+      "nan_share": 0.000704,
+      "min": -231.138336,
+      "median": -1.369542,
+      "max": 64.541794
+    },
+    "vah_pos_pd": {
+      "n_nan": 843,
+      "nan_share": 0.000704,
+      "min": -9245.033203,
+      "median": -45.8316,
+      "max": 1603.984985
+    },
+    "volnear_pd": {
+      "n_nan": 843,
+      "nan_share": 0.000704,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 1.0
+    },
+    "ret_pd": {
+      "n_nan": 1053,
+      "nan_share": 0.000879,
+      "min": -0.847436,
+      "median": -0.000179,
+      "max": 2.178378
+    },
+    "auc_first15_ret": {
+      "n_nan": 17663,
+      "nan_share": 0.014747,
+      "min": -0.369231,
+      "median": -0.000571,
+      "max": 0.493671
+    },
+    "auc_share_d": {
+      "n_nan": 16215,
+      "nan_share": 0.013538,
+      "min": 0.0,
+      "median": 0.109151,
+      "max": 0.981027
+    },
+    "sess_phase": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.375,
+      "median": 0.625,
+      "max": 1.625
+    },
+    "bvc_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.0,
+      "median": 0.445375,
+      "max": 0.993799
+    },
+    "ofi_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.99149,
+      "median": -0.023508,
+      "max": 0.999775
+    },
+    "bvc_d": {
+      "n_nan": 16215,
+      "nan_share": 0.013538,
+      "min": 0.0,
+      "median": 0.466395,
+      "max": 0.998882
+    },
+    "inten_h": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 196.182922,
+      "median": 360248.46875,
+      "max": 468258848.0
+    },
+    "inten_z": {
+      "n_nan": 10462,
+      "nan_share": 0.008735,
+      "min": -11.861592,
+      "median": 7e-06,
+      "max": 3167.194092
+    },
+    "inten_ratio": {
+      "n_nan": 481,
+      "nan_share": 0.000402,
+      "min": 0.001413,
+      "median": 0.790089,
+      "max": 112986.78125
+    }
+  },
+  "n_names_without_1m": [],
+  "n_cells_under_minrows": 0,
+  "per_name_slots": {
+    "ABIO": 16151,
+    "ABRD": 14681,
+    "AFKS": 21506,
+    "AFLT": 21680,
+    "AKRN": 15243,
+    "ALRS": 21681,
+    "AMEZ": 14669,
+    "APTK": 15393,
+    "AQUA": 16015,
+    "ASTR": 6019,
+    "AVAN": 12546,
+    "BANE": 16995,
+    "BANEP": 17213,
+    "BELU": 17474,
+    "BLNG": 13404,
+    "BRZL": 14371,
+    "BSPB": 17714,
+    "CARM": 6271,
+    "CBOM": 21280,
+    "CHMF": 21678,
+    "CHMK": 13681,
+    "CNTL": 14053,
+    "CNTLP": 14678,
+    "DATA": 1522,
+    "DELI": 3084,
+    "DIAS": 3033,
+    "DVEC": 14530,
+    "EELT": 11290,
+    "ELFV": 6800,
+    "ELMT": 2581,
+    "ENPG": 16599,
+    "ETLN": 12918,
+    "EUTR": 3934,
+    "FEES": 21413,
+    "FESH": 17903,
+    "FLOT": 14321,
+    "GAZP": 21683,
+    "GCHE": 15267,
+    "GECO": 5068,
+    "GEMC": 9004,
+    "GMKN": 21617,
+    "GTRK": 15213,
+    "HEAD": 2177,
+    "HNFG": 3748,
+    "HYDR": 21659,
+    "IRAO": 21661,
+    "IRKT": 16493,
+    "IVAT": 2270,
+    "KAZT": 14175,
+    "KLSB": 14552,
+    "KMAZ": 16686,
+    "KROT": 13316,
+    "KUZB": 14562,
+    "KZOS": 14845,
+    "KZOSP": 14790,
+    "LEAS": 4085,
+    "LENT": 8249,
+    "LIFE": 12875,
+    "LKOH": 21680,
+    "LSNG": 14605,
+    "LSNGP": 15070,
+    "LSRG": 17605,
+    "MAGN": 21531,
+    "MBNK": 2620,
+    "MDMG": 11014,
+    "MGKL": 4869,
+    "MGNT": 21671,
+    "MGTSP": 14827,
+    "MOEX": 21682,
+    "MRKC": 15322,
+    "MRKP": 15495,
+    "MRKS": 13695,
+    "MRKU": 14629,
+    "MRKV": 15166,
+    "MRKY": 14664,
+    "MRKZ": 14906,
+    "MSNG": 17601,
+    "MSRS": 15054,
+    "MSTT": 14675,
+    "MTLR": 18719,
+    "MTLRP": 18580,
+    "MTSS": 21671,
+    "MVID": 18375,
+    "NKHP": 14511,
+    "NKNC": 14944,
+    "NKNCP": 15379,
+    "NLMK": 21680,
+    "NMTP": 17502,
+    "NSVZ": 13645,
+    "NVTK": 21676,
+    "OGKB": 18476,
+    "OKEY": 10592,
+    "OZON": 16081,
+    "OZPH": 1402,
+    "PHOR": 21414,
+    "PIKK": 21218,
+    "PLZL": 21590,
+    "PMSB": 14117,
+    "PMSBP": 14356,
+    "POSI": 11630,
+    "PRFN": 6136,
+    "PRMD": 2083,
+    "RAGR": 572,
+    "RASP": 17195,
+    "RBCM": 13788,
+    "RENI": 8840,
+    "RGSS": 14843,
+    "RKKE": 12730,
+    "RNFT": 17168,
+    "ROLO": 14756,
+    "ROSN": 21682,
+    "RTKM": 21478,
+    "RTKMP": 17085,
+    "RUAL": 21467,
+    "SBER": 21683,
+    "SBERP": 21680,
+    "SELG": 17317,
+    "SFIN": 15000,
+    "SGZH": 12913,
+    "SIBN": 18652,
+    "SMLT": 14038,
+    "SNGS": 21663,
+    "SNGSP": 21658,
+    "SOFL": 6002,
+    "SPBE": 12347,
+    "SVAV": 16282,
+    "SVCB": 5219,
+    "SVET": 8506,
+    "T": 19101,
+    "TATN": 21677,
+    "TATNP": 21646,
+    "TGKA": 17087,
+    "TGKB": 14314,
+    "TGKBP": 13183,
+    "TGKN": 12993,
+    "TRMK": 17511,
+    "TRNFP": 20980,
+    "TTLK": 14864,
+    "UGLD": 4319,
+    "UNAC": 16469,
+    "UNKL": 13006,
+    "UPRO": 19426,
+    "UWGN": 8369,
+    "VKCO": 11977,
+    "VRSB": 12712,
+    "VSEH": 2140,
+    "VSMO": 16179,
+    "VTBR": 21623,
+    "WUSH": 7544,
+    "X5": 1350,
+    "YAKG": 13440,
+    "YDEX": 3171,
+    "ZAYM": 3812
+  },
+  "elapsed_s": 1540.4,
+  "t_read_s": 748.6,
+  "t_feat_write_s": 2.1,
+  "health": {
+    "checks": {
+      "rv_1m_h_nonneg": {
+        "n_finite": 1197705,
+        "ok": true
+      },
+      "rv_1m_d_nonneg": {
+        "n_finite": 1181490,
+        "ok": true
+      },
+      "rv_1m_h_gt0_share": {
+        "n_finite": 1197705,
+        "share_gt0": 0.999606
+      },
+      "bvc_h_in_01": {
+        "n_finite": 1197705,
+        "ok": true,
+        "min": 0.0,
+        "max": 0.993799
+      },
+      "ofi_h_in_ne11": {
+        "n_finite": 1197705,
+        "ok": true,
+        "min": -0.99149,
+        "max": 0.999775
+      },
+      "vwap_dev_d_lt05": {
+        "n_finite": 1181490,
+        "ok": true,
+        "share_lt05": 1.0
+      },
+      "n0vol_in_01": {
+        "n_finite": 1197705,
+        "ok": true,
+        "share_gt0": 0.0
+      },
+      "auc_share_in_01": {
+        "n_finite": 1181490,
+        "ok": true,
+        "min": 0.0,
+        "max": 0.981027
+      },
+      "auc_share_by_hour": [
+        [
+          10,
+          0.3853,
+          130682
+        ],
+        [
+          11,
+          0.235675,
+          117488
+        ],
+        [
+          12,
+          0.181597,
+          110888
+        ],
+        [
+          13,
+          0.151174,
+          106875
+        ],
+        [
+          14,
+          0.130379,
+          104268
+        ],
+        [
+          15,
+          0.114593,
+          103153
+        ],
+        [
+          16,
+          0.101663,
+          103469
+        ],
+        [
+          17,
+          0.091136,
+          104092
+        ],
+        [
+          18,
+          0.081575,
+          78124
+        ],
+        [
+          19,
+          0.074875,
+          47967
+        ],
+        [
+          20,
+          0.072493,
+          46485
+        ],
+        [
+          21,
+          0.070447,
+          45066
+        ],
+        [
+          22,
+          0.068872,
+          44250
+        ],
+        [
+          23,
+          0.067135,
+          38683
+        ]
+      ],
+      "auc_share_hourly_decreasing": true,
+      "skew_finite_bounds": {
+        "n_finite": 1197233,
+        "ok": true,
+        "p1": -3.2336,
+        "p99": 3.0689
+      },
+      "kurt_finite_bounds": {
+        "n_finite": 1197233,
+        "ok": true,
+        "p1": -0.626,
+        "p99": 22.573
+      },
+      "cache_hourly_1m_max_bp": {
+        "ok": true,
+        "by_name_max_bp": {
+          "SBER": {
+            "open": 0.0,
+            "close": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "GAZP": {
+            "open": 0.0,
+            "close": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "LKOH": {
+            "open": 0.0,
+            "close": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "VTBR": {
+            "open": 0.0,
+            "close": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "AFLT": {
+            "open": 0.0,
+            "close": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          }
+        }
+      },
+      "sber_exday_adj_1m_vs_panel_adj": {
+        "ex_day": "2019-06-13",
+        "n_hours": 9,
+        "max_abs_dev_bp": 0.0,
+        "ok_lt5bp": true,
+        "ok": true
+      },
+      "row_order": {
+        "head": [
+          "ABIO",
+          "2019-05-07 00:00:00",
+          "16"
+        ],
+        "tail": [
+          "ZAYM",
+          "2025-04-22 00:00:00",
+          "10"
+        ]
+      }
+    },
+    "all_ok": true
+  },
+  "determinism": "bytes_equal features/names/manifest: [True, True, True]; payload_sha256 features.raw == OK (rerun 777s)",
+  "determinism_ok": true,
+  "reproduce": ".\\scripts\\run.ps1 scripts\\diag\\g6_dataset_20261230.py"
+}

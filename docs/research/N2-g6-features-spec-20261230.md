@@ -65,6 +65,11 @@
 - `vwap_dev_h` — close_h / vwap_h − 1; vwap_h = Σvalue/Σvolume по бару часа (Σvalue=0 → NaN).
 - `vwap_dev_d` — close_h / vwap_d − 1; vwap_d = Σvalue/Σvolume day-to-date.
 - `vwap_path_d` — (vwap_d − open_d) / open_d (направление внутридневного тренда VWAP).
+- **Вердикт исполнителя (зафиксировано в сборке 2026-12-30):** в raw 1m колонка `value` —
+  в raw-периодном базисе, а `close` — back-adjusted к общему базису (у сплит-имён
+  `Σvalue/Σvolume ≠ цене`: VTBR ×5000, PLZL ×10, GMKN ×100; до фикса max|vwap_dev_d| ≈ 5388).
+  Сборщик использует **vwap = Σ(close_adj × volume) / Σvolume** (взвешенная цена; тождественно
+  истинному VWAP при постоянном лоте). `inten` остаётся value-based (руб./мин).
 
 ### volprof — профиль объёма ПРЕДЫДУЩЕГО дня (PIT: профиль известен к началу дня)
 - `poc_dist_pd` — (close_h − POC_pd) / max(1e-9, hi_pd − lo_pd) (−1…1).

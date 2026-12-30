@@ -25,6 +25,7 @@ r"""Зонд «почему книга G5 почти не торгует» (read
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -213,7 +214,89 @@ def block_arithmetic(sigma8_bp: float, sigma24_bp: float) -> dict:
                 by_T=tbl, ic_requirements=ic)
 
 
+def block_judge(n_perm: int = 20) -> dict:
+    """5) прямой прогон судьи v5 (тяжёлый провайдер, ~2 мин):
+    (а) матрица H×gate×guards; (б) нуль-распределение placebo (перестановка внутри слота).
+
+    Показывает: реальный эффект «простоя» (канон 0.782 → лучший вариант 1.267 %/мес, ×1.6),
+    что рост участия СНИЖАЕТ эдж (T 2.25→9.09, r_w 48.9→15.2), и что наблюдение значимо
+    выше нуля (z ≈ 5.5 по mean): эдж модели настоящий, но малый.
+    """
+    import importlib.util
+
+    from nn_robot.signal.surge_judge_v5 import judge_hh_v5
+
+    spec = importlib.util.spec_from_file_location(
+        "g5_judge_20261230", str(ROOT / "scripts/diag/g5_judge_20261230.py"))
+    gj = importlib.util.module_from_spec(spec)
+    sys.modules["g5_judge_20261230"] = gj
+    spec.loader.exec_module(gj)
+
+    pr = gj.provider()
+    g3, b = pr["g3"], pr["b"]
+    panel, sh_adj = pr["panel_adj"], pr["sh_adj"]
+    secids, shortable, eslots = pr["secids"], pr["shortable"], pr["eslots"]
+    G = gj.load_score_matrix(SCORES / f"{BEST}.S.npz", (panel.n, panel.m))
+    thr = b.gate_threshold(pr["sh"], G, 0.85)
+
+    def book(Gm, H, gate, guards):
+        kw = dict(signed=True, k=4, liq=True, guards=guards, sl=b.s0.SL_ATR,
+                  tp_mult=4.0, H=H, wall_cap=2 * H, atr=sh_adj["atr"], k_sl=2.0,
+                  sl_floor=b.s0.SL_ATR, tp_rule="4sl", risk_sum_cap=0.05,
+                  allow=sh_adj["M_BOTH"], sizing_dec=0.65, floor_mtd=-0.02,
+                  cluster=sh_adj["cluster_of"], risk_cap_nav=True, cash_break=True,
+                  warmup_days=int(sh_adj["warmup"]))
+        Gu = gj.deploy_score(Gm, thr if gate else 0.0, eslots, secids, shortable)
+        res = judge_hh_v5(panel, np.array(Gu, dtype=np.float64, copy=True),
+                          entry_map=sh_adj["ep"], **kw)
+        st = g3._book_stats(res, sh_adj)
+        pc = np.asarray(res.pos_counts)
+        return dict(mean=st["mean_pct"], r_w=st["r_w_bp"], T=st["turnover_T_Nav_per_month"],
+                    n=int(st["n"]), c=st["c_bp"], occ=round(float(pc.mean()), 2),
+                    flat_share=round(float((pc == 0).mean()), 3),
+                    attempts=int(res.n_attempts), defensive_hours=int(res.defensive_hours))
+
+    matrix = []
+    for H in (8, 24):
+        for gate in (True, False):
+            for guards in (True, False):
+                r = book(G, H, gate, guards)
+                matrix.append(dict(H=H, gate=bool(gate), guards=bool(guards), **r))
+    obs = [m for m in matrix if m["H"] == 24 and m["gate"] and m["guards"]][0]
+
+    rng = np.random.default_rng(20261230)
+    null = []
+    for _ in range(int(n_perm)):
+        Gp = np.full_like(G, np.nan)
+        for s in range(G.shape[0]):
+            fin = np.flatnonzero(np.isfinite(G[s]))
+            if len(fin):
+                Gp[s, fin] = rng.permutation(G[s, fin])
+        null.append(book(Gp, 24, True, True))
+
+    null_stats = {}
+    for key in ("mean", "r_w", "T"):
+        v = np.array([x[key] for x in null], dtype=float)
+        sd = float(v.std(ddof=1))
+        null_stats[key] = dict(mean=round(float(v.mean()), 3), sd=round(sd, 3),
+                               min=round(float(v.min()), 3), max=round(float(v.max()), 3),
+                               obs=obs[key],
+                               z=round((obs[key] - float(v.mean())) / sd, 2) if sd > 0 else None)
+    return dict(thr_q85=round(float(thr), 6), matrix=matrix, n_perm=int(n_perm),
+                placebo=dict(stats=null_stats,
+                             means=[round(x["mean"], 3) for x in null]),
+                canon=obs)
+
+
 def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--no-judge", action="store_true",
+                    help="пропустить блок прямого прогона судьи (~2 мин)")
+    ap.add_argument("--n-perm", type=int, default=20, help="число placebo-перестановок")
+    a = ap.parse_args()
+
     p = Panel()
     ret8, ret24 = p.target("ret_net_h8"), p.target("ret_net_h24")
     G = np.load(SCORES / f"{BEST}.S.npz")["G"]
@@ -231,6 +314,8 @@ def main() -> int:
         "axes": block_axes(p, ret8, ret24),
         "arithmetic": block_arithmetic(sigma["h8"], sigma["h24"]),
     }
+    if not a.no_judge:
+        out["judge"] = block_judge(a.n_perm)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.with_suffix(".json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -247,6 +332,18 @@ def main() -> int:
               f"hit {s['sign_hit_pct']} % · "
               f"проекция {s['projected_mean_pct_per_month']} %/мес")
     print(pd.DataFrame(out["axes"]).to_string(index=False))
+    j = out.get("judge")
+    if j:
+        print("\nсудья v5: матрица H × gate × guards (k=4, dec 0.65, floor -2%)")
+        for m in j["matrix"]:
+            print(f"  H={m['H']:>2} gate={int(m['gate'])} guards={int(m['guards'])}: "
+                  f"mean {m['mean']:>7} | r_w {m['r_w']:>7} | T {m['T']:>6} | "
+                  f"n {m['n']:>5} | occ {m['occ']} | flat {m['flat_share']}")
+        st = j["placebo"]["stats"]
+        for k in ("mean", "r_w", "T"):
+            s = st[k]
+            print(f"  placebo {k}: {s['mean']} ± {s['sd']} "
+                  f"[{s['min']}, {s['max']}] · наблюдение {s['obs']} · z {s['z']}")
     print(f"report: {REPORT.relative_to(ROOT)}.*")
     return 0
 
@@ -308,6 +405,27 @@ def _render(o: dict) -> list:
     for r in a["ic_requirements"]:
         L.append(f"| {r['selection']} | {r['sigma_bp']} | {r['ic_for_58bp']} | "
                  f"{r['ic_for_133bp']} |")
+    j = o.get("judge")
+    if j:
+        L += ["", "## 6. Прямой прогон судьи v5 (k=4, dec 0.65, floor −2 %): H × gate × guards", "",
+              "| H | gate | guards | mean %/мес | r_w бп | T | n | занятость | доля 0-слотов | attempts | def.h |",
+              "|---:|:---:|:---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for m in j["matrix"]:
+            L.append(f"| {m['H']} | {int(m['gate'])} | {int(m['guards'])} | {m['mean']} | "
+                     f"{m['r_w']} | {m['T']} | {m['n']} | {m['occ']} | {m['flat_share']} | "
+                     f"{m['attempts']} | {m['defensive_hours']} |")
+        st = j["placebo"]["stats"]
+        L += ["", f"### Placebo ({j['n_perm']} перестановок скора внутри слота, канон-политика)", "",
+              "| метрика | нуль: среднее ± sd | [min, max] | наблюдение | z |", "|---|---:|---:|---:|---:|"]
+        for k in ("mean", "r_w", "T"):
+            s = st[k]
+            L.append(f"| {k} | {s['mean']} ± {s['sd']} | [{s['min']}, {s['max']}] | "
+                     f"{s['obs']} | {s['z']} |")
+        L += ["", "- Читать так: канон-книга (0.782 %/мес) **значимо выше нуля** (z ≈ 5.5) — эдж модели",
+              "  настоящий, но малый; при этом рост участия его **снижает** (H=24/gate=0/guards=0:",
+              "  T 9.09, r_w 15.2 → mean 0.06 %/мес), а отключение guards даёт максимум матрицы",
+              "  (H=24/gate=1/guards=0: 1.267 %/мес, ×1.6 к канону) — т. е. дефект харнесса стоит",
+              "  множитель ~1.6, а не ×4."]
     L += ["", "Воспроизведение:", "```",
           r".\scripts\run.ps1 scripts\diag\probe_g5_harness_20261230.py", "```"]
     return L

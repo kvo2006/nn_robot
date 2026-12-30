@@ -524,5 +524,187 @@
     "ic_for_133bp": 0.188
    }
   ]
+ },
+ "judge": {
+  "thr_q85": 0.001388,
+  "matrix": [
+   {
+    "H": 8,
+    "gate": true,
+    "guards": true,
+    "mean": -0.009,
+    "r_w": 14.5,
+    "T": 3.166,
+    "n": 1103,
+    "c": 14.78,
+    "occ": 0.46,
+    "flat_share": 0.849,
+    "attempts": 1120,
+    "defensive_hours": 3882
+   },
+   {
+    "H": 8,
+    "gate": true,
+    "guards": false,
+    "mean": 0.629,
+    "r_w": 25.81,
+    "T": 5.416,
+    "n": 1908,
+    "c": 14.2,
+    "occ": 0.74,
+    "flat_share": 0.799,
+    "attempts": 1943,
+    "defensive_hours": 0
+   },
+   {
+    "H": 8,
+    "gate": false,
+    "guards": true,
+    "mean": -0.412,
+    "r_w": 8.71,
+    "T": 7.116,
+    "n": 2327,
+    "c": 14.5,
+    "occ": 1.15,
+    "flat_share": 0.638,
+    "attempts": 2608,
+    "defensive_hours": 7877
+   },
+   {
+    "H": 8,
+    "gate": false,
+    "guards": false,
+    "mean": 0.591,
+    "r_w": 17.7,
+    "T": 20.543,
+    "n": 6584,
+    "c": 14.83,
+    "occ": 3.08,
+    "flat_share": 0.174,
+    "attempts": 7519,
+    "defensive_hours": 0
+   },
+   {
+    "H": 24,
+    "gate": true,
+    "guards": true,
+    "mean": 0.782,
+    "r_w": 48.92,
+    "T": 2.253,
+    "n": 751,
+    "c": 14.21,
+    "occ": 0.68,
+    "flat_share": 0.805,
+    "attempts": 791,
+    "defensive_hours": 3623
+   },
+   {
+    "H": 24,
+    "gate": true,
+    "guards": false,
+    "mean": 1.267,
+    "r_w": 52.17,
+    "T": 3.324,
+    "n": 1120,
+    "c": 14.05,
+    "occ": 1.02,
+    "flat_share": 0.721,
+    "attempts": 1187,
+    "defensive_hours": 0
+   },
+   {
+    "H": 24,
+    "gate": false,
+    "guards": true,
+    "mean": 0.927,
+    "r_w": 36.41,
+    "T": 4.276,
+    "n": 1350,
+    "c": 14.73,
+    "occ": 1.53,
+    "flat_share": 0.572,
+    "attempts": 1691,
+    "defensive_hours": 7750
+   },
+   {
+    "H": 24,
+    "gate": false,
+    "guards": false,
+    "mean": 0.059,
+    "r_w": 15.16,
+    "T": 9.087,
+    "n": 2806,
+    "c": 14.51,
+    "occ": 3.13,
+    "flat_share": 0.178,
+    "attempts": 3750,
+    "defensive_hours": 0
+   }
+  ],
+  "n_perm": 20,
+  "placebo": {
+   "stats": {
+    "mean": {
+     "mean": -0.39,
+     "sd": 0.213,
+     "min": -0.719,
+     "max": 0.099,
+     "obs": 0.782,
+     "z": 5.51
+    },
+    "r_w": {
+     "mean": 0.594,
+     "sd": 7.904,
+     "min": -14.54,
+     "max": 17.65,
+     "obs": 48.92,
+     "z": 6.11
+    },
+    "T": {
+     "mean": 2.854,
+     "sd": 0.205,
+     "min": 2.461,
+     "max": 3.179,
+     "obs": 2.253,
+     "z": -2.92
+    }
+   },
+   "means": [
+    -0.192,
+    -0.449,
+    -0.573,
+    -0.385,
+    -0.363,
+    -0.302,
+    -0.554,
+    -0.411,
+    -0.712,
+    -0.397,
+    -0.719,
+    -0.049,
+    -0.064,
+    -0.294,
+    -0.41,
+    -0.511,
+    -0.581,
+    0.099,
+    -0.478,
+    -0.456
+   ]
+  },
+  "canon": {
+   "H": 24,
+   "gate": true,
+   "guards": true,
+   "mean": 0.782,
+   "r_w": 48.92,
+   "T": 2.253,
+   "n": 751,
+   "c": 14.21,
+   "occ": 0.68,
+   "flat_share": 0.805,
+   "attempts": 791,
+   "defensive_hours": 3623
+  }
  }
 }

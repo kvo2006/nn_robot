@@ -50,9 +50,10 @@
 - `skew_1m_h` — skewness r_1m часа (NaN при ≤2 точках).
 - `kurt_1m_h` — эксцесс r_1m часа (NaN при ≤3 точках).
 - `jump_1m_h` — max |r_1m,i − median(r_1m)| / (1e-9 + MAD(r_1m)).
-- `n0ret_min_h` — доля баров часа с |r_1m| == 0 (машинные нули) .
+- `n0ret_min_h` — доля баров часа с |r_1m| == 0 (машинные нули).
 - `n0vol_min_h` — доля баров часа с volume == 0.
 - `maxret_1m_h`, `minret_1m_h` — экстремумы r_1m часа.
+(7 фич в группе)
 
 ### excursion — PIT-путь внутри часа
 - `mfe_h` — (high_h / open_h) − 1 (max favorable excursion внутри часа).
@@ -94,8 +95,8 @@
 - НЕ включаем: hour-фичи уже в g5. Взаимодействия выполняет модель по `sess_phase`.
   Дополнительно не добавлять.
 
-**Итого:** `n_features_g6 = count(micro_ret 4 + rv 5 + dist 6 + excursion 4 + vwap 3 +
-volprof 4 + auction 3 + flow 3 + intensity 3) = 35`. Групповая раскладка — в
+**Итого:** `n_features_g6 = count(micro_ret 4 + rv 5 + dist 7 + excursion 4 + vwap 3 +
+volprof 4 + auction 3 + flow 3 + intensity 3) = 36`. Групповая раскладка — в
 feature_names.json (`{"name": ..., "group": "rv"}`) и manifest `n_features_by_group`.
 
 ## 4. Контракт датасета g6 (для сравнения ΔIC/Δedge и аблаций)

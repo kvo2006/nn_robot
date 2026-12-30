@@ -87,6 +87,10 @@ N2_REPORT = ROOT / "reports/g6-n2-20261230"
 
 N_SLOTS, N_NAMES = 20087, 153
 G5T_CHECK_SCORE = G5T_SCORES / "trend_ret_8_xgb_md6_lr03_n800.S.npz"
+
+# A2-ревью (2026-12-30): при запрошенной g6/g5g6-моде, но отсутствующем g6-датасете
+# обучение тихо пропускало моду. Фиксируем факт и делаем запуск неуспешным (см. main).
+_missing_g6_dataset = False
 MAX_PANEL_DAY = pd.Timestamp("2025-04-23 23:00")
 
 # N1-эталон для контроля g5 trend_ret_8:xgb_md6_lr03_n800 (k=4/guards=1, ADR-0073)
@@ -651,6 +655,9 @@ def main(argv=None) -> int:
                 data = build_data(mode, drop_groups)
             except FileNotFoundError as e:
                 print(f"!! {e}", flush=True)
+                if mode in ("g6", "g5g6"):
+                    global _missing_g6_dataset
+                    _missing_g6_dataset = True
                 continue
             for axis in axes:
                 for cfg_tag in cfg_tags:
@@ -750,7 +757,13 @@ def main(argv=None) -> int:
         "tol_n800_pass": tol["n800"].get("pass"),
         "control_report": str(CONTROL_REPORT.relative_to(ROOT)),
         "g6_report": str(N2_REPORT.relative_to(ROOT)) if has_g6 else None,
+        "warning_missing_g6_dataset": _missing_g6_dataset and _missing_g6_dataset,
     }, ensure_ascii=False, indent=1))
+    if _missing_g6_dataset:
+        # A2-ревью (2026-12-30): молчаливый exit 0 при запрошенном, но отсутствующем
+        # g6-датасете принимался бы за успешный g6-прогон — теперь это НЕ-0 код.
+        raise SystemExit("!! запрошены g6/g5g6-моды, но g6-датасет не собран "
+                         "(см. g6-dataset-отчёт): успешным этот запуск не считается")
     return 0
 
 

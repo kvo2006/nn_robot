@@ -1,0 +1,298 @@
+{
+  "dataset": "g7-20261230",
+  "generated_utc": "2026-12-30T13:40:50.306394+00:00",
+  "git_sha": "a09de4a",
+  "payload_sha256": "7dae560fed5bd6c59625cf7aeca3b513449faf69c8e3312b714dfa32967c3b7c",
+  "files_sha256": {
+    "features.raw": "7dae560fed5bd6c59625cf7aeca3b513449faf69c8e3312b714dfa32967c3b7c",
+    "feature_names.json": "85efcc20e50b806a1a3abed66f0bab51a78543e5ca975dd12ba923875e96647c"
+  },
+  "N_obs": 1197705,
+  "n_features": 30,
+  "n_features_by_group": {
+    "index": 6,
+    "global": 12,
+    "basis": 6,
+    "daily_mom": 6
+  },
+  "val_end": "2025-04-23",
+  "n_nan_total": 6285105,
+  "n_nan_by_group": {
+    "index": 1197,
+    "global": 0,
+    "basis": 6258235,
+    "daily_mom": 25673
+  },
+  "n_nan_by_year": {
+    "2019": 479672,
+    "2020": 764452,
+    "2021": 1057785,
+    "2022": 921826,
+    "2023": 1506294,
+    "2024": 1133055,
+    "2025": 422021
+  },
+  "per_feature": {
+    "imoex_ret_5d": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.435576,
+      "median": 0.004573,
+      "max": 0.170238
+    },
+    "imoex_ret_20d": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.368431,
+      "median": 0.017452,
+      "max": 0.232379
+    },
+    "imoex_vol_5d": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.000506,
+      "median": 0.008646,
+      "max": 0.224895
+    },
+    "imoex_vol_20d": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": 0.003086,
+      "median": 0.010105,
+      "max": 0.097197
+    },
+    "breadth_d1": {
+      "n_nan": 463,
+      "nan_share": 0.000387,
+      "min": 0.040541,
+      "median": 0.476821,
+      "max": 0.938931
+    },
+    "breadth_5d": {
+      "n_nan": 734,
+      "nan_share": 0.000613,
+      "min": 0.155556,
+      "median": 0.481081,
+      "max": 0.703311
+    },
+    "brn_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.346959,
+      "median": 0.005301,
+      "max": 0.513685
+    },
+    "dxy_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.043279,
+      "median": 0.0,
+      "max": 0.054273
+    },
+    "gld_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.112631,
+      "median": 0.003532,
+      "max": 0.115988
+    },
+    "hg_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.177625,
+      "median": 0.002375,
+      "max": 0.122869
+    },
+    "spx_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.179666,
+      "median": 0.004841,
+      "max": 0.173974
+    },
+    "ust10_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.54136,
+      "median": 0.003169,
+      "max": 0.543903
+    },
+    "vix_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.466691,
+      "median": -0.010359,
+      "max": 1.516709
+    },
+    "vix9d_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.671654,
+      "median": -0.017077,
+      "max": 2.949495
+    },
+    "wti_ret_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.553324,
+      "median": 0.005354,
+      "max": 0.990275
+    },
+    "dxy_ret_4w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.067653,
+      "median": -9.6e-05,
+      "max": 0.05353
+    },
+    "brn_ret_4w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -0.569178,
+      "median": 0.005306,
+      "max": 0.849457
+    },
+    "vix_term_1w": {
+      "n_nan": 0,
+      "nan_share": 0.0,
+      "min": -1.432786,
+      "median": 0.006717,
+      "max": 0.343072
+    },
+    "sber_roll_1d": {
+      "n_nan": 1178130,
+      "nan_share": 0.983656,
+      "min": -0.087218,
+      "median": -0.000384,
+      "max": 0.116137
+    },
+    "sber_roll_5d": {
+      "n_nan": 1179207,
+      "nan_share": 0.984555,
+      "min": -0.046145,
+      "median": -0.00179,
+      "max": 0.119315
+    },
+    "gazp_roll_1d": {
+      "n_nan": 1178238,
+      "nan_share": 0.983746,
+      "min": -0.122923,
+      "median": -0.000411,
+      "max": 0.240422
+    },
+    "gazp_roll_5d": {
+      "n_nan": 1179158,
+      "nan_share": 0.984515,
+      "min": -0.173605,
+      "median": -0.001693,
+      "max": 0.233297
+    },
+    "imox_roll_1d": {
+      "n_nan": 769596,
+      "nan_share": 0.642559,
+      "min": -0.048782,
+      "median": -0.000177,
+      "max": 0.0762
+    },
+    "imox_roll_5d": {
+      "n_nan": 773906,
+      "nan_share": 0.646157,
+      "min": -0.056119,
+      "median": -0.00016,
+      "max": 0.041233
+    },
+    "mom_5d": {
+      "n_nan": 4515,
+      "nan_share": 0.00377,
+      "min": -0.868202,
+      "median": 0.001819,
+      "max": 3.640134
+    },
+    "mom_20d": {
+      "n_nan": 16468,
+      "nan_share": 0.01375,
+      "min": -0.8848,
+      "median": 0.008917,
+      "max": 4.176933
+    },
+    "dist_52w": {
+      "n_nan": 625,
+      "nan_share": 0.000522,
+      "min": -0.919835,
+      "median": -0.147727,
+      "max": 0.0
+    },
+    "prev_ret": {
+      "n_nan": 1355,
+      "nan_share": 0.001131,
+      "min": -0.853205,
+      "median": -0.000167,
+      "max": 1.949833
+    },
+    "vol_trend_5d": {
+      "n_nan": 1355,
+      "nan_share": 0.001131,
+      "min": -0.999971,
+      "median": -0.113047,
+      "max": 2381.349854
+    },
+    "ex_10d_flag": {
+      "n_nan": 1355,
+      "nan_share": 0.001131,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 1.0
+    }
+  },
+  "elapsed_s": 96.0,
+  "health": {
+    "checks": {
+      "day_constant_violations": {
+        "n_groups": 136749,
+        "viol_cells": 0,
+        "ok": true
+      },
+      "breadth_in_01": {
+        "n_finite": 1197242,
+        "ok": true,
+        "min": 0.04054,
+        "max": 0.93893
+      },
+      "dist_52w_le0": {
+        "n_finite": 1197080,
+        "ok": true,
+        "max": 0.0
+      },
+      "ex_flag_binary": {
+        "n_finite": 1196350,
+        "share_1": 0.03777,
+        "ok": true
+      },
+      "imox_roll_coverage": {
+        "n_finite": 428109,
+        "first_nonnan_year": 2023,
+        "ok": true
+      },
+      "sber_roll_coverage": {
+        "n_finite": 19575,
+        "ok": true
+      },
+      "row_order": {
+        "head": [
+          "ABIO",
+          "2019-05-07 00:00:00",
+          "16"
+        ],
+        "tail": [
+          "ZAYM",
+          "2025-04-22 00:00:00",
+          "10"
+        ]
+      }
+    },
+    "all_ok": true
+  },
+  "determinism": "bytes_equal features/names/manifest: [True, True, True]; payload_sha256 features.raw == OK (rerun 49s)",
+  "determinism_ok": true,
+  "reproduce": ".\\scripts\\run.ps1 scripts\\diag\\g7_dataset_20261230.py"
+}

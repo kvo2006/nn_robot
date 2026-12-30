@@ -1,0 +1,329 @@
+{
+ "coverage_by_year_asset": {
+  "GAZP": {
+   "2019": 239,
+   "2020": 234,
+   "2021": 255,
+   "2022": 236,
+   "2023": 254,
+   "2024": 256,
+   "2025": 78
+  },
+  "IMOX": {
+   "2023": 34,
+   "2024": 256,
+   "2025": 78
+  },
+  "SBER": {
+   "2019": 246,
+   "2020": 232,
+   "2021": 251,
+   "2022": 236,
+   "2023": 254,
+   "2024": 256,
+   "2025": 78
+  }
+ },
+ "examples": {
+  "GAZP": {
+   "first_row": {
+    "active_contract": "GZH9",
+    "asset": "GAZP",
+    "day": "2019-01-03 00:00:00",
+    "fwd_close": 15907.0,
+    "n_bars": 759.0,
+    "prv_ok": 0.0,
+    "roll_1d": null,
+    "roll_5d": null,
+    "spot_close": 156.28,
+    "switch": false
+   },
+   "mid_row": {
+    "active_contract": "GZM2",
+    "asset": "GAZP",
+    "day": "2022-04-05 00:00:00",
+    "fwd_close": 25270.0,
+    "n_bars": 520.0,
+    "prv_ok": 1.0,
+    "roll_1d": -0.005634188863726242,
+    "roll_5d": null,
+    "spot_close": 243.5,
+    "switch": false
+   }
+  },
+  "IMOX": {
+   "first_row": {
+    "active_contract": "IMOEXF",
+    "asset": "IMOX",
+    "day": "2023-11-14 00:00:00",
+    "fwd_close": 3202.0,
+    "n_bars": 97.0,
+    "prv_ok": 0.0,
+    "roll_1d": null,
+    "roll_5d": null,
+    "spot_close": 3212.39,
+    "switch": false
+   },
+   "mid_row": {
+    "active_contract": "IMOEXF",
+    "asset": "IMOX",
+    "day": "2024-08-06 00:00:00",
+    "fwd_close": 2841.5,
+    "n_bars": 693.0,
+    "prv_ok": 1.0,
+    "roll_1d": 0.006192353839324483,
+    "roll_5d": 0.00031328141295972056,
+    "spot_close": 2830.75,
+    "switch": false
+   }
+  },
+  "SBER": {
+   "first_row": {
+    "active_contract": "SRH9",
+    "asset": "SBER",
+    "day": "2019-01-03 00:00:00",
+    "fwd_close": 19043.0,
+    "n_bars": 807.0,
+    "prv_ok": 0.0,
+    "roll_1d": null,
+    "roll_5d": null,
+    "spot_close": 186.99,
+    "switch": false
+   },
+   "mid_row": {
+    "active_contract": "SRM2",
+    "asset": "SBER",
+    "day": "2022-04-04 00:00:00",
+    "fwd_close": 17328.0,
+    "n_bars": 520.0,
+    "prv_ok": 1.0,
+    "roll_1d": -0.007898296583705777,
+    "roll_5d": null,
+    "spot_close": 166.0,
+    "switch": false
+   }
+  }
+ },
+ "git_sha": "a09de4a576ad857cf125de60a8d4d7f3723037b7",
+ "lk_contracts_found": 0,
+ "manifest_sha256": "99f061607b7e58bc398d7fd90685b7320cf45169f91ca3445911e23c8d693943",
+ "manual_check": {
+  "2020-02-03": {
+   "abs_diff": 0.0,
+   "active_contract": "SRH0",
+   "fwd_close_raw_1m": 25577.0,
+   "fwd_close_stored": 25577.0,
+   "independent_active": "SRH0",
+   "match": true,
+   "n_bars_raw": 807
+  },
+  "2021-06-01": {
+   "abs_diff": 0.0,
+   "active_contract": "GZM1",
+   "fwd_close_raw_1m": 26480.0,
+   "fwd_close_stored": 26480.0,
+   "independent_active": "GZM1",
+   "match": true,
+   "n_bars_raw": 939
+  }
+ },
+ "n_nan_roll_1d": 71,
+ "n_nan_roll_5d": 224,
+ "n_rows": 3473,
+ "n_switch": 56,
+ "sr_gz_contract_ranges": {
+  "GZH0": {
+   "expiry_est": "2020-03-19",
+   "first_cut": "2019-03-13",
+   "last_cut": "2020-03-19",
+   "n_days_cut": 205
+  },
+  "GZH1": {
+   "expiry_est": "2021-03-18",
+   "first_cut": "2020-03-18",
+   "last_cut": "2021-03-18",
+   "n_days_cut": 199
+  },
+  "GZH2": {
+   "expiry_est": "2022-03-29",
+   "first_cut": "2021-03-09",
+   "last_cut": "2022-03-29",
+   "n_days_cut": 245
+  },
+  "GZH3": {
+   "expiry_est": "2023-03-16",
+   "first_cut": "2022-03-25",
+   "last_cut": "2023-03-16",
+   "n_days_cut": 232
+  },
+  "GZH4": {
+   "expiry_est": "2024-03-21",
+   "first_cut": "2023-02-21",
+   "last_cut": "2024-03-21",
+   "n_days_cut": 260
+  },
+  "GZH5": {
+   "expiry_est": "2025-03-20",
+   "first_cut": "2024-01-03",
+   "last_cut": "2025-03-20",
+   "n_days_cut": 299
+  },
+  "GZH6": {
+   "expiry_est": "2026-03-19",
+   "first_cut": "2025-01-03",
+   "last_cut": "2025-04-23",
+   "n_days_cut": 78
+  },
+  "GZH9": {
+   "expiry_est": "2019-03-21",
+   "first_cut": "2019-01-03",
+   "last_cut": "2019-03-21",
+   "n_days_cut": 55
+  },
+  "GZM0": {
+   "expiry_est": "2020-06-18",
+   "first_cut": "2019-06-21",
+   "last_cut": "2020-06-18",
+   "n_days_cut": 187
+  },
+  "GZM1": {
+   "expiry_est": "2021-06-17",
+   "first_cut": "2020-06-16",
+   "last_cut": "2021-06-17",
+   "n_days_cut": 200
+  },
+  "GZM2": {
+   "expiry_est": "2022-06-16",
+   "first_cut": "2021-06-03",
+   "last_cut": "2022-06-16",
+   "n_days_cut": 242
+  },
+  "GZM3": {
+   "expiry_est": "2023-06-15",
+   "first_cut": "2022-06-07",
+   "last_cut": "2023-06-15",
+   "n_days_cut": 246
+  },
+  "GZM4": {
+   "expiry_est": "2024-06-20",
+   "first_cut": "2023-01-03",
+   "last_cut": "2024-06-20",
+   "n_days_cut": 348
+  },
+  "GZM5": {
+   "expiry_est": "2025-06-19",
+   "first_cut": "2024-01-05",
+   "last_cut": "2025-04-23",
+   "n_days_cut": 287
+  },
+  "GZM9": {
+   "expiry_est": "2019-06-20",
+   "first_cut": "2019-01-03",
+   "last_cut": "2019-06-20",
+   "n_days_cut": 117
+  },
+  "GZZ6": {
+   "expiry_est": "2026-11-27",
+   "first_cut": null,
+   "last_cut": null,
+   "n_days_cut": 0
+  },
+  "SRH0": {
+   "expiry_est": "2020-03-19",
+   "first_cut": "2019-02-27",
+   "last_cut": "2020-03-19",
+   "n_days_cut": 225
+  },
+  "SRH1": {
+   "expiry_est": "2021-03-18",
+   "first_cut": "2020-03-18",
+   "last_cut": "2021-03-18",
+   "n_days_cut": 196
+  },
+  "SRH2": {
+   "expiry_est": "2022-03-29",
+   "first_cut": "2021-03-09",
+   "last_cut": "2022-03-29",
+   "n_days_cut": 229
+  },
+  "SRH3": {
+   "expiry_est": "2023-03-16",
+   "first_cut": "2022-02-18",
+   "last_cut": "2023-03-16",
+   "n_days_cut": 244
+  },
+  "SRH4": {
+   "expiry_est": "2024-03-21",
+   "first_cut": "2023-03-03",
+   "last_cut": "2024-03-21",
+   "n_days_cut": 266
+  },
+  "SRH5": {
+   "expiry_est": "2025-03-20",
+   "first_cut": "2024-03-06",
+   "last_cut": "2025-03-20",
+   "n_days_cut": 263
+  },
+  "SRH6": {
+   "expiry_est": "2026-03-19",
+   "first_cut": null,
+   "last_cut": null,
+   "n_days_cut": 0
+  },
+  "SRH9": {
+   "expiry_est": "2019-03-21",
+   "first_cut": "2019-01-03",
+   "last_cut": "2019-03-21",
+   "n_days_cut": 55
+  },
+  "SRM0": {
+   "expiry_est": "2020-06-18",
+   "first_cut": "2019-06-24",
+   "last_cut": "2020-06-18",
+   "n_days_cut": 187
+  },
+  "SRM1": {
+   "expiry_est": "2021-06-17",
+   "first_cut": "2020-06-18",
+   "last_cut": "2021-06-17",
+   "n_days_cut": 205
+  },
+  "SRM2": {
+   "expiry_est": "2022-06-16",
+   "first_cut": "2021-06-03",
+   "last_cut": "2022-06-16",
+   "n_days_cut": 226
+  },
+  "SRM3": {
+   "expiry_est": "2023-06-15",
+   "first_cut": "2022-06-10",
+   "last_cut": "2023-06-15",
+   "n_days_cut": 253
+  },
+  "SRM4": {
+   "expiry_est": "2024-06-20",
+   "first_cut": "2023-06-05",
+   "last_cut": "2024-06-20",
+   "n_days_cut": 267
+  },
+  "SRM5": {
+   "expiry_est": "2025-06-19",
+   "first_cut": "2024-06-18",
+   "last_cut": "2025-04-23",
+   "n_days_cut": 211
+  },
+  "SRM9": {
+   "expiry_est": "2019-06-20",
+   "first_cut": "2019-01-03",
+   "last_cut": "2019-06-20",
+   "n_days_cut": 117
+  },
+  "SRZ6": {
+   "expiry_est": "2026-11-27",
+   "first_cut": null,
+   "last_cut": null,
+   "n_days_cut": 0
+  }
+ },
+ "title": "G7 фьючерс-артефакт (N3 кросс-актив) — детерминированный дневной"
+}

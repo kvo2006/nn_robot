@@ -438,6 +438,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--target", default="ret_net_h24",
                     choices=["ret_net_h24", "ret_sigma_h24"])
     ap.add_argument("--folds", type=int, default=7, help="сколько фолдов обучать (смоук=1)")
+    ap.add_argument("--skip-existing", action="store_true",
+                    help="resume: сиды с сохранённым .S.npz оцениваются с диска, не обучаются")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args(argv)
 
@@ -468,6 +470,19 @@ def main(argv: list[str] | None = None) -> int:
     meta_seeds: dict = {}
     for si in seed_list:
         seed = SEED + si
+        safe = f"setTr_{a.target}_s{seed}"
+        path = SCORES_DIR / f"{safe}.S.npz"
+        tag = f"setTr:{a.target}:seed{seed}"
+        if a.skip_existing and path.exists():
+            # resume: сид уже посчитан корректным прогоном — оценить с диска
+            row = n4a().g6e().EvalContext().evaluate(path)
+            rows[tag] = row
+            meta_seeds[tag] = {"n_finite": int(np.isfinite(np.load(path)["G"]).sum()),
+                               "fold_meta": "RESUME_DISK"}
+            print(f"=== {tag}: RESUME(disk) mean {row['stats']['mean_pct']} · "
+                  f"r_w {row['stats']['r_w_bp']} · n {row['stats']['n']} · "
+                  f"maxDD {row['stats']['maxDD']}", flush=True)
+            continue
         oof = np.full(data["n_obs"], np.nan, dtype=np.float64)
         fold_meta = {}
         for f in range(1, n_folds + 1):
@@ -479,14 +494,11 @@ def main(argv: list[str] | None = None) -> int:
             torch.cuda.empty_cache()
         S = G5T.build_g_matrix(oof, data["slot_row"], data["name_col"])
         G = G5T.cs_center(S)
-        safe = f"setTr_{a.target}_s{seed}"
-        path = SCORES_DIR / f"{safe}.S.npz"
         prov = {"ticket": "T-20261230-N4", "wave": "N4b", "target": a.target,
                 "seed": seed, "hp": hp, "cs_center": "G=pred−mean_row"}
         np.savez(path, G=np.asarray(G, dtype=np.float64), oof=oof,
                  provenance=json.dumps(prov, ensure_ascii=False))
         row = n4a().g6e().EvalContext().evaluate(path)
-        tag = f"setTr:{a.target}:seed{seed}"
         rows[tag] = row
         meta_seeds[tag] = {"n_finite": int(np.isfinite(G).sum()), "fold_meta": fold_meta}
         print(f"=== {tag}: mean {row['stats']['mean_pct']} · r_w {row['stats']['r_w_bp']} · "

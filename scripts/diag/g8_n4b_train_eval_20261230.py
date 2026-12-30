@@ -197,7 +197,9 @@ def loss_batch(out, y, hp, prev_points, cur_points, turn_ok):
     n_fin = fm.sum().clamp_min(1)
     lq = (_pinball(out["q10"], y, 0.10) + _pinball(out["q50"], y, 0.50)
           + _pinball(out["q90"], y, 0.90))
-    lq = (lq * fm).sum() / n_fin
+    # маска: NaN-позиции (y=NaN) дают NaN в _pinball (IEEE NaN*0=NaN при (lq*fm))
+    # → сумма отравляется NaN → loss=NaN → ES мёртв (best_stop_loss=Inf). Чиним здесь.
+    lq = torch.where(fm, lq, torch.zeros_like(lq)).sum() / n_fin
     loss_r = torch.zeros((), device=y.device)
     B = y.shape[0]
     for b in range(B):

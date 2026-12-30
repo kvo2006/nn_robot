@@ -6,8 +6,12 @@ r"""N4b (PLAN-20261230 «SIGNAL-RESET» rev.3, T-20261230-N4, Ч.2) — set tran
 
 Вход (препроцессор ``g8_n4b_data_20261230`` → ``.tmp/n4b_seq/X.dat``): per (slot, name)
 win T=96 строк панельной сетки (PIT as-of close слота), каналы ret_1h/log_level/
-range_f/hour/vol_log/valid. Модель: linear→TCN (causal dilated conv)→masked mean+max
-pool→токен имени→set-attention (2 слоя, 4г, без позиции)→head point+q10/q50/q90.
+range_f/hour/vol_log/valid. **Отклонение от спека §3.1 (записано):** в панели нет
+vwap/range-position — используем ближайшие сырые каналы (log_level=ln C; range_f=(H−L)/C;
+vol_log вместо vwap_dev); час дня и маска валидности сохранены. Модель: linear→TCN
+(causal dilated conv)→masked mean+max pool→токен имени + **market-токен** (EW-mean по
+имёнам на окне, тот же энкодер; в наборе, отбрасывается после голов) →set-attention
+(2 слоя, 4г, без позиции, market в наборе)→head point+q10/q50/q90. d_emb≈64 (спек §3.2).
 Лосс: rank (adjacent-by-y softplus) + pinball (квантили) + turnover (L2 к скору
 предыдущего слота прошлой эпохи). Стандартизация каналов — per-name по fit (PIT).
 Фолды — cvext (fit/stop/eval; ES по stop внутри train, nested HP). Оценка — судья v6
@@ -160,11 +164,20 @@ class SetTransformer(nn.Module):
         self.head = nn.Linear(2 * d_emb, 4)     # point, q10, q50, q90
 
     def forward(self, x):                        # (B,M,T,C)
-        token = self.tok(x)
+        B, M, T, C = x.shape
+        vmask = (x[..., 5] > 0.5).to(x.dtype)    # (B,M,T) valid bars
+        denom = vmask.sum(dim=1).clamp_min(1.0)  # (B,T)
+        market = (x * vmask.unsqueeze(-1)).sum(dim=1) / denom.unsqueeze(-1)  # (B,T,C)
+        # market-токен: EW-среднее по имёнам на окне, тот же TCN-энкодер (spec §3.1/3.2)
+        tok_m = self.tok(market.unsqueeze(1))    # (B,1,2d)
+        token = self.tok(x)                      # (B,M,2d)
+        token = torch.cat([tok_m, token], dim=1)  # (B,M+1,2d)
         keep = (x[..., 5] > 0.5).any(dim=2)      # (B,M): есть бар в окне
+        keep_m = torch.cat([torch.ones((B, 1), dtype=torch.bool, device=x.device),
+                            keep], dim=1)
         for blk in self.blocks:
-            token = blk(token, keep)
-        out = self.head(token)                   # (B,M,4)
+            token = blk(token, keep_m)
+        out = self.head(token)[:, 1:]            # (B,M,4), market-токен отброшен
         return dict(point=out[..., 0], q10=out[..., 1], q50=out[..., 2],
                     q90=out[..., 3])
 
@@ -415,7 +428,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--batch", type=int, default=32)
-    ap.add_argument("--d-emb", type=int, default=32)
+    ap.add_argument("--d-emb", type=int, default=64)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--patience", type=int, default=6)
     ap.add_argument("--lam-q", type=float, default=1.0)

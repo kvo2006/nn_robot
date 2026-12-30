@@ -38,6 +38,7 @@ $files = @(
     'tests\test_surge_judge.py',
     'tests\test_surge_judge_v5.py',
     'tests\test_surge_judge_v5_risknav.py',
+    'tests\test_surge_judge_v6.py',
     'tests\test_surge_g1_tradable.py',
     'tests\test_surge_g3_canon_mask.py',
     'tests\test_surge_g4_m3_futures.py',

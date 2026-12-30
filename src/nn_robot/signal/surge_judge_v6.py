@@ -2,11 +2,21 @@
 
 ``judge_hh_v6`` is an exact fork of ``judge_hh_v5`` (SURGE-2/TANDEM-5, ADR-0055) with
 ONE new parameter ``rank_gate`` (N0, PLAN-20261230 «SIGNAL-RESET» rev.3): when
-``rank_gate=True`` the slot-level entry gate is a **per-slot rank** gate — there is NO
-absolute threshold ``|G| >= const`` and ``MIN_NAMES_PER_SLOT`` is checked BEFORE the
-gate, on the valid names of the slot (only the names inside the slot compete, ranked by
+``rank_gate=True`` the slot entry gate is the **per-slot rank** gate — there is NO
+absolute threshold ``|G| >= const`` and ``MIN_NAMES_PER_SLOT`` is checked BEFORE entry,
+on the valid names of the slot (only the names inside the slot compete, ranked by
 ``|s − μ|`` as in v4/v5). When ``rank_gate=False`` (default) the behaviour is
 **bit-for-bit == judge_hh_v5** (mandatory parity test).
+
+HONESTY NOTE (verification A2, 2026-12-30): inside ``judge_hh_v6`` the ``rank_gate=True``
+and ``rank_gate=False`` branches are behaviorally identical (byte-identical fin-list,
+MIN_NAMES check and ordering) — the flag is a **semantic marker**, not a switch.
+The absolute-price-level gate ``|G| >= thr`` never lived inside the judge: it was applied
+by the CALLER before the judge (``g5_judge.deploy_score(thr)`` / ``measure_universe``,
+train-q85 default). The N0 fix therefore lives in the deploy path of the measuring
+scripts (``g6_n0_judge_20261230.py`` / ``g6_n1_decay_20261230.py``: ``deploy_thr=None`` =
+full score to the judge, no abs threshold). Keep that contract when wiring future steps:
+``rank_gate=True`` means "caller must NOT apply an absolute |G| threshold".
 
 All v5/v4 mechanics are unchanged: conviction sizing (``w = nav · W_RANK``), hard
 monthly floor (``floor_mtd``), per-trade ATR stops, weight-cap ``f_i <= 1.5 %·nav``,

@@ -1,0 +1,84 @@
+{
+ "dataset": "g8-20261230",
+ "payload_sha256": "fc35670f6debe1d0c8126b36bd257833ddccd6bca603c250d591cd252d62e30c",
+ "N_obs": 1197705,
+ "n_targets": 3,
+ "ref_g5_payload_sha256": "c0669c9447b5dc2163fb588db1031071b42caf26bc31d00cee54c60ac3b09a9d",
+ "determinism_ok": true,
+ "determinism": "canon == RERUN byte-equal: files OK, manifests OK",
+ "git_sha": "97ca5f5",
+ "per_target": {
+  "ret_sigma_h4": {
+   "n_nan": 3672,
+   "nan_share": 0.003066,
+   "nonnan": 1194033,
+   "min": -52.33897,
+   "median": -0.13911,
+   "max": 43.45514,
+   "std": 1.13222
+  },
+  "ret_sigma_h8": {
+   "n_nan": 4284,
+   "nan_share": 0.003577,
+   "nonnan": 1193421,
+   "min": -38.28042,
+   "median": -0.09973,
+   "max": 30.53627,
+   "std": 1.15143
+  },
+  "ret_sigma_h24": {
+   "n_nan": 6732,
+   "nan_share": 0.005621,
+   "nonnan": 1190973,
+   "min": -33.70611,
+   "median": -0.0407,
+   "max": 63.48347,
+   "std": 1.25142
+  }
+ },
+ "by_year_nonnan": {
+  "2019": {
+   "n_finite": 232077,
+   "nan_share": 0.021614,
+   "n_rows": 79068
+  },
+  "2020": {
+   "n_finite": 383769,
+   "nan_share": 0.004877,
+   "n_rows": 128550
+  },
+  "2021": {
+   "n_finite": 534111,
+   "nan_share": 0.001111,
+   "n_rows": 178235
+  },
+  "2022": {
+   "n_finite": 465876,
+   "nan_share": 0.000161,
+   "n_rows": 155317
+  },
+  "2023": {
+   "n_finite": 791703,
+   "nan_share": 0.000727,
+   "n_rows": 264093
+  },
+  "2024": {
+   "n_finite": 856441,
+   "nan_share": 0.001105,
+   "n_rows": 285796
+  },
+  "2025": {
+   "n_finite": 314450,
+   "nan_share": 0.017153,
+   "n_rows": 106646
+  }
+ },
+ "rank_corr_vs_raw_ret": {
+  "ret_sigma_h4": 0.95146,
+  "ret_sigma_h8": 0.95237,
+  "ret_sigma_h24": 0.95327
+ },
+ "formula": "ret_sigma_hh = ret_net_hh / max(rv_60*sqrt(hh), 1e-3*sqrt(hh))",
+ "sigma_floor_h1": 0.001,
+ "elapsed": 0.6
+}

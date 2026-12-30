@@ -26,6 +26,36 @@ PLAN_LINK_RE = re.compile(r"\((research/PLAN-[^)\s]+\.md)\)")
 PTR_RE = re.compile(r"\*\*СЛЕДУЮЩИЙ ШАГ\s*[:—–-]?\s*([A-Za-zА-Яа-я]{0,3}\d+)\*\*")
 TERMINAL = "ПЛАН ВЫПОЛНЕН"
 
+# --- мягкий формат плана (рев. 3 PLAN-20261230, ADR-0066/0065) -----------------
+# План-«навигатор»: таблица шагов с колонками «шаг | вопрос | ориентир | если хуже
+# ориентира» вместо цепочки PASS/FAIL-переходов и терминальных ветвей. Гард обязан
+# принимать оба формата: смысл (у сессии всегда есть названный шаг, тупиков нет,
+# тест ≤ 15 % зафиксирован) сохраняется для обоих.
+SOFT_MARK = "мягкий формат"
+SOFT_STEP_RE = re.compile(r"\*\*([A-ZА-Я]\d+)\*\*")
+SOFT_QUEUE_HEAD = "## 3. Очередь шагов"
+SOFT_ROUTING = ("маршрутизац", "рычаг")
+SOFT_REPAIR = ("ремонт план", "не остановка")
+
+
+def _is_soft(plan: str) -> bool:
+    """План мягкого формата: объявлен маркером и не имеет жёсткой таблицы переходов."""
+    return (SOFT_MARK in plan.lower()) and ("## 4a. Переходы" not in plan)
+
+
+def _soft_queue(plan: str) -> dict[str, list[str]]:
+    """шаг -> ячейки строки очереди (мягкий формат: шаг | вопрос | ориентир | если хуже)."""
+    sec = _section(plan, SOFT_QUEUE_HEAD)
+    out: dict[str, list[str]] = {}
+    for line in sec.splitlines():
+        if not line.startswith("| **"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        m = SOFT_STEP_RE.search(cells[0])
+        if m:
+            out[m.group(1)] = cells
+    return out
+
 
 def _state_text() -> str:
     return STATE.read_text(encoding="utf-8")
@@ -79,6 +109,12 @@ def _transitions(plan: str) -> dict[str, tuple[list[str], list[str], bool]]:
 
 def test_queue_and_transitions_cover_same_steps() -> None:
     plan = _plan_path().read_text(encoding="utf-8")
+    if _is_soft(plan):
+        q = _soft_queue(plan)
+        assert len(q) >= 3, f"в очереди меньше 3 шагов: {sorted(q)}"
+        for step, cells in q.items():
+            assert len(cells) >= 4, f"шаг {step}: в мягкой очереди нужны 4 колонки {cells}"
+        return
     q = _queue_steps(plan)
     tr = _transitions(plan)
     assert len(q) >= 3, f"в очереди меньше 3 шагов: {q}"
@@ -87,6 +123,14 @@ def test_queue_and_transitions_cover_same_steps() -> None:
 
 def test_every_step_has_a_next() -> None:
     plan = _plan_path().read_text(encoding="utf-8")
+    if _is_soft(plan):
+        # мягкий формат: «следующий» = колонка «если хуже ориентира» (маршрут, не тупик)
+        for step, cells in _soft_queue(plan).items():
+            assert cells[3].strip(), f"шаг {step}: нет ветки «если хуже ориентира» (тупик)"
+        assert any(k in plan.lower() for k in SOFT_ROUTING), (
+            "в мягком плане не описан маршрут/рычаги (маршрутизация)"
+        )
+        return
     tr = _transitions(plan)
     for step, (pas, fail, terminal) in tr.items():
         assert pas or fail or terminal, f"у шага {step} не определён следующий (тупик)"
@@ -98,8 +142,24 @@ def test_every_step_has_a_next() -> None:
 
 def test_pass_chain_from_state_pointer_reaches_terminal() -> None:
     plan = _plan_path().read_text(encoding="utf-8")
-    tr = _transitions(plan)
     state = _state_text()
+    if _is_soft(plan):
+        # мягкий формат: терминальных ветвей нет; проверяем, что указатель ведёт
+        # в существующий шаг очереди и что план описывает ремонт (ошибка ≠ остановка)
+        assert any(k in plan.lower() for k in SOFT_REPAIR), (
+            "в мягком плане нет раздела «ремонт плана / не остановка»"
+        )
+        if TERMINAL in state:
+            return
+        m = PTR_RE.search(state)
+        assert m, "в STATE §0 нет строки **СЛЕДУЮЩИЙ ШАГ: <id>**"
+        cur = m.group(1).upper()
+        assert cur in _soft_queue(plan), (
+            f"шаг из указателя STATE ({cur}) отсутствует в очереди плана "
+            f"{sorted(_soft_queue(plan))}"
+        )
+        return
+    tr = _transitions(plan)
     if TERMINAL in state:
         # Терминал (план выполнен: G8-успех или FAIL-ветка G4/G7 с числом, §4a) —
         # цепочку PASS-переходов проверять нечего; одиночность маркера (шаг XOR

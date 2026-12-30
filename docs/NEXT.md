@@ -4,14 +4,19 @@
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
 
-> **ПЛАН ВЫПОЛНЕН (2026-12-30) — план выполнен: [PLAN-20261229 «GOAL-3»](research/PLAN-20261229-goal3.md) рев.5
-> ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md), [ADR-0072](decisions/ADR-0072-g5-target-fail-plan-done.md)):
-> терминальная FAIL-ветвь — G5 парад R1–R5 все FAIL (лучший r_w 43.83 бп) + волна G5-target (9 осей × 8 конфигов =
-> 72 триала, расширенный CV 7/7 лет, T-20261230-G5T): лучший `trend_ret_8:xgb_md6_lr03_n800` mean 0.782 %/мес,
-> r_w **48.92 бп < 50** → **кандидата нет; честный FAIL с числом** (ADR-0072). Все 8 альтернативных осей таргетов
-> слабее якорной регрессии (binary 36.84 · path 27.55 · qv 24.14 · multiclass 24.33 · rank 17.88 бп); DSR-семейство
-> 106; `test` не читался (n_test=0, ADR-0044). Дальше — только принципиально другой источник сигнала (часовой
-> lookback E6/M6, потоковые микроструктурные — forward отозван ADR-0068), отдельным планом. Числа — `docs/STATE.md` §0.
+> **СЛЕДУЮЩИЙ ШАГ: N0 — действующий план [PLAN-20261230 «SIGNAL-RESET»](research/PLAN-20261230-signal-reset.md) рев. 3**
+> (мягкий формат: ориентиры + меню рычагов L1–L12, без терминальных FAIL-ветвей; промпт
+> [PROMPT-20261230-short](research/PROMPT-20261230-short.md), пре-рег `T-20261230-N0` в `docs/experiments/TRIALS.md`).
+> Очередь: **N0** измеритель (`judge_hh_v6`: per-slot rank-гейт, `MIN_NAMES` до гейта, guards — строка отчёта,
+> фронтьер «эдж vs участие», placebo, переоценка 10 сохранённых скоров) → **N1** где гаснет эдж → **N2** 1m-путь →
+> **N3** кросс-актив/дневной масштаб → **N4** таргеты/кастомные модели → **N5** книга (T ≤ 6.9) + приёмка →
+> **N6** один `test`. Ошибка плана/инструмента = ремонт (число аннулируется, гипотеза остаётся), не остановка.
+> Числа-основание: `reports/probe-g5-harness-20261230.*` (канон 0.782 → best 1.267 %/мес; placebo z 5.51;
+> h24-тень 85.5 бп: 262 → 33 бп 2019-21 → 2024-25).
+>
+> **История:** PLAN-20261229 «GOAL-3» рев.5 ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md),
+> [ADR-0072](decisions/ADR-0072-g5-target-fail-plan-done.md)) — G5 парад R1–R5 FAIL + G5-target 72 триала, лучший
+> `trend_ret_8:xgb_md6_lr03_n800` mean 0.782 %/мес, r_w 48.92 бп < 50, DSR-семейство 106; `test` не читался (n_test=0).
 
 > **Бюджет контекста (ADR-0035, 2026-12-16):** `docs/STATE.md` — компактный актуальный срез (≤ 400 строк);
 > история вытеснена в [archive/STATE-history-2026-12.md](archive/STATE-history-2026-12.md) и `journal/`;

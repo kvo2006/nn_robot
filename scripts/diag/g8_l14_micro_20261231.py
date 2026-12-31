@@ -65,11 +65,15 @@ CFG_XGB = dict(max_depth=6, eta=0.03, min_child_weight=200, n_estimators=800,
 N1 = dict(mean=0.927, r_w=36.41, ic24=0.01886)
 GROUP_ORDER = ["base", "micro", "cross", "cal"]
 ARMS = {
-    "C": dict(tag="C_base62", groups=("base",)),
-    "M": dict(tag="M_base_micro82", groups=("base", "micro")),
-    "X": dict(tag="X_base_micro_cross95", groups=("base", "micro", "cross")),
-    "F": dict(tag="F_full103", groups=("base", "micro", "cross", "cal")),
+    "C": dict(tag="C_base62", kind="dfc", groups=("base",)),
+    "M": dict(tag="M_base_micro82", kind="dfc", groups=("base", "micro")),
+    "X": dict(tag="X_base_micro_cross95", kind="dfc", groups=("base", "micro", "cross")),
+    "F": dict(tag="F_full103", kind="dfc", groups=("base", "micro", "cross", "cal")),
+    # A — изолированный тест микроструктуры НА КАНОН-БАЗИСЕ (PLAN §0.4, AMEND-1):
+    # канонические adjusted-фичи g5 (51) + микро df-c1 (20, frozen raw) = 71.
+    "A": dict(tag="A_canon_micro71", kind="canon_micro"),
 }
+HYP_ARMS = ("M", "X", "F", "A")     # руки-гипотезы CONFIRMED; контроль C исключён
 
 
 def _import(path: Path, name: str):
@@ -194,6 +198,29 @@ def arm_dataset(g5_data: dict, dfc: dict, groups: tuple) -> dict:
     )
 
 
+def canon_micro_dataset(g5_data: dict, dfc: dict) -> dict:
+    """Арм A (AMEND-1, PLAN §0.4) — микроструктура НА КАНОН-БАЗИСЕ.
+
+    Канонические adjusted-фичи g5 (51) + микро-фичи df-c1 (20, frozen raw) = 71.
+    dfc["X"] уже в порядке строк g5 (маскирование в load_dfc_on_g5_grid) → hstack по строкам.
+    """
+    micro_sel = [i for i, grp in enumerate(dfc["group_of"]) if grp == "micro"]
+    Xg = np.asarray(g5_data["X"], dtype=np.float32)          # (n, 51) adjusted
+    Xm = np.asarray(dfc["X"])[:, micro_sel]                   # (n, 20) micro (raw)
+    X = np.ascontiguousarray(np.hstack([Xg, Xm]), dtype=np.float32)
+    fnames = list(g5_data["feature_names"]) + [dfc["feature_names"][i] for i in micro_sel]
+    ti = g5_data["target_names"].index("trend_ret_8")
+    y = np.asarray(g5_data["Y"][:, ti], dtype=np.float32).reshape(-1, 1)
+    return dict(
+        index=g5_data["index"], slot_row=g5_data["slot_row"], name_col=g5_data["name_col"],
+        day=g5_data["day"], X=X, Y=y,
+        folds=g5_data["folds"], n_features=X.shape[1], n_targets=1,
+        n_obs=int(g5_data["n_obs"]), feature_names=fnames, target_names=["trend_ret_8"],
+        payload_sha256=g5_data["payload_sha256"],
+        cvext_payload_sha256=g5_data["cvext_payload_sha256"],
+    )
+
+
 def train_arm(data: dict, device: str) -> tuple[np.ndarray, np.ndarray, dict]:
     cfg = dict(cls="R2", model="xgb", tag="xgb_md6_lr03_n800", **CFG_XGB)
     axis = dict(name="trend_ret_8", target="trend_ret_8", kind="reg")
@@ -286,8 +313,11 @@ def main(argv=None) -> int:
     gpu_before = _nvidia()
     scores: dict[str, Path] = {}
     train_meta: dict[str, dict] = {}
+    _dfc_micro_n = sum(1 for grp in dfc["group_of"] if grp == "micro")
     n_arm_feats: dict[str, int] = {
-        arm: sum(1 for grp in dfc["group_of"] if grp in ARMS[arm]["groups"])
+        arm: (int(len(g5_data["feature_names"]) + _dfc_micro_n)
+              if ARMS[arm].get("kind") == "canon_micro"
+              else int(sum(1 for grp in dfc["group_of"] if grp in ARMS[arm]["groups"])))
         for arm in ARMS}
     for arm in todo:
         spec = ARMS[arm]
@@ -300,15 +330,21 @@ def main(argv=None) -> int:
             print(f"... {tag}: skip-existing ({p_existing.name})", flush=True)
             continue
         tf = time.time()
-        d = arm_dataset(g5_data, dfc, spec["groups"])
-        print(f"=== L14 train {arm} ({tag}: groups={spec['groups']} "
+        if spec.get("kind") == "canon_micro":
+            d = canon_micro_dataset(g5_data, dfc)
+            grp_label = "canon51+micro20"
+        else:
+            d = arm_dataset(g5_data, dfc, spec["groups"])
+            grp_label = "+".join(spec["groups"])
+        print(f"=== L14 train {arm} ({tag}: {grp_label} "
               f"n_feats={d['n_features']}) ...", flush=True)
         G, oof, meta = train_arm(d, "cuda:0")
-        p = save_score(tag, G, oof, spec["groups"], meta, gpu_before, dfc,
+        prov_groups = ("canon_micro",) if spec.get("kind") == "canon_micro" else spec["groups"]
+        p = save_score(tag, G, oof, prov_groups, meta, gpu_before, dfc,
                        d["n_features"])
         scores[arm] = p
         train_meta[arm] = dict(elapsed_s=round(time.time() - tf, 1),
-                               n_feats=n_arm_feats[arm],
+                               n_feats=n_arm_feats[arm], groups=grp_label,
                                n_finite=int(np.isfinite(G).sum()))
         print(f"... {tag}: n_finite {np.isfinite(G).sum()} · "
               f"{train_meta[arm]['elapsed_s']}с", flush=True)
@@ -359,8 +395,8 @@ def main(argv=None) -> int:
         print(f"[{arm}] mean {s['mean_pct']} · r_w {s['r_w_bp']} · IC8 {v['ic8']} · "
               f"IC24 {v['ic24']} · confirmed {v['confirmed']}", flush=True)
 
-    # CONFIRMED вычисляется только для рук-гипотез M/X/F (C — субстрат-контроль).
-    hyp_arms = [a for a in todo if a in ("M", "X", "F")]
+    # CONFIRMED вычисляется только для рук-гипотез HYP_ARMS (C — субстрат-контроль).
+    hyp_arms = [a for a in todo if a in HYP_ARMS]
     confirmed_any = any(verdicts[a]["confirmed"] for a in hyp_arms)
     print(f"CONFIRMED_ANY (руки-гипотезы {hyp_arms}, контроль C исключён) = "
           f"{confirmed_any}", flush=True)
@@ -383,7 +419,7 @@ def main(argv=None) -> int:
                       rw_2025=rows[k]["top1"]["rw_2025"])) for k in rows},
         train_meta=train_meta, vol_sel=vol_sel, verdicts=verdicts,
         confirmed_any=confirmed_any, candidate=candidate,
-        confirmed_note="руки-гипотезы M/X/F; контроль C (субстрат base62-raw) исключён",
+        confirmed_note="руки-гипотезы M/X/F/A; контроль C (субстрат base62-raw) исключён",
         gpu=gpu_before, git=git_rev(), smoke=bool(a.smoke),
         elapsed_s=round(time.time() - t0, 1),
     )
@@ -418,7 +454,8 @@ def main(argv=None) -> int:
         r = rows[arm]
         s = r["stats"]
         v = verdicts[arm]
-        A(f"| {arm} (`{ARMS[arm]['tag']}`) | {'+'.join(ARMS[arm]['groups'])} | "
+        A(f"| {arm} (`{ARMS[arm]['tag']}`) | "
+          f"{train_meta[arm].get('groups') or '+'.join(ARMS[arm].get('groups', ()))} | "
           f"{train_meta[arm].get('n_feats', n_arm_feats[arm])} | {s['mean_pct']} | "
           f"{v['dmean']} | {s['r_w_bp']} | {v['ic8']} | {v['ic24']} | "
           f"{s['maxDD']} | {s['n']} | {s['turnover_T_Nav_per_month']} | "
@@ -451,7 +488,7 @@ def main(argv=None) -> int:
           f"**CONFIRMED = {'ДА' if v['confirmed'] else 'НЕТ'}**"
           f"{' — ' + v['note'] if v.get('note') else ''}")
     A("")
-    A(f"**CONFIRMED_ANY (руки-гипотезы M/X/F; контроль C — только диагностика субстрата, "
+    A(f"**CONFIRMED_ANY (руки-гипотезы M/X/F/A; контроль C — только диагностика субстрата, "
       f"исключён, как в L13) = {'ДА' if confirmed_any else 'НЕТ'}** · CANDIDATE = НЕТ (ворота "
       f"N5 mean≥3.0 — только на повторе N5) · {out['elapsed_s']}s")
     A("")

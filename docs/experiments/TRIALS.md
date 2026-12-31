@@ -6369,15 +6369,23 @@ r_w **18.55**/vol_sel 0.0178 → Δ **−0.735**. **CONFIRMED_ANY = НЕТ** (т
 - Фолды: `g5-20261230-cvext` fold 1..7 (train/fit/stop/eval), OOF 2019–2025; протокол idem
   `g5_target_train.score_axis` (PIT train-медиана impute, early-stop, seed 20261230); GBDT
   `xgb_md6_lr03_n800` (CUDA, require_cuda); build_g_matrix/cs_center → (20087,153).
-- Руки (features only): **C** base62 (df-h1 parity) — контроль-субстрат; **M** base+micro=82 — главный
-  тест; **X** base+micro+cross=95; **F** full=103.
+- Руки (features only): **C** base62 (df-h1 parity) — контроль-субстрат; **M** base+micro=82;
+  **X** base+micro+cross=95; **F** full=103; **A** canon+micro=71 — **канонические adjusted-фичи g5
+  (51) + микро df-c1 (20) = изолированный тест микроструктуры НА КАНОН-БАЗИСЕ (прямое прочтение
+  PLAN §0.4 «добавить микроструктуру (df-c1, 20 фич)» на adjusted-инструменте).
+- **AMEND-1 (2026-12-31, ДО полного прогона, по данным smoke C/M):** smoke-прогон (руки C и M) показал,
+  что raw-субстрат df-c1 заметно слабее adjusted-канона (C_base62 mean **0.551** vs canon 0.927;
+  sanity corr(g5.rv_60 adj, dfc.rv_60 raw) = **0.649** ⇒ raw ≠ adjusted, ADR-0071) → лестница C/M/X/F
+  смешивает «добавку микроструктуры» с «заменой субстрата raw→adjusted». Чтобы честно закрыть именно
+  §0.4 (добавка микро), добавляется рука **A = g5 adjusted 51 + df-c1 micro 20** (до каких-либо её
+  результатов); C/M/X/F и ворота не меняются, A входит в руки-гипотезы CONFIRMED.
 - Оценка: судья v6 канон N5 (book_raw, k4/H24/dec .65/floor −2%/guards/TP=4SL/rank_gate, cost 7.25) +
   IC h8/h24 + эпохи 2019–23 vs 2024–25 + by-year 7 лет + corr(|G|, rv_60) (диагностика «отбор =
   волатильность»). Датасет-контроль: промежуточные книги extra cells НЕ используются.
 - Контроль-эталон: canonical `trend_ret_8_xgb_md6_lr03_n800.S` mean **0.927**/r_w **36.41**/IC24 0.01886.
 
 **Ворота (пре-рег, строгие/детерминированные, относительные к канону N5):** рука-гипотеза
-(M/X/F) **CONFIRMED** ⇔
+(M/X/F/A) **CONFIRMED** ⇔
 `mean ≥ 0.927 ∧ IC_h24 ≥ 0.01886 ∧ r_w ≥ 36.41`; контроль **C** (субстрат base62-raw) из CONFIRMED
 исключён (диагностика субстрата, как в L13). CONFIRMED → повтор N5 (placebo/DSR/PBO/FDR) на лучшей
 руке → N6 (первый тест, ADR-0044), если кандидат. Ни одна рука — FAIL → ADR-0085 (df-c1 на

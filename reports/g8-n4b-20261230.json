@@ -1,0 +1,184 @@
+{
+ "ticket": "T-20261230-N4",
+ "wave": "N4b",
+ "phase": "set transformer NN",
+ "target": "ret_net_h24",
+ "hp": {
+  "batch": 32,
+  "d_emb": 64,
+  "lr": 0.0003,
+  "epochs": 30,
+  "patience": 6,
+  "lam_q": 1.0,
+  "lam_t": 0.5
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "n_folds": 7,
+ "per_seed": {
+  "setTr:ret_net_h24:seed20261230": {
+   "mean_pct": -0.052,
+   "r_w_bp": 13.39,
+   "r_w24_25_bp": 7.06,
+   "n": 1256,
+   "maxDD": -35.44
+  },
+  "setTr:ret_net_h24:seed20261231": {
+   "mean_pct": -0.566,
+   "r_w_bp": 2.15,
+   "r_w24_25_bp": -8.28,
+   "n": 1354,
+   "maxDD": -41.69
+  },
+  "setTr:ret_net_h24:seed20261232": {
+   "mean_pct": -0.476,
+   "r_w_bp": 3.57,
+   "r_w24_25_bp": 13.87,
+   "n": 1366,
+   "maxDD": -43.59
+  },
+  "setTr:ret_net_h24:seed20261233": {
+   "mean_pct": -0.128,
+   "r_w_bp": 11.63,
+   "r_w24_25_bp": -12.55,
+   "n": 1339,
+   "maxDD": -30.32
+  },
+  "setTr:ret_net_h24:seed20261234": {
+   "mean_pct": -0.9,
+   "r_w_bp": -8.57,
+   "r_w24_25_bp": -8.07,
+   "n": 1168,
+   "maxDD": -49.67
+  }
+ },
+ "agg": {
+  "n_seeds": 5,
+  "mean_mean_pct": -0.424,
+  "mean_std_pct": 0.308,
+  "r_w_mean_bp": 4.43,
+  "r_w_std_bp": 7.84,
+  "r_w24_25_mean_bp": -1.59,
+  "r_w24_25_std_bp": 10.2
+ },
+ "lb95_rw_bp": -3.04,
+ "gbdt_control": {
+  "mean_pct": 0.927,
+  "r_w_bp": 36.41,
+  "r_w24_25_bp": 33.73,
+  "n": 1350,
+  "control_ok": true
+ },
+ "orientir": "NN ≥ GBDT + CI (r_w OOF ∧ 24–25) — иначе «NN снят числом» → N5 с GBDT",
+ "beat_gbdt_mean_all": false,
+ "beat_gbdt_ci": false,
+ "runtime": {
+  "total_elapsed_s": 9549.1,
+  "gpu0_after": {
+   "name": "NVIDIA GeForce RTX 5060 Ti",
+   "mem_total_mb": 16311.0,
+   "mem_used_mb": 1470.0,
+   "util_pct": 2.0
+  },
+  "git_sha": "9074bbf"
+ },
+ "meta_seeds": {
+  "setTr:ret_net_h24:seed20261230": {
+   "n_finite": 1129180,
+   "fold_meta": "RESUME_DISK"
+  },
+  "setTr:ret_net_h24:seed20261231": {
+   "n_finite": 1129180,
+   "fold_meta": "RESUME_DISK"
+  },
+  "setTr:ret_net_h24:seed20261232": {
+   "n_finite": 1129180,
+   "fold_meta": "RESUME_DISK"
+  },
+  "setTr:ret_net_h24:seed20261233": {
+   "n_finite": 1129180,
+   "fold_meta": {
+    "1": {
+     "best_epoch": 9,
+     "best_stop_loss": 0.72064,
+     "n_eval_rows": 87312
+    },
+    "2": {
+     "best_epoch": 6,
+     "best_stop_loss": 0.72348,
+     "n_eval_rows": 122499
+    },
+    "3": {
+     "best_epoch": 7,
+     "best_stop_loss": 0.71909,
+     "n_eval_rows": 144191
+    },
+    "4": {
+     "best_epoch": 17,
+     "best_stop_loss": 0.73546,
+     "n_eval_rows": 125091
+    },
+    "5": {
+     "best_epoch": 17,
+     "best_stop_loss": 0.72862,
+     "n_eval_rows": 203308
+    },
+    "6": {
+     "best_epoch": 5,
+     "best_stop_loss": 0.72435,
+     "n_eval_rows": 220987
+    },
+    "7": {
+     "best_epoch": 11,
+     "best_stop_loss": 0.72007,
+     "n_eval_rows": 225792
+    }
+   }
+  },
+  "setTr:ret_net_h24:seed20261234": {
+   "n_finite": 1129180,
+   "fold_meta": {
+    "1": {
+     "best_epoch": 9,
+     "best_stop_loss": 0.71515,
+     "n_eval_rows": 87312
+    },
+    "2": {
+     "best_epoch": 8,
+     "best_stop_loss": 0.72285,
+     "n_eval_rows": 122499
+    },
+    "3": {
+     "best_epoch": 7,
+     "best_stop_loss": 0.71907,
+     "n_eval_rows": 144191
+    },
+    "4": {
+     "best_epoch": 29,
+     "best_stop_loss": 0.73211,
+     "n_eval_rows": 125091
+    },
+    "5": {
+     "best_epoch": 8,
+     "best_stop_loss": 0.73285,
+     "n_eval_rows": 203308
+    },
+    "6": {
+     "best_epoch": 3,
+     "best_stop_loss": 0.72471,
+     "n_eval_rows": 220987
+    },
+    "7": {
+     "best_epoch": 18,
+     "best_stop_loss": 0.72113,
+     "n_eval_rows": 225792
+    }
+   }
+  }
+ }
+}

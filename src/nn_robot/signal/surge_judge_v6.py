@@ -135,6 +135,11 @@ def judge_hh_v6(
     guards: bool = True,
     allow: np.ndarray | None = None,
     cost_bp: float = COST_BP_PER_SIDE,
+    cost_mat: np.ndarray | None = None,
+    adv_mat: np.ndarray | None = None,
+    sigma_mat: np.ndarray | None = None,
+    impact_coef: float = 0.0,
+    nav_rub: float = 250_000.0,
     warmup_days: int = WARMUP_DAYS,
     cluster: dict[str, str] | None = None,
     start: int | None = None,
@@ -205,6 +210,32 @@ def judge_hh_v6(
     C, Lo, Hi, Op = panel.close, panel.low, panel.high, panel.open
     n, m = C.shape
     cost = cost_bp / 1e4
+
+    # A1 (PLAN-20270101): per-name/per-day PIT costs. ``cost_mat`` is (n, m) bp/side,
+    # indexed by slot (entry/exit slot) x name, replacing the flat ``cost_bp``. When
+    # ``None`` -> flat ``cost_bp`` (bit-for-bit parity). Optional square-root market
+    # impact: impact_frac = impact_coef * sigma_day_fraction * sqrt(participation),
+    # participation = actual position w * NAV_rub / adv_mat[slot, name] (PIT ADV).
+    _cm: np.ndarray | None = None
+    if cost_mat is not None:
+        _cm = np.asarray(cost_mat, dtype=float) / 1e4
+        if _cm.shape != (n, m):
+            raise ValueError(f"cost_mat shape {_cm.shape} != panel {n}x{m}")
+    _adv = None if adv_mat is None else np.asarray(adv_mat, dtype=float)
+    _sig = None if sigma_mat is None else np.asarray(sigma_mat, dtype=float)
+    if impact_coef > 0.0 and (_adv is None or _sig is None):
+        raise ValueError("impact_coef > 0 requires adv_mat and sigma_mat")
+
+    def _side_cost(s_: int, col_: int, w_: float) -> float:
+        """Per-side cost (fraction of notional): PIT cost_mat at (s_, col_) or flat."""
+        c = cost if _cm is None else float(_cm[s_, col_])
+        if impact_coef > 0.0:
+            adv = float(_adv[s_, col_])
+            sig = float(_sig[s_, col_])
+            if np.isfinite(sig) and np.isfinite(adv) and adv > 0.0:
+                part = float(np.clip(w_ * nav_rub / adv, 1e-4, 0.5))
+                c += float(impact_coef * sig * np.sqrt(part))
+        return c
 
     if entry_map is not None:
         ep = entry_map
@@ -299,7 +330,7 @@ def judge_hh_v6(
             if x is None or not np.isfinite(x):
                 continue
             gross = p["units"] * x
-            fee = gross * cost
+            fee = gross * _side_cost(s, col, p["w"])
             cash += (gross - fee) if sd == 1 else (-gross - fee)
             costs_total += fee
             r = sd * (x / p["entry"] - 1.0)
@@ -359,7 +390,7 @@ def judge_hh_v6(
                     if not np.isfinite(x):
                         continue
                     gross = p["units"] * x
-                    fee = gross * cost
+                    fee = gross * _side_cost(s, col, p["w"])
                     cash += (gross - fee) if int(p["sd"]) == 1 else (-gross - fee)
                     costs_total += fee
                     _r = int(p["sd"]) * (x / p["entry"] - 1.0)
@@ -469,7 +500,7 @@ def judge_hh_v6(
                 cap_risk = RISK_F_CAP * nav if risk_cap_nav else RISK_F_CAP
                 w = min(w, cap_risk / sl_i)
                 f_i = w * sl_i
-                if cash < w * (1 + cost):
+                if cash < w * (1 + _side_cost(s, col, w)):
                     # ADR-0067: cash_break=False — не выходим из цикла, а пробуем
                     # следующего кандидата (меньший ранг ⇒ меньший вес): иначе при
                     # conviction-сайзинге книга остаётся недоинвестированной (≈50 % NAV).
@@ -486,7 +517,7 @@ def judge_hh_v6(
                 if tot_f + f_i > risk_cap * nav + 1e-12:
                     continue
                 units = w / fill
-                fee = w * cost
+                fee = w * _side_cost(s, col, w)
                 if sd == 1:
                     cash -= w + fee
                     lvl, tpl = fill * (1 - sl_i), fill * (1 + tp_i)
@@ -535,6 +566,11 @@ def judge_hh_v6(
         params["cash_break"] = False    # ADR-0067 (ключ только при не-дефолте — parity payload)
     if rank_gate:
         params["rank_gate"] = True      # v6 (N0): ключ только при True — parity payload
+    if cost_mat is not None:
+        params["cost_mat"] = True       # A1: ключ только при врезке PIT-издержек
+    if impact_coef > 0.0:
+        params["impact_coef"] = float(impact_coef)
+        params["nav_rub"] = float(nav_rub)
     return HHJudgedResult(
         metrics=metrics, eq=eq, trades=trades, trade_geo=trade_geo, pos_counts=pos_counts,
         n_attempts=n_attempts, n_missed_fill=n_missed_fill, n_entered=n_entered,

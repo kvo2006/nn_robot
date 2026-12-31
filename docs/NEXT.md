@@ -1,5 +1,13 @@
 # NEXT — указатель возобновления (читать вторым после `docs/STATE.md`)
 
+> **АКТИВНЫЙ ПЛАН (2027-01-01): [PLAN-20270101 «FULL-STACK»](research/PLAN-20270101-fullstack.md)** — мягкий
+> формат ([ADR-0088](decisions/ADR-0088-fullstack-plan-and-arithmetic-fixes.md)); промпт
+> [PROMPT-20270101-short](research/PROMPT-20270101-short.md). Следующий шаг — **A1** (PIT-издержки из 1m →
+> пересчёт канон-книги); актуальный указатель — `docs/STATE.md` §0.
+>
+> Предыдущий [PLAN-20261230 «SIGNAL-RESET»](research/PLAN-20261230-signal-reset.md) рев.3 закрыт честным FAIL
+> ([ADR-0087](decisions/ADR-0087-l16-directional-resid-fail-plan-terminal.md)); `test` не читался (n_test=0).
+
 Назначение: **единственная точка продолжения** после сжатия контекста / новой сессии. Обновляется в конце
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).

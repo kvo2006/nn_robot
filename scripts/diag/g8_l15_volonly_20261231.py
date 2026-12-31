@@ -217,10 +217,6 @@ def main(argv=None) -> int:
     fin = np.isfinite(rv_vals)
     RV[base["slot_row"][fin], base["name_col"][fin]] = rv_vals[fin]
 
-    n5 = _import(G5N5, "g8_n5_book_20261231")
-    ec, mod, p, judge, G_n5 = n5.fixture()
-    n1d = H6.n1()
-
     gpu_before = _nvidia()
     trained: dict[str, dict] = {}
     for arm in todo:
@@ -243,27 +239,23 @@ def main(argv=None) -> int:
         print(f"=== L15 train {arm} ({tag}, {d['n_features']} фич): "
               f"{time.time()-t_arm:.1f}s · n_finite {np.isfinite(res['G']).sum()}", flush=True)
 
-    # книга + IC + vol_sel + by_year для каждой руки
+    # --- книга + IC + by_year + vol_sel для каждой руки (канонический EvalContext, как N5/L14) ---
+    ctx = H6.EvalContext()
     rows: dict[str, dict] = {}
     for arm in todo:
-        st, resb = n5.book_raw(p, judge, trained[arm]["G"], k=n5.CFG["k"], H=n5.CFG["H"],
-                               guards=n5.CFG["guards"], dec=n5.CFG["dec"])
+        er = ctx.evaluate(trained[arm]["path"])
+        st = er["stats"]
         r = dict(
             mean_pct=fmt(st["mean_pct"]), p5=fmt(st["p5"]), worst=fmt(st["worst"]),
             maxDD=fmt(st["maxDD"]), n=int(st["n"]), T=fmt(st.get("turnover_T_Nav_per_month")),
             cost=fmt(st["cost"]), c_bp=fmt(st["c_bp"]), r_w_bp=fmt(st["r_w_bp"]),
-            n_test=int(st["n_test"]))
-        by = n1d.by_year(resb, p["sh_adj"])
-        r["by_year"] = {str(y): {kk: (round(float(v), 3) if isinstance(v, float) else int(v))
-                                 for kk, v in dict(by[str(y)]).items()}
-                        for y in range(2019, 2026) if str(y) in by}
-        ic = ec.gj.ic_auc_report(trained[arm]["G"], ec.panel)
-        r["ic8"] = fmt(ic.get("ic_h8_mean"))
-        r["ic24"] = fmt(ic.get("ic_h24_mean"))
-        r["vol_sel"] = vol_sel_simple(trained[arm]["G"]
-                                      if trained[arm]["G"].shape == (ec.panel.n, ec.panel.m)
-                                      else ec.gj.load_score_matrix(trained[arm]["path"],
-                                                                   (ec.panel.n, ec.panel.m)), RV)
+            n_test=int(st["n_test"]),
+            ic8=fmt(H6.ic_all(er, 8)), ic24=fmt(H6.ic_all(er, 24)),
+            by_year={str(y): {kk: (round(float(v), 3) if isinstance(v, float) else int(v))
+                              for kk, v in dict(er["by_year"][str(y)]).items()}
+                     for y in range(2019, 2026) if str(y) in er["by_year"]})
+        Gp = ctx.gj.load_score_matrix(trained[arm]["path"], (ctx.panel.n, ctx.panel.m))
+        r["vol_sel"] = vol_sel_simple(Gp, RV)
         rows[arm] = r
         print(f"[book] {arm}: mean {r['mean_pct']} · r_w {r['r_w_bp']} · IC24 {r['ic24']} · "
               f"vol_sel {r['vol_sel']}", flush=True)
@@ -311,11 +303,17 @@ def main(argv=None) -> int:
                  "не-волатильностный направленный/информационный эдж сверх волатильности → "
                  "переоткрыть контур направленного сигнала")
 
+    gym = {  # pre-computed n_features per arm (нет двусмысленного len)
+        "C": 51,
+        "V": len(VOL_NAMES),
+        "R": len(VOL_NAMES) + len(RISK_NAMES),
+        "D": 51 - len(VOL_NAMES) - len(RISK_NAMES),
+    }
     out = dict(
         step="L15 VOL-ONLY ablation: «весь эдж N5 = добыча волатильности?» (T-20261231-L15, пре-рег)",
         date="2026-12-31", seed=SEED, config=CONFIG, target=TARGET, git_sha=git_sha(),
         arms={arm: {"tag": ARMS[arm]["tag"], "label": ARMS[arm]["label"],
-                    "n_features": len(list(ARMS[arm].get("names", ())) or (51 if arm == "C" else 26))}
+                    "n_features": gym[arm]}
               for arm in todo},
         parity=parity,
         rows={arm: rows[arm] for arm in todo},

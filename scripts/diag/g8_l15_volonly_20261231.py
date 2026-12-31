@@ -18,7 +18,7 @@ L13-A risk-normalization убивает книгу 0.927 → −0.023). Прям
          overnight_gap_z, log_value, vol_z, val_z, vwap_dev, vwap_dev_l1..3, vol_z_l1..3, rank_vol_z,
          rank_vwap_dev) = 25
       D  DIR/complement = C \ R (26): ret_1h, ret_overnight, ret_intraday, hour_dir, mom_5/20,
-         ret_1h_l1..3, ew_mkt_ret_1h, breadth, ret_xs_mkt/sector, rank_ret_1h, hour_* (6), days_to_exp,
+         ret_1h_l1..3, ew_mkt_ret_1h, breadth, ret_xs_mkt/sector, rank_ret_1h, hour_* (7), days_to_exp,
          exp_window, sector_id, sector_cov, opts_cov
   - Ключевая метрика: R_frac = (V_rw / C_rw + V_mean / C_mean) / 2 — доля книги канона, воспроизведённая
     чистой волатильностью. Вспомогательно: R_frac_R (для руки R), D-рука (направленные одни) для контраста.

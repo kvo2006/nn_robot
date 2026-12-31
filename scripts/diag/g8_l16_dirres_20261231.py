@@ -331,7 +331,7 @@ def main(argv=None) -> int:
             rows={a: rows[a] for a in todo}, contract={}, verdict=dict(
                 level="PARITY-FAIL",
                 note="контроль C не прошёл parity — инструмент невалиден, выводы о L16 невозможны"),
-            elapsed_s=round(time.time() - t0, 1)), flush=True)
+            elapsed_s=round(time.time() - t0, 1))), flush=True)
         return 2
 
     # --- контракт L16 (пре-рег; ключ — IC24_A ≥ 0.025 — «направленная информация», не vol-добыча) ---

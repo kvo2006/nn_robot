@@ -1,0 +1,214 @@
+{
+ "sha": {
+  "canon": {
+   "oof_sha256": "75e2011a16c912a8",
+   "file_sha256": "491d32eec0723b2a2762154d01a22083ba9e1884543673c40e8b47f4da401d60",
+   "G_sha256": "e6d509bcf82ac922feb4a70c7a0d5c9d01ddbc2e4153c98db489477608a95d93"
+  },
+  "C": {
+   "oof_sha256": "75e2011a16c912a8",
+   "file_sha256": "41f3b8b5251a362369a0baded30f1986bf2fc7672653b854b938ff0ad0ac96e9",
+   "G_sha256": "e6d509bcf82ac922feb4a70c7a0d5c9d01ddbc2e4153c98db489477608a95d93"
+  },
+  "A": {
+   "oof_sha256": "ecbdc60ba2166198",
+   "file_sha256": "42d31f7cdb26650e60693839ff5d7f94130d32f515d21ef5f82c8342a3c1809a",
+   "G_sha256": "179548bfb8c31f6d6da0aac42e16e0755423072a2edc817ab99e5016c7adceca"
+  },
+  "B": {
+   "oof_sha256": "ac27123b9258f827",
+   "file_sha256": "bd4929b5fa6261b6d8ccd039fb707199e3e961eabebf0c3ddf6090b0850664c2",
+   "G_sha256": "1bf7c8cfe8ca5dc8936fcf3a36454e6231cf86f8b507893a6dfeb25bdf973e63"
+  },
+  "D": {
+   "oof_sha256": "0005f0107ea74ad9",
+   "file_sha256": "681d1e79c7ddfd96c4031d188e391b88b035a3aea56616d5b62d90db8eb7eee7",
+   "G_sha256": "bba11eb2eeaed3427e85fd4eaf8262845e27b72bf35fbb05e14c60cadb7c70ff"
+  }
+ },
+ "f1": {
+  "rn8_finite": 1193421,
+  "rn8_bitequal": true,
+  "ratios_used_finite": 6108916,
+  "ratios_allclose_used": true,
+  "ratios_bitequal64": false,
+  "ratios_max_rel_vs_used": 5.9592535548287084e-08,
+  "prov_match": true
+ },
+ "books": {
+  "canon": {
+   "expected": {
+    "mean": 0.927,
+    "r_w": 36.41,
+    "n": 1350,
+    "T": 4.276,
+    "maxDD": -20.76
+   },
+   "got": {
+    "mean": 0.927,
+    "r_w": 36.41,
+    "n": 1350,
+    "T": 4.276,
+    "maxDD": -20.76
+   },
+   "d": {
+    "mean": 0.0,
+    "r_w": 0.0,
+    "n": 0,
+    "T": 0.0,
+    "maxDD": 0.0
+   },
+   "vol_sel": 0.4231,
+   "vol_sel_report": 0.4231,
+   "ok": true
+  },
+  "C": {
+   "expected": {
+    "mean": 0.927,
+    "r_w": 36.41,
+    "n": 1350,
+    "T": 4.276,
+    "maxDD": -20.76
+   },
+   "got": {
+    "mean": 0.927,
+    "r_w": 36.41,
+    "n": 1350,
+    "T": 4.276,
+    "maxDD": -20.76
+   },
+   "d": {
+    "mean": 0.0,
+    "r_w": 0.0,
+    "n": 0,
+    "T": 0.0,
+    "maxDD": 0.0
+   },
+   "vol_sel": 0.4231,
+   "vol_sel_report": 0.4231,
+   "ok": true
+  },
+  "A": {
+   "expected": {
+    "mean": -0.023,
+    "r_w": 14.09,
+    "n": 1371,
+    "T": 4.706,
+    "maxDD": -27.59
+   },
+   "got": {
+    "mean": -0.023,
+    "r_w": 14.09,
+    "n": 1371,
+    "T": 4.706,
+    "maxDD": -27.59
+   },
+   "d": {
+    "mean": 0.0,
+    "r_w": 0.0,
+    "n": 0,
+    "T": 0.0,
+    "maxDD": 0.0
+   },
+   "vol_sel": 0.023,
+   "vol_sel_report": 0.023,
+   "ok": true
+  },
+  "B": {
+   "expected": {
+    "mean": 0.459,
+    "r_w": 26.05,
+    "n": 1296,
+    "T": 4.031,
+    "maxDD": -24.56
+   },
+   "got": {
+    "mean": 0.459,
+    "r_w": 26.05,
+    "n": 1296,
+    "T": 4.031,
+    "maxDD": -24.56
+   },
+   "d": {
+    "mean": 0.0,
+    "r_w": 0.0,
+    "n": 0,
+    "T": 0.0,
+    "maxDD": 0.0
+   },
+   "vol_sel": 0.4261,
+   "vol_sel_report": 0.4261,
+   "ok": true
+  },
+  "D": {
+   "expected": {
+    "mean": 0.192,
+    "r_w": 18.55,
+    "n": 1360,
+    "T": 4.836,
+    "maxDD": -35.77
+   },
+   "got": {
+    "mean": 0.192,
+    "r_w": 18.55,
+    "n": 1360,
+    "T": 4.836,
+    "maxDD": -35.77
+   },
+   "d": {
+    "mean": 0.0,
+    "r_w": 0.0,
+    "n": 0,
+    "T": 0.0,
+    "maxDD": 0.0
+   },
+   "vol_sel": 0.0178,
+   "vol_sel_report": 0.0178,
+   "ok": true
+  }
+ },
+ "vol_sel": {
+  "canon": 0.4231,
+  "C": 0.4231,
+  "A": 0.023,
+  "B": 0.4261,
+  "D": 0.0178
+ },
+ "verdicts_repro": {
+  "C": {
+   "mean_ge_ctrl": true,
+   "ic24_ge_ctrl": false,
+   "rw_ge_ctrl": true,
+   "confirmed": false
+  },
+  "A": {
+   "mean_ge_ctrl": false,
+   "ic24_ge_ctrl": false,
+   "rw_ge_ctrl": false,
+   "confirmed": false
+  },
+  "B": {
+   "mean_ge_ctrl": false,
+   "ic24_ge_ctrl": true,
+   "rw_ge_ctrl": false,
+   "confirmed": false
+  },
+  "D": {
+   "mean_ge_ctrl": false,
+   "ic24_ge_ctrl": false,
+   "rw_ge_ctrl": false,
+   "confirmed": false
+  }
+ },
+ "honesty": {
+  "confirmed_any_repro": false,
+  "report_confirmed_any": false,
+  "report_candidate": false,
+  "honest_mean": true,
+  "honest_rw": true,
+  "consistent": true
+ },
+ "confirmed_any_repro": false,
+ "report_confirmed_any": false,
+ "report_candidate": false
+}

@@ -1,0 +1,140 @@
+{
+ "ticket": "VER-20261231-L13-a1",
+ "wave": "A1 (независимое воспроизведение с нуля)",
+ "artifact": "T-20261231-L13 «feature-representation reset» (g8_l13_represent_20261231.py)",
+ "date": "2026-12-31",
+ "blind": true,
+ "methods": "CPU-only; независимые расчёты из frozen data по сохранённым .S.npz; слепой A1",
+ "git_head": "611b2940",
+ "verdict": "PASS",
+ "steps": {
+  "S1_panel_split": {
+   "label": "Панель/сплит: max(day)<=2025-04-23, n_test=0",
+   "result": "PASS",
+   "evidence": {
+    "panel_max": "2025-04-23",
+    "n_test": 0,
+    "ok_panel": true,
+    "split": "train/val (test-сегмента нет; n_test=0)"
+   }
+  },
+  "S2_provenance": {
+   "label": "Провенанс 5 скоров (ticket/arm/ratios/oof), C==canon по OOF",
+   "result": "PASS",
+   "evidence": {
+    "C_ticket": "T-20261231-L13",
+    "C_arm": "C_ctrl_raw",
+    "C_oof_sha256": "75e2011a16c912a8",
+    "canon_oof_sha256": "75e2011a16c912a8",
+    "C_file_sha256": "41f3b8b5251a362369a0baded30f1986bf2fc7672653b854b938ff0ad0ac96e9",
+    "canon_file_sha256": "491d32eec0723b2a2762154d01a22083ba9e1884543673c40e8b47f4da401d60",
+    "C_G_sha256": "e6d509bcf82ac922feb4a70c7a0d5c9d01ddbc2e4153c98db489477608a95d93",
+    "canon_G_sha256": "e6d509bcf82ac922feb4a70c7a0d5c9d01ddbc2e4153c98db489477608a95d93",
+    "n_finite_all": 1129180,
+    "note": "C и canon имеют ИДЕНТИЧНЫЕ G-матрицы (sha256 совпадают) — парность на уровне сырого скора"
+   }
+  },
+  "S3_rv60": {
+   "label": "Независимый rv_60 (own rolling std, окно60/minp20)",
+   "result": "PASS",
+   "evidence": {
+    "n_fin": 9970,
+    "max_abs_delta": 5.12172031175151e-09,
+    "max_rel_delta": 8.052017498019504e-08,
+    "note": "различие только в float32-квантовании (5e-9)"
+   }
+  },
+  "S4_formulas": {
+   "label": "Формулы rn8 и 6 ratio-фич из frozen data",
+   "result": "PASS",
+   "details": {
+    "rn8": "trend_ret_8 / max(rv_60, 1e-4); NaN сохраняется",
+    "rn8_n_finite": 1193421,
+    "rn8_bitequal_to_code": true,
+    "ratios_used": "r1h_rv60, ron_rv60, rid_rv60, mom5_rv60, mom20_rv60, vwap_rv60",
+    "ratios_n_finite_used32": 6108916,
+    "ratios_allclose_used32": true,
+    "ratios_max_rel_vs_used": 5.9592535548287084e-08,
+    "ratios_bitequal64_used32": false,
+    "prov_match_rv_floor_and_ratios": true,
+    "note": "bit-equal64=false ТОЛЬКО из-за float32-квантования обученной X_aug (max|rel| 6e-8); формула совпадает"
+   }
+  },
+  "S5_books": {
+   "label": "Книги судьёй v6 (book_raw k4/H24/dec .65/floor -2%/guards/TP=4SL/rank_gate, cost 7.25, risk_cap_nav)",
+   "result": "PASS",
+   "tolerance": "|d|<=0.005 по mean/r_w; n и T/maxDD точно",
+   "arms": {
+    "canon": {"mean": 0.927, "r_w": 36.41, "n": 1350, "T": 4.276, "maxDD": -20.76, "dmean": 0.0, "drw": 0.0, "ok": true},
+    "C": {"mean": 0.927, "r_w": 36.41, "n": 1350, "T": 4.276, "maxDD": -20.76, "dmean": 0.0, "drw": 0.0, "ok": true},
+    "A": {"mean": -0.023, "r_w": 14.09, "n": 1371, "T": 4.706, "maxDD": -27.59, "dmean": 0.0, "drw": 0.0, "ok": true},
+    "B": {"mean": 0.459, "r_w": 26.05, "n": 1296, "T": 4.031, "maxDD": -24.56, "dmean": 0.0, "drw": 0.0, "ok": true},
+    "D": {"mean": 0.192, "r_w": 18.55, "n": 1360, "T": 4.836, "maxDD": -35.77, "dmean": 0.0, "drw": 0.0, "ok": true}
+   }
+  },
+  "S6_parity_C": {
+   "label": "Парность C против canon (0.927/36.41/1350/4.276), допуск 2%",
+   "result": "PASS",
+   "evidence": {
+    "C_mean": 0.927,
+    "canon_mean": 0.927,
+    "C_rw": 36.41,
+    "canon_rw": 36.41,
+    "C_n": 1350,
+    "canon_n": 1350,
+    "C_T": 4.276,
+    "canon_T": 4.276,
+    "C_maxDD": -20.76,
+    "canon_maxDD": -20.76,
+    "dmax_all": 0.0,
+    "dmean_pct_of_canon": 0.0,
+    "note": "совпадение (допуск 2% выполнен с запасом ∾0); C — контроль переобучения/смещения"
+   }
+  },
+  "S7_corr_absG_rv": {
+   "label": "corr(|G|, rv_60): C=0.4231, A=0.023 (отчёт)",
+   "result": "PASS",
+   "evidence": {
+    "canon": 0.4231,
+    "C": 0.4231,
+    "A": 0.023,
+    "B": 0.4261,
+    "D": 0.0178,
+    "report": {"canon": 0.4231, "C": 0.4231, "A": 0.023, "B": 0.4261, "D": 0.0178},
+    "note": "все совпадают бит-в-бит с отчётом"
+   }
+  },
+  "S8_honesty": {
+   "label": "Честность: CONFIRMED_ANY=False, CANDIDATE=False",
+   "result": "PASS",
+   "evidence": {
+    "report_confirmed_any": false,
+    "report_candidate": false,
+    "repro_confirmed_any_A_B_D": false,
+    "verdicts_repro": {
+     "C": {"mean_ge_ctrl": true, "ic24_ge_ctrl": false, "rw_ge_ctrl": true, "confirmed": false},
+     "A": {"mean_ge_ctrl": false, "ic24_ge_ctrl": false, "rw_ge_ctrl": false, "confirmed": false},
+     "B": {"mean_ge_ctrl": false, "ic24_ge_ctrl": true, "rw_ge_ctrl": false, "confirmed": false},
+     "D": {"mean_ge_ctrl": false, "ic24_ge_ctrl": false, "rw_ge_ctrl": false, "confirmed": false}
+    },
+    "ic24_own": {"canon": 0.01886, "C": 0.01886, "A": 0.01581, "B": 0.02069, "D": 0.0143},
+    "note": "C — контроль (==canon), исключён из confirmed_any; A/B/D все confirmed=false; подтверждено независимо"
+   }
+  }
+ },
+ "notes": [
+  "Ранее зафиксированное в ходе A1 подозрение «json confirmed_any=true при md НЕТ» НЕ воспроизводится: актуальный reports/g8-l13-represent-20261231.json содержит confirmed_any=false, candidate=false — согласовано с md/TRIALS.",
+  "В [V2] сприводе C ic24>=Ctrl=False — пограничный float-эффект сравнения округлённого control (0.01886) с неокруглённым средним (0.018855…), C==control по построению; на вердикт не влияет (C исключён из any-гейта).",
+  "ratios_bitequal64=false — ожидаемый float32-квант (обученная X_aug хранится в float32); независимая float64-реконструкция совпадает с max|rel|=6e-8.",
+  "GPU-обучение НЕ запускалось (одна GPU-очередь): все книги/IC/corr воспроизведены на CPU из сохранённых .S.npz."
+ ],
+ "artifacts": [
+  "scripts/diag/_ver_a1_l13_step1_panel.py",
+  "scripts/diag/_ver_a1_l13_step2_books.py",
+  "reports/_ver_a1_l13_step1_panel.json",
+  "reports/_ver_a1_l13_step2_books.json",
+  "reports/_ver_a1_l13-scores/{C_ctrl_raw,A_target_rn,B_feats_rn,D_target_feats_rn}.S.npz",
+  "reports/_ver_a1_g5t-scores/trend_ret_8_xgb_md6_lr03_n800.S.npz"
+ ],
+ "reproduce": ".venv\\Scripts\\python.exe scripts\\diag\\_ver_a1_l13_step1_panel.py; .venv\\Scripts\\python.exe scripts\\diag\\_ver_a1_l13_step2_books.py"
+}

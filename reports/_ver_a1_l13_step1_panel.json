@@ -1,0 +1,384 @@
+{
+ "panel_max": "2025-04-23",
+ "n_test": 0,
+ "ok_panel": true,
+ "scores": {
+  "canon": {
+   "ticket": "T-20261230-G5T",
+   "class": "R2",
+   "model": "xgb",
+   "target": "trend_ret_8",
+   "kind": "reg",
+   "axis": "trend_ret_8",
+   "composite": false,
+   "seed": 20261230,
+   "cs_center": "G[s,c]=pred−nanmean(pred,row)",
+   "oof_folds": "1..7 (fold0 skip), ext CV 2019..2025",
+   "n_finite": 1129180,
+   "oof_sha256": "75e2011a16c912a8"
+  },
+  "C": {
+   "ticket": "T-20261231-L13",
+   "arm": "C_ctrl_raw",
+   "target": "trend_ret_8",
+   "feats": "g5_51",
+   "seed": 20261231,
+   "model": "xgb_md6_lr03_n800",
+   "rv_floor": 0.0001,
+   "derived_ratios": [
+    "r1h_rv60",
+    "ron_rv60",
+    "rid_rv60",
+    "mom5_rv60",
+    "mom20_rv60",
+    "vwap_rv60"
+   ],
+   "cs_center": "G[s,c]=pred−nanmean(pred,row)",
+   "oof_folds": "1..7 ext CV 2019..2025 (cvext)",
+   "n_finite": 1129180,
+   "oof_sha256": "75e2011a16c912a8",
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_used_mb": 1049.0,
+    "util_pct": 13.0
+   },
+   "train_meta": {
+    "folds": {
+     "1": {
+      "n_fit": 49550,
+      "n_stop": 9274,
+      "n_eval": 87312,
+      "n_best": 8,
+      "n_drop_nan_target": 0
+     },
+     "2": {
+      "n_fit": 123984,
+      "n_stop": 22978,
+      "n_eval": 122499,
+      "n_best": 405,
+      "n_drop_nan_target": 0
+     },
+     "3": {
+      "n_fit": 222947,
+      "n_stop": 47561,
+      "n_eval": 144191,
+      "n_best": 113,
+      "n_drop_nan_target": 0
+     },
+     "4": {
+      "n_fit": 345653,
+      "n_stop": 70150,
+      "n_eval": 125091,
+      "n_best": 1,
+      "n_drop_nan_target": 0
+     },
+     "5": {
+      "n_fit": 444527,
+      "n_stop": 97776,
+      "n_eval": 203308,
+      "n_best": 84,
+      "n_drop_nan_target": 0
+     },
+     "6": {
+      "n_fit": 581440,
+      "n_stop": 165266,
+      "n_eval": 220987,
+      "n_best": 201,
+      "n_drop_nan_target": 0
+     },
+     "7": {
+      "n_fit": 761096,
+      "n_stop": 208438,
+      "n_eval": 225792,
+      "n_best": 15,
+      "n_drop_nan_target": 0
+     }
+    },
+    "n_best": {
+     "1": 8,
+     "2": 405,
+     "3": 113,
+     "4": 1,
+     "5": 84,
+     "6": 201,
+     "7": 15
+    },
+    "elapsed_s": 12.81
+   }
+  },
+  "A": {
+   "ticket": "T-20261231-L13",
+   "arm": "A_target_rn",
+   "target": "rn8",
+   "feats": "g5_51",
+   "seed": 20261231,
+   "model": "xgb_md6_lr03_n800",
+   "rv_floor": 0.0001,
+   "derived_ratios": [
+    "r1h_rv60",
+    "ron_rv60",
+    "rid_rv60",
+    "mom5_rv60",
+    "mom20_rv60",
+    "vwap_rv60"
+   ],
+   "cs_center": "G[s,c]=pred−nanmean(pred,row)",
+   "oof_folds": "1..7 ext CV 2019..2025 (cvext)",
+   "n_finite": 1129180,
+   "oof_sha256": "ecbdc60ba2166198",
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_used_mb": 1049.0,
+    "util_pct": 13.0
+   },
+   "train_meta": {
+    "folds": {
+     "1": {
+      "n_fit": 48087,
+      "n_stop": 9198,
+      "n_eval": 87312,
+      "n_best": 1,
+      "n_drop_nan_target": 0
+     },
+     "2": {
+      "n_fit": 121921,
+      "n_stop": 22884,
+      "n_eval": 122499,
+      "n_best": 6,
+      "n_drop_nan_target": 0
+     },
+     "3": {
+      "n_fit": 220574,
+      "n_stop": 47521,
+      "n_eval": 144191,
+      "n_best": 28,
+      "n_drop_nan_target": 0
+     },
+     "4": {
+      "n_fit": 343214,
+      "n_stop": 70050,
+      "n_eval": 125091,
+      "n_best": 37,
+      "n_drop_nan_target": 0
+     },
+     "5": {
+      "n_fit": 441988,
+      "n_stop": 97756,
+      "n_eval": 203308,
+      "n_best": 48,
+      "n_drop_nan_target": 0
+     },
+     "6": {
+      "n_fit": 578881,
+      "n_stop": 165167,
+      "n_eval": 220987,
+      "n_best": 196,
+      "n_drop_nan_target": 0
+     },
+     "7": {
+      "n_fit": 758421,
+      "n_stop": 208153,
+      "n_eval": 225792,
+      "n_best": 99,
+      "n_drop_nan_target": 0
+     }
+    },
+    "n_best": {
+     "1": 1,
+     "2": 6,
+     "3": 28,
+     "4": 37,
+     "5": 48,
+     "6": 196,
+     "7": 99
+    },
+    "elapsed_s": 12.68
+   }
+  },
+  "B": {
+   "ticket": "T-20261231-L13",
+   "arm": "B_feats_rn",
+   "target": "trend_ret_8",
+   "feats": "g5_51+6rn",
+   "seed": 20261231,
+   "model": "xgb_md6_lr03_n800",
+   "rv_floor": 0.0001,
+   "derived_ratios": [
+    "r1h_rv60",
+    "ron_rv60",
+    "rid_rv60",
+    "mom5_rv60",
+    "mom20_rv60",
+    "vwap_rv60"
+   ],
+   "cs_center": "G[s,c]=pred−nanmean(pred,row)",
+   "oof_folds": "1..7 ext CV 2019..2025 (cvext)",
+   "n_finite": 1129180,
+   "oof_sha256": "ac27123b9258f827",
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_used_mb": 1049.0,
+    "util_pct": 13.0
+   },
+   "train_meta": {
+    "folds": {
+     "1": {
+      "n_fit": 49550,
+      "n_stop": 9274,
+      "n_eval": 87312,
+      "n_best": 8,
+      "n_drop_nan_target": 0
+     },
+     "2": {
+      "n_fit": 123984,
+      "n_stop": 22978,
+      "n_eval": 122499,
+      "n_best": 305,
+      "n_drop_nan_target": 0
+     },
+     "3": {
+      "n_fit": 222947,
+      "n_stop": 47561,
+      "n_eval": 144191,
+      "n_best": 101,
+      "n_drop_nan_target": 0
+     },
+     "4": {
+      "n_fit": 345653,
+      "n_stop": 70150,
+      "n_eval": 125091,
+      "n_best": 1,
+      "n_drop_nan_target": 0
+     },
+     "5": {
+      "n_fit": 444527,
+      "n_stop": 97776,
+      "n_eval": 203308,
+      "n_best": 62,
+      "n_drop_nan_target": 0
+     },
+     "6": {
+      "n_fit": 581440,
+      "n_stop": 165266,
+      "n_eval": 220987,
+      "n_best": 119,
+      "n_drop_nan_target": 0
+     },
+     "7": {
+      "n_fit": 761096,
+      "n_stop": 208438,
+      "n_eval": 225792,
+      "n_best": 17,
+      "n_drop_nan_target": 0
+     }
+    },
+    "n_best": {
+     "1": 8,
+     "2": 305,
+     "3": 101,
+     "4": 1,
+     "5": 62,
+     "6": 119,
+     "7": 17
+    },
+    "elapsed_s": 14.78
+   }
+  },
+  "D": {
+   "ticket": "T-20261231-L13",
+   "arm": "D_target_feats_rn",
+   "target": "rn8",
+   "feats": "g5_51+6rn",
+   "seed": 20261231,
+   "model": "xgb_md6_lr03_n800",
+   "rv_floor": 0.0001,
+   "derived_ratios": [
+    "r1h_rv60",
+    "ron_rv60",
+    "rid_rv60",
+    "mom5_rv60",
+    "mom20_rv60",
+    "vwap_rv60"
+   ],
+   "cs_center": "G[s,c]=pred−nanmean(pred,row)",
+   "oof_folds": "1..7 ext CV 2019..2025 (cvext)",
+   "n_finite": 1129180,
+   "oof_sha256": "0005f0107ea74ad9",
+   "gpu": {
+    "name": "NVIDIA GeForce RTX 5060 Ti",
+    "mem_used_mb": 1049.0,
+    "util_pct": 13.0
+   },
+   "train_meta": {
+    "folds": {
+     "1": {
+      "n_fit": 48087,
+      "n_stop": 9198,
+      "n_eval": 87312,
+      "n_best": 4,
+      "n_drop_nan_target": 0
+     },
+     "2": {
+      "n_fit": 121921,
+      "n_stop": 22884,
+      "n_eval": 122499,
+      "n_best": 14,
+      "n_drop_nan_target": 0
+     },
+     "3": {
+      "n_fit": 220574,
+      "n_stop": 47521,
+      "n_eval": 144191,
+      "n_best": 26,
+      "n_drop_nan_target": 0
+     },
+     "4": {
+      "n_fit": 343214,
+      "n_stop": 70050,
+      "n_eval": 125091,
+      "n_best": 37,
+      "n_drop_nan_target": 0
+     },
+     "5": {
+      "n_fit": 441988,
+      "n_stop": 97756,
+      "n_eval": 203308,
+      "n_best": 48,
+      "n_drop_nan_target": 0
+     },
+     "6": {
+      "n_fit": 578881,
+      "n_stop": 165167,
+      "n_eval": 220987,
+      "n_best": 185,
+      "n_drop_nan_target": 0
+     },
+     "7": {
+      "n_fit": 758421,
+      "n_stop": 208153,
+      "n_eval": 225792,
+      "n_best": 103,
+      "n_drop_nan_target": 0
+     }
+    },
+    "n_best": {
+     "1": 4,
+     "2": 14,
+     "3": 26,
+     "4": 37,
+     "5": 48,
+     "6": 185,
+     "7": 103
+    },
+    "elapsed_s": 12.87
+   }
+  }
+ },
+ "ok_rv60": true,
+ "rv60_check": {
+  "n_fin": 9970,
+  "max_abs_delta": 5.12172031175151e-09,
+  "max_rel_delta": 8.052017498019504e-08,
+  "n_exact": 0
+ }
+}

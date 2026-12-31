@@ -4,28 +4,12 @@
 каждой волны. См. [PLAN-20261207-goal-path](research/PLAN-20261207-goal-path.md) и
 [PROMPT-20261207-goal-path](research/PROMPT-20261207-goal-path.md).
 
-> **СЛЕДУЮЩИЙ ШАГ: N3 — действующий план [PLAN-20261230 «SIGNAL-RESET»](research/PLAN-20261230-signal-reset.md) рев. 3**
-> (мягкий формат: ориентиры + меню рычагов L1–L12, без терминальных FAIL-ветвей; промпт
-> [PROMPT-20261230-short](research/PROMPT-20261230-short.md)).
+> **ПЛАН ВЫПОЛНЕН (2026-12-31): [PLAN-20261230 «SIGNAL-RESET»](research/PLAN-20261230-signal-reset.md) рев. 3 закрыт терминальным честным FAIL** — кандидата 3 %/мес нет на доступных данных ([ADR-0087](decisions/ADR-0087-l16-directional-resid-fail-plan-terminal.md)). `test` не читался (n_test=0, ADR-0044).
 >
-> **N0 ✓ + N1 ✓ + N2 ✓ (2026-12-30):** судья v6 (per-slot rank-гейт), отчёты `reports/g6-n0-20261230.*`
-> (payload `946a723e36…`), `reports/g6-n1-20261230.*` (payload `a0096b9a0a…`); **[ADR-0073](decisions/ADR-0073-n1-edge-persists-ceiling-33-73b.md): эдж НЕ гаснет** —
-> потолок набора фич на 2024–25 = **33.73 бп (k=4)** / **67.81 бп (top-1)**; placebo 100 перм z(mean) 4.83.
-> **N2 (1m-путь, g6): гейт 0/4 — НЕ пройден ([ADR-0074](decisions/ADR-0074-n2-g6-1m-gate-not-met-0-of-4.md))**:
-> датасет `g6-20261230` (payload `5f29cb3f…`, canon==RERUN, 36 фич/9 групп, n_test=0) + харнесс (same-day
-> g5-контроль бит-в-бит N1); Δ к контролю: g6 ΔIC_all −0.002 / Δr_w_all −2.1 бп (2024–25 **+19.4 бп** при
-> ΔIC +0.004 — жив, но < гейта), g5g6 Δr_w_all −13.4 — разбавление; 1m не поднял потолок на OOF-all →
-> **N3 (кросс-актив/дневной масштаб; данные: [инвентарь](research/N3-cross-asset-data-inventory-20261230.md))**;
-> test не читался (n_test=0).
+> Очередь пройдена числами: **N0 ✓** (0.927) → **N1 ✓** потолок 33.73/67.81 бп ([ADR-0073](decisions/ADR-0073-n1-edge-persists-ceiling-33-73b.md)) → **N2 ✓** гейт 0/4 ([ADR-0074](decisions/ADR-0074-n2-g6-1m-gate-not-met-0-of-4.md)) → **N3 ✓** гейт 0/10 ([ADR-0075](decisions/ADR-0075-n3-g7-cross-asset-gate-not-met-0-of-10.md)) → **N4 ✓** NN снят ([ADR-0076](decisions/ADR-0076-n4-nn-numremoved-go-n5-gbdt.md)) → **N5 ✓ книга FAIL** ([ADR-0077](decisions/ADR-0077-n5-book-fail-next-lever-l5.md): 0.927/36.41) → **L5 ✗** ([ADR-0078](decisions/ADR-0078-l5-frontier-not-confirmed-go-l3-daily.md)) → **L3 ✗** ([ADR-0079](decisions/ADR-0079-l3-daily-fail-go-l9-adr.md)) → **L9-ADR** ([ADR-0080](decisions/ADR-0080-l9-forts-economics.md), зона владельца) → **L7 ✗** ([ADR-0081](decisions/ADR-0081-l7-stack-fail-go-l11-l12.md)) → **L11 ✗** ([ADR-0082](decisions/ADR-0082-l11-confidence-fail-go-l12.md)) → **L12 ✗** ([ADR-0083](decisions/ADR-0083-l12-timing-fail-go-l13.md)) → **L13 ✗** ([ADR-0084](decisions/ADR-0084-l13-representation-fail-go-l14.md)) → **L14 ✗** ([ADR-0085](decisions/ADR-0085-l14-microstructure-fail.md)) → **L15 PARTIAL** ([ADR-0086](decisions/ADR-0086-l15-volonly-partial.md)) → **L16 ✗** ([ADR-0087](decisions/ADR-0087-l16-directional-resid-fail-plan-terminal.md)) — направленный остаток D НЕ усилен 12 PIT-конструкциями (IC24_A 0.021 < 0.025, mean −0.066) → **8-е подтверждение «IC — узкое место»**; рычаги книг N5 исчерпаны.
 >
-> Очередь: **N0** измеритель ✓ → **N1** где гаснет эдж ✓ (не гаснет; потолок 33.73/67.81 бп, ADR-0073) →
-> **N2** 1m-путь ✓ (гейт 0/4, ADR-0074: 2024–25 Δr_w +19.4 бп/ΔIC +0.004 — жив, но < гейта; отчёты `reports/g6-dataset-20261230.*`, `reports/g6-n2-20261230.*`) → **N3** кросс-актив/дневной масштаб → **N4** таргеты/кастомные модели → **N5** книга (T ≤ 6.9) +
-> приёмка → **N6** один `test`. Ошибка плана/инструмента = ремонт (число аннулируется, гипотеза остаётся),
-> не остановка.
-> Числа-основание: `reports/g6-n0-20261230.*`, `reports/g6-n1-20261230.*`, `reports/g6-dataset-20261230.*`,
-> `reports/g6-n2-20261230.*`, `reports/probe-g5-harness-20261230.*`
-> (канон 0.782 → best 1.267 %/мес; h24-тень 85.5 бп: 262 → 33 бп 2019-21 → 2024-25 — пересчитано N1:
-> эдж не гаснет, «распад» = артефакт q-гейта; N2: 1m гейт 0/4, 2024–25 Δr_w +19.4 бп).
+> Числа-основание: `reports/g8-n5-book-20261231.*`, `reports/g8-l15-volonly-20261231.*`, `reports/g8-l16-dirres-20261231.*`.
+> Следующая работа — отдельным планом по новому источнику/объекту: L9/FORTS ([ADR-0080](decisions/ADR-0080-l9-forts-economics.md), потолок ≈1.8–2.0 %/мес) и/или новые данные ([ADR-0068](decisions/ADR-0068-available-data-only-no-forward.md)). Актуальный указатель — `docs/STATE.md` §0 (**ПЛАН ВЫПОЛНЕН**).
 >
 > **История:** PLAN-20261229 «GOAL-3» рев.5 ([ADR-0071](decisions/ADR-0071-dividend-adjusted-only-and-g5-parade.md),
 > [ADR-0072](decisions/ADR-0072-g5-target-fail-plan-done.md)) — G5 парад R1–R5 FAIL + G5-target 72 триала, лучший

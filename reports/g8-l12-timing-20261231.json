@@ -1,0 +1,357 @@
+{
+ "ticket": "T-20261231-L12",
+ "wave": "L12",
+ "phase": "entry-timing-delay-sweep",
+ "entry_table": "D:\\Projects\\nn_robot\\.tmp\\hg_hourly_entry_300.parquet",
+ "delays": [
+  7,
+  15,
+  60
+ ],
+ "canon_delay": 7,
+ "policy": {
+  "k": 4,
+  "H": 24,
+  "dec": 0.65,
+  "floor": -0.02,
+  "guards": true,
+  "k_sl": 2.0,
+  "cost_bp_side": 7.25,
+  "rank_gate": true,
+  "scale": "adj.scale_entry_map(F, канон)"
+ },
+ "gate": {
+  "mean": 3.0,
+  "p5": -3.0,
+  "worst": -3.0,
+  "maxDD": -10.0,
+  "T_max": 6.9
+ },
+ "n1_control": {
+  "mean": 0.927,
+  "r_w": 36.41,
+  "n": 1350,
+  "T": 4.276,
+  "rw2425": 33.73
+ },
+ "n_test": 0,
+ "git": "4d7a02569678796946c3e6fd666ce442820a4e6e",
+ "smoke": false,
+ "seed": 20261231,
+ "books": {
+  "delay_7": {
+   "stats": {
+    "mean_pct": 0.927,
+    "p5": -3.23,
+    "worst": -4.56,
+    "std": 4.668,
+    "maxDD": -20.76,
+    "n": 1350,
+    "tpm": 18.75,
+    "T": 4.276,
+    "cost": 0.63,
+    "c_bp": 14.73,
+    "r_w_bp": 36.41,
+    "ev_bp": 30.6,
+    "occupancy": 1.53,
+    "flat_share": 0.572,
+    "n_test": 0,
+    "n_missed": 0,
+    "n_attempts": 1691
+   },
+   "by_year": {
+    "2019": {
+     "n": 48,
+     "n_months": 8,
+     "mean_pct": -0.597,
+     "T": 1.177,
+     "r_w_bp": -35.97,
+     "r_net_bp": -22.6
+    },
+    "2020": {
+     "n": 228,
+     "n_months": 12,
+     "mean_pct": 0.809,
+     "T": 4.217,
+     "r_w_bp": 33.93,
+     "r_net_bp": 33.0
+    },
+    "2021": {
+     "n": 311,
+     "n_months": 12,
+     "mean_pct": 2.988,
+     "T": 5.932,
+     "r_w_bp": 65.11,
+     "r_net_bp": 65.9
+    },
+    "2022": {
+     "n": 176,
+     "n_months": 12,
+     "mean_pct": -0.265,
+     "T": 3.33,
+     "r_w_bp": 6.76,
+     "r_net_bp": 6.6
+    },
+    "2023": {
+     "n": 263,
+     "n_months": 12,
+     "mean_pct": 1.242,
+     "T": 5.137,
+     "r_w_bp": 38.91,
+     "r_net_bp": 28.2
+    },
+    "2024": {
+     "n": 196,
+     "n_months": 12,
+     "mean_pct": -0.854,
+     "T": 3.806,
+     "r_w_bp": -7.71,
+     "r_net_bp": 2.5
+    },
+    "2025": {
+     "n": 128,
+     "n_months": 4,
+     "mean_pct": 6.128,
+     "T": 7.348,
+     "r_w_bp": 98.12,
+     "r_net_bp": 41.4
+    },
+    "ALL": {
+     "n": 1350,
+     "n_months": 72,
+     "mean_pct": 0.927,
+     "T": 4.276,
+     "r_w_bp": 36.41,
+     "r_net_bp": 30.6
+    }
+   }
+  },
+  "delay_15": {
+   "stats": {
+    "mean_pct": -0.199,
+    "p5": -3.78,
+    "worst": -6.26,
+    "std": 3.81,
+    "maxDD": -36.23,
+    "n": 1098,
+    "tpm": 15.25,
+    "T": 3.409,
+    "cost": 0.497,
+    "c_bp": 14.58,
+    "r_w_bp": 8.74,
+    "ev_bp": 9.7,
+    "occupancy": 1.17,
+    "flat_share": 0.671,
+    "n_test": 0,
+    "n_missed": 0,
+    "n_attempts": 1432
+   },
+   "by_year": {
+    "2019": {
+     "n": 55,
+     "n_months": 8,
+     "mean_pct": -0.291,
+     "T": 1.534,
+     "r_w_bp": -4.37,
+     "r_net_bp": 1.7
+    },
+    "2020": {
+     "n": 200,
+     "n_months": 12,
+     "mean_pct": 0.009,
+     "T": 3.672,
+     "r_w_bp": 14.81,
+     "r_net_bp": 9.8
+    },
+    "2021": {
+     "n": 207,
+     "n_months": 12,
+     "mean_pct": 0.163,
+     "T": 3.897,
+     "r_w_bp": 18.76,
+     "r_net_bp": 27.3
+    },
+    "2022": {
+     "n": 149,
+     "n_months": 12,
+     "mean_pct": -0.525,
+     "T": 2.788,
+     "r_w_bp": -4.25,
+     "r_net_bp": -10.8
+    },
+    "2023": {
+     "n": 196,
+     "n_months": 12,
+     "mean_pct": -1.716,
+     "T": 3.653,
+     "r_w_bp": -32.41,
+     "r_net_bp": -20.8
+    },
+    "2024": {
+     "n": 230,
+     "n_months": 12,
+     "mean_pct": 0.794,
+     "T": 4.288,
+     "r_w_bp": 33.1,
+     "r_net_bp": 39.0
+    },
+    "2025": {
+     "n": 61,
+     "n_months": 4,
+     "mean_pct": 0.826,
+     "T": 3.407,
+     "r_w_bp": 38.82,
+     "r_net_bp": -4.9
+    },
+    "ALL": {
+     "n": 1098,
+     "n_months": 72,
+     "mean_pct": -0.199,
+     "T": 3.409,
+     "r_w_bp": 8.74,
+     "r_net_bp": 9.7
+    }
+   }
+  },
+  "delay_60": {
+   "stats": {
+    "mean_pct": 0.323,
+    "p5": -2.78,
+    "worst": -4.22,
+    "std": 4.369,
+    "maxDD": -20.94,
+    "n": 1149,
+    "tpm": 15.96,
+    "T": 3.597,
+    "cost": 0.524,
+    "c_bp": 14.57,
+    "r_w_bp": 23.55,
+    "ev_bp": 18.1,
+    "occupancy": 1.28,
+    "flat_share": 0.641,
+    "n_test": 0,
+    "n_missed": 1,
+    "n_attempts": 1409
+   },
+   "by_year": {
+    "2019": {
+     "n": 62,
+     "n_months": 8,
+     "mean_pct": -0.335,
+     "T": 1.463,
+     "r_w_bp": -8.31,
+     "r_net_bp": 5.3
+    },
+    "2020": {
+     "n": 191,
+     "n_months": 12,
+     "mean_pct": -0.769,
+     "T": 3.461,
+     "r_w_bp": -7.66,
+     "r_net_bp": -18.9
+    },
+    "2021": {
+     "n": 252,
+     "n_months": 12,
+     "mean_pct": 1.606,
+     "T": 4.614,
+     "r_w_bp": 49.37,
+     "r_net_bp": 63.5
+    },
+    "2022": {
+     "n": 145,
+     "n_months": 12,
+     "mean_pct": -0.54,
+     "T": 2.911,
+     "r_w_bp": -4.0,
+     "r_net_bp": 1.5
+    },
+    "2023": {
+     "n": 226,
+     "n_months": 12,
+     "mean_pct": 0.923,
+     "T": 4.351,
+     "r_w_bp": 35.78,
+     "r_net_bp": 23.3
+    },
+    "2024": {
+     "n": 197,
+     "n_months": 12,
+     "mean_pct": -0.316,
+     "T": 3.815,
+     "r_w_bp": 6.28,
+     "r_net_bp": -3.0
+    },
+    "2025": {
+     "n": 76,
+     "n_months": 4,
+     "mean_pct": 3.777,
+     "T": 4.37,
+     "r_w_bp": 101.01,
+     "r_net_bp": 41.4
+    },
+    "ALL": {
+     "n": 1149,
+     "n_months": 72,
+     "mean_pct": 0.323,
+     "T": 3.597,
+     "r_w_bp": 23.55,
+     "r_net_bp": 18.1
+    }
+   }
+  }
+ },
+ "ep_meta": {
+  "delay_7": {
+   "delay_min": 7,
+   "n_entry_has": 1197105,
+   "n_miss_scale": 0
+  },
+  "delay_15": {
+   "delay_min": 15,
+   "n_entry_has": 1197086,
+   "n_miss_scale": 0
+  },
+  "delay_60": {
+   "delay_min": 60,
+   "n_entry_has": 1196572,
+   "n_miss_scale": 0
+  }
+ },
+ "control_check": {
+  "expected": {
+   "mean": 0.927,
+   "r_w": 36.41,
+   "n": 1350,
+   "T": 4.276,
+   "rw2425": 33.73
+  },
+  "got": {
+   "mean": 0.927,
+   "r_w": 36.41,
+   "n": 1350,
+   "T": 4.276
+  },
+  "pass_": true
+ },
+ "verdicts": {
+  "delay_15": {
+   "dmean": -1.126,
+   "mean_gt_ctrl": false,
+   "p5_ge_neg3": false,
+   "worst_ge_neg3": false,
+   "maxDD_ge_neg10": false,
+   "T_le_6_9": true
+  },
+  "delay_60": {
+   "dmean": -0.604,
+   "mean_gt_ctrl": false,
+   "p5_ge_neg3": true,
+   "worst_ge_neg3": false,
+   "maxDD_ge_neg10": false,
+   "T_le_6_9": true
+  }
+ },
+ "candidate": false,
+ "elapsed_s": 26.9
+}

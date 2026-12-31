@@ -1,0 +1,196 @@
+{
+  "step": "L3 daily scale: pure daily features + own GBDT vs same-day g5 control (T-20261231-L3)",
+  "date": "2026-12-31",
+  "seed": 20261231,
+  "config": "xgb_md6_lr03_n800",
+  "target": "trend_ret_8",
+  "git_sha": "e10d05c",
+  "score_ctrl": "reports\\g9-l3-scores\\control_trend_ret_8_xgb_md6_lr03_n800.S.npz",
+  "score_l3": "reports\\g9-l3-scores\\l3_trend_ret_8_xgb_md6_lr03_n800.S.npz",
+  "g9_payload_sha256": "cad33e87cc10a8a5",
+  "control_n1": {
+    "mean": 0.927,
+    "r_w": 36.41,
+    "n": 1350
+  },
+  "parity": {
+    "mean_diff": 0.0,
+    "r_w_diff": 0.0,
+    "n_diff": 0,
+    "pass_": true
+  },
+  "gates": {
+    "mean_gt_ctrl": false,
+    "p5": true,
+    "worst": false,
+    "maxDD": false,
+    "T": true,
+    "tails": false
+  },
+  "control": {
+    "mean_pct": 0.927,
+    "p5": -3.23,
+    "worst": -4.56,
+    "maxDD": -20.76,
+    "n": 1350,
+    "T": 4.276,
+    "cost": 0.63,
+    "c_bp": 14.73,
+    "r_w_bp": 36.41,
+    "ev_bp": 30.6,
+    "occupancy": 1.53,
+    "flat_share": 0.572,
+    "n_test": 0,
+    "by_year": {
+      "2019": {
+        "n": 48,
+        "n_months": 8,
+        "mean_pct": -0.597,
+        "T": 1.177,
+        "r_w_bp": -35.97,
+        "r_net_bp": -22.6
+      },
+      "2020": {
+        "n": 228,
+        "n_months": 12,
+        "mean_pct": 0.809,
+        "T": 4.217,
+        "r_w_bp": 33.93,
+        "r_net_bp": 33.0
+      },
+      "2021": {
+        "n": 311,
+        "n_months": 12,
+        "mean_pct": 2.988,
+        "T": 5.932,
+        "r_w_bp": 65.11,
+        "r_net_bp": 65.9
+      },
+      "2022": {
+        "n": 176,
+        "n_months": 12,
+        "mean_pct": -0.265,
+        "T": 3.33,
+        "r_w_bp": 6.76,
+        "r_net_bp": 6.6
+      },
+      "2023": {
+        "n": 263,
+        "n_months": 12,
+        "mean_pct": 1.242,
+        "T": 5.137,
+        "r_w_bp": 38.91,
+        "r_net_bp": 28.2
+      },
+      "2024": {
+        "n": 196,
+        "n_months": 12,
+        "mean_pct": -0.854,
+        "T": 3.806,
+        "r_w_bp": -7.71,
+        "r_net_bp": 2.5
+      },
+      "2025": {
+        "n": 128,
+        "n_months": 4,
+        "mean_pct": 6.128,
+        "T": 7.348,
+        "r_w_bp": 98.12,
+        "r_net_bp": 41.4
+      }
+    }
+  },
+  "l3": {
+    "mean_pct": -0.295,
+    "p5": -2.83,
+    "worst": -4.09,
+    "maxDD": -37.21,
+    "n": 1014,
+    "T": 2.961,
+    "cost": 0.433,
+    "c_bp": 14.62,
+    "r_w_bp": 4.66,
+    "ev_bp": 0.5,
+    "occupancy": 1.1,
+    "flat_share": 0.689,
+    "n_test": 0,
+    "by_year": {
+      "2019": {
+        "n": 69,
+        "n_months": 8,
+        "mean_pct": -0.187,
+        "T": 1.752,
+        "r_w_bp": 3.95,
+        "r_net_bp": 11.4
+      },
+      "2020": {
+        "n": 193,
+        "n_months": 12,
+        "mean_pct": 0.712,
+        "T": 3.724,
+        "r_w_bp": 33.75,
+        "r_net_bp": 5.5
+      },
+      "2021": {
+        "n": 183,
+        "n_months": 12,
+        "mean_pct": 0.151,
+        "T": 3.029,
+        "r_w_bp": 19.61,
+        "r_net_bp": 32.6
+      },
+      "2022": {
+        "n": 103,
+        "n_months": 12,
+        "mean_pct": -2.094,
+        "T": 1.77,
+        "r_w_bp": -103.68,
+        "r_net_bp": -85.2
+      },
+      "2023": {
+        "n": 178,
+        "n_months": 12,
+        "mean_pct": -0.519,
+        "T": 2.907,
+        "r_w_bp": -3.24,
+        "r_net_bp": -8.6
+      },
+      "2024": {
+        "n": 189,
+        "n_months": 12,
+        "mean_pct": -0.418,
+        "T": 3.37,
+        "r_w_bp": 2.22,
+        "r_net_bp": -11.6
+      },
+      "2025": {
+        "n": 99,
+        "n_months": 4,
+        "mean_pct": 1.564,
+        "T": 5.391,
+        "r_w_bp": 43.63,
+        "r_net_bp": 52.9
+      }
+    }
+  },
+  "diag": {
+    "control": {
+      "ic_h8_mean": null,
+      "ic_h24_mean": null,
+      "ic_auc_h24": null
+    },
+    "l3": {
+      "ic_h8_mean": null,
+      "ic_h24_mean": null,
+      "ic_auc_h24": null
+    }
+  },
+  "confirmed": false,
+  "verdict": {
+    "confirmed": false,
+    "delta_mean": -1.222,
+    "delta_rw": -31.75,
+    "note": "L3 FAIL: дневной набор не бьёт контроль (или хвосты вне ворот) → честный FAIL с числом, следующий рычаг (L7/L11/L12/L9-ADR), без остановки"
+  },
+  "elapsed_s": 34.3
+}

@@ -1,0 +1,701 @@
+{
+ "ticket": "T-20270101-B2",
+ "step": "B2",
+ "n_test_read": 0,
+ "panel": {
+  "n_slots": 23174,
+  "n_names": 247,
+  "val_end": "2025-12-02"
+ },
+ "oof_by_year": {
+  "2019": 228,
+  "2020": 2774,
+  "2021": 3601,
+  "2022": 2735,
+  "2023": 3531,
+  "2024": 3552,
+  "2025": 4398
+ },
+ "parity": {
+  "status": "PASS",
+  "align": {
+   "n_slots_equal": true,
+   "hidx_equal": true,
+   "n_names_equal": true
+  },
+  "parity_raw_prices_bitwise": true,
+  "raw_max_rel": 0.0,
+  "adjust_basis": {
+   "n_same_basis": 81,
+   "n_diff_basis": 72,
+   "diff_names": [
+    "ABRD",
+    "AFLT",
+    "AKRN",
+    "AQUA",
+    "ASTR",
+    "AVAN",
+    "BANE",
+    "BANEP",
+    "BELU",
+    "BSPB",
+    "CNTLP",
+    "DATA",
+    "DIAS",
+    "DVEC",
+    "EELT",
+    "EUTR",
+    "HEAD",
+    "HNFG",
+    "IRAO",
+    "KAZT",
+    "KZOS",
+    "KZOSP",
+    "LEAS",
+    "LKOH",
+    "LSNG",
+    "LSNGP",
+    "LSRG",
+    "MBNK",
+    "MDMG",
+    "MGKL",
+    "MOEX",
+    "MRKC",
+    "MRKP",
+    "MRKU",
+    "MRKV",
+    "MSRS",
+    "MTSS",
+    "NKHP",
+    "NKNC",
+    "NKNCP",
+    "NMTP",
+    "NVTK",
+    "OGKB",
+    "OZPH",
+    "PHOR",
+    "PLZL",
+    "PMSB",
+    "PMSBP",
+    "RENI",
+    "ROSN",
+    "RTKM",
+    "RTKMP",
+    "SBER",
+    "SBERP",
+    "SFIN",
+    "SIBN",
+    "SNGS",
+    "SNGSP",
+    "SVAV",
+    "SVCB",
+    "T",
+    "TATN",
+    "TATNP",
+    "TGKN",
+    "TRNFP",
+    "TTLK",
+    "VRSB",
+    "VSEH",
+    "VTBR",
+    "X5",
+    "YDEX",
+    "ZAYM"
+   ],
+   "max_F_rel_diff": 0.2737
+  },
+  "basis_attributed_to_freed_window_dividends": true,
+  "parity_features_share_mean": 1.0,
+  "parity_features_max_abs_diff_max": 0.0,
+  "same_basis_feat_names": 81
+ },
+ "collision": {
+  "canon_x_g1": [],
+  "canon_x_g2": [],
+  "canon_x_g3": [],
+  "g1_x_g2": [],
+  "g1_x_g3": [],
+  "g2_x_g3": []
+ },
+ "data_note": "G1: g6 счётчики на B1-сетке, MIN_ROWS=20 (soft-имена n>=20; канон g6 frozen=40 — осознанное отклонение на новом окне/пуле); G2: ранги по пулу 247; G3: as-of D-1, imox/sber/gazp roll из g7-fut-daily.",
+ "arms": {
+  "baseline": {
+   "n_feat": 51,
+   "ic_all": 0.0246,
+   "meta_elapsed_s": 15.77
+  },
+  "G1": {
+   "n_feat": 90,
+   "ic_base_all": 0.0246,
+   "ic_arm_all": 0.0362,
+   "paired": {
+    "by_year": {
+     "2019": {
+      "n_slots": 228,
+      "ic_base": 0.0489,
+      "ic_arm": 0.0393,
+      "d_mean": -0.0095,
+      "d_se": 0.0106,
+      "t": -0.898,
+      "p_one_sided": 0.8149,
+      "ci": {
+       "lo": -0.0304,
+       "hi": 0.0114
+      },
+      "pass_gate": false
+     },
+     "2020": {
+      "n_slots": 2774,
+      "ic_base": 0.0246,
+      "ic_arm": 0.0453,
+      "d_mean": 0.0208,
+      "d_se": 0.0038,
+      "t": 5.441,
+      "p_one_sided": 0.0,
+      "ci": {
+       "lo": 0.0133,
+       "hi": 0.0282
+      },
+      "pass_gate": true
+     },
+     "2021": {
+      "n_slots": 3601,
+      "ic_base": 0.0297,
+      "ic_arm": 0.0325,
+      "d_mean": 0.0028,
+      "d_se": 0.0027,
+      "t": 1.028,
+      "p_one_sided": 0.152,
+      "ci": {
+       "lo": -0.0026,
+       "hi": 0.0082
+      },
+      "pass_gate": false
+     },
+     "2022": {
+      "n_slots": 2735,
+      "ic_base": 0.0374,
+      "ic_arm": 0.0562,
+      "d_mean": 0.0188,
+      "d_se": 0.003,
+      "t": 6.356,
+      "p_one_sided": 0.0,
+      "ci": {
+       "lo": 0.013,
+       "hi": 0.0246
+      },
+      "pass_gate": true
+     },
+     "2023": {
+      "n_slots": 3526,
+      "ic_base": 0.0632,
+      "ic_arm": 0.0795,
+      "d_mean": 0.0163,
+      "d_se": 0.0022,
+      "t": 7.296,
+      "p_one_sided": 0.0,
+      "ci": {
+       "lo": 0.0119,
+       "hi": 0.0207
+      },
+      "pass_gate": true
+     },
+     "2024": {
+      "n_slots": 3552,
+      "ic_base": -0.0037,
+      "ic_arm": 0.0016,
+      "d_mean": 0.0054,
+      "d_se": 0.0023,
+      "t": 2.347,
+      "p_one_sided": 0.0095,
+      "ci": {
+       "lo": 0.0009,
+       "hi": 0.0098
+      },
+      "pass_gate": true
+     },
+     "2025": {
+      "n_slots": 4397,
+      "ic_base": 0.0035,
+      "ic_arm": 0.0142,
+      "d_mean": 0.0108,
+      "d_se": 0.0022,
+      "t": 4.93,
+      "p_one_sided": 0.0,
+      "ci": {
+       "lo": 0.0065,
+       "hi": 0.015
+      },
+      "pass_gate": true
+     }
+    },
+    "all": {
+     "n_slots": 20813,
+     "ic_base": 0.0247,
+     "ic_arm": 0.0362,
+     "d_mean": 0.0116,
+     "d_se": 0.0011,
+     "t": 10.752,
+     "ci": {
+      "lo": 0.0098,
+      "hi": 0.0137,
+      "lo_two_sided": 0.0095
+     },
+     "pass_gate": true,
+     "boot_years": {
+      "n_years": 7,
+      "ci": {
+       "lo": 0.0017,
+       "hi": 0.0164
+      },
+      "pass_gate": true
+     }
+    }
+   },
+   "gate": true,
+   "meta_elapsed_s": 25.76
+  },
+  "G2": {
+   "n_feat": 65,
+   "ic_base_all": 0.0246,
+   "ic_arm_all": 0.0242,
+   "paired": {
+    "by_year": {
+     "2019": {
+      "n_slots": 228,
+      "ic_base": 0.0489,
+      "ic_arm": 0.0644,
+      "d_mean": 0.0155,
+      "d_se": 0.0093,
+      "t": 1.66,
+      "p_one_sided": 0.0492,
+      "ci": {
+       "lo": -0.0029,
+       "hi": 0.0339
+      },
+      "pass_gate": false
+     },
+     "2020": {
+      "n_slots": 2774,
+      "ic_base": 0.0246,
+      "ic_arm": 0.0321,
+      "d_mean": 0.0075,
+      "d_se": 0.0032,
+      "t": 2.325,
+      "p_one_sided": 0.0101,
+      "ci": {
+       "lo": 0.0012,
+       "hi": 0.0139
+      },
+      "pass_gate": true
+     },
+     "2021": {
+      "n_slots": 3601,
+      "ic_base": 0.0297,
+      "ic_arm": 0.0209,
+      "d_mean": -0.0087,
+      "d_se": 0.0031,
+      "t": -2.854,
+      "p_one_sided": 0.9978,
+      "ci": {
+       "lo": -0.0148,
+       "hi": -0.0027
+      },
+      "pass_gate": false
+     },
+     "2022": {
+      "n_slots": 2735,
+      "ic_base": 0.0374,
+      "ic_arm": 0.0364,
+      "d_mean": -0.001,
+      "d_se": 0.0025,
+      "t": -0.402,
+      "p_one_sided": 0.6561,
+      "ci": {
+       "lo": -0.006,
+       "hi": 0.0039
+      },
+      "pass_gate": false
+     },
+     "2023": {
+      "n_slots": 3531,
+      "ic_base": 0.0628,
+      "ic_arm": 0.0638,
+      "d_mean": 0.001,
+      "d_se": 0.002,
+      "t": 0.485,
+      "p_one_sided": 0.3139,
+      "ci": {
+       "lo": -0.0029,
+       "hi": 0.0049
+      },
+      "pass_gate": false
+     },
+     "2024": {
+      "n_slots": 3552,
+      "ic_base": -0.0037,
+      "ic_arm": -0.0004,
+      "d_mean": 0.0034,
+      "d_se": 0.0017,
+      "t": 1.996,
+      "p_one_sided": 0.023,
+      "ci": {
+       "lo": 0.0001,
+       "hi": 0.0067
+      },
+      "pass_gate": true
+     },
+     "2025": {
+      "n_slots": 4398,
+      "ic_base": 0.0035,
+      "ic_arm": 0.0005,
+      "d_mean": -0.003,
+      "d_se": 0.0012,
+      "t": -2.556,
+      "p_one_sided": 0.9947,
+      "ci": {
+       "lo": -0.0053,
+       "hi": -0.0007
+      },
+      "pass_gate": false
+     }
+    },
+    "all": {
+     "n_slots": 20819,
+     "ic_base": 0.0246,
+     "ic_arm": 0.0242,
+     "d_mean": -0.0004,
+     "d_se": 0.0009,
+     "t": -0.4,
+     "ci": {
+      "lo": -0.0019,
+      "hi": 0.0014,
+      "lo_two_sided": -0.0022
+     },
+     "pass_gate": false,
+     "boot_years": {
+      "n_years": 7,
+      "ci": {
+       "lo": -0.0031,
+       "hi": 0.0073
+      },
+      "pass_gate": false
+     }
+    }
+   },
+   "gate": false,
+   "meta_elapsed_s": 17.98
+  },
+  "G3": {
+   "n_feat": 83,
+   "ic_base_all": 0.0246,
+   "ic_arm_all": 0.0229,
+   "paired": {
+    "by_year": {
+     "2019": {
+      "n_slots": 228,
+      "ic_base": 0.0489,
+      "ic_arm": 0.046,
+      "d_mean": -0.0029,
+      "d_se": 0.0103,
+      "t": -0.279,
+      "p_one_sided": 0.6098,
+      "ci": {
+       "lo": -0.0231,
+       "hi": 0.0174
+      },
+      "pass_gate": false
+     },
+     "2020": {
+      "n_slots": 2744,
+      "ic_base": 0.0245,
+      "ic_arm": 0.0336,
+      "d_mean": 0.0092,
+      "d_se": 0.0039,
+      "t": 2.34,
+      "p_one_sided": 0.0097,
+      "ci": {
+       "lo": 0.0015,
+       "hi": 0.0168
+      },
+      "pass_gate": true
+     },
+     "2021": {
+      "n_slots": 3389,
+      "ic_base": 0.0287,
+      "ic_arm": 0.0084,
+      "d_mean": -0.0203,
+      "d_se": 0.0035,
+      "t": -5.88,
+      "p_one_sided": 1.0,
+      "ci": {
+       "lo": -0.0271,
+       "hi": -0.0135
+      },
+      "pass_gate": false
+     },
+     "2022": {
+      "n_slots": 2735,
+      "ic_base": 0.0374,
+      "ic_arm": 0.0383,
+      "d_mean": 0.0009,
+      "d_se": 0.0037,
+      "t": 0.244,
+      "p_one_sided": 0.4035,
+      "ci": {
+       "lo": -0.0063,
+       "hi": 0.0081
+      },
+      "pass_gate": false
+     },
+     "2023": {
+      "n_slots": 3531,
+      "ic_base": 0.0628,
+      "ic_arm": 0.0781,
+      "d_mean": 0.0153,
+      "d_se": 0.0028,
+      "t": 5.538,
+      "p_one_sided": 0.0,
+      "ci": {
+       "lo": 0.0099,
+       "hi": 0.0207
+      },
+      "pass_gate": true
+     },
+     "2024": {
+      "n_slots": 3552,
+      "ic_base": -0.0037,
+      "ic_arm": -0.0097,
+      "d_mean": -0.006,
+      "d_se": 0.0021,
+      "t": -2.887,
+      "p_one_sided": 0.998,
+      "ci": {
+       "lo": -0.01,
+       "hi": -0.0019
+      },
+      "pass_gate": false
+     },
+     "2025": {
+      "n_slots": 4398,
+      "ic_base": 0.0035,
+      "ic_arm": -0.0015,
+      "d_mean": -0.005,
+      "d_se": 0.002,
+      "t": -2.436,
+      "p_one_sided": 0.9926,
+      "ci": {
+       "lo": -0.0089,
+       "hi": -0.001
+      },
+      "pass_gate": false
+     }
+    },
+    "all": {
+     "n_slots": 20577,
+     "ic_base": 0.0244,
+     "ic_arm": 0.0229,
+     "d_mean": -0.0015,
+     "d_se": 0.0012,
+     "t": -1.27,
+     "ci": {
+      "lo": -0.0034,
+      "hi": 0.0008,
+      "lo_two_sided": -0.0038
+     },
+     "pass_gate": false,
+     "boot_years": {
+      "n_years": 7,
+      "ci": {
+       "lo": -0.0094,
+       "hi": 0.0067
+      },
+      "pass_gate": false
+     }
+    }
+   },
+   "gate": false,
+   "meta_elapsed_s": 22.36
+  }
+ },
+ "book_note": "ΔEV-книга судьи v6 (k4/H24, frozen HP) на B1: baseline -0.015 %/мес / r_w 14.16 бп / n 1318 → G1 0.643 %/мес / r_w 30.83 бп / n 1390 (Δ mean +0.658 %/мес, Δ r_w +16.67 бп, Δ n +72, книга improves); IC24 0.0246→0.0362 (ΔIC +0.0116)",
+ "runtime": {
+  "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+  "git_sha": "37d4b0e9316e",
+  "total_elapsed_s": 129.2,
+  "seed": 20270101,
+  "cfg": "xgb_md6_lr03_n800",
+  "axis": "trend_ret_8",
+  "gpu0_before": {
+   "line": "NVIDIA GeForce RTX 5060 Ti, 16311, 1049, 7",
+   "name": "NVIDIA GeForce RTX 5060 Ti",
+   "mem_total_mb": 16311.0,
+   "mem_used_mb": 1049.0,
+   "util_pct": 7.0
+  }
+ },
+ "book": {
+  "policy": {
+   "k": 4,
+   "H": 24,
+   "dec": 0.65,
+   "floor": -0.02,
+   "guards": true,
+   "k_sl": 2.0,
+   "cost_bp_side": 7.25,
+   "risk_cap_nav": true,
+   "cash_break": true,
+   "rank_gate": true,
+   "signed": true,
+   "liq": true
+  },
+  "VAL_END_patch": "surge_judge_v6.VAL_END -> 2025-12-02 (n_test=0 audit на B1-окне)",
+  "baseline": {
+   "ic24": 0.0246,
+   "mean_pct": -0.015,
+   "r_w_bp": 14.16,
+   "n": 1318,
+   "T": 3.707,
+   "cost": 0.54,
+   "maxDD": -34.21,
+   "p5": -2.87,
+   "worst": -4.48
+  },
+  "G1": {
+   "ic24": 0.0362,
+   "mean_pct": 0.643,
+   "r_w_bp": 30.83,
+   "n": 1390,
+   "T": 4.038,
+   "cost": 0.602,
+   "maxDD": -19.93,
+   "p5": -2.74,
+   "worst": -5.28
+  },
+  "de": {
+   "d_mean_pct": 0.658,
+   "d_rw": 16.67,
+   "d_n": 72,
+   "direction": "improves"
+  },
+  "by_year": {
+   "baseline": {
+    "2019": {
+     "n": 29,
+     "n_months": 8,
+     "mean_pct": -0.357,
+     "T": 0.715,
+     "r_w_bp": -35.26,
+     "r_net_bp": -29.6
+    },
+    "2020": {
+     "n": 248,
+     "n_months": 12,
+     "mean_pct": 0.541,
+     "T": 4.45,
+     "r_w_bp": 26.73,
+     "r_net_bp": 15.7
+    },
+    "2021": {
+     "n": 179,
+     "n_months": 12,
+     "mean_pct": -0.652,
+     "T": 3.277,
+     "r_w_bp": -5.34,
+     "r_net_bp": 3.2
+    },
+    "2022": {
+     "n": 116,
+     "n_months": 12,
+     "mean_pct": -0.284,
+     "T": 2.203,
+     "r_w_bp": 1.67,
+     "r_net_bp": 14.1
+    },
+    "2023": {
+     "n": 185,
+     "n_months": 12,
+     "mean_pct": -0.157,
+     "T": 3.638,
+     "r_w_bp": 10.24,
+     "r_net_bp": 5.7
+    },
+    "2024": {
+     "n": 232,
+     "n_months": 12,
+     "mean_pct": -1.011,
+     "T": 4.434,
+     "r_w_bp": -8.25,
+     "r_net_bp": -12.8
+    },
+    "2025": {
+     "n": 329,
+     "n_months": 12,
+     "mean_pct": 1.703,
+     "T": 6.236,
+     "r_w_bp": 41.87,
+     "r_net_bp": 29.3
+    }
+   },
+   "G1": {
+    "2019": {
+     "n": 14,
+     "n_months": 8,
+     "mean_pct": -0.268,
+     "T": 0.374,
+     "r_w_bp": -56.84,
+     "r_net_bp": -44.2
+    },
+    "2020": {
+     "n": 219,
+     "n_months": 12,
+     "mean_pct": 0.244,
+     "T": 4.097,
+     "r_w_bp": 20.88,
+     "r_net_bp": 3.0
+    },
+    "2021": {
+     "n": 280,
+     "n_months": 12,
+     "mean_pct": 0.068,
+     "T": 5.289,
+     "r_w_bp": 16.2,
+     "r_net_bp": 13.8
+    },
+    "2022": {
+     "n": 159,
+     "n_months": 12,
+     "mean_pct": 0.615,
+     "T": 2.719,
+     "r_w_bp": 37.53,
+     "r_net_bp": 20.2
+    },
+    "2023": {
+     "n": 195,
+     "n_months": 12,
+     "mean_pct": 1.43,
+     "T": 3.897,
+     "r_w_bp": 51.6,
+     "r_net_bp": 36.7
+    },
+    "2024": {
+     "n": 225,
+     "n_months": 12,
+     "mean_pct": 1.187,
+     "T": 4.486,
+     "r_w_bp": 41.37,
+     "r_net_bp": 23.7
+    },
+    "2025": {
+     "n": 298,
+     "n_months": 12,
+     "mean_pct": 0.924,
+     "T": 6.181,
+     "r_w_bp": 29.86,
+     "r_net_bp": 23.3
+    }
+   }
+  }
+ },
+ "book_elapsed_s": 12.6
+}

@@ -2,8 +2,9 @@
 
 > **АКТИВНЫЙ ПЛАН (2027-01-01): [PLAN-20270101 «FULL-STACK»](research/PLAN-20270101-fullstack.md)** — мягкий
 > формат ([ADR-0088](decisions/ADR-0088-fullstack-plan-and-arithmetic-fixes.md)); промпт
-> [PROMPT-20270101-short](research/PROMPT-20270101-short.md). Следующий шаг — **A1** (PIT-издержки из 1m →
-> пересчёт канон-книги); актуальный указатель — `docs/STATE.md` §0.
+> [PROMPT-20270101-short](research/PROMPT-20270101-short.md). Следующий шаг — **R2** (каденция 30m/15m — контур
+> широты; E1 ✓ [ADR-0098](decisions/ADR-0098-e1-policy-sizing-improves-g1.md): политика G1-E1=dec=0.5, книга
+> +1.320 %/мес); актуальный указатель — `docs/STATE.md` §0.
 >
 > Предыдущий [PLAN-20261230 «SIGNAL-RESET»](research/PLAN-20261230-signal-reset.md) рев.3 закрыт честным FAIL
 > ([ADR-0087](decisions/ADR-0087-l16-directional-resid-fail-plan-terminal.md)); `test` не читался (n_test=0).
